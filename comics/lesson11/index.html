@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKU MSc(CS) 第11课全彩漫画 · 内存管理 / GC / OOP × 离散概率与统计大坑</title>
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede2;
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --border: #e5dccb;
+      --accent: #1e40af;
+      --accent-soft: #dbeafe;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    /* Top Reading Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(30, 64, 175, 0.12);
+      z-index: 1000;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1e40af, #d97706, #0f766e);
+      transition: width 0.15s ease-out;
+    }
+
+    /* Header & Controls */
+    .site-header {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 18px 18px;
+      border-bottom: 4px solid #f59e0b;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: #eff6ff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 11px;
+      border-radius: 999px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .site-header h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.8vw, 28px);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: #dbeafe;
+      font-size: 14px;
+    }
+
+    .exam-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar-wrap {
+      position: sticky;
+      top: 4px;
+      z-index: 900;
+      background: rgba(248, 245, 239, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .toolbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-tabs,
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.secondary.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .pill-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .pill.active .pill-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Main Reader Area */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .chapter-banner {
+      margin: 28px auto 16px;
+      max-width: 760px;
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-banner.ch2 {
+      border-left-color: var(--gold);
+    }
+
+    .chapter-banner.ch3 {
+      border-left-color: var(--teal);
+    }
+
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .chapter-banner span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .page-card {
+      margin: 0 auto 30px;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page-meta {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .page-title {
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .exam-badge {
+      display: inline-block;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid #fecaca;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .comic-frame {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .comic-img {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      background: #fff;
+      border: 1px solid rgba(31, 41, 55, 0.08);
+    }
+
+    /* Fit-height zoom mode */
+    body.zoom-fit .page-card {
+      max-width: 960px;
+    }
+
+    body.zoom-fit .comic-img {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 150px);
+    }
+
+    /* Collapsible Exam Card */
+    details.verify-card {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details.verify-card summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.verify-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.verify-card summary::after {
+      content: "展开 ▾";
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    details.verify-card[open] summary::after {
+      content: "收起 ▴";
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .card-body ul {
+      margin: 6px 0 8px;
+      padding-left: 20px;
+    }
+
+    .card-body li {
+      margin-bottom: 5px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 13.5px;
+      color: #0f172a;
+      overflow-x: auto;
+    }
+
+    .trap-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--crimson);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: #7f1d1d;
+    }
+
+    code {
+      background: #eef2ff;
+      color: #1e3a8a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.92em;
+    }
+
+    /* Single-page Flip Controls */
+    .flip-bar {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    body.mode-flip .flip-bar {
+      display: flex;
+    }
+
+    body.mode-flip .chapter-banner {
+      display: none;
+    }
+
+    body.mode-flip .page-card {
+      display: none;
+    }
+
+    body.mode-flip .page-card.is-current {
+      display: flex;
+    }
+
+    .flip-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .kbd-hint {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    footer {
+      max-width: 760px;
+      margin: 36px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .toolbar-wrap {
+        padding: 8px 10px;
+      }
+      .btn {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+      .flip-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="nav-links" aria-label="课程导航">
+        <a href="../../lessons/0011-memory-gc-and-oop.html">← 返回第11课交互讲义</a>
+        <a href="../lesson09/index.html">第09课漫画 · 算法范式</a>
+        <a href="../lesson10/index.html">第10课漫画 · 哈希与探测</a>
+      </nav>
+      <div class="title-row">
+        <h1>哆啦A梦 × 大雄 · HKU MSc(CS) 第11课全彩漫画</h1>
+        <span class="exam-chip">2025–2026 小红书真题对标 · 共 14 页</span>
+      </div>
+      <p class="subtitle">内存管理 / Mark-and-Sweep GC / OOP 全套辨析 + SQL 去重 × 离散概率分布与统计大坑</p>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="chapter-tabs" role="tablist" aria-label="章节切换">
+          <button class="btn active" type="button" data-ch="all">全部 14 页</button>
+          <button class="btn" type="button" data-ch="1">一、内存管理与 GC 垃圾回收 P1–P4</button>
+          <button class="btn" type="button" data-ch="2">二、OOP 核心与 SQL 补齐 P5–P9</button>
+          <button class="btn" type="button" data-ch="3">三、离散概率分布与统计陷阱 P10–P14</button>
+        </div>
+        <div class="mode-group">
+          <button class="btn secondary active" type="button" id="btnScroll">条漫连读</button>
+          <button class="btn secondary" type="button" id="btnFlip">翻页模式</button>
+          <button class="btn" type="button" id="btnZoom">宽度：舒适 760px</button>
+          <button class="btn" type="button" id="btnToggleCards">展开全部考点卡</button>
+        </div>
+      </div>
+
+      <div class="pill-strip" id="pillStrip" aria-label="页码快跳">
+        <button class="pill active" type="button" data-jump="1">P1 <span class="pill-tag">栈堆</span></button>
+        <button class="pill" type="button" data-jump="2">P2 <span class="pill-tag">泄漏/悬空</span></button>
+        <button class="pill" type="button" data-jump="3">P3 <span class="pill-tag">Mark</span></button>
+        <button class="pill" type="button" data-jump="4">P4 <span class="pill-tag">Sweep环</span></button>
+        <button class="pill" type="button" data-jump="5">P5 <span class="pill-tag">封装/static</span></button>
+        <button class="pill" type="button" data-jump="6">P6 <span class="pill-tag">抽象new</span></button>
+        <button class="pill" type="button" data-jump="7">P7 <span class="pill-tag">抽象vs接口</span></button>
+        <button class="pill" type="button" data-jump="8">P8 <span class="pill-tag">重写/重载</span></button>
+        <button class="pill" type="button" data-jump="9">P9 <span class="pill-tag">组合/SQL</span></button>
+        <button class="pill" type="button" data-jump="10">P10 <span class="pill-tag">二项5孩</span></button>
+        <button class="pill" type="button" data-jump="11">P11 <span class="pill-tag">几何骰子</span></button>
+        <button class="pill" type="button" data-jump="12">P12 <span class="pill-tag">泊松λ</span></button>
+        <button class="pill" type="button" data-jump="13">P13 <span class="pill-tag">1/3大坑</span></button>
+        <button class="pill" type="button" data-jump="14">P14 <span class="pill-tag">E[X²]</span></button>
+      </div>
+    </div>
+  </div>
+
+  <main id="readerMain">
+    <div class="flip-bar" aria-label="单页翻页控制">
+      <button class="btn" type="button" id="btnPrev">← 上一页</button>
+      <div class="flip-status">
+        <span id="flipLabel">第 1 / 14 页 · P01 Stack（栈）vs Heap（堆）&amp; Stack Overflow</span>
+        <span class="kbd-hint">快捷键：← / → 翻页 · Home 首页 · End 末页</span>
+      </div>
+      <button class="btn" type="button" id="btnNext">下一页 →</button>
+    </div>
+
+    <!-- Chapter 1 -->
+    <section class="chapter-banner ch1" id="ch-1">
+      <h2>一、内存管理与 GC 垃圾回收（P1–P4）</h2>
+      <span>Q16–Q17 核心真题 · Stack/Heap · 指针缺陷 · Mark-and-Sweep</span>
+    </section>
+
+    <article class="page-card is-current" id="page-1" data-page="1" data-ch="1" data-title="P01 Stack（栈）vs Heap（堆）&amp; Stack Overflow">
+      <div class="page-meta">
+        <span class="page-title">P01 · Stack（栈）vs Heap（堆）&amp; Stack Overflow</span>
+        <span class="exam-badge">HKU 2026.11.21 / 11.28 / 11.29 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-01.png" alt="P01 Stack vs Heap 与 Stack Overflow 漫画教学页" loading="eager" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准考点与公式核对卡（Q16–Q17 · HKU 26.11.21/28/29）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Stack（栈）</strong>：存放函数调用帧（Call Frame）、局部变量与返回地址；后进先出（LIFO），函数返回即自动回收；容量较小、分配极快。</li>
+            <li><strong>Heap（堆）</strong>：动态分配大对象内存区；<strong>使用 <code>new</code> / <code>malloc</code> 创建的对象全部存放在 Heap（HKU 2026.11.29 沪原题）</strong>；需手动 <code>free</code>/<code>delete</code> 或由 GC 自动回收。</li>
+          </ul>
+          <div class="trap-box"><strong>考场必杀陷阱</strong>：无限递归（例如阶乘函数 <code>fact(n)</code> 漏掉 <code>n == 0</code> 终止条件）会不断压入栈帧，必然触发 <strong>Stack Overflow（栈溢出）</strong>，而不是 Heap 溢出。</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-2" data-page="2" data-ch="1" data-title="P02 内存泄漏（Memory Leak）vs 悬空指针（Dangling Pointer）">
+      <div class="page-meta">
+        <span class="page-title">P02 · 内存泄漏（Memory Leak）vs 悬空指针（Dangling Pointer）</span>
+        <span class="exam-badge">HKU 2026.11.15 / 11.22 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-02.png" alt="P02 内存泄漏与悬空指针辨析漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准考点与代码规范核对卡（HKU 26.11.15 / 11.22）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Memory Leak（内存泄漏）</strong>：堆内存已通过 <code>p = malloc(64)</code> 分配，但在未调用 <code>free(p)</code> 前就丢失或覆盖指针 <code>p</code>，导致该堆块无人指向却永不释放（丢门卡不退租）。</li>
+            <li><strong>Dangling Pointer（悬空指针）</strong>：已调用 <code>free(p)</code> 归还堆块，但指针 <code>p</code> 仍保存旧地址（退租未毁卡）；后续解引用 <code>*p</code> 造成未定义行为或直接崩溃。</li>
+          </ul>
+          <div class="formula-box">C/C++ 规范防坑写法：free(p); p = NULL;</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-3" data-page="3" data-ch="1" data-title="P03 Mark-and-Sweep 垃圾回收（上）：Mark 标记阶段">
+      <div class="page-meta">
+        <span class="page-title">P03 · Mark-and-Sweep 垃圾回收（上）：Mark 标记阶段</span>
+        <span class="exam-badge">HKU 2026.11.23 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-03.png" alt="P03 Mark-and-Sweep Mark 标记阶段漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准考点与可达性核对卡（HKU 26.11.23 GC 原题）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Root Set（根集合）</strong>：包括栈上局部变量、全局变量/静态变量、CPU 寄存器中直接持有的对象引用。</li>
+            <li><strong>Mark（标记阶段）</strong>：从 Root Set 出发，沿对象引用图做 DFS 或 BFS 遍历；所有从 Root 可达的堆对象（如 <code>A → B → C</code>）全部打上 <code>Marked ✓</code>。</li>
+            <li><strong>不可达对象</strong>：孤立节点 <code>D</code> 以及与 Root 断开的孤立循环引用 <code>E ↔ F</code> 均无法被遍历到，保持 <code>Unmarked</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-4" data-page="4" data-ch="1" data-title="P04 Mark-and-Sweep（下）：Sweep 清除阶段 &amp; 循环引用绝杀">
+      <div class="page-meta">
+        <span class="page-title">P04 · Mark-and-Sweep（下）：Sweep 清除阶段 &amp; 循环引用绝杀</span>
+        <span class="exam-badge">HKU 2026.11.23 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-04.png" alt="P04 Mark-and-Sweep Sweep 清除与循环引用漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准考点与双红框警告核对卡（HKU 26.11.23 GC 原题）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Sweep（清除阶段）</strong>：线性扫描整个 <strong>Heap（堆）</strong>，把所有 <code>Unmarked</code> 对象（包括孤立节点 <code>D</code> 和不可达循环引用 <code>E ↔ F</code>）全部回收释放；对存活的 <code>Marked</code> 对象重置标记以备下轮 GC。</li>
+          </ul>
+          <div class="trap-box">
+            <strong>两大考场红框警告</strong>：<br />
+            1. Sweep 回收的永远是 <strong>Heap 堆对象</strong>，绝对不会回收 Stack 栈上局部变量。<br />
+            2. <strong>Mark-and-Sweep 可以回收不可达循环引用（Cyclic Reference）</strong>；会被循环引用困死（计数恒 ≥ 1）的是单纯的<strong>引用计数（Reference Counting）</strong>！
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Chapter 2 -->
+    <section class="chapter-banner ch2" id="ch-2">
+      <h2>二、OOP 核心与 SQL 补齐（P5–P9）</h2>
+      <span>封装 · static · 抽象类 vs 接口 · Override vs Overload · 组合 vs 继承 · SQL DISTINCT</span>
+    </section>
+
+    <article class="page-card" id="page-5" data-page="5" data-ch="2" data-title="P05 封装（Encapsulation）与 static 静态变量">
+      <div class="page-meta">
+        <span class="page-title">P05 · 封装（Encapsulation）与 <code>static</code> 静态变量</span>
+        <span class="exam-badge">HKU 2026.11.22 / 2025.11.23 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-05.png" alt="P05 封装与 static 静态变量漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准考点核对卡（HKU 26.11.22 / 25.11.23）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Encapsulation（封装）</strong>：将数据成员（设为 <code>private</code>）与操作数据的方法打包在类中，隐藏内部实现细节，只通过受控 <code>public</code> 方法（如 getter / setter、合法性校验）对外交互。</li>
+            <li><strong><code>static</code> 静态变量（HKU 25.11.23）</strong>：归属于<strong>类本身而非单个实例</strong>；所有实例对象共享同一份内存；仅初始化一次，生命周期贯穿整个程序运行期。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-6" data-page="6" data-ch="2" data-title="P06 抽象类为何不能直接 new？">
+      <div class="page-meta">
+        <span class="page-title">P06 · 抽象类（Abstract Class）为何不能直接 <code>new</code>？</span>
+        <span class="exam-badge">HKU 2026.11.23 手稿勘误原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-06.png" alt="P06 抽象类为何不能直接实例化漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准考点核对卡（HKU 26.11.23 原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            abstract class Shape { abstract double area(); }<br />
+            ❌ Shape s = new Shape(); &nbsp;&nbsp;// 编译报错：含未实现方法体（unimplemented / pure virtual）<br />
+            ✅ Shape s = new Circle(); &nbsp;// 合法：具体子类补全 area() 后通过父类引用实现多态
+          </div>
+          <div class="trap-box"><strong>精准作答要点</strong>：抽象类不能直接实例化，因为抽象类可以包含没有具体实现体的抽象方法 / 纯虚函数；但可以声明抽象类类型的引用或指针指向具体子类对象。</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-7" data-page="7" data-ch="2" data-title="P07 抽象类（Abstract Class）vs 接口（Interface）全景对比">
+      <div class="page-meta">
+        <span class="page-title">P07 · 抽象类（Abstract Class）vs 接口（Interface）全景对比</span>
+        <span class="exam-badge">HKU 2026.11.15 / 2025.11.23 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-07.png" alt="P07 抽象类与接口全景对比漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准对比表核对卡（HKU 26.11.15 / 25.11.23）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>核心语义</strong>：抽象类表达 <code>is-a</code> 共享骨架；接口表达 <code>can-do</code> 能力契约（如 <code>Flyable</code>、<code>Swimmable</code>）。</li>
+            <li><strong>内部成员</strong>：抽象类可含实例字段、构造器、已实现普通方法与抽象方法；接口无实例字段与构造器。</li>
+            <li><strong>继承与实现</strong>：Java 中类对抽象类仅支持<strong>单继承（<code>extends</code>）</strong>，对接口支持<strong>多实现（<code>implements</code>）</strong>。</li>
+            <li><strong>直接实例化</strong>：两者都<strong>不能直接 <code>new</code></strong>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-8" data-page="8" data-ch="2" data-title="P08 Override（重写）vs Overload（重载）">
+      <div class="page-meta">
+        <span class="page-title">P08 · Override（重写）vs Overload（重载）</span>
+        <span class="exam-badge">HKU 2026.11.29 沪必考原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-08.png" alt="P08 Override 重写与 Overload 重载对比漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准辨析核对卡（HKU 26.11.29 沪原题）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Override（重写 / 覆盖）</strong>：发生在<strong>父子类继承</strong>之间；<strong>方法名和参数列表完全相同</strong>；子类改写父类行为；属于<strong>运行时动态绑定（Dynamic Binding / 多态）</strong>。例：<code>Animal.speak() → Dog.speak()</code>。</li>
+            <li><strong>Overload（重载 / 过载）</strong>：发生在<strong>同一个类</strong>内部；<strong>方法名相同但参数个数或参数类型必须不同</strong>（仅改返回值类型不构成重载！）；属于<strong>编译时静态绑定（Static Binding）</strong>。例：<code>add(int, int)</code> vs <code>add(double, double)</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-9" data-page="9" data-ch="2" data-title="P09 Composition vs Inheritance + SQL DISTINCT 去重">
+      <div class="page-meta">
+        <span class="page-title">P09 · Composition vs Inheritance + SQL <code>DISTINCT</code> 去重</span>
+        <span class="exam-badge">HKU 2026.11.28 沪 &amp; 2025.11.29 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-09.png" alt="P09 组合与继承及 SQL DISTINCT 去重漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准考点核对卡（HKU 26.11.28 沪 / 25.11.29）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Composition（组合, <code>has-a</code>）vs Inheritance（继承, <code>is-a</code>）</strong>：<code>Car</code> 装有 <code>Engine</code> 应使用组合而非继承；组合耦合度更低、不破坏封装、支持运行时动态替换组件，比继承更灵活（Prefer Composition over Inheritance）。</li>
+            <li><strong>SQL 结果去重（HKU 25.11.29）</strong>：从查询结果中去除重复行必须使用 <code>SELECT DISTINCT</code>。</li>
+          </ul>
+          <div class="formula-box">SELECT DISTINCT name FROM users; &nbsp;// 勿误选 GROUP BY / HAVING / ORDER BY</div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Chapter 3 -->
+    <section class="chapter-banner ch3" id="ch-3">
+      <h2>三、离散概率分布与统计陷阱（P10–P14）</h2>
+      <span>Q1–Q3 数学双轨 · Binomial · Geometric · Poisson · Bertrand 1/3 悖论 · 统计量与二阶矩</span>
+    </section>
+
+    <article class="page-card" id="page-10" data-page="10" data-ch="3" data-title="P10 二项分布 Binomial(n, p)">
+      <div class="page-meta">
+        <span class="page-title">P10 · 二项分布 Binomial(n, p) 与港大 5 孩真题</span>
+        <span class="exam-badge">HKU 2025.1.6 5孩真题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-10.png" alt="P10 二项分布与港大5孩真题漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准公式与手算核对卡（HKU 25.1.6 原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            X ~ Binomial(n, p)：独立重复 n 次，单次成功概率 p<br />
+            P(X = k) = C(n, k) · p<sup>k</sup> · (1 − p)<sup>n−k</sup><br />
+            E[X] = np，&nbsp; Var(X) = np(1 − p)
+          </div>
+          <ul>
+            <li><strong>HKU 25.1.6（n = 5, p = 1/2）</strong>：① 恰 1 个女孩：<code>C(5, 1) / 2<sup>5</sup> = 5 / 32</code>；② 全男或全女：<code>(1 + 1) / 32 = 2 / 32 = 1 / 16</code>；③ 期望 <code>E[X] = 5 × 1/2 = 2.5</code>；④ 方差 <code>Var(X) = 5 × 1/2 × 1/2 = 1.25</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-11" data-page="11" data-ch="3" data-title="P11 几何分布 Geometric(p) 与无记忆性">
+      <div class="page-meta">
+        <span class="page-title">P11 · 几何分布 Geometric(p) 与无记忆性</span>
+        <span class="exam-badge">HKU 2025.11.29 骰子原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-11.png" alt="P11 几何分布与无记忆性漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准公式与手算核对卡（HKU 25.11.29 骰子原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            X ~ Geometric(p)：前 k−1 次全失败、第 k 次首次成功<br />
+            P(X = k) = (1 − p)<sup>k−1</sup> · p，&nbsp; E[X] = 1 / p，&nbsp; 具有无记忆性（Memoryless）
+          </div>
+          <ul>
+            <li><strong>例 1（HKU 25.11.29 骰子：1蓝 1红 4黑）</strong>：黑面概率 <code>p = 4/6 = 2/3</code>，非黑概率 <code>1 − p = 1/3</code>；第 6 次首次掷出黑面：<code>(1/3)<sup>5</sup> × (2/3) = 2 / 3<sup>6</sup> = 2 / 729</code>。</li>
+            <li><strong>例 2（API 重试）</strong>：单次成功率 <code>p = 1/4</code> → 平均尝试次数 <code>E[X] = 1 / (1/4) = 4</code> 次。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-12" data-page="12" data-ch="3" data-title="P12 泊松分布 Poisson(λ) 与均值=方差特征">
+      <div class="page-meta">
+        <span class="page-title">P12 · 泊松分布 Poisson(λ) 与均值=方差特征</span>
+        <span class="exam-badge">HKU 2025.1.18 泊松贝叶斯真题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-12.png" alt="P12 泊松分布与均值等于方差漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准公式与考场辨识核对卡（HKU 25.1.18 原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            X ~ Poisson(λ)：P(X = k) = (λ<sup>k</sup> · e<sup>−λ</sup>) / k!<br />
+            黄金特征：E[X] = Var(X) = λ（均值与方差完全相等！）
+          </div>
+          <ul>
+            <li><strong>HKU 25.1.18 泊松贝叶斯思路</strong>：两台打印机错印率分别为 <code>λ<sub>1</sub> = 2</code> 与 <code>λ<sub>2</sub> = 5</code>；观察到某页恰有 <code>k</code> 处错印时，分别用 <code>Poisson(λ<sub>1</sub>)</code>、<code>Poisson(λ<sub>2</sub>)</code> 算出似然概率，再代入贝叶斯公式求后验概率 <code>P(机器 | k)</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-13" data-page="13" data-ch="3" data-title="P13 Bertrand 三抽屉悖论（1/3 经典大坑）&amp; 两骰子比较">
+      <div class="page-meta">
+        <span class="page-title">P13 · Bertrand 三抽屉悖论（1/3 经典大坑！）&amp; 两骰子大小比较</span>
+        <span class="exam-badge">HKU 2026.01.18 &amp; 11.29 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-13.png" alt="P13 Bertrand 三抽屉悖论与两骰子大小比较漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准条件概率核对卡（HKU 26.01.18 &amp; 26.11.29 沪）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>① Bertrand 三抽屉悖论（HKU 26.01.18）</strong>：三抽屉为 <code>(金, 金)</code>、<code>(金, 银<sub>1</sub>)</code>、<code>(银<sub>2</sub>, 银<sub>3</sub>)</code>。已知摸到 1 枚银币，等可能对应 <code>银<sub>1</sub> / 银<sub>2</sub> / 银<sub>3</sub></code> 共 3 种情形，其中仅 <code>银<sub>1</sub></code> 同抽屉配金币 → 条件概率 <strong>1 / 3</strong>（绝对不是 1 / 2！）。</li>
+            <li><strong>② 两枚公平骰子比较（HKU 26.11.29 沪）</strong>：总等可能结果 <code>6 × 6 = 36</code> 种，相等平局 <code>6</code> 种（<code>(1,1)…(6,6)</code>），由对称性得第二枚严格大于第一枚为 <code>(36 − 6) / 2 = 15</code> 种 → 概率 <strong>15 / 36 = 5 / 12</strong>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-14" data-page="14" data-ch="3" data-title="P14 均值/中位数变动陷阱 &amp; 二阶矩 E[X²] 秒算">
+      <div class="page-meta">
+        <span class="page-title">P14 · 均值/中位数变动陷阱 &amp; 二阶矩 E[X<sup>2</sup>] 秒算</span>
+        <span class="exam-badge">HKU 2025.11.29 / 11.30 &amp; 2026.11.29 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-14.png" alt="P14 均值中位数变动与二阶矩 E[X²] 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页 3 道港大原题精准验算卡（HKU 25.11.29/30 &amp; 26.11.29）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>① HKU 25.11.29</strong>：原数据 <code>{60, 62, 68, 70, 75}</code> → <code>Mean = 335 / 5 = 67</code>，<code>Median = 68</code>；加入 <code>72</code> 后排序 <code>{60, 62, 68, 70, 72, 75}</code> → <code>Mean = 407 / 6 ≈ 67.83</code>（增大），<code>Median = (68 + 70) / 2 = 69</code>（增大）。</li>
+            <li><strong>② HKU 25.11.30</strong>：原中位数为 <code>21</code>，加入比中位数更大的数 <code>24</code> 后，新中位数<strong>增大或保持不变（绝对不可能减小）</strong>。</li>
+          </ul>
+          <div class="formula-box">
+            ③ HKU 26.11.29 沪：X ∈ {0, 2, 4}，对应概率 P = {0.2, 0.5, 0.3}<br />
+            E[X<sup>2</sup>] = 0<sup>2</sup>(0.2) + 2<sup>2</sup>(0.5) + 4<sup>2</sup>(0.3) = 0 + 2 + 4.8 = 6.8
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <footer>
+      HKU MSc(CS) 笔试备考全彩漫画 · 第11课（纯离线零外部依赖阅读器 · 14 页全彩图解）
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll(".page-card"));
+      const pills = Array.from(document.querySelectorAll(".pill"));
+      const chBtns = Array.from(document.querySelectorAll(".chapter-tabs .btn"));
+      const detailsList = Array.from(document.querySelectorAll("details.verify-card"));
+      const btnScroll = document.getElementById("btnScroll");
+      const btnFlip = document.getElementById("btnFlip");
+      const btnZoom = document.getElementById("btnZoom");
+      const btnToggleCards = document.getElementById("btnToggleCards");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const flipLabel = document.getElementById("flipLabel");
+      const progressFill = document.getElementById("progressFill");
+
+      let currentPage = 1;
+      let isFlipMode = false;
+      let isFitZoom = false;
+      let allExpanded = false;
+      const totalPages = cards.length;
+
+      function updateActiveUI(pageNum) {
+        currentPage = Math.max(1, Math.min(totalPages, pageNum));
+        pills.forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.jump) === currentPage);
+        });
+        cards.forEach((c) => {
+          c.classList.toggle("is-current", Number(c.dataset.page) === currentPage);
+        });
+        const curCard = cards[currentPage - 1];
+        if (curCard) {
+          flipLabel.textContent = "第 " + currentPage + " / " + totalPages + " 页 · " + curCard.dataset.title;
+          const curCh = curCard.dataset.ch;
+          if (isFlipMode) {
+            chBtns.forEach((b) => {
+              b.classList.toggle("active", b.dataset.ch === curCh);
+            });
+          }
+        }
+        if (isFlipMode) {
+          progressFill.style.width = ((currentPage / totalPages) * 100).toFixed(1) + "%";
+        }
+      }
+
+      function updateScrollProgress() {
+        if (isFlipMode) return;
+        const docEl = document.documentElement;
+        const maxScroll = docEl.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 100;
+        progressFill.style.width = pct.toFixed(1) + "%";
+
+        let closestPage = 1;
+        let minDist = Infinity;
+        cards.forEach((card) => {
+          if (card.style.display === "none") return;
+          const rect = card.getBoundingClientRect();
+          const dist = Math.abs(rect.top - 140);
+          if (dist < minDist) {
+            minDist = dist;
+            closestPage = Number(card.dataset.page);
+          }
+        });
+        pills.forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.jump) === closestPage);
+        });
+      }
+
+      function setMode(flip) {
+        isFlipMode = flip;
+        document.body.classList.toggle("mode-flip", flip);
+        btnScroll.classList.toggle("active", !flip);
+        btnFlip.classList.toggle("active", flip);
+        if (flip) {
+          cards.forEach((c) => { c.style.display = ""; });
+          updateActiveUI(currentPage);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          updateScrollProgress();
+        }
+      }
+
+      function jumpToPage(pageNum) {
+        updateActiveUI(pageNum);
+        if (isFlipMode) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          // Ensure all pages are visible if filtered
+          cards.forEach((c) => { c.style.display = ""; });
+          document.querySelectorAll(".chapter-banner").forEach((b) => { b.style.display = ""; });
+          const target = document.getElementById("page-" + currentPage);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
+
+      chBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ch = btn.dataset.ch;
+          chBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          if (isFlipMode) {
+            const firstPage = ch === "1" ? 1 : ch === "2" ? 5 : ch === "3" ? 10 : 1;
+            jumpToPage(firstPage);
+            return;
+          }
+          if (ch === "all") {
+            cards.forEach((c) => { c.style.display = ""; });
+            document.querySelectorAll(".chapter-banner").forEach((b) => { b.style.display = ""; });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            cards.forEach((c) => {
+              c.style.display = c.dataset.ch === ch ? "" : "none";
+            });
+            document.querySelectorAll(".chapter-banner").forEach((b) => {
+              b.style.display = b.id === "ch-" + ch ? "" : "none";
+            });
+            const banner = document.getElementById("ch-" + ch);
+            if (banner) banner.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          updateScrollProgress();
+        });
+      });
+
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          jumpToPage(Number(pill.dataset.jump));
+        });
+      });
+
+      btnScroll.addEventListener("click", () => setMode(false));
+      btnFlip.addEventListener("click", () => setMode(true));
+
+      btnPrev.addEventListener("click", () => jumpToPage(currentPage - 1));
+      btnNext.addEventListener("click", () => jumpToPage(currentPage + 1));
+
+      btnZoom.addEventListener("click", () => {
+        isFitZoom = !isFitZoom;
+        document.body.classList.toggle("zoom-fit", isFitZoom);
+        btnZoom.textContent = isFitZoom ? "高度：适应屏高" : "宽度：舒适 760px";
+      });
+
+      btnToggleCards.addEventListener("click", () => {
+        allExpanded = !allExpanded;
+        detailsList.forEach((d) => { d.open = allExpanded; });
+        btnToggleCards.textContent = allExpanded ? "收起全部考点卡" : "展开全部考点卡";
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!isFlipMode) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          jumpToPage(currentPage - 1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          jumpToPage(currentPage + 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          jumpToPage(1);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          jumpToPage(totalPages);
+        }
+      });
+
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      updateActiveUI(1);
+      updateScrollProgress();
+    })();
+  </script>
+</body>
+</html>

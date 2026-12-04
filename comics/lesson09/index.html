@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>哆啦A梦 × 大雄全彩漫画 · HKU MSc(CS) Lesson 0009：算法范式辨析 ＋ 线代下</title>
+<style>
+:root {
+  --paper: #f8f5ef;
+  --paper-card: #fffdf9;
+  --ink: #1f2937;
+  --ink-muted: #5b6472;
+  --border: #e6dfd3;
+  --accent: #0f766e;
+  --accent-soft: #e6f6f4;
+  --accent-dark: #115e59;
+  --exam: #b91c1c;
+  --exam-bg: #fee2e2;
+  --amber: #b45309;
+  --amber-bg: #fef3c7;
+  --blue: #0369a1;
+  --blue-bg: #e0f2fe;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* Reading Progress Bar */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 0%;
+  background: linear-gradient(90deg, #0284c7, #0f766e, #d97706);
+  z-index: 200;
+  transition: width 0.12s linear;
+}
+
+/* Sticky Top Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+  background: rgba(255, 253, 249, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 16px 10px;
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.brand h1 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: 0.01em;
+}
+
+.brand p {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--accent-dark);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.nav-link.primary-link {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.nav-link.primary-link:hover {
+  background: var(--accent-dark);
+}
+
+/* Chapter Tabs + Controls */
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chapter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ch-tab {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ch-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.ch-tab.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.toolbar-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ctrl-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ctrl-btn:hover {
+  background: #f3efe6;
+}
+
+.ctrl-btn.active {
+  background: #1f2937;
+  color: #ffffff;
+  border-color: #1f2937;
+}
+
+/* Quick Jump Pills */
+.pill-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 4px 0 2px;
+  scrollbar-width: thin;
+}
+
+.page-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.page-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.page-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.pill-badge {
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--exam-bg);
+  color: var(--exam);
+  font-weight: 700;
+}
+
+.page-pill.active .pill-badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+/* Main Reader Stage */
+.reader-main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 22px 16px 56px;
+}
+
+/* Flip Controls Bar */
+.flip-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 760px;
+  margin: 0 auto 18px;
+  padding: 10px 14px;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+body.mode-flip .flip-bar {
+  display: flex;
+}
+
+.flip-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.flip-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.flip-indicator {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+}
+
+.flip-hint {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Chapter Divider in Scroll Mode */
+.chapter-banner {
+  max-width: 760px;
+  margin: 28px auto 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffdf9, #f1ece1);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+}
+
+.chapter-banner:first-of-type {
+  margin-top: 4px;
+}
+
+.chapter-banner h2 {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.chapter-banner p {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+body.mode-flip .chapter-banner {
+  display: none;
+}
+
+/* Comic Page Card */
+.page-section {
+  max-width: 760px;
+  margin: 0 auto 30px;
+  scroll-margin-top: 158px;
+}
+
+body.mode-flip .page-section {
+  display: none;
+  margin-bottom: 16px;
+}
+
+body.mode-flip .page-section.flip-current {
+  display: block;
+}
+
+.page-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.page-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.page-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.tag-exam { background: var(--exam-bg); color: var(--exam); }
+.tag-cs { background: var(--blue-bg); color: var(--blue); }
+.tag-math { background: var(--accent-soft); color: var(--accent-dark); }
+.tag-gold { background: var(--amber-bg); color: var(--amber); }
+
+.comic-frame {
+  display: flex;
+  justify-content: center;
+  background: transparent;
+}
+
+.comic-img {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(31, 41, 55, 0.12);
+  background: #ffffff;
+  transition: max-height 0.2s ease, width 0.2s ease;
+}
+
+body.zoom-fit .comic-img {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 150px);
+}
+
+/* Collapsible Exam Verification Card */
+.verify-card {
+  margin-top: 10px;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.verify-card summary {
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.verify-card summary::-webkit-details-marker { display: none; }
+
+.verify-card summary::after {
+  content: "展开 ▾";
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.verify-card[open] summary {
+  border-bottom: 1px dashed var(--border);
+  background: #f5f1e8;
+}
+
+.verify-card[open] summary::after {
+  content: "收起 ▴";
+}
+
+.verify-body {
+  padding: 12px 15px 14px;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.verify-body p {
+  margin-bottom: 8px;
+}
+
+.verify-body ul {
+  padding-left: 18px;
+  margin-bottom: 8px;
+}
+
+.verify-body li {
+  margin-bottom: 4px;
+}
+
+.formula-strip {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  background: #f3f4f6;
+  border-left: 4px solid var(--accent);
+  padding: 8px 12px;
+  border-radius: 0 8px 8px 0;
+  margin: 8px 0;
+  overflow-x: auto;
+}
+
+.trap-strip {
+  font-size: 0.85rem;
+  background: var(--amber-bg);
+  border-left: 4px solid var(--amber);
+  padding: 8px 12px;
+  border-radius: 0 8px 8px 0;
+  margin-top: 8px;
+}
+
+.verify-body code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: #efeae0;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Footer */
+.reader-footer {
+  max-width: 760px;
+  margin: 26px auto 0;
+  padding: 16px 18px;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.reader-footer a {
+  color: var(--accent-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.reader-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 680px) {
+  .brand h1 { font-size: 1.02rem; }
+  .controls-row { flex-direction: column; align-items: stretch; }
+  .chapter-tabs, .toolbar-btns { justify-content: flex-start; }
+  .flip-bar { flex-wrap: wrap; justify-content: center; }
+}
+</style>
+</head>
+<body class="mode-scroll">
+
+<div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="title-row">
+      <div class="brand">
+        <h1>哆啦A梦 × 大雄全彩漫画 · HKU MSc(CS) Lesson 0009</h1>
+        <p>算法范式精准辨析 ＋ 线代下（秩、方程组与特征值）· 全卷 14 页高清离线阅读器</p>
+      </div>
+      <nav class="nav-links" aria-label="课程导航">
+        <a class="nav-link primary-link" href="../../lessons/0009-algorithm-paradigms.html">← 返回 L0009 互动课件</a>
+        <a class="nav-link" href="../../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表</a>
+        <a class="nav-link" href="../lesson10/index.html">下一卷 Lesson 0010 漫画 →</a>
+        <a class="nav-link" href="../lesson11/index.html">Lesson 0011 漫画</a>
+      </nav>
+    </div>
+
+    <div class="controls-row">
+      <div class="chapter-tabs" role="tablist" aria-label="章节切换">
+        <button type="button" class="ch-tab active" data-ch="1" data-first="1">一、贪心与翻车反例 P1–P4</button>
+        <button type="button" class="ch-tab" data-ch="2" data-first="5">二、四大范式与归并排序 P5–P8</button>
+        <button type="button" class="ch-tab" data-ch="3" data-first="9">三、线代下：秩、解与特征值 P9–P14</button>
+      </div>
+      <div class="toolbar-btns">
+        <button type="button" class="ctrl-btn active" id="btnModeScroll">条漫连读</button>
+        <button type="button" class="ctrl-btn" id="btnModeFlip">翻页模式</button>
+        <button type="button" class="ctrl-btn" id="btnZoom">缩放：舒适宽度</button>
+        <button type="button" class="ctrl-btn" id="btnToggleCards">展开全部考点卡</button>
+      </div>
+    </div>
+
+    <div class="pill-strip" id="pillStrip" aria-label="页码快跳">
+      <button type="button" class="page-pill active" data-page="1">P1 <span class="pill-badge">25.1.6</span></button>
+      <button type="button" class="page-pill" data-page="2">P2 <span class="pill-badge">26.5.3</span></button>
+      <button type="button" class="page-pill" data-page="3">P3 <span class="pill-badge">11.22</span></button>
+      <button type="button" class="page-pill" data-page="4">P4 <span class="pill-badge">25.1.11</span></button>
+      <button type="button" class="page-pill" data-page="5">P5 <span class="pill-badge">11.15/28</span></button>
+      <button type="button" class="page-pill" data-page="6">P6 <span class="pill-badge">11.23原题</span></button>
+      <button type="button" class="page-pill" data-page="7">P7 <span class="pill-badge">26fall</span></button>
+      <button type="button" class="page-pill" data-page="8">P8 <span class="pill-badge">25.11.23</span></button>
+      <button type="button" class="page-pill" data-page="9">P9</button>
+      <button type="button" class="page-pill" data-page="10">P10 <span class="pill-badge">Q8真题</span></button>
+      <button type="button" class="page-pill" data-page="11">P11</button>
+      <button type="button" class="page-pill" data-page="12">P12 <span class="pill-badge">Q7真题</span></button>
+      <button type="button" class="page-pill" data-page="13">P13</button>
+      <button type="button" class="page-pill" data-page="14">P14 <span class="pill-badge">总地图</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="reader-main">
+
+  <div class="flip-bar" id="flipBar" aria-label="单页翻页控制">
+    <button type="button" class="flip-btn" id="btnPrev">← 上一页</button>
+    <div class="flip-indicator">
+      <span id="flipLabel">第 1 / 14 页</span>
+      <span class="flip-hint">支持键盘 ← / → 翻页，Home / End 跳转首尾</span>
+    </div>
+    <button type="button" class="flip-btn" id="btnNext">下一页 →</button>
+  </div>
+
+  <!-- CHAPTER 1 -->
+  <div class="chapter-banner" id="ch-1">
+    <h2>第一章 · 贪心算法与经典翻车现场（P1–P4）</h2>
+    <p>吃透 Greedy 适用铁律，并用硬币找零、0-1 背包、活动安排三大港大真题反例彻底扫清误区。</p>
+  </div>
+
+  <!-- P1 -->
+  <section class="page-section" id="page-1" data-page="1" data-ch="1">
+    <div class="page-meta-bar">
+      <div class="page-title">P01 · 贪心算法（Greedy）与适用铁律</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">HKU 2025.1.6 / 2026.11.29</span>
+        <span class="tag tag-cs">Greedy · Huffman</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-01.png" alt="P01 贪心算法与适用铁律" loading="eager">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 Tab 1 · HKU 2025.1.6 / 11.29）</summary>
+      <div class="verify-body">
+        <p><strong>核心定义：</strong><code>Greedy Algorithm</code>（贪心算法）每一步只做<strong>当前局部最优（locally optimal）</strong>选择，且选完<strong>绝不反悔</strong>。</p>
+        <div class="formula-strip">贪心成立铁律 = 贪心选择性质（Greedy-Choice Property） + 最优子结构（Optimal Substructure）</div>
+        <ul>
+          <li><strong>① 限时会议最多人（HKU 2025.1.6 原型）：</strong>总时间 T 固定，每人耗时 t<sub>i</sub>，按<strong>耗时升序（shortest duration first）</strong>选必得最多人数。</li>
+          <li><strong>② 分数背包（Fractional Knapsack）：</strong>物品可切分，按<strong>性价比 v<sub>i</sub>/w<sub>i</sub> 降序</strong>装满即全局最优。</li>
+          <li><strong>③ 哈夫曼编码（Huffman Coding · HKU 2026.11.29 真题）：</strong>每次合并频次最低的两棵树，得到最优前缀码。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- P2 -->
+  <section class="page-section" id="page-2" data-page="2" data-ch="1">
+    <div class="page-meta-bar">
+      <div class="page-title">P02 · 贪心翻车一：硬币找零反例 {25, 10, 1} 凑 33 元</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">HKU 2026.5.3 真题</span>
+        <span class="tag tag-cs">Coin Change Counterexample</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-02.png" alt="P02 硬币找零反例 {25, 10, 1} 凑 33 元" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 实验 A &amp; Q3 · HKU 2026.5.3）</summary>
+      <div class="verify-body">
+        <p><strong>真题情境：</strong>硬币面值为 <code>{25, 10, 1}</code>，凑目标金额 <strong>33</strong>（Python 验算 100% 精准）：</p>
+        <div class="formula-strip">贪心方案（先抓最大面值）：25 + 1×8 = 9 枚 ❌<br>DP 全局最优解：10×3 + 1×3 = 6 枚 ✓<br>最优解少用硬币数：9 − 6 = 3 枚！</div>
+        <div class="trap-strip"><strong>考场高频陷阱金额：</strong>面值 <code>{25, 10, 1}</code> 凑 <strong>30</strong>（贪心 6 枚 vs DP 3 枚，差 3 枚）、<strong>33</strong>（9 vs 6，差 3 枚）、<strong>40</strong>（7 vs 4，差 3 枚）全部翻车！只有标准 1/2/5 货币体系下贪心才成立。</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- P3 -->
+  <section class="page-section" id="page-3" data-page="3" data-ch="1">
+    <div class="page-meta-bar">
+      <div class="page-title">P03 · 贪心翻车二：0-1 背包 vs 分数背包</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">HKU 2026.11.22 真题</span>
+        <span class="tag tag-cs">0-1 Knapsack vs Fractional</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-03.png" alt="P03 0-1 背包 vs 分数背包" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 实验 B &amp; Q2 · HKU 2026.11.22）</summary>
+      <div class="verify-body">
+        <p><strong>经典反例参数：</strong>背包容量 <code>W = 50</code>；三件物品 <code>A(重10, 值60, 性价比6)</code>、<code>B(重20, 值100, 性价比5)</code>、<code>C(重30, 值120, 性价比4)</code>。</p>
+        <div class="formula-strip">0-1 背包（不可切）按性价比贪心：选 A + B = 160（剩余容量 20 卡废，装不下 C！） ❌<br>0-1 背包 DP 最优解：放弃 A，选 B + C = 100 + 120 = 220（满载 50） ✓<br>分数背包（Fractional Knapsack 可切碎）贪心：A(60) + B(100) + (2/3)C(80) = 240 ✓</div>
+        <div class="trap-strip"><strong>英文选项精准对应：</strong>0-1 背包不能用性价比贪心的根本原因 = <code>Unused leftover capacity may waste value</code>（缺乏贪心选择性质），必须用 <strong>Dynamic Programming（DP）</strong>求解。</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- P4 -->
+  <section class="page-section" id="page-4" data-page="4" data-ch="1">
+    <div class="page-meta-bar">
+      <div class="page-title">P04 · 贪心翻车三：活动安排「冲突最少」反例</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">HKU 2025.1.11 真题</span>
+        <span class="tag tag-cs">Activity Selection · CLRS</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-04.png" alt="P04 活动安排冲突最少反例" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（CLRS 16.1 · HKU 2025.1.11）</summary>
+      <div class="verify-body">
+        <p><strong>为什么「选冲突最少的活动（Fewest Conflicts）」会翻车？</strong></p>
+        <ul>
+          <li>构造 4 个首尾不重叠的最优活动 <code>[1][2][3][4]</code>（最优解 = 4 个）。</li>
+          <li>在 <code>[1]-[2]</code> 与 <code>[3]-[4]</code> 交界处各堆叠 3 个干扰活动（冲突数 ≥ 3），而在 <code>[2]-[3]</code> 之间放 1 个短陷阱活动（仅与 <code>[2]</code> 和 <code>[3]</code> 冲突，<strong>冲突数 = 2 最小</strong>！）。</li>
+          <li>「冲突最少」贪心先选陷阱活动，直接同时锁死 <code>[2]</code> 和 <code>[3]</code>，最终最多只能选 3 个（劣于最优的 4 个）！</li>
+        </ul>
+        <div class="formula-strip">正确贪心策略：按「结束时间最早（Earliest Finish Time）」升序选择 ✓</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- CHAPTER 2 -->
+  <div class="chapter-banner" id="ch-2">
+    <h2>第二章 · 四大范式、分支限界剪枝与归并排序（P5–P8）</h2>
+    <p>把 Divide &amp; Conquer、DP、Backtracking、Branch &amp; Bound 一网打尽，并 3 秒拿下归并/快排/插入考点。</p>
+  </div>
+
+  <!-- P5 -->
+  <section class="page-section" id="page-5" data-page="5" data-ch="2">
+    <div class="page-meta-bar">
+      <div class="page-title">P05 · 四大算法范式全景对照</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">HKU 2026.11.15 / 11.28 真题</span>
+        <span class="tag tag-cs">Four Algorithm Paradigms</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-05.png" alt="P05 四大算法范式全景对照" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 Tab 2 · HKU 11.15 / 11.28）</summary>
+      <div class="verify-body">
+        <ul>
+          <li><strong>Divide &amp; Conquer（分治法）：</strong>拆成<strong>互不重叠（independent / non-overlapping）</strong>子问题再合并（如 Merge Sort、Quick Sort、Binary Search）。</li>
+          <li><strong>Dynamic Programming（动态规划 DP）：</strong>子问题<strong>反复重叠（overlapping subproblems）</strong>，用表格/记忆化存下结果避免指数级重复算（如 0-1 背包、硬币找零）。</li>
+          <li><strong>Backtracking（回溯法）：</strong>按<strong>可行性约束（feasibility constraints）</strong>试探，撞墙退回，常用于找可行解/所有解（如全排列、N 皇后、数独）。</li>
+          <li><strong>Branch and Bound（分支限界法）：</strong>专用于<strong>最优化问题（optimization）</strong>，利用乐观上下界（bounds）一刀剪掉整棵子树。</li>
+        </ul>
+        <div class="trap-strip"><strong>HKU 11.28 真题秒杀点：</strong>DP 与 Divide &amp; Conquer 的<strong>共同点</strong> = 拆分子问题再合并；<strong>核心区别</strong> = 子问题是否重叠（Overlapping Subproblems）！</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- P6 -->
+  <section class="page-section" id="page-6" data-page="6" data-ch="2">
+    <div class="page-meta-bar">
+      <div class="page-title">P06 · 分支限界法（Branch &amp; Bound）剪枝实战</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">HKU 2026.11.23 原题</span>
+        <span class="tag tag-cs">Branch and Bound · Pruning</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-06.png" alt="P06 分支限界法剪枝实战" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 搜索树 &amp; Q1 · HKU 2026.11.23）</summary>
+      <div class="verify-body">
+        <p><strong>最小花费 7 节点搜索树演练：</strong></p>
+        <div class="formula-strip">起点(下界=12) → 分支 A(下界=14) → 解 A1 = 18，解 A2 = 15 ★（刷新 Best = 15）<br>检查 分支 B(乐观下界 = 21)：因为 21 ≥ 15（最乐观也赢不了 Best=15）⇒ 剪枝 B 及 B1、B2 整棵子树！</div>
+        <div class="trap-strip"><strong>考场英文原题信号词：</strong>看到 <code>searches a tree of partial solutions</code> + <code>lower/upper bounds</code> + <code>cannot improve the best one found so far</code> + <code>prune entire subtrees</code>，1 秒锁死 <strong>Branch and Bound</strong>！</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- P7 -->
+  <section class="page-section" id="page-7" data-page="7" data-ch="2">
+    <div class="page-meta-bar">
+      <div class="page-title">P07 · 归并排序（Merge Sort）分治机制与复杂度</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">HKU 26fall 真题</span>
+        <span class="tag tag-cs">Merge Sort · O(n log n)</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-07.png" alt="P07 归并排序分治机制与复杂度" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 Tab 3 &amp; Q4 · HKU 26fall）</summary>
+      <div class="verify-body">
+        <p><strong>两阶段严格流程（示例数组 <code>[38, 27, 43, 3, 9, 82]</code>）：</strong></p>
+        <div class="formula-strip">① Divide（对半拆分）：[38,27,43,3,9,82] → [38,27,43] &amp; [3,9,82] → 单元素，共 ⌈log₂ n⌉ 层<br>② Merge（双指针线性合并）：[27,38,43] + [3,9,82] → [3,9,27,38,43,82]，每层严格 O(n)<br>总时间：T(n) = 2T(n/2) + O(n) = O(n log n)（平均与最坏均保证！）</div>
+        <ul>
+          <li><strong>稳定性：</strong>稳定排序（Stable ✓）——相等元素保留原有相对顺序。</li>
+          <li><strong>空间复杂度：</strong>需额外辅助数组 <code>O(n)</code>（非原地），非常适合磁盘外部排序（External Sort）。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- P8 -->
+  <section class="page-section" id="page-8" data-page="8" data-ch="2">
+    <div class="page-meta-bar">
+      <div class="page-title">P08 · 三大排序考场速选表（Merge vs Quick vs Insertion）</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">HKU 2025.11.23 真题</span>
+        <span class="tag tag-cs">Sorting Comparison</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-08.png" alt="P08 三大排序考场速选表" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 Tab 3 对比表 · HKU 2025.11.23）</summary>
+      <div class="verify-body">
+        <ul>
+          <li><strong>Merge Sort（归并）：</strong>分治（先拆后并） · 平均 <code>O(n log n)</code> / 最坏 <strong><code>O(n log n)</code></strong> · 空间 <code>O(n)</code> · <strong>稳定 ✓</strong>。</li>
+          <li><strong>Quick Sort（快排）：</strong>分治（先按 pivot 分区） · 平均 <code>O(n log n)</code> / 最坏 <strong><code>O(n²)</code></strong>（已有序且选端主元） · 原地递归栈 <code>O(log n)</code> · <strong>不稳定 ✗</strong>。</li>
+          <li><strong>Insertion Sort（插入）：</strong>增量插入 · 平均/最坏 <code>O(n²)</code> / <strong>近有序时 O(n)</strong> · 原地 <code>O(1)</code> · <strong>稳定 ✓</strong>。</li>
+        </ul>
+        <div class="trap-strip"><strong>现代标准库融合：</strong>Python / Java 对象排序用 <strong>Timsort</strong>（Merge + Insertion），C++ <code>std::sort</code> 用 <strong>Introsort</strong>（Quick + Heap + Insertion）。</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- CHAPTER 3 -->
+  <div class="chapter-banner" id="ch-3">
+    <h2>第三章 · 数学双轨：线性代数下——秩、方程组与特征值（P9–P14）</h2>
+    <p>把高斯消元、矩阵秩、Ax=b 解的 3 种命运、2×2 逆矩阵口诀与特征值 5 秒/1 秒秒杀技彻底打通。</p>
+  </div>
+
+  <!-- P9 -->
+  <section class="page-section" id="page-9" data-page="9" data-ch="3">
+    <div class="page-meta-bar">
+      <div class="page-title">P09 · 高斯消元与矩阵的秩 Rank(A)</div>
+      <div class="page-tags">
+        <span class="tag tag-math">数学双轨 · 线代下</span>
+        <span class="tag tag-math">Gaussian Elimination · Rank</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-09.png" alt="P09 高斯消元与矩阵的秩 Rank(A)" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 数学双轨 · Rank 定义）</summary>
+      <div class="verify-body">
+        <p><strong>核心直觉：</strong>对增广矩阵做初等行变换（高斯消元），把成比例的“重复废话行”消成全零行：</p>
+        <div class="formula-strip">[1  1 | 5;  2  2 | 10]  ──(R₂ − 2R₁)──▶  [1  1 | 5;  0  0 | 0]  ⇒  rank(A) = 1<br>满秩等价链：rank(A) = n  ⟺  det(A) ≠ 0  ⟺  列向量线性无关（Linearly Independent）</div>
+        <p><code>rank(A)</code> = 行阶梯形矩阵中<strong>非零行的个数</strong> = 真正互相独立、提供有效约束的方程个数。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- P10 -->
+  <section class="page-section" id="page-10" data-page="10" data-ch="3">
+    <div class="page-meta-bar">
+      <div class="page-title">P10 · 线性方程组 Ax = b 的三种命运（几何 + 秩判据）</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">L0009 Q8 真题模型</span>
+        <span class="tag tag-math">Rank · Inconsistent</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-10.png" alt="P10 线性方程组 Ax = b 的三种命运" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 交互实验 A &amp; Q8 真题）</summary>
+      <div class="verify-body">
+        <ul>
+          <li><strong>① 唯一解（两直线相交于一点 (3, 2)）：</strong><code>rank(A) = rank([A | b]) = n</code>（未知数个数 n）。</li>
+          <li><strong>② 无穷多解（两直线完全重合，消出 0 = 0）：</strong><code>rank(A) = rank([A | b]) &lt; n</code>（自由变量个数 = n − rank(A)）。</li>
+          <li><strong>③ 无解（Inconsistent，两直线平行，爆出矛盾 0 = 2）：</strong><strong><code>rank(A) &lt; rank([A | b])</code></strong>！</li>
+        </ul>
+        <div class="formula-strip">L0009 Q8 真题秒杀：3 元方程组 rank(A) = 2，rank([A | b]) = 3 ⇒ r(A) &lt; r([A | b]) ⇒ No solution (inconsistent)！</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- P11 -->
+  <section class="page-section" id="page-11" data-page="11" data-ch="3">
+    <div class="page-meta-bar">
+      <div class="page-title">P11 · 2×2 逆矩阵速算口诀与黄金等价链</div>
+      <div class="page-tags">
+        <span class="tag tag-math">数学双轨 · 线代下</span>
+        <span class="tag tag-math">Inverse Matrix A⁻¹</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-11.png" alt="P11 2×2 逆矩阵速算口诀与黄金等价链" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 数学双轨 · 逆矩阵）</summary>
+      <div class="verify-body">
+        <div class="formula-strip">[[a, b], [c, d]]⁻¹ = 1 / (ad − bc) · [[d, −b], [−c, a]]<br>口诀：主对角互换，副对角变号，整体除以 det(A)！</div>
+        <p><strong>Python 验算实例：</strong><code>A = [[3, 2], [1, 4]]</code>，<code>det(A) = 3×4 − 2×1 = 10</code>，故 <code>A⁻¹ = (1/10) · [[4, −2], [−1, 3]]</code>，乘积 <code>A · A⁻¹ = I</code> ✓。</p>
+        <div class="trap-strip"><strong>方阵黄金等价链（考场必背）：</strong><code>det(A) ≠ 0 ⟺ A 可逆 (Invertible) ⟺ rank(A) = n ⟺ Ax = b 有唯一解 ⟺ 0 不是 A 的特征值</code>！</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- P12 -->
+  <section class="page-section" id="page-12" data-page="12" data-ch="3">
+    <div class="page-meta-bar">
+      <div class="page-title">P12 · 特征值与特征向量直觉 ＋ 2×2 tr/det 五秒心算</div>
+      <div class="page-tags">
+        <span class="tag tag-exam">L0009 Q7 真题模型</span>
+        <span class="tag tag-math">Eigenvalue · tr(A) · det(A)</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-12.png" alt="P12 特征值与特征向量直觉与心算神技" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 交互实验 B &amp; Q7 真题）</summary>
+      <div class="verify-body">
+        <p><strong>定义：</strong>非零向量 <code>v</code> 满足 <code>A v = λ v</code>，表示矩阵变换后 <code>v</code> <strong>方向不变</strong>，只伸缩 <code>λ</code> 倍。</p>
+        <div class="formula-strip">考场五秒心算双定理：<br>① λ₁ + λ₂ = tr(A) = a + d （迹 = 主对角线之和）<br>② λ₁ · λ₂ = det(A) = ad − bc （行列式）<br><br>Q7 真题手算 A = [[4, 1], [2, 3]]：tr = 4 + 3 = 7，det = 12 − 2 = 10 ⇒ λ₁ = 5，λ₂ = 2 ✓</div>
+        <p><strong>现代核心应用：</strong>Google <code>PageRank</code> 网页权重、机器学习 <code>PCA</code> 主成分降维、人脸识别 <code>Eigenfaces</code>。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- P13 -->
+  <section class="page-section" id="page-13" data-page="13" data-ch="3">
+    <div class="page-meta-bar">
+      <div class="page-title">P13 · 特征值两大考场 1 秒秒杀特例（三角矩阵 &amp; 奇异矩阵）</div>
+      <div class="page-tags">
+        <span class="tag tag-math">数学双轨 · 线代下</span>
+        <span class="tag tag-math">Triangular &amp; Singular</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-13.png" alt="P13 特征值两大考场 1 秒秒杀特例" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 交互实验 B 矩阵 2 &amp; 3）</summary>
+      <div class="verify-body">
+        <ul>
+          <li><strong>特例 ①（上三角 / 下三角 / 对角矩阵）：</strong>特征值直接等于<strong>主对角线上的元素本身</strong>！例如 <code>[[5, 0], [3, −2]]</code> 直接读出 <strong><code>λ₁ = 5，λ₂ = −2</code></strong> ✓。</li>
+          <li><strong>特例 ②（奇异 / 不可逆矩阵 det(A) = 0）：</strong>因为 <code>λ₁ · λ₂ = det(A) = 0</code>，<strong>必有至少一个特征值为 0</strong>！例如 <code>[[2, 2], [2, 2]]</code>（<code>det = 0, tr = 4</code>）秒出 <strong><code>λ₁ = 4，λ₂ = 0</code></strong> ✓。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- P14 -->
+  <section class="page-section" id="page-14" data-page="14" data-ch="3">
+    <div class="page-meta-bar">
+      <div class="page-title">P14 · Lesson 0009 全课考场急救总地图（CS + 线代一页锁死！）</div>
+      <div class="page-tags">
+        <span class="tag tag-gold">终极通关速记</span>
+        <span class="tag tag-cs">6 大必考铁律</span>
+      </div>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-14.png" alt="P14 Lesson 0009 全课考场急救总地图" loading="lazy">
+    </div>
+    <details class="verify-card">
+      <summary>本页精准考点与公式核对卡（L0009 全课 6 大核心结论总检）</summary>
+      <div class="verify-body">
+        <div class="formula-strip">① 贪心反例：{25, 10, 1} 凑 33 差 3 枚（9 vs 6）；0-1 背包不可切 160 vs 220<br>② 剪枝部分解树 "best one found so far" + "prune entire subtrees" ⇒ Branch &amp; Bound<br>③ 拆半 + O(n) 线性合并、平均/最坏均 O(n log n)、稳定 ⇒ Merge Sort<br>④ 线性方程组判定：r(A) &lt; r([A | b]) ⇒ 无解（Inconsistent）<br>⑤ 2×2 逆矩阵：主对角互换、副对角变号、除以 det(A)<br>⑥ 特征值秒杀：λ₁ + λ₂ = tr(A)，λ₁ · λ₂ = det(A)；三角矩阵直读对角线，det=0 必含 λ=0</div>
+      </div>
+    </details>
+  </section>
+
+  <footer class="reader-footer">
+    <div>
+      <strong>HKU MSc(CS) Lesson 0009 哆啦A梦全彩漫画卷（共 14 页 · 纯离线零依赖）</strong>
+    </div>
+    <div>
+      <a href="../../lessons/0009-algorithm-paradigms.html">回到 L0009 互动练习</a> ·
+      <a href="../lesson10/index.html">下一卷 Lesson 0010 漫画 →</a> ·
+      <a href="../lesson11/index.html">Lesson 0011 漫画</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var TOTAL = 14;
+  var currentPage = 1;
+  var mode = 'scroll'; // 'scroll' | 'flip'
+  var zoomFit = false;
+  var cardsOpen = false;
+
+  var body = document.body;
+  var progressBar = document.getElementById('progressBar');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.page-section'));
+  var chTabs = Array.prototype.slice.call(document.querySelectorAll('.ch-tab'));
+  var pills = Array.prototype.slice.call(document.querySelectorAll('.page-pill'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.verify-card'));
+
+  var btnModeScroll = document.getElementById('btnModeScroll');
+  var btnModeFlip = document.getElementById('btnModeFlip');
+  var btnZoom = document.getElementById('btnZoom');
+  var btnToggleCards = document.getElementById('btnToggleCards');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var flipLabel = document.getElementById('flipLabel');
+
+  function chapterOf(p) {
+    if (p <= 4) return '1';
+    if (p <= 8) return '2';
+    return '3';
+  }
+
+  function syncUI(p) {
+    currentPage = Math.max(1, Math.min(TOTAL, p));
+    var ch = chapterOf(currentPage);
+
+    chTabs.forEach(function (t) {
+      t.classList.toggle('active', t.dataset.ch === ch);
+    });
+    pills.forEach(function (pill) {
+      var active = parseInt(pill.dataset.page, 10) === currentPage;
+      pill.classList.toggle('active', active);
+      if (active && pill.scrollIntoView) {
+        pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    });
+
+    sections.forEach(function (sec) {
+      sec.classList.toggle('flip-current', parseInt(sec.dataset.page, 10) === currentPage);
+    });
+
+    flipLabel.textContent = '第 ' + currentPage + ' / ' + TOTAL + ' 页';
+    btnPrev.disabled = currentPage <= 1;
+    btnNext.disabled = currentPage >= TOTAL;
+
+    if (mode === 'flip') {
+      progressBar.style.width = Math.round((currentPage / TOTAL) * 100) + '%';
+    }
+  }
+
+  function goToPage(p) {
+    syncUI(p);
+    if (mode === 'scroll') {
+      var target = document.getElementById('page-' + currentPage);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    body.classList.toggle('mode-flip', mode === 'flip');
+    body.classList.toggle('mode-scroll', mode === 'scroll');
+    btnModeScroll.classList.toggle('active', mode === 'scroll');
+    btnModeFlip.classList.toggle('active', mode === 'flip');
+    syncUI(currentPage);
+    if (mode === 'scroll') {
+      var target = document.getElementById('page-' + currentPage);
+      if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      updateScrollProgress();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  function updateScrollProgress() {
+    if (mode !== 'scroll') return;
+    var doc = document.documentElement;
+    var scrollTop = window.scrollY || doc.scrollTop;
+    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+    progressBar.style.width = pct.toFixed(1) + '%';
+
+    var activePage = 1;
+    var threshold = 210;
+    for (var i = 0; i < sections.length; i++) {
+      var rect = sections[i].getBoundingClientRect();
+      if (rect.top <= threshold) {
+        activePage = parseInt(sections[i].dataset.page, 10);
+      }
+    }
+    if (activePage !== currentPage) {
+      currentPage = activePage;
+      var ch = chapterOf(currentPage);
+      chTabs.forEach(function (t) { t.classList.toggle('active', t.dataset.ch === ch); });
+      pills.forEach(function (pill) {
+        pill.classList.toggle('active', parseInt(pill.dataset.page, 10) === currentPage);
+      });
+    }
+  }
+
+  chTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var firstPage = parseInt(tab.dataset.first, 10);
+      if (mode === 'scroll') {
+        syncUI(firstPage);
+        var banner = document.getElementById('ch-' + tab.dataset.ch);
+        if (banner) banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        goToPage(firstPage);
+      }
+    });
+  });
+
+  pills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      goToPage(parseInt(pill.dataset.page, 10));
+    });
+  });
+
+  btnModeScroll.addEventListener('click', function () { setMode('scroll'); });
+  btnModeFlip.addEventListener('click', function () { setMode('flip'); });
+
+  btnZoom.addEventListener('click', function () {
+    zoomFit = !zoomFit;
+    body.classList.toggle('zoom-fit', zoomFit);
+    btnZoom.classList.toggle('active', zoomFit);
+    btnZoom.textContent = zoomFit ? '缩放：适应屏高' : '缩放：舒适宽度';
+  });
+
+  btnToggleCards.addEventListener('click', function () {
+    cardsOpen = !cardsOpen;
+    cards.forEach(function (d) { d.open = cardsOpen; });
+    btnToggleCards.classList.toggle('active', cardsOpen);
+    btnToggleCards.textContent = cardsOpen ? '收起全部考点卡' : '展开全部考点卡';
+  });
+
+  btnPrev.addEventListener('click', function () {
+    if (currentPage > 1) goToPage(currentPage - 1);
+  });
+
+  btnNext.addEventListener('click', function () {
+    if (currentPage < TOTAL) goToPage(currentPage + 1);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (mode !== 'flip') return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); if (currentPage > 1) goToPage(currentPage - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); if (currentPage < TOTAL) goToPage(currentPage + 1); }
+    else if (e.key === 'Home') { e.preventDefault(); goToPage(1); }
+    else if (e.key === 'End') { e.preventDefault(); goToPage(TOTAL); }
+  });
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  syncUI(1);
+  updateScrollProgress();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>哆啦A梦 × 大雄 · HKU MSc(CS) Lesson 0010 全彩漫画精讲</title>
+<style>
+:root {
+  --paper: #f8f5ef;
+  --paper-card: #fffdf9;
+  --ink: #1f2937;
+  --muted: #576375;
+  --accent: #b45309;
+  --accent-deep: #92400e;
+  --accent-soft: #fef3c7;
+  --teal: #0f766e;
+  --teal-soft: #ccfbf1;
+  --exam: #b91c1c;
+  --exam-soft: #fee2e2;
+  --border: #e5dccb;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.65;
+  padding-bottom: 64px;
+}
+
+/* Top reading progress bar */
+.progress-track {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: rgba(180, 83, 9, 0.12);
+  z-index: 1000;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #d97706, #0f766e);
+  transition: width 0.15s ease-out;
+}
+
+/* Header */
+.hero {
+  max-width: 980px;
+  margin: 18px auto 14px;
+  padding: 20px 22px 18px;
+  background: linear-gradient(135deg, #fffdf9 0%, #fef7e8 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(146, 64, 14, 0.06);
+}
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--teal);
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.16s ease;
+}
+.nav-links a:hover {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+.nav-links a.primary-link {
+  background: var(--teal-soft);
+  border-color: #99f6e4;
+  color: #115e59;
+}
+.nav-links a.primary-link:hover {
+  background: var(--teal);
+  color: #fff;
+}
+h1 {
+  font-size: 1.5rem;
+  color: #111827;
+  margin-bottom: 4px;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Sticky Toolbar */
+.toolbar-wrap {
+  position: sticky;
+  top: 4px;
+  z-index: 900;
+  max-width: 980px;
+  margin: 0 auto 18px;
+  padding: 0 10px;
+}
+.toolbar {
+  background: rgba(255, 253, 249, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chapter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chapter-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.chapter-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+.chapter-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ctrl-btn {
+  border: 1px solid #d6cbb8;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ctrl-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.ctrl-btn.active {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+
+/* Quick-jump pills */
+.pill-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+.page-pill {
+  border: 1px solid #dfd5c3;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.14s ease;
+}
+.page-pill:hover { border-color: var(--accent); background: var(--accent-soft); }
+.page-pill.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.page-pill .exam-dot {
+  font-size: 0.66rem;
+  background: var(--exam-soft);
+  color: var(--exam);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 800;
+}
+.page-pill.active .exam-dot {
+  background: #ef4444;
+  color: #fff;
+}
+
+/* Flip mode pager */
+.flip-bar {
+  display: none;
+  max-width: 780px;
+  margin: 0 auto 14px;
+  padding: 10px 14px;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+body.mode-flip .flip-bar { display: flex; }
+.flip-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.flip-btn:disabled {
+  background: #d1d5db;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+.flip-status {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.flip-hint {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Reader Stage */
+.stage {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+.chapter-divider {
+  max-width: 760px;
+  margin: 26px auto 14px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #fef3c7 0%, #fffdf9 100%);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chapter-divider h2 {
+  font-size: 1.05rem;
+  color: var(--accent-deep);
+}
+.chapter-divider span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+body.mode-flip .chapter-divider { display: none; }
+
+.comic-card {
+  max-width: 780px;
+  margin: 0 auto 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+body.mode-flip .comic-card { display: none; }
+body.mode-flip .comic-card.current-page { display: flex; }
+
+.page-meta {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+.page-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #111827;
+}
+.exam-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--exam-soft);
+  color: var(--exam);
+  border: 1px solid #fecaca;
+}
+.topic-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: #115e59;
+}
+
+.comic-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.comic-img {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid #dfd6c7;
+  background: #fff;
+}
+body.zoom-fit .comic-img {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 150px);
+}
+
+/* Collapsible Formula & Exam Verification Drawer */
+.verify-drawer {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 10px;
+  background: var(--paper-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.verify-drawer summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--teal);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.verify-drawer summary::-webkit-details-marker { display: none; }
+.verify-drawer summary::after {
+  content: "展开核对 ▼";
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.verify-drawer[open] summary {
+  border-bottom: 1px dashed var(--border);
+  background: #f0fdfa;
+}
+.verify-drawer[open] summary::after { content: "收起 ▲"; color: var(--teal); }
+.verify-body {
+  padding: 12px 16px 14px;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.verify-body p { margin-bottom: 8px; }
+.verify-body ul { padding-left: 18px; margin-bottom: 8px; }
+.verify-body li { margin-bottom: 4px; }
+.formula-box {
+  background: #1e293b;
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.formula-box strong { color: #fde047; }
+.trap-note {
+  background: #fef2f2;
+  border-left: 4px solid #dc2626;
+  color: #7f1d1d;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  margin-top: 6px;
+}
+.term-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.term-chip {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+footer {
+  max-width: 760px;
+  margin: 28px auto 0;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .hero { margin: 10px 8px; padding: 14px; }
+  h1 { font-size: 1.24rem; }
+  .toolbar { padding: 10px; }
+  .chapter-btn { font-size: 0.78rem; padding: 5px 9px; }
+  .flip-hint { display: none; }
+}
+</style>
+</head>
+<body class="mode-scroll zoom-comfort">
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="hero">
+  <div class="hero-top">
+    <span class="course-pill">📘 HKU MSc(CS) 笔试备考 · Lesson 0010 全彩漫画精讲</span>
+    <nav class="nav-links" aria-label="课程导航">
+      <a href="../lesson09/index.html">← Lesson 09 漫画</a>
+      <a class="primary-link" href="../../lessons/0010-hashing-and-probing.html">🔬 进入 Lesson 0010 互动课件</a>
+      <a href="../lesson11/index.html">Lesson 11 漫画 →</a>
+    </nav>
+  </div>
+  <h1>哆啦A梦 × 大雄：哈希表底层全套 + 图论/树堆补齐 × 数论级数与隔板</h1>
+  <p class="subtitle">全卷 14 页 3:4 经典日漫全彩精讲 · 深度对齐 2026 小红书 11.15 / 11.22 / 11.23 / 11.28 / 11.29 港大真题情报 · 全程离线零外部依赖</p>
+</header>
+
+<div class="toolbar-wrap">
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="chapter-tabs" role="tablist" aria-label="章节导航">
+        <button class="chapter-btn active" data-chapter="1" data-first="1">一、哈希表底层全套 P1–P5</button>
+        <button class="chapter-btn" data-chapter="2" data-first="6">二、图论最短路与树堆补齐 P6–P9</button>
+        <button class="chapter-btn" data-chapter="3" data-first="10">三、数论、级数、复利与隔板 P10–P14</button>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn active" id="btnScrollMode" type="button">📜 条漫连读</button>
+        <button class="ctrl-btn" id="btnFlipMode" type="button">📖 翻页模式</button>
+        <button class="ctrl-btn" id="btnZoomToggle" type="button">🔍 适应屏高</button>
+        <button class="ctrl-btn" id="btnToggleCards" type="button">🧾 展开全部考点卡</button>
+      </div>
+    </div>
+    <div class="pill-strip" id="pillStrip" aria-label="快速跳页">
+      <button class="page-pill active" data-page="1">P1</button>
+      <button class="page-pill" data-page="2">P2 <span class="exam-dot">11.22</span></button>
+      <button class="page-pill" data-page="3">P3 <span class="exam-dot">11.15</span></button>
+      <button class="page-pill" data-page="4">P4 <span class="exam-dot">11.29沪</span></button>
+      <button class="page-pill" data-page="5">P5 <span class="exam-dot">11.23</span></button>
+      <button class="page-pill" data-page="6">P6 <span class="exam-dot">11.29沪</span></button>
+      <button class="page-pill" data-page="7">P7 <span class="exam-dot">11.28沪</span></button>
+      <button class="page-pill" data-page="8">P8 <span class="exam-dot">11.28沪</span></button>
+      <button class="page-pill" data-page="9">P9 <span class="exam-dot">11.29沪</span></button>
+      <button class="page-pill" data-page="10">P10 <span class="exam-dot">11.29沪</span></button>
+      <button class="page-pill" data-page="11">P11</button>
+      <button class="page-pill" data-page="12">P12</button>
+      <button class="page-pill" data-page="13">P13 <span class="exam-dot">26fall</span></button>
+      <button class="page-pill" data-page="14">P14 <span class="exam-dot">11.29沪</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="flip-bar" id="flipBar">
+  <button class="flip-btn" id="btnPrev" type="button">← 上一页</button>
+  <div class="flip-status">
+    第 <span id="flipCur">1</span> / 14 页
+    <span class="flip-hint">（键盘 ← / → 翻页，Home / End 首尾页）</span>
+  </div>
+  <button class="flip-btn" id="btnNext" type="button">下一页 →</button>
+</div>
+
+<main class="stage" id="mangaStage">
+
+  <!-- ==================== CHAPTER 1 ==================== -->
+  <section class="chapter-divider" id="chapter-1" data-chapter="1">
+    <h2>一、哈希表底层全套（Q13–Q14 · P1–P5）</h2>
+    <span>冲突 · 线性探测 · 墓碑惰性删除 · 负载因子 · Rehash</span>
+  </section>
+
+  <!-- P01 -->
+  <article class="comic-card current-page" id="page-1" data-page="1" data-chapter="1">
+    <div class="page-meta">
+      <span class="page-title">P.01 · 哈希表直觉与冲突（Collision）</span>
+      <span class="topic-badge">Q13–Q14 底层核心</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-01.png" alt="Lesson 10 Page 1: 哈希表直觉与冲突" loading="eager">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.01 · 哈希函数与最坏退化）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          h(k) = k mod m<br>
+          平均时间复杂度（查找 / 插入 / 删除）：<strong>O(1)</strong><br>
+          冲突示例（m = 11）：14 mod 11 = <strong>3</strong>，25 mod 11 = <strong>3</strong> → Collision!<br>
+          最坏时间复杂度（全部 n 个键撞入同一槽）：<strong>O(n)</strong>
+        </div>
+        <p><strong>核心机制：</strong>通过取模哈希函数直接将键映射到桶下标，省去顺序翻找的 O(n) 开销；但不同键可能算出相同槽位（哈希冲突），需依赖开放寻址或拉链法消解。</p>
+        <div class="term-list">
+          <span class="term-chip">Hash Table</span>
+          <span class="term-chip">Hash Function h(k)</span>
+          <span class="term-chip">Collision</span>
+          <span class="term-chip">O(1) Average / O(n) Worst</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P02 -->
+  <article class="comic-card" id="page-2" data-page="2" data-chapter="1">
+    <div class="page-meta">
+      <span class="page-title">P.02 · 线性探测手工模拟 &amp; 环形回绕</span>
+      <span class="exam-badge">HKU 2026.11.22 原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-02.png" alt="Lesson 10 Page 2: 线性探测手工模拟与环形回绕" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.02 · HKU 2026.11.22 真题）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          线性探测公式：probe(k, i) = (h(k) + i) mod m,  i = 0, 1, 2, ...<br>
+          【HKU 11.22 原题】m = 11, h(k) = k mod 11，依次插入 14, 25, 36：<br>
+          • 14 mod 11 = 3 → 放入 <strong>Index 3</strong><br>
+          • 25 mod 11 = 3（槽3满）→ 右移放入 <strong>Index 4</strong><br>
+          • 36 mod 11 = 3（槽3、4满）→ 右移放入 <strong>Index 5</strong> ✓<br>
+          【环形回绕示例】m = 7，依次插入 6, 13, 20：6→槽6，13→绕回槽0，20→槽1
+        </div>
+        <div class="trap-note"><strong>易错点：</strong>线性探测容易导致连续占槽越积越长，即 <strong>一次聚集（Primary Clustering）</strong>，使后续查找探测步数飙升。</div>
+        <div class="term-list">
+          <span class="term-chip">Linear Probing</span>
+          <span class="term-chip">Open Addressing</span>
+          <span class="term-chip">Wrap-Around mod m</span>
+          <span class="term-chip">Primary Clustering</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P03 -->
+  <article class="comic-card" id="page-3" data-page="3" data-chapter="1">
+    <div class="page-meta">
+      <span class="page-title">P.03 · 删除断链惨案与墓碑惰性删除（Tombstone）</span>
+      <span class="exam-badge">HKU 2026.11.15 原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-03.png" alt="Lesson 10 Page 3: 删除断链与墓碑惰性删除" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.03 · HKU 2026.11.15 真题）</summary>
+      <div class="verify-body">
+        <p><strong>为何线性探测不能直接把被删槽位改成 EMPTY？</strong></p>
+        <ul>
+          <li>❌ 直接置空 <code>EMPTY</code>：删除槽 4（<code>25</code>）后，再查 <code>36</code> 时从槽 3 探到槽 4 看到 <code>EMPTY</code> 就提前停止，<strong>截断探测链（breaks probe sequences）</strong>，误判 <code>36</code> 不存在！</li>
+          <li>✅ 放置 <strong>Tombstone（墓碑 / Lazy Deletion）</strong> 两条铁规：
+            <ul>
+              <li><strong>Search（查找）：</strong>遇到墓碑必须<strong>跨过继续探测</strong>，直到找到目标或撞到真正的 <code>EMPTY</code> 才停；</li>
+              <li><strong>Insert（插入）：</strong>遇到墓碑可以<strong>直接覆盖复用</strong>该槽位。</li>
+            </ul>
+          </li>
+        </ul>
+        <div class="term-list">
+          <span class="term-chip">Tombstone</span>
+          <span class="term-chip">Lazy Deletion</span>
+          <span class="term-chip">Breaks Probe Sequences</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P04 -->
+  <article class="comic-card" id="page-4" data-page="4" data-chapter="1">
+    <div class="page-meta">
+      <span class="page-title">P.04 · 负载因子上限 &amp; 开放寻址 vs 拉链法</span>
+      <span class="exam-badge">HKU 2026.11.29 沪新题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-04.png" alt="Lesson 10 Page 4: 负载因子上限与拉链法对比" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.04 · HKU 2026.11.29 沪真题）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          Load Factor（负载因子）：<strong>α = n / m</strong>（n = 已存键数，m = 表总槽数）<br>
+          • 开放寻址（Open Addressing）最大上限：<strong>α ≤ 1</strong>（HKU 11.29 沪原题答案 = <strong>1</strong>）<br>
+          • 拉链法（Separate Chaining）：<strong>允许 α &gt; 1</strong>（每槽挂链表）
+        </div>
+        <ul>
+          <li><strong>开放寻址：</strong>每槽最多放 1 个键，工程中通常在 α &gt; 0.7（如 Java/Python 阈值）前提前扩容，删除需用 Tombstone。</li>
+          <li><strong>拉链法：</strong>冲突键顺链表挂在同桶下，不受 α ≤ 1 限制，且删除直接摘除链表节点，<strong>无需墓碑</strong>。</li>
+        </ul>
+        <div class="term-list">
+          <span class="term-chip">Load Factor α = n/m</span>
+          <span class="term-chip">Open Addressing (max α = 1)</span>
+          <span class="term-chip">Separate Chaining (α &gt; 1)</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P05 -->
+  <article class="comic-card" id="page-5" data-page="5" data-chapter="1">
+    <div class="page-meta">
+      <span class="page-title">P.05 · 扩容翻倍为何必须 Rehash + 哈希查重 O(n)</span>
+      <span class="exam-badge">HKU 2026.11.23 原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-05.png" alt="Lesson 10 Page 5: 扩容翻倍 Rehash 与 O(n) 查重" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.05 · HKU 2026.11.23 双真题）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          旧表 m = 7： 10 mod 7  = <strong>3</strong><br>
+          新表 m = 14：10 mod 14 = <strong>10</strong>  （≠ 3，旧下标失效！）<br>
+          无序数组查重：逐个插入 Hash Set → 平均时间复杂度 <strong>O(n)</strong>
+        </div>
+        <p><strong>核心考句：</strong>因为桶下标 <code>hash(key) mod m</code> 直接依赖容量 <code>m</code>，当表容量翻倍成 <code>2m</code> 后，必须对所有旧键重新计算新下标并搬迁（<strong>Rehash</strong>），否则按新 <code>mod 2m</code> 查找会彻底扑空！</p>
+        <div class="term-list">
+          <span class="term-chip">Rehash</span>
+          <span class="term-chip">hash(key) mod m</span>
+          <span class="term-chip">Hash Set Deduplication O(n)</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- ==================== CHAPTER 2 ==================== -->
+  <section class="chapter-divider" id="chapter-2" data-chapter="2">
+    <h2>二、图论最短路与树堆补齐（Q10–Q12 · P6–P9）</h2>
+    <span>Dijkstra 负权反例与复杂度 · Prim / Kruskal · AVL Tree · Max-Heap 下标</span>
+  </section>
+
+  <!-- P06 -->
+  <article class="comic-card" id="page-6" data-page="6" data-chapter="2">
+    <div class="page-meta">
+      <span class="page-title">P.06 · Dijkstra 最短路：为何绝对不能有负权边？</span>
+      <span class="exam-badge">HKU 2026.11.29 沪原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-06.png" alt="Lesson 10 Page 6: Dijkstra 为何怕负权边" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.06 · HKU 2026.11.29 沪真题）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          3 点反例图：A → B (权 +2)，A → C (权 +5)，C → B (权 −10)<br>
+          • Dijkstra 先弹出最近点 B，锁死 dist[B] = <strong>2</strong><br>
+          • 实际绕路 A → C → B = 5 + (−10) = <strong>−5 &lt; 2</strong>（打破贪心前提！）
+        </div>
+        <p><strong>贪心不变量（Greedy Invariant）：</strong>Dijkstra 每次弹出未访问集合中当前距离最小的点 <code>u</code>，假设其最短路已最终确定（因为走任何非负权边都不可能使路径变短）。一旦存在负权边，经由未访问点绕行反而可能更短。<strong>含负权边必须改用 Bellman-Ford 算法！</strong></p>
+        <div class="term-list">
+          <span class="term-chip">Dijkstra</span>
+          <span class="term-chip">Negative Edge Weights</span>
+          <span class="term-chip">Greedy Invariant</span>
+          <span class="term-chip">Bellman-Ford</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P07 -->
+  <article class="comic-card" id="page-7" data-page="7" data-chapter="2">
+    <div class="page-meta">
+      <span class="page-title">P.07 · Dijkstra 三种复杂度 &amp; 最小生成树 Prim / Kruskal</span>
+      <span class="exam-badge">HKU 11.28沪 / 11.15 / 11.21 真题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-07.png" alt="Lesson 10 Page 7: Dijkstra 三种复杂度与 Prim / Kruskal" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.07 · Dijkstra 复杂度 &amp; MST 对比）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          【Dijkstra 三种时间复杂度（HKU 11.28 沪）】<br>
+          1. 二叉堆 + 邻接表：<strong>O((V + E) log V)</strong>  ★考场最常考<br>
+          2. 普通数组（稠密图）：<strong>O(V²)</strong><br>
+          3. 斐波那契堆：<strong>O(E + V log V)</strong>
+        </div>
+        <ul>
+          <li><strong>Prim（扩点法）：</strong>从任意一个顶点出发，像滚雪球一样每次把距当前生成树最近的未访问顶点及其连边吸纳进来。</li>
+          <li><strong>Kruskal（加边法）：</strong>将全图所有边按权值从小到大排序，依次扫描，只要不形成环（用并查集 Union-Find 判环）就加入 MST。</li>
+        </ul>
+        <div class="term-list">
+          <span class="term-chip">O((V+E) log V)</span>
+          <span class="term-chip">MST</span>
+          <span class="term-chip">Prim</span>
+          <span class="term-chip">Kruskal</span>
+          <span class="term-chip">Union-Find</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P08 -->
+  <article class="comic-card" id="page-8" data-page="8" data-chapter="2">
+    <div class="page-meta">
+      <span class="page-title">P.08 · AVL 自平衡二叉搜索树性质</span>
+      <span class="exam-badge">HKU 2026.11.28 沪原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-08.png" alt="Lesson 10 Page 8: AVL 自平衡二叉搜索树" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.08 · HKU 2026.11.28 沪真题）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          平衡因子 Balance Factor = height(Left) − height(Right) ∈ <strong>{−1, 0, +1}</strong><br>
+          旋转修复：LL / RR（单旋），LR / RL（双旋）<br>
+          严格保证树高：<strong>O(log n)</strong> → 查找 / 插入 / 删除最坏全为 <strong>O(log n)</strong>
+        </div>
+        <p><strong>避坑：</strong>普通 BST 在按有序序列（如 1, 2, 3, 4, 5）插入时会退化成单链，高度飙升至 O(n)；AVL 通过严格约束每个节点的左右子树高度差不超过 1，彻底杜绝退化。</p>
+        <div class="term-list">
+          <span class="term-chip">AVL Tree</span>
+          <span class="term-chip">Balance Factor ∈ {−1, 0, +1}</span>
+          <span class="term-chip">LL / RR / LR / RL Rotations</span>
+          <span class="term-chip">Worst-Case O(log n)</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P09 -->
+  <article class="comic-card" id="page-9" data-page="9" data-chapter="2">
+    <div class="page-meta">
+      <span class="page-title">P.09 · 大根堆（Max-Heap）数组存储与父子节点下标</span>
+      <span class="exam-badge">HKU 2026.11.29 沪原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-09.png" alt="Lesson 10 Page 9: 大根堆数组存储与父子节点下标" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.09 · HKU 2026.11.29 沪真题）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          示例数组：[90, 70, 80, 30, 50, 40]（大根堆：父 ≥ 子，堆顶取出 O(log n)）<br>
+          • <strong>0-indexed（下标从 0 起）</strong>：父 = <strong>(i − 1) // 2</strong>，左 = <strong>2i + 1</strong>，右 = <strong>2i + 2</strong><br>
+          • <strong>1-indexed（下标从 1 起）</strong>：父 = <strong>i // 2</strong>，    左 = <strong>2i</strong>，    右 = <strong>2i + 1</strong>
+        </div>
+        <div class="trap-note"><strong>考场必看：</strong>审题第一步立刻确认题干数组下标是从 <code>0</code> 还是 <code>1</code> 开始，两套公式相差 ±1，切勿混用！</div>
+        <div class="term-list">
+          <span class="term-chip">Max-Heap</span>
+          <span class="term-chip">Complete Binary Tree</span>
+          <span class="term-chip">0-indexed vs 1-indexed</span>
+          <span class="term-chip">Priority Queue</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- ==================== CHAPTER 3 ==================== -->
+  <section class="chapter-divider" id="chapter-3" data-chapter="3">
+    <h2>三、数论、级数、复利与隔板（Q4–Q5 · P10–P14）</h2>
+    <span>模幂降幂 · 欧几里得 GCD/LCM · 无穷等比级数 · 分段复利 · 松弛变量与负数取整</span>
+  </section>
+
+  <!-- P10 -->
+  <article class="comic-card" id="page-10" data-page="10" data-chapter="3">
+    <div class="page-meta">
+      <span class="page-title">P.10 · 模幂运算大指数降幂法</span>
+      <span class="exam-badge">HKU 2026.11.29 沪原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-10.png" alt="Lesson 10 Page 10: 模幂运算大指数降幂法" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.10 · HKU 2026.11.29 沪真题）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          【HKU 11.29 沪原题】求 3¹⁰⁰ mod 5：<br>
+          3¹ = 3，3² = 9 ≡ 4，3³ ≡ 2，<strong>3⁴ = 81 ≡ 1 (mod 5)</strong>（周期 = 4）<br>
+          3¹⁰⁰ = (3⁴)²⁵ ≡ 1²⁵ = <strong>1 (mod 5)</strong> ✓<br><br>
+          【同类迁移】求 2¹⁰⁰ mod 7：<br>
+          <strong>2³ = 8 ≡ 1 (mod 7)</strong>（周期 = 3，100 = 3×33 + 1）<br>
+          2¹⁰⁰ = (2³)³³ · 2¹ ≡ 1³³ · 2 = <strong>2 (mod 7)</strong> ✓
+        </div>
+        <div class="term-list">
+          <span class="term-chip">Modular Exponentiation</span>
+          <span class="term-chip">Cycle Reduction</span>
+          <span class="term-chip">RSA Cryptography</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P11 -->
+  <article class="comic-card" id="page-11" data-page="11" data-chapter="3">
+    <div class="page-meta">
+      <span class="page-title">P.11 · 欧几里得辗转相除 GCD 与 LCM</span>
+      <span class="topic-badge">Q4–Q5 数论必考</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-11.png" alt="Lesson 10 Page 11: 欧几里得辗转相除 GCD 与 LCM" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.11 · 欧几里得算法与 LCM 恒等式）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          核心递推：<strong>gcd(a, b) = gcd(b, a mod b)</strong>（时间复杂度 O(log b)）<br>
+          手算演示 gcd(252, 105)：<br>
+          ① 252 = 2 × 105 + 42<br>
+          ② 105 = 2 × 42 + 21<br>
+          ③ 42  = 2 × <strong>21</strong> + 0  → 余数为 0 时的除数：<strong>gcd(252, 105) = 21</strong><br>
+          必考恒等式：<strong>gcd(a, b) · lcm(a, b) = a · b</strong><br>
+          lcm(252, 105) = (252 × 105) / 21 = <strong>1260</strong>
+        </div>
+        <div class="term-list">
+          <span class="term-chip">Euclidean Algorithm</span>
+          <span class="term-chip">GCD</span>
+          <span class="term-chip">LCM</span>
+          <span class="term-chip">O(log b)</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P12 -->
+  <article class="comic-card" id="page-12" data-page="12" data-chapter="3">
+    <div class="page-meta">
+      <span class="page-title">P.12 · 等差/等比求和与无穷等比级数</span>
+      <span class="topic-badge">Q4–Q5 级数与摊还基础</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-12.png" alt="Lesson 10 Page 12: 等差等比求和与无穷等比级数" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.12 · 三大求和公式与收敛条件）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          1. 等差数列前 n 项和：Sₙ = <strong>n(a₁ + aₙ) / 2</strong><br>
+          2. 等比数列前 n 项和：Sₙ = <strong>a₁(1 − rⁿ) / (1 − r)</strong>（r ≠ 1）<br>
+          3. 无穷等比级数（当 <strong>|r| &lt; 1</strong> 收敛）：S = <strong>a₁ / (1 − r)</strong><br><br>
+          • 1 + 1/2 + 1/4 + ... = 1 / (1 − 1/2) = <strong>2</strong>（动态数组翻倍扩容摊还 O(n) 原理）<br>
+          • 1 + 1/3 + 1/9 + ... = 1 / (1 − 1/3) = 1 / (2/3) = <strong>3/2</strong>
+        </div>
+        <div class="term-list">
+          <span class="term-chip">Arithmetic Series</span>
+          <span class="term-chip">Geometric Series</span>
+          <span class="term-chip">Convergence |r| &lt; 1</span>
+          <span class="term-chip">Amortized O(n)</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P13 -->
+  <article class="comic-card" id="page-13" data-page="13" data-chapter="3">
+    <div class="page-meta">
+      <span class="page-title">P.13 · 复利与指数增长真题实战</span>
+      <span class="exam-badge">HKU 26fall &amp; 2025.11.29 双原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-13.png" alt="Lesson 10 Page 13: 复利与指数增长真题实战" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.13 · 港大两道分段增长原题 Python 精确验证）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          【HKU 26fall 复利原题】本金 1600，年利 6% 存 10 年 → 取走 1000 → 余额再存 10 年：<br>
+          余额 = (1600 × 1.06¹⁰ − 1000) × 1.06¹⁰ ≈ <strong>3340.57</strong><br><br>
+          【HKU 2025.11.29 细胞繁殖原题】4000 细胞年增 50%，3 年后移走 2000，再过 2 年：<br>
+          最终数量 = (4000 × 1.5³ − 2000) × 1.5² = (13500 − 2000) × 2.25 = <strong>25875</strong>
+        </div>
+        <div class="trap-note"><strong>关键坑点：</strong>中途取出的本金/移走的细胞在第二阶段<strong>不再参与复利或繁殖</strong>，必须先在第一段末扣减后，再把剩余余额整体乘第二段增长因子！</div>
+        <div class="term-list">
+          <span class="term-chip">Compound Interest</span>
+          <span class="term-chip">Exponential Growth</span>
+          <span class="term-chip">Two-Stage Withdrawal</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+  <!-- P14 -->
+  <article class="comic-card" id="page-14" data-page="14" data-chapter="3">
+    <div class="page-meta">
+      <span class="page-title">P.14 · 松弛变量不等式隔板法 &amp; Floor / Ceiling 负数陷阱</span>
+      <span class="exam-badge">HKU 2026.11.29沪 &amp; 11.15京 双原题</span>
+    </div>
+    <div class="comic-frame">
+      <img class="comic-img" src="./page-14.png" alt="Lesson 10 Page 14: 松弛变量不等式隔板法与负数取整陷阱" loading="lazy">
+    </div>
+    <details class="verify-drawer">
+      <summary>本页精准考点与公式核对卡（P.14 · HKU 11.29沪 &amp; 11.15京 双真题）</summary>
+      <div class="verify-body">
+        <div class="formula-box">
+          【① 松弛变量隔板法 · HKU 11.29 沪】求非负整数解：x₁ + x₂ + x₃ ≤ 6<br>
+          引入松弛变量 x₄ ≥ 0（没分完的糖）→ 化为等式：x₁ + x₂ + x₃ + x₄ = 6<br>
+          4 个变量插 (4 − 1) = 3 块隔板 → <strong>C(6 + 3, 3) = C(9, 3) = 84</strong> ✓<br><br>
+          【② Floor / Ceiling 负数取整 · HKU 11.15 京】数轴顺序：−3 &lt; −2.3 &lt; −2<br>
+          • 向下取整 Floor：  <strong>⌊−2.3⌋ = −3</strong>（往数轴左侧找最近整数）<br>
+          • 向上取整 Ceiling：<strong>⌈−2.3⌉ = −2</strong>（往数轴右侧找最近整数）
+        </div>
+        <div class="trap-note"><strong>高频送分陷阱：</strong>切忌把 <code>⌊−2.3⌋</code> 当成“直接截断小数得 −2”！在数轴上 −3 在 −2.3 左边（更小），所以 Floor 是 <strong>−3</strong>，Ceiling 才是 <strong>−2</strong>。</div>
+        <div class="term-list">
+          <span class="term-chip">Slack Variable x₄</span>
+          <span class="term-chip">Stars and Bars C(n+k−1, k−1)</span>
+          <span class="term-chip">Floor ⌊x⌋</span>
+          <span class="term-chip">Ceiling ⌈x⌉</span>
+        </div>
+      </div>
+    </details>
+  </article>
+
+</main>
+
+<footer>
+  HKU MSc(CS) Lesson 0010 全彩教育漫画阅读器 · 全 14 页 100% Python 数学验算 + 人工逐页视觉 QA · 纯离线 HTML/CSS/JS
+</footer>
+
+<script>
+(function () {
+  var TOTAL = 14;
+  var currentPage = 1;
+  var mode = "scroll";
+  var fitHeight = false;
+  var cardsExpanded = false;
+
+  var body = document.body;
+  var progressFill = document.getElementById("progressFill");
+  var chapterBtns = Array.prototype.slice.call(document.querySelectorAll(".chapter-btn"));
+  var pagePills = Array.prototype.slice.call(document.querySelectorAll(".page-pill"));
+  var comicCards = Array.prototype.slice.call(document.querySelectorAll(".comic-card"));
+  var drawers = Array.prototype.slice.call(document.querySelectorAll(".verify-drawer"));
+
+  var btnScrollMode = document.getElementById("btnScrollMode");
+  var btnFlipMode = document.getElementById("btnFlipMode");
+  var btnZoomToggle = document.getElementById("btnZoomToggle");
+  var btnToggleCards = document.getElementById("btnToggleCards");
+  var btnPrev = document.getElementById("btnPrev");
+  var btnNext = document.getElementById("btnNext");
+  var flipCur = document.getElementById("flipCur");
+
+  function chapterOf(p) {
+    if (p <= 5) return 1;
+    if (p <= 9) return 2;
+    return 3;
+  }
+
+  function syncActiveUI(p) {
+    currentPage = Math.max(1, Math.min(TOTAL, p));
+    var ch = chapterOf(currentPage);
+
+    chapterBtns.forEach(function (btn) {
+      btn.classList.toggle("active", Number(btn.getAttribute("data-chapter")) === ch);
+    });
+    pagePills.forEach(function (pill) {
+      pill.classList.toggle("active", Number(pill.getAttribute("data-page")) === currentPage);
+    });
+    comicCards.forEach(function (card) {
+      card.classList.toggle("current-page", Number(card.getAttribute("data-page")) === currentPage);
+    });
+
+    if (flipCur) flipCur.textContent = String(currentPage);
+    if (btnPrev) btnPrev.disabled = currentPage <= 1;
+    if (btnNext) btnNext.disabled = currentPage >= TOTAL;
+
+    if (mode === "flip") {
+      progressFill.style.width = ((currentPage / TOTAL) * 100).toFixed(1) + "%";
+    }
+  }
+
+  function goToPage(p, shouldScroll) {
+    syncActiveUI(p);
+    if (mode === "scroll" && shouldScroll) {
+      var target = document.getElementById("page-" + currentPage);
+      if (target) {
+        var y = target.getBoundingClientRect().top + window.pageYOffset - 132;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    } else if (mode === "flip") {
+      var bar = document.getElementById("flipBar");
+      if (bar) {
+        var topY = bar.getBoundingClientRect().top + window.pageYOffset - 115;
+        if (window.pageYOffset > topY + 60) {
+          window.scrollTo({ top: Math.max(0, topY), behavior: "smooth" });
+        }
+      }
+    }
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    body.classList.toggle("mode-scroll", mode === "scroll");
+    body.classList.toggle("mode-flip", mode === "flip");
+    btnScrollMode.classList.toggle("active", mode === "scroll");
+    btnFlipMode.classList.toggle("active", mode === "flip");
+    syncActiveUI(currentPage);
+    if (mode === "scroll") {
+      updateScrollProgress();
+      goToPage(currentPage, true);
+    }
+  }
+
+  function updateScrollProgress() {
+    if (mode !== "scroll") return;
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docH > 0 ? Math.min(100, Math.max(0, (window.pageYOffset / docH) * 100)) : 0;
+    progressFill.style.width = pct.toFixed(1) + "%";
+
+    var bestPage = currentPage;
+    var bestDist = Infinity;
+    var anchorY = 170;
+    comicCards.forEach(function (card) {
+      var rect = card.getBoundingClientRect();
+      var dist = Math.abs(rect.top - anchorY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestPage = Number(card.getAttribute("data-page"));
+      }
+    });
+    if (bestPage !== currentPage) {
+      syncActiveUI(bestPage);
+    }
+  }
+
+  chapterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var firstPage = Number(btn.getAttribute("data-first"));
+      if (mode === "scroll") {
+        var chId = "chapter-" + btn.getAttribute("data-chapter");
+        var divider = document.getElementById(chId);
+        syncActiveUI(firstPage);
+        if (divider) {
+          var y = divider.getBoundingClientRect().top + window.pageYOffset - 130;
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        }
+      } else {
+        goToPage(firstPage, false);
+      }
+    });
+  });
+
+  pagePills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      goToPage(Number(pill.getAttribute("data-page")), true);
+    });
+  });
+
+  btnScrollMode.addEventListener("click", function () { setMode("scroll"); });
+  btnFlipMode.addEventListener("click", function () { setMode("flip"); });
+
+  btnZoomToggle.addEventListener("click", function () {
+    fitHeight = !fitHeight;
+    body.classList.toggle("zoom-fit", fitHeight);
+    body.classList.toggle("zoom-comfort", !fitHeight);
+    btnZoomToggle.classList.toggle("active", fitHeight);
+    btnZoomToggle.textContent = fitHeight ? "🔍 舒适宽度" : "🔍 适应屏高";
+  });
+
+  btnToggleCards.addEventListener("click", function () {
+    cardsExpanded = !cardsExpanded;
+    drawers.forEach(function (d) { d.open = cardsExpanded; });
+    btnToggleCards.classList.toggle("active", cardsExpanded);
+    btnToggleCards.textContent = cardsExpanded ? "🧾 收起全部考点卡" : "🧾 展开全部考点卡";
+  });
+
+  btnPrev.addEventListener("click", function () { goToPage(currentPage - 1, false); });
+  btnNext.addEventListener("click", function () { goToPage(currentPage + 1, false); });
+
+  document.addEventListener("keydown", function (e) {
+    if (mode !== "flip") return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); goToPage(currentPage - 1, false); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); goToPage(currentPage + 1, false); }
+    else if (e.key === "Home") { e.preventDefault(); goToPage(1, false); }
+    else if (e.key === "End") { e.preventDefault(); goToPage(TOTAL, false); }
+  });
+
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      window.requestAnimationFrame(function () {
+        updateScrollProgress();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  syncActiveUI(1);
+  updateScrollProgress();
+})();
+</script>
+</body>
+</html>
