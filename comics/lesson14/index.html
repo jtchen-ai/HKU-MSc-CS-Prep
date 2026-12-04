@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKU MSc(CS) 第14课全彩漫画 · Python 拷贝与可变对象陷阱（Q20）× 英文逻辑四姐妹与薄弱点清零（Q6）</title>
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede2;
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --border: #e5dccb;
+      --accent: #1e40af;
+      --accent-soft: #dbeafe;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    /* Top Reading Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(30, 64, 175, 0.12);
+      z-index: 1000;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1e40af, #d97706, #0f766e);
+      transition: width 0.15s ease-out;
+    }
+
+    /* Header */
+    .site-header {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 58%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 18px 18px;
+      border-bottom: 4px solid #f59e0b;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: #eff6ff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 11px;
+      border-radius: 999px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .site-header h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.8vw, 28px);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: #dbeafe;
+      font-size: 14px;
+    }
+
+    .exam-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar-wrap {
+      position: sticky;
+      top: 4px;
+      z-index: 900;
+      background: rgba(248, 245, 239, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .toolbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-tabs,
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.secondary.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .pill-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .pill.active .pill-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Main Reader Area */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .chapter-banner {
+      margin: 28px auto 16px;
+      max-width: 760px;
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-banner.ch2 {
+      border-left-color: var(--teal);
+    }
+
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .chapter-banner span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .page-card {
+      margin: 0 auto 30px;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page-meta {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .page-title {
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .exam-badge {
+      display: inline-block;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid #fecaca;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .comic-frame {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .comic-img {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      background: #fff;
+      border: 1px solid rgba(31, 41, 55, 0.08);
+    }
+
+    /* Fit-height zoom mode */
+    body.zoom-fit .page-card {
+      max-width: 960px;
+    }
+
+    body.zoom-fit .comic-img {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 150px);
+    }
+
+    /* Collapsible Exam Card */
+    details.verify-card {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details.verify-card summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.verify-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.verify-card summary::after {
+      content: "展开 ▾";
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    details.verify-card[open] summary::after {
+      content: "收起 ▴";
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .card-body ul {
+      margin: 6px 0 8px;
+      padding-left: 20px;
+    }
+
+    .card-body li {
+      margin-bottom: 5px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 13.5px;
+      color: #0f172a;
+      overflow-x: auto;
+    }
+
+    .trap-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--crimson);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: #7f1d1d;
+    }
+
+    .logic-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13.5px;
+    }
+
+    .logic-table th,
+    .logic-table td {
+      border: 1px solid #d1d5db;
+      padding: 6px 10px;
+      text-align: left;
+    }
+
+    .logic-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    .logic-table tr.equiv-row td {
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    code {
+      background: #eef2ff;
+      color: #1e3a8a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.92em;
+    }
+
+    /* Single-page Flip Controls */
+    .flip-bar {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    body.mode-flip .flip-bar {
+      display: flex;
+    }
+
+    body.mode-flip .chapter-banner {
+      display: none;
+    }
+
+    body.mode-flip .page-card {
+      display: none;
+    }
+
+    body.mode-flip .page-card.is-current {
+      display: flex;
+    }
+
+    .flip-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .kbd-hint {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    footer {
+      max-width: 760px;
+      margin: 36px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .toolbar-wrap {
+        padding: 8px 10px;
+      }
+      .btn {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+      .flip-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="nav-links" aria-label="课程导航">
+        <a href="../../lessons/0014-python-copy-and-logic.html">← 返回第14课交互讲义</a>
+        <a href="../lesson11/index.html">← 第11课漫画 · 内存 / GC / OOP</a>
+        <a href="../lesson09/index.html">第09课漫画 · 算法范式</a>
+        <a href="../lesson10/index.html">第10课漫画 · 哈希与探测</a>
+      </nav>
+      <div class="title-row">
+        <h1>哆啦A梦 × 大雄 · HKU MSc(CS) 第14课全彩漫画</h1>
+        <span class="exam-chip">HKU Q20 &amp; Q6 真题对标 · 共 10 页</span>
+      </div>
+      <p class="subtitle">Python 拷贝与可变对象陷阱（Q20）× 英文逻辑四姐妹与薄弱点终极清零（Q6）</p>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="chapter-tabs" role="tablist" aria-label="章节切换">
+          <button class="btn active" type="button" data-ch="all">全部 10 页</button>
+          <button class="btn" type="button" data-ch="1">一、Python 拷贝与可变对象陷阱 P1–P5</button>
+          <button class="btn" type="button" data-ch="2">二、英文逻辑四姐妹与薄弱点清零 P6–P10</button>
+        </div>
+        <div class="mode-group">
+          <button class="btn secondary active" type="button" id="btnScroll">条漫连读</button>
+          <button class="btn secondary" type="button" id="btnFlip">翻页模式</button>
+          <button class="btn" type="button" id="btnZoom">宽度：舒适 760px</button>
+          <button class="btn" type="button" id="btnToggleCards">展开全部考点卡</button>
+        </div>
+      </div>
+
+      <div class="pill-strip" id="pillStrip" aria-label="页码快跳">
+        <button class="pill active" type="button" data-jump="1">P1 <span class="pill-tag">便利贴</span></button>
+        <button class="pill" type="button" data-jump="2">P2 <span class="pill-tag">.copy()</span></button>
+        <button class="pill" type="button" data-jump="3">P3 <span class="pill-tag">dict浅坑</span></button>
+        <button class="pill" type="button" data-jump="4">P4 <span class="pill-tag">+= vs =+</span></button>
+        <button class="pill" type="button" data-jump="5">P5 <span class="pill-tag">元组list</span></button>
+        <button class="pill" type="button" data-jump="6">P6 <span class="pill-tag">四姐妹</span></button>
+        <button class="pill" type="button" data-jump="7">P7 <span class="pill-tag">命题/取否</span></button>
+        <button class="pill" type="button" data-jump="8">P8 <span class="pill-tag">永真/洒水车</span></button>
+        <button class="pill" type="button" data-jump="9">P9 <span class="pill-tag">k−1隔板</span></button>
+        <button class="pill" type="button" data-jump="10">P10 <span class="pill-tag">急救总卡</span></button>
+      </div>
+    </div>
+  </div>
+
+  <main id="readerMain">
+    <div class="flip-bar" aria-label="单页翻页控制">
+      <button class="btn" type="button" id="btnPrev">← 上一页</button>
+      <div class="flip-status">
+        <span id="flipLabel">第 1 / 10 页 · P01 Python 变量不是盒子，是贴在对象上的便利贴！</span>
+        <span class="kbd-hint">快捷键：← / → 翻页 · Home 首页 · End 末页</span>
+      </div>
+      <button class="btn" type="button" id="btnNext">下一页 →</button>
+    </div>
+
+    <!-- Chapter 1 -->
+    <section class="chapter-banner ch1" id="ch-1">
+      <h2>一、Python 拷贝与可变对象陷阱（P1–P5）</h2>
+      <span>HKU Q20 高频原题 · 引用模型 · .copy() · dict 浅拷贝 · += 原地修改 · 元组内可变列表勘误</span>
+    </section>
+
+    <article class="page-card is-current" id="page-1" data-page="1" data-ch="1" data-title="P01 Python 变量不是盒子，是贴在对象上的便利贴！">
+      <div class="page-meta">
+        <span class="page-title">P01 · Python 变量不是盒子，是贴在对象上的便利贴！</span>
+        <span class="exam-badge">HKU 2026.11.14 京原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-01.png" alt="P01 Python 变量是贴在对象上的便利贴 漫画教学页" loading="eager" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准代码与对象引用核对卡（Q20 · HKU 2026.11.14 京原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            a = [1, 2, 3]<br />
+            b = a &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 别名赋值：a 与 b 两张标签贴在堆里同一个 list 对象上<br />
+            b[0] = 99<br />
+            print(a) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 输出：[99, 2, 3]<br />
+            print(a is b) &nbsp;&nbsp;&nbsp;# 输出：True
+          </div>
+          <div class="trap-box"><strong>考场铁律</strong>：Python 赋值语句 <code>b = a</code> 绝对不是复制对象，只是给同一个堆对象贴上第二张便利贴（别名引用）；对可变对象原地修改 <code>b[0] = 99</code> 会同步反映到 <code>a</code>。</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-2" data-page="2" data-ch="1" data-title="P02 单层列表 .copy() 独立克隆">
+      <div class="page-meta">
+        <span class="page-title">P02 · 单层列表 <code>.copy()</code> 独立克隆</span>
+        <span class="exam-badge">HKU 2026.11.29 沪原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-02.png" alt="P02 单层列表 .copy() 独立克隆 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准代码与输出核对卡（Q20 · HKU 2026.11.29 沪原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            a = [1, 2, 3]<br />
+            b = a.copy() &nbsp;&nbsp;&nbsp;&nbsp;# 新建外层列表盒子（浅拷贝）<br />
+            b.append(4) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# b 变为 [1, 2, 3, 4]<br />
+            a[0] = 9 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# a 变为 [9, 2, 3]<br />
+            print(a[0], len(b)) &nbsp;# 精准输出：9 4
+          </div>
+          <ul>
+            <li>因为列表元素均为不可变对象（<code>int</code>），<code>a.copy()</code> 创建独立外层列表后，对 <code>a</code> 与 <code>b</code> 的增改完全互不干扰。</li>
+            <li>等价单层拷贝写法：<code>a[:]</code>、<code>list(a)</code>、<code>copy.copy(a)</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-3" data-page="3" data-ch="1" data-title="P03 嵌套浅拷贝大坑：dict.copy() 共享内层列表！">
+      <div class="page-meta">
+        <span class="page-title">P03 · 嵌套浅拷贝大坑：<code>dict.copy()</code> 共享内层列表！</span>
+        <span class="exam-badge">HKU 2026.11.22 深原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-03.png" alt="P03 嵌套浅拷贝 dict.copy() 共享内层列表 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准代码与浅/深拷贝核对卡（Q20 · HKU 2026.11.22 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            A = {"a": [2, 3]}<br />
+            B = A.copy() &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 外层字典新建，但键 "a" 仍共享同一个内层列表对象<br />
+            B["a"].append(4) &nbsp;&nbsp;&nbsp;&nbsp;# 共享列表变为 [2, 3, 4] → A["a"] 同步变长！<br />
+            B["b"] = 5 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 只给外层新字典 B 加键 "b"，A 里没有 "b"<br />
+            print(len(A["a"]), "b" in A) &nbsp;# 精准输出：3 False
+          </div>
+          <div class="trap-box"><strong>彻底隔离方案</strong>：遇到字典/列表嵌套可变容器时，必须使用 <code>import copy; B = copy.deepcopy(A)</code> 递归复制每一层！</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-4" data-page="4" data-ch="1" data-title="P04 a += [num] 原地修改 vs a = a + [num] 建新表">
+      <div class="page-meta">
+        <span class="page-title">P04 · <code>a += [num]</code> 原地修改 vs <code>a = a + [num]</code> 建新表</span>
+        <span class="exam-badge">HKU 2026.11.21 深原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-04.png" alt="P04 列表 += 原地修改与 = + 建新表对比 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准代码与底层机制核对卡（Q20 · HKU 2026.11.21 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            # ① 原地修改 +=（调用 list.__iadd__ / 原地 extend，不换对象）<br />
+            p = [1, 2]; q = p<br />
+            p += [3] &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# q 同步变为 [1, 2, 3]，且 p is q 为 True<br /><br />
+            # ② 建新表 = +（先拼接创建全新列表，再将标签 p2 撕下重贴）<br />
+            p2 = [1, 2]; q2 = p2<br />
+            p2 = p2 + [3] &nbsp;&nbsp;&nbsp;&nbsp;# q2 保持 [1, 2]，p2 变为 [1, 2, 3]，p2 is q2 为 False
+          </div>
+          <div class="trap-box"><strong>考场高频陷阱</strong>：对于 <code>list</code>，<code>p += [3]</code> 与 <code>p = p + [3]</code> 在存在别名引用时结果完全相反！</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-5" data-page="5" data-ch="1" data-title="P05 元组里的可变列表 t[0].append(5)：合法绝不报错！">
+      <div class="page-meta">
+        <span class="page-title">P05 · 元组里的可变列表 <code>t[0].append(5)</code>：合法绝不报错！</span>
+        <span class="exam-badge">HKU 2026.11.23 深原题 + 重大勘误</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-05.png" alt="P05 元组里可变列表 t[0].append(5) 合法不报错 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准代码与重大勘误核对卡（Q20 · HKU 2026.11.23 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            t = ([1, 2], [3, 4])<br />
+            t[0].append(5) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# ✅ 100% 合法，绝不报错！<br />
+            # 此时 t 变为 ([1, 2, 5], [3, 4])<br />
+            print(len(t), len(t[0])) &nbsp;# 精准输出：2 3<br />
+            t[0] = [9, 9] &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# ❌ 试图替换元组格子的引用箭头 → 报 TypeError！
+          </div>
+          <div class="trap-box"><strong>重大勘误提醒</strong>：元组（<code>tuple</code>）锁死的是每个槽位保存的<strong>对象引用箭头</strong>，不能重新指向别的对象；但顺着箭头去修改里面原本就是可变对象（<code>list</code>）的内容完全合法！</div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Chapter 2 -->
+    <section class="chapter-banner ch2" id="ch-2">
+      <h2>二、英文逻辑四姐妹与薄弱点清零（P6–P10）</h2>
+      <span>HKU Q6 数学双轨 · Inverse/Converse/Contrapositive · 命题与量词取否 · Modus Tollens · k−1 隔板法 · 全课急救卡</span>
+    </section>
+
+    <article class="page-card" id="page-6" data-page="6" data-ch="2" data-title="P06 英文逻辑四姐妹：Inverse / Converse / Contrapositive">
+      <div class="page-meta">
+        <span class="page-title">P06 · 英文逻辑四姐妹：Inverse / Converse / Contrapositive</span>
+        <span class="exam-badge">HKU 2026.11.29 沪原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-06.png" alt="P06 英文逻辑四姐妹 Inverse Converse Contrapositive 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准英文术语与等价关系核对卡（Q6 · HKU 2026.11.29 沪原题）</summary>
+        <div class="card-body">
+          <table class="logic-table">
+            <thead>
+              <tr>
+                <th>英文术语</th>
+                <th>中文名称</th>
+                <th>逻辑符号</th>
+                <th>下雨→地湿实例</th>
+                <th>与原命题等价？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Original</td>
+                <td>原命题</td>
+                <td><code>p → q</code></td>
+                <td>下雨 → 地湿</td>
+                <td>基准命题</td>
+              </tr>
+              <tr>
+                <td><strong>Inverse</strong></td>
+                <td><strong>否命题</strong></td>
+                <td><code>¬p → ¬q</code></td>
+                <td>没下雨 → 地没湿</td>
+                <td>不等价 ❌</td>
+              </tr>
+              <tr>
+                <td><strong>Converse</strong></td>
+                <td><strong>逆命题</strong></td>
+                <td><code>q → p</code></td>
+                <td>地湿 → 下雨</td>
+                <td>不等价 ❌</td>
+              </tr>
+              <tr class="equiv-row">
+                <td>Contrapositive</td>
+                <td>逆否命题</td>
+                <td><code>¬q → ¬p</code></td>
+                <td>地没湿 → 没下雨</td>
+                <td>100% 等价 ✅</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="trap-box"><strong>考场防反口诀</strong>：英文问 <code>What is the inverse of p → q?</code> 直接选 <code>¬p → ¬q</code>（否命题）；只有 <strong>Contrapositive（¬q → ¬p）</strong> 与原命题逻辑等价，且 Converse 与 Inverse 互为逆否所以彼此等价。</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-7" data-page="7" data-ch="2" data-title="P07 命题（Proposition）判定 &amp; 全称量词取否">
+      <div class="page-meta">
+        <span class="page-title">P07 · 命题（Proposition）判定 &amp; 全称量词取否</span>
+        <span class="exam-badge">HKU 2026.5.3 &amp; 11.22 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-07.png" alt="P07 命题判定与全称量词取否 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准命题判定与量词取否核对卡（Q6 · HKU 2026.5.3 &amp; 11.22）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>命题（Proposition）核心定义</strong>：必须是一个陈述句，且具有<strong>唯一确定的真值（True 或 False，二者必居其一）</strong>。</li>
+            <li><strong>非命题三大常客</strong>：疑问句（“今天开心吗？”）、祈使句/感叹句（“快关门！”）、含未赋值自由变量的方程（<code>x + 1 = 5</code>）。注意：<code>2 + 2 = 5</code> 虽然为假，但真值唯一确定，因此<strong>是命题</strong>。</li>
+          </ul>
+          <div class="formula-box">
+            HKU 11.22 红黑树取否原题：<br />
+            原命题：∀x (Red(x) ∨ Black(x)) —— 所有红黑树节点是红或黑<br />
+            否命题：∃x (¬Red(x) ∧ ¬Black(x)) —— 存在至少一个红黑树节点既不是红也不是黑<br />
+            规则：∀ 变 ∃，∃ 变 ∀；“或 (∨)” 变 “且 (∧)”，“且 (∧)” 变 “或 (∨)”
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-8" data-page="8" data-ch="2" data-title="P08 薄弱点清零一：Modus Tollens 永真式 vs 否定前件谬误">
+      <div class="page-meta">
+        <span class="page-title">P08 · 薄弱点清零一：Modus Tollens 永真式 vs 否定前件谬误</span>
+        <span class="exam-badge">LR-0006 终极修复 · HKU 11.23</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-08.png" alt="P08 Modus Tollens 永真式与否定前件谬误 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准真值验算与 1 秒反例核对卡（LR-0006 · HKU 11.23）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            ❌ 否定前件谬误（Denying the Antecedent，非永真）：((P → Q) ∧ ¬P) → ¬Q<br />
+            &nbsp;&nbsp;&nbsp;洒水车反例：令 P = False（没下雨），Q = True（洒水车把地弄湿）<br />
+            &nbsp;&nbsp;&nbsp;代入：((False → True) ∧ True) → False = (True ∧ True) → False = False ❌<br /><br />
+            ✅ 逆否拒后（Modus Tollens，永真式 Tautology）：((P → Q) ∧ ¬Q) → ¬P<br />
+            &nbsp;&nbsp;&nbsp;真值表 4 行全部恒为 True ✅（下雨必地湿，现在地没湿 → 必然没下雨）
+          </div>
+          <div class="trap-box"><strong>1 秒秒杀技巧</strong>：看到 <code>((P → Q) ∧ ¬?) → ¬?</code> 马上用“洒水车反例”测 <code>P = False, Q = True</code>——让式子变 False 的就是谬误，恒 True 的才是永真式！</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-9" data-page="9" data-ch="2" data-title="P09 薄弱点清零二：隔板法下界平移与 k − 1 块隔板">
+      <div class="page-meta">
+        <span class="page-title">P09 · 薄弱点清零二：隔板法下界平移与 <code>k − 1</code> 块隔板</span>
+        <span class="exam-badge">LR-0006 终极修复 · HKU 11.15</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-09.png" alt="P09 隔板法下界平移与 k-1 块隔板 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准三步计算核对卡（LR-0006 · HKU 11.15 原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            原题：求 x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> + x<sub>4</sub> = 13 在整数约束 x<sub>1</sub> &gt; 1, x<sub>2</sub> ≥ 2, x<sub>3</sub> &gt; 0, x<sub>4</sub> ≥ 1 下的解数<br /><br />
+            ① 严格不等号改非严格：x<sub>1</sub> ≥ 2, x<sub>2</sub> ≥ 2, x<sub>3</sub> ≥ 1, x<sub>4</sub> ≥ 1 → 预先垫底总下界 = 2 + 2 + 1 + 1 = 6<br />
+            ② 剩余自由球数：S = 13 − 6 = 7（转化为非负整数解 y<sub>1</sub> + y<sub>2</sub> + y<sub>3</sub> + y<sub>4</sub> = 7）<br />
+            ③ k = 4 个盒子只需 k − 1 = 3 块隔板：<br />
+            &nbsp;&nbsp;&nbsp;答案 = C(S + k − 1, k − 1) = C(7 + 3, 3) = C(10, 3) = (10 × 9 × 8) / (3 × 2 × 1) = 120
+          </div>
+          <div class="trap-box"><strong>易错警示</strong>：永远检查“隔板数 = 变量数 k − 1”（4 个盒子只插 3 块板，绝不手滑写成 C(11, 4)）！</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-10" data-page="10" data-ch="2" data-title="P10 Lesson 0014 全课急救卡（Python 拷贝 + 逻辑四姐妹一页通关）">
+      <div class="page-meta">
+        <span class="page-title">P10 · Lesson 0014 全课急救卡（Python 拷贝 + 逻辑四姐妹一页通关）</span>
+        <span class="exam-badge">考前 1 分钟必背总卡</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-10.png" alt="P10 Lesson 0014 全课急救卡 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页全课总复习速查核对卡（Python Q20 五条铁律 + 逻辑 Q6 四条口诀）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Python 拷贝 5 条铁律（Q20）</strong>：① <code>b = a</code> 只是贴同标签（别名 ≠ 复制）；② 单层 <code>a.copy()</code> 含不可变元素互不干扰（<code>9 4</code>）；③ 嵌套 <code>dict.copy()</code> 共享内层列表（<code>3 False</code>），彻底隔离用 <code>copy.deepcopy()</code>；④ 列表 <code>+=</code> 原地改连累别名，<code>= +</code> 建新表不连累；⑤ 元组锁引用箭头，<code>t[0].append(5)</code> 合法输出 <code>2 3</code>，仅 <code>t[0] = ...</code> 报 <code>TypeError</code>。</li>
+            <li><strong>逻辑与薄弱点清零 4 条口诀（Q6）</strong>：① 四姐妹仅 <code>Contrapositive (¬q → ¬p)</code> 与原命题等价，<code>Inverse = ¬p → ¬q</code>，<code>Converse = q → p</code>；② 命题须唯一真假，量词取否 <code>∀ ↔ ∃</code> 且 <code>∨ ↔ ∧</code>；③ <code>((P → Q) ∧ ¬Q) → ¬P</code>（Modus Tollens）永真，否前谬误用洒水车反例 <code>P=F, Q=T</code> 1 秒证伪；④ 隔板法先平移下界算余球 <code>S</code>，<code>k</code> 个盒子插 <code>k − 1</code> 块隔板：<code>C(S + k − 1, k − 1)</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <footer>
+      HKU MSc(CS) 笔试备考全彩漫画 · 第14课（纯离线零外部依赖阅读器 · 10 页全彩图解）
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll(".page-card"));
+      const pills = Array.from(document.querySelectorAll(".pill"));
+      const chBtns = Array.from(document.querySelectorAll(".chapter-tabs .btn"));
+      const detailsList = Array.from(document.querySelectorAll("details.verify-card"));
+      const btnScroll = document.getElementById("btnScroll");
+      const btnFlip = document.getElementById("btnFlip");
+      const btnZoom = document.getElementById("btnZoom");
+      const btnToggleCards = document.getElementById("btnToggleCards");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const flipLabel = document.getElementById("flipLabel");
+      const progressFill = document.getElementById("progressFill");
+
+      let currentPage = 1;
+      let isFlipMode = false;
+      let isFitZoom = false;
+      let allExpanded = false;
+      const totalPages = cards.length;
+
+      function updateActiveUI(pageNum) {
+        currentPage = Math.max(1, Math.min(totalPages, pageNum));
+        pills.forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.jump) === currentPage);
+        });
+        cards.forEach((c) => {
+          c.classList.toggle("is-current", Number(c.dataset.page) === currentPage);
+        });
+        const curCard = cards[currentPage - 1];
+        if (curCard) {
+          flipLabel.textContent = "第 " + currentPage + " / " + totalPages + " 页 · " + curCard.dataset.title;
+          const curCh = curCard.dataset.ch;
+          if (isFlipMode) {
+            chBtns.forEach((b) => {
+              b.classList.toggle("active", b.dataset.ch === curCh);
+            });
+          }
+        }
+        if (isFlipMode) {
+          progressFill.style.width = ((currentPage / totalPages) * 100).toFixed(1) + "%";
+        }
+      }
+
+      function updateScrollProgress() {
+        if (isFlipMode) return;
+        const docEl = document.documentElement;
+        const maxScroll = docEl.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 100;
+        progressFill.style.width = pct.toFixed(1) + "%";
+
+        let closestPage = 1;
+        let minDist = Infinity;
+        cards.forEach((card) => {
+          if (card.style.display === "none") return;
+          const rect = card.getBoundingClientRect();
+          const dist = Math.abs(rect.top - 140);
+          if (dist < minDist) {
+            minDist = dist;
+            closestPage = Number(card.dataset.page);
+          }
+        });
+        pills.forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.jump) === closestPage);
+        });
+      }
+
+      function setMode(flip) {
+        isFlipMode = flip;
+        document.body.classList.toggle("mode-flip", flip);
+        btnScroll.classList.toggle("active", !flip);
+        btnFlip.classList.toggle("active", flip);
+        if (flip) {
+          cards.forEach((c) => { c.style.display = ""; });
+          updateActiveUI(currentPage);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          updateScrollProgress();
+        }
+      }
+
+      function jumpToPage(pageNum) {
+        updateActiveUI(pageNum);
+        if (isFlipMode) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          cards.forEach((c) => { c.style.display = ""; });
+          document.querySelectorAll(".chapter-banner").forEach((b) => { b.style.display = ""; });
+          const target = document.getElementById("page-" + currentPage);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
+
+      chBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ch = btn.dataset.ch;
+          chBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          if (isFlipMode) {
+            const firstPage = ch === "1" ? 1 : ch === "2" ? 6 : 1;
+            jumpToPage(firstPage);
+            return;
+          }
+          if (ch === "all") {
+            cards.forEach((c) => { c.style.display = ""; });
+            document.querySelectorAll(".chapter-banner").forEach((b) => { b.style.display = ""; });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            cards.forEach((c) => {
+              c.style.display = c.dataset.ch === ch ? "" : "none";
+            });
+            document.querySelectorAll(".chapter-banner").forEach((b) => {
+              b.style.display = b.id === "ch-" + ch ? "" : "none";
+            });
+            const banner = document.getElementById("ch-" + ch);
+            if (banner) banner.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          updateScrollProgress();
+        });
+      });
+
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          jumpToPage(Number(pill.dataset.jump));
+        });
+      });
+
+      btnScroll.addEventListener("click", () => setMode(false));
+      btnFlip.addEventListener("click", () => setMode(true));
+
+      btnPrev.addEventListener("click", () => jumpToPage(currentPage - 1));
+      btnNext.addEventListener("click", () => jumpToPage(currentPage + 1));
+
+      btnZoom.addEventListener("click", () => {
+        isFitZoom = !isFitZoom;
+        document.body.classList.toggle("zoom-fit", isFitZoom);
+        btnZoom.textContent = isFitZoom ? "高度：适应屏高" : "宽度：舒适 760px";
+      });
+
+      btnToggleCards.addEventListener("click", () => {
+        allExpanded = !allExpanded;
+        detailsList.forEach((d) => { d.open = allExpanded; });
+        btnToggleCards.textContent = allExpanded ? "收起全部考点卡" : "展开全部考点卡";
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!isFlipMode) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          jumpToPage(currentPage - 1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          jumpToPage(currentPage + 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          jumpToPage(1);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          jumpToPage(totalPages);
+        }
+      });
+
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      updateActiveUI(1);
+      updateScrollProgress();
+    })();
+  </script>
+</body>
+</html>

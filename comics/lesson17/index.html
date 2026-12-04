@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKU MSc(CS) 第17课全彩漫画 · 递归短代码追踪 × 图树快算与棋盘不变量</title>
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede2;
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --border: #e5dccb;
+      --accent: #1e40af;
+      --accent-soft: #dbeafe;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    /* Top Reading Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(30, 64, 175, 0.12);
+      z-index: 1000;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1e40af, #d97706, #0f766e);
+      transition: width 0.15s ease-out;
+    }
+
+    /* Header & Controls */
+    .site-header {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 18px 18px;
+      border-bottom: 4px solid #f59e0b;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: #eff6ff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 11px;
+      border-radius: 999px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .site-header h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.8vw, 28px);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: #dbeafe;
+      font-size: 14px;
+    }
+
+    .exam-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar-wrap {
+      position: sticky;
+      top: 4px;
+      z-index: 900;
+      background: rgba(248, 245, 239, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .toolbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-tabs,
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.secondary.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .pill-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .pill.active .pill-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Main Reader Area */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .chapter-banner {
+      margin: 28px auto 16px;
+      max-width: 760px;
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-banner.ch2 {
+      border-left-color: var(--teal);
+    }
+
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .chapter-banner span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .page-card {
+      margin: 0 auto 30px;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page-meta {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .page-title {
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .exam-badge {
+      display: inline-block;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid #fecaca;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .comic-frame {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .comic-img {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      background: #fff;
+      border: 1px solid rgba(31, 41, 55, 0.08);
+    }
+
+    /* Fit-height zoom mode */
+    body.zoom-fit .page-card {
+      max-width: 960px;
+    }
+
+    body.zoom-fit .comic-img {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 150px);
+    }
+
+    /* Collapsible Exam Card */
+    details.verify-card {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details.verify-card summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.verify-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.verify-card summary::after {
+      content: "展开 ▾";
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    details.verify-card[open] summary::after {
+      content: "收起 ▴";
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .card-body ul {
+      margin: 6px 0 8px;
+      padding-left: 20px;
+    }
+
+    .card-body li {
+      margin-bottom: 5px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 13.5px;
+      color: #0f172a;
+      overflow-x: auto;
+    }
+
+    .trap-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--crimson);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: #7f1d1d;
+    }
+
+    code {
+      background: #eef2ff;
+      color: #1e3a8a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.92em;
+    }
+
+    /* Single-page Flip Controls */
+    .flip-bar {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    body.mode-flip .flip-bar {
+      display: flex;
+    }
+
+    body.mode-flip .chapter-banner {
+      display: none;
+    }
+
+    body.mode-flip .page-card {
+      display: none;
+    }
+
+    body.mode-flip .page-card.is-current {
+      display: flex;
+    }
+
+    .flip-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .kbd-hint {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    footer {
+      max-width: 760px;
+      margin: 36px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .toolbar-wrap {
+        padding: 8px 10px;
+      }
+      .btn {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+      .flip-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="nav-links" aria-label="课程导航">
+        <a href="../../lessons/0017-recursion-trace-and-graph-counting.html">← 返回第17课交互讲义</a>
+        <a href="../lesson11/index.html">第11课漫画 · 内存/GC/OOP</a>
+      </nav>
+      <div class="title-row">
+        <h1>哆啦A梦 × 大雄 · HKU MSc(CS) 第17课全彩漫画</h1>
+        <span class="exam-chip">HKU Q23–Q25 &amp; Q10 原题对标 · 共 10 页</span>
+      </div>
+      <p class="subtitle">递归短代码追踪（阿克曼 / 网格路径 / next_permutation / 五大压轴招式）× 图树快算与棋盘不变量 / 鸽巢原理</p>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="chapter-tabs" role="tablist" aria-label="章节切换">
+          <button class="btn active" type="button" data-ch="all">全部 10 页</button>
+          <button class="btn" type="button" data-ch="1">一、递归与短代码追踪 P1–P5</button>
+          <button class="btn" type="button" data-ch="2">二、图树快算与棋盘不变量 P6–P10</button>
+        </div>
+        <div class="mode-group">
+          <button class="btn secondary active" type="button" id="btnScroll">条漫连读</button>
+          <button class="btn secondary" type="button" id="btnFlip">翻页模式</button>
+          <button class="btn" type="button" id="btnZoom">宽度：舒适 760px</button>
+          <button class="btn" type="button" id="btnToggleCards">展开全部考点卡</button>
+        </div>
+      </div>
+
+      <div class="pill-strip" id="pillStrip" aria-label="页码快跳">
+        <button class="pill active" type="button" data-jump="1">P1 <span class="pill-tag">阿克曼神表</span></button>
+        <button class="pill" type="button" data-jump="2">P2 <span class="pill-tag">自底填表</span></button>
+        <button class="pill" type="button" data-jump="3">P3 <span class="pill-tag">网格3×3=6</span></button>
+        <button class="pill" type="button" data-jump="4">P4 <span class="pill-tag">next_perm</span></button>
+        <button class="pill" type="button" data-jump="5">P5 <span class="pill-tag">五题兜底</span></button>
+        <button class="pill" type="button" data-jump="6">P6 <span class="pill-tag">Kₙ36边</span></button>
+        <button class="pill" type="button" data-jump="7">P7 <span class="pill-tag">树度/缺度</span></button>
+        <button class="pill" type="button" data-jump="8">P8 <span class="pill-tag">整除/奇偶</span></button>
+        <button class="pill" type="button" data-jump="9">P9 <span class="pill-tag">染色/鸽巢</span></button>
+        <button class="pill" type="button" data-jump="10">P10 <span class="pill-tag">急救总卡</span></button>
+      </div>
+    </div>
+  </div>
+
+  <main id="readerMain">
+    <div class="flip-bar" aria-label="单页翻页控制">
+      <button class="btn" type="button" id="btnPrev">← 上一页</button>
+      <div class="flip-status">
+        <span id="flipLabel">第 1 / 10 页 · P01 阿克曼函数（Ackermann）初见与速记神表</span>
+        <span class="kbd-hint">快捷键：← / → 翻页 · Home 首页 · End 末页</span>
+      </div>
+      <button class="btn" type="button" id="btnNext">下一页 →</button>
+    </div>
+
+    <!-- Chapter 1 -->
+    <section class="chapter-banner ch1" id="ch-1">
+      <h2>一、递归与短代码追踪（P1–P5）</h2>
+      <span>HKU Q23–Q25 核心原题 · Ackermann · count_paths · next_permutation · 26fall 压轴五题</span>
+    </section>
+
+    <article class="page-card is-current" id="page-1" data-page="1" data-ch="1" data-title="P01 阿克曼函数（Ackermann）初见与速记神表">
+      <div class="page-meta">
+        <span class="page-title">P01 · 阿克曼函数（Ackermann）初见与速记神表</span>
+        <span class="exam-badge">HKU 2026.11.15 京 Set B 高难原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-01.png" alt="P01 阿克曼函数速记神表漫画教学页" loading="eager" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准公式与原题验算卡（Q23 · HKU 2026.11.15 京 Set B）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            定义：A(0, n) = n + 1；&nbsp; A(m, 0) = A(m − 1, 1)；&nbsp; A(m, n) = A(m − 1, A(m, n − 1))<br />
+            必背四行阶梯神表：<br />
+            &nbsp;• A(0, n) = n + 1<br />
+            &nbsp;• A(1, n) = n + 2<br />
+            &nbsp;• A(2, n) = 2n + 3 &nbsp;&nbsp;← 最高频考行！<br />
+            &nbsp;• A(3, n) = 2<sup>n+3</sup> − 3
+          </div>
+          <ul>
+            <li><strong>HKU 2026.11.15 原题 <code>cal(2, 3)</code></strong>：直接代入 <code>A(2, n) = 2n + 3</code>，得 <code>2 × 3 + 3 = 9</code>。</li>
+            <li><strong>避坑提醒</strong>：考场切忌直接手画完整递归调用树（极易抄漏一层），优先识别出 Ackermann 结构直接套公式或自底向上填表。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-2" data-page="2" data-ch="1" data-title="P02 阿克曼逐步展开验证：为什么 A(2, 3) = 9？">
+      <div class="page-meta">
+        <span class="page-title">P02 · 阿克曼逐步展开验证（自底向上填表防变形）</span>
+        <span class="exam-badge">防参数变形必会方法</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-02.png" alt="P02 阿克曼自底向上填表法漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准展开推导与复杂度核对卡（自底向上填表法）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            先填 m = 1：A(1, 1) = 3，A(1, 3) = 5，A(1, 5) = 7，A(1, 7) = 9<br />
+            再推 m = 2：<br />
+            &nbsp;A(2, 0) = A(1, 1) = 3<br />
+            &nbsp;A(2, 1) = A(1, A(2, 0)) = A(1, 3) = 5<br />
+            &nbsp;A(2, 2) = A(1, A(2, 1)) = A(1, 5) = 7<br />
+            &nbsp;A(2, 3) = A(1, A(2, 2)) = A(1, 7) = 9
+          </div>
+          <ul>
+            <li><strong>通用防变形法</strong>：无论考题怎么改写基例常数，永远从小参数（<code>m = 0 → 1 → 2</code>、<code>n = 0 → 1 → 2 → 3</code>）自底向上建表，步步引用已算结果，绝不迷路。</li>
+            <li><strong>现代算法意义</strong>：阿克曼函数是典型的非原始递归可计算函数；其反函数 <code>α(n)</code> 用于刻画路径压缩 + 按秩合并并查集（Union-Find）的单次均摊复杂度 <code>O(α(n)) ≈ O(1)</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-3" data-page="3" data-ch="1" data-title="P03 网格路径递归：count_paths(3, 3) = 6">
+      <div class="page-meta">
+        <span class="page-title">P03 · 网格路径递归：<code>count_paths(3, 3) = 6</code></span>
+        <span class="exam-badge">HKU 2026.11.23 深原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-03.png" alt="P03 网格路径递归 3x3 等于 6 漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准递推与组合公式核对卡（Q24 · HKU 2026.11.23 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            边界条件：r == 1 或 c == 1 时返回 1（第一行与第一列全为 1）<br />
+            递推方程：f(r, c) = f(r − 1, c) + f(r, c − 1)（仅“上 + 左”，绝无斜对角！）<br />
+            3×3 填表：[1, 1, 1] / [1, 2, 3] / [1, 3, 6] &nbsp;⇒&nbsp; count_paths(3, 3) = 3 + 3 = 6<br />
+            组合数秒算：C(r + c − 2, r − 1) = C(4, 2) = (4 × 3) / 2 = 6
+          </div>
+          <div class="trap-box"><strong>审题注意</strong>：看清题目传入的是“格子行列数 <code>(r, c)</code>”（如 3×3 网格需走 <code>(r−1)+(c−1) = 4</code> 步）还是“坐标 <code>(0,0) → (m,n)</code>”（需走 <code>m+n</code> 步），填表边界标清再落笔！</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-4" data-page="4" data-ch="1" data-title="P04 next_permutation 三步字典序追踪 &amp; 位数循环">
+      <div class="page-meta">
+        <span class="page-title">P04 · <code>next_permutation</code> 三步字典序追踪 &amp; 整数位数循环</span>
+        <span class="exam-badge">HKU 2025.11.29 &amp; 2024.12.4 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-04.png" alt="P04 next_permutation 三步追踪漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准代码追踪核对卡（Q25 · HKU 24/25 两考原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            输入数组：{1, 2, 5, 4, 3}<br />
+            ① 从右往左找第一个升序相邻对：2 &lt; 5（锁定支点 2）<br />
+            ② 在右侧降序段 [5, 4, 3] 中找比 2 大的最小数 3，与 2 交换 → {1, 3, 5, 4, 2}<br />
+            ③ 将右侧降序段 [5, 4, 2] 整体反转为升序 → {1, 3, 2, 4, 5}
+          </div>
+          <ul>
+            <li><strong>顺带速看（整数位数循环）</strong>：<code>while (num != 0) { num /= 10; cnt++; }</code> 每次整除 10 消去末位，统计十进制正整数位数（如 <code>123456789 → 9</code>）。</li>
+            <li><strong>边界情形</strong>：若整个数组已完全降序（如 <code>{5, 4, 3, 2, 1}</code>），跳过第①②步，直接整段翻转回最小升序排列 <code>{1, 2, 3, 4, 5}</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-5" data-page="5" data-ch="1" data-title="P05 26fall 5 道经典编程题核心思路兜底卡">
+      <div class="page-meta">
+        <span class="page-title">P05 · 26fall 5 道经典编程题核心思路兜底卡</span>
+        <span class="exam-badge">26fall 压轴手写伪代码兜底</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-05.png" alt="P05 五道经典编程题核心兜底卡漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页五大高频题核心招式与复杂度核对卡（LC 12 / 159 / 179 / 207 / 2063）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>① LC 12 整数转罗马数字</strong>：从大到小预设 13 档贪心数值表（务必包含 6 个减法特例 <code>900(CM), 400(CD), 90(XC), 40(XL), 9(IX), 4(IV)</code>），能减则减，<code>O(1)</code>。</li>
+            <li><strong>② LC 159 至多包含两个不同字符的最长子串</strong>：<code>O(n)</code> 滑动窗口 + 哈希表记录窗口内字符频次，超过 2 种不同字符时右移左指针收缩。</li>
+            <li><strong>③ LC 179 最大数</strong>：将整数转为字符串数组，使用自定义比较器按拼接结果 <code>a + b &gt; b + a</code> 降序排序，特判全 <code>"0"</code> 返回 <code>"0"</code>，<code>O(n log n)</code>。</li>
+            <li><strong>④ LC 207 课程表</strong>：建有向图 + 统计入度，用 <strong>Kahn 拓扑排序</strong>（BFS 队列不断弹出入度为 0 的节点）判断是否全部节点出队（无环即可修完），<code>O(V + E)</code>。</li>
+            <li><strong>⑤ LC 2063 所有子字符串中的元音总和</strong>：贡献法——下标 <code>i</code>（0-indexed）若为元音，包含它的子串左端点有 <code>i + 1</code> 种选法、右端点有 <code>n − i</code> 种选法，贡献为 <code>(i + 1) × (n − i)</code>，总时间 <code>O(n)</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <!-- Chapter 2 -->
+    <section class="chapter-banner ch2" id="ch-2">
+      <h2>二、图树快算与棋盘不变量 / 鸽巢原理（P6–P10）</h2>
+      <span>HKU Q10 数学双轨 · 完全图 Kₙ · 树度数与握手定理 · 整除/奇偶/黑白染色不变量 · 鸽巢原理</span>
+    </section>
+
+    <article class="page-card" id="page-6" data-page="6" data-ch="2" data-title="P06 完全无向图边数反推顶点数：36 边 ⇒ n = 9">
+      <div class="page-meta">
+        <span class="page-title">P06 · 完全无向图边数反推顶点数：<code>36 边 ⇒ n = 9</code></span>
+        <span class="exam-badge">HKU 2026.11.29 沪原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-06.png" alt="P06 完全无向图边数反推顶点数漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准公式与握手反推核对卡（Q10 · HKU 2026.11.29 沪原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            完全无向图 K<sub>n</sub> 边数：|E| = C(n, 2) = n(n − 1) / 2<br />
+            代入 |E| = 36：n(n − 1) / 2 = 36 &nbsp;⇒&nbsp; n(n − 1) = 72 = 9 × 8 &nbsp;⇒&nbsp; n = 9
+          </div>
+          <ul>
+            <li><strong>速算技巧</strong>：已知边数 <code>E</code> 反推完全图顶点数 <code>n</code>，只需把 <code>2E</code> 拆成两个相邻正整数的乘积，取较大者即可！</li>
+            <li><strong>区分有向完全图</strong>：若是任意两点双向均有边（简单有向完全图），边数为 <code>n(n − 1)</code>，不除以 2。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-7" data-page="7" data-ch="2" data-title="P07 树的度数总和 = 2(n − 1) &amp; 握手定理缺度反推">
+      <div class="page-meta">
+        <span class="page-title">P07 · 树（Tree）的度数总和 = <code>2(n − 1)</code> &amp; 握手定理缺度反推</span>
+        <span class="exam-badge">HKU 2026.11.21 &amp; 11.22 深原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-07.png" alt="P07 树度数总和与缺度反推漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页两大原题精准验算卡（HKU 2026.11.21 &amp; 11.22 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            握手定理（Handshaking Lemma）：∑deg(v) = 2|E|（每条无向边贡献 2 个度数）<br />
+            ① HKU 11.21 树原题：任意 n 点树必有 |E| = n − 1 &nbsp;⇒&nbsp; ∑deg(v) = 2(n − 1)<br />
+            ② HKU 11.22 缺度原题：8 点 11 边总度数 = 2 × 11 = 22；已知 7 点度数和 = 18 &nbsp;⇒&nbsp; 缺度 d = 22 − 18 = 4
+          </div>
+          <div class="trap-box"><strong>考场延伸推论</strong>：任意无向图中，度数为奇数的顶点个数必为<strong>偶数</strong>（因为所有顶点度数总和 <code>2|E|</code> 必为偶数）。</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-8" data-page="8" data-ch="2" data-title="P08 棋盘铺砖不变量证明（上）：整除性与奇偶性">
+      <div class="page-meta">
+        <span class="page-title">P08 · 棋盘铺砖不变量证明（上）：整除性与奇偶性</span>
+        <span class="exam-badge">HKU 2025.01.02 &amp; 01.06 真题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-08.png" alt="P08 棋盘铺砖整除性与奇偶性不变量漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页两招基础不变量证明核对卡（HKU 2025.01.02 &amp; 01.06 真题）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>① 整除性不变量（HKU 25.01.02）</strong>：<code>8 × 8 = 64</code> 格，每块 <code>1 × 3</code> 三格骨牌覆盖 <code>3</code> 格；由于 <code>64 ÷ 3 = 21 余 1</code>（不能被 3 整除），故<strong>绝不可能铺满</strong>。</li>
+            <li><strong>② 奇偶性不变量（HKU 25.01.06）</strong>：<code>8 × 8</code> 棋盘去掉 3 个角后剩余 <code>64 − 3 = 61</code> 格（奇数）；每块 <code>1 × 2</code> 骨牌覆盖 <code>2</code> 格（偶数），任意多块总格数 <code>2k</code> 必为偶数 ≠ 61，故<strong>绝不可能铺满</strong>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-9" data-page="9" data-ch="2" data-title="P09 棋盘铺砖不变量（下）：黑白染色法绝杀 &amp; 鸽巢原理">
+      <div class="page-meta">
+        <span class="page-title">P09 · 棋盘铺砖不变量（下）：黑白染色法绝杀 &amp; 鸽巢原理</span>
+        <span class="exam-badge">HKU 2025.01.11 上海原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-09.png" alt="P09 黑白染色法绝杀与鸽巢原理漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页黑白染色证明与鸽巢公式核对卡（HKU 2025.01.11 上海原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            ① 黑白染色绝杀（缺对角两格的 8×8 棋盘）：<br />
+            &nbsp;• 国际象棋黑白交替染色：原棋盘 = 32 黑 + 32 白<br />
+            &nbsp;• 任意一对对角格必定同色（均被染为黑）⇒ 剩余 30 黑 + 32 白<br />
+            &nbsp;• 每块 1×2 骨牌必覆 1 黑 + 1 白，31 块骨牌需 31 黑 + 31 白 ≠ 30 黑 + 32 白 ⇒ 绝无可能铺满！<br />
+            ② 鸽巢原理（Pigeonhole Principle）：N 只鸽子放进 k 个鸽笼，必至少有一笼含 ≥ ⌈N / k⌉ 只。
+          </div>
+          <div class="trap-box"><strong>易错追问</strong>：若去掉的是<strong>相邻两个角</strong>（或任意一黑一白两格），剩余 <code>31 黑 + 31 白</code>，用蛇形路径即可轻松验证<strong>一定可以铺满</strong>！</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-10" data-page="10" data-ch="2" data-title="P10 Lesson 0017 全课急救卡（递归追踪 + 图树棋盘一页收官）">
+      <div class="page-meta">
+        <span class="page-title">P10 · Lesson 0017 全课考前急救总览卡</span>
+        <span class="exam-badge">考前 5 分钟必背收官</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-10.png" alt="P10 第17课全课考前急救总览卡漫画教学页" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>第 17 课全套核心公式一页速查卡（考前 5 分钟核对）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>阿克曼函数</strong>：<code>A(0,n)=n+1</code>，<code>A(1,n)=n+2</code>，<code>A(2,n)=2n+3</code>（<code>A(2,3)=9</code>），<code>A(3,n)=2<sup>n+3</sup>−3</code>；遇变形自底向上填表。</li>
+            <li><strong>网格路径递归</strong>：边界全 <code>1</code>，内部 <code>上 + 左</code>，<code>count_paths(3,3) = 6 = C(4,2)</code>。</li>
+            <li><strong><code>next_permutation</code> 三步</strong>：① 右往左找首个升序对；② 右侧找略大最小数交换；③ 翻转右侧降序后缀。</li>
+            <li><strong>26fall 五大题招式</strong>：LC12 含特例贪心表 · LC159 <code>O(n)</code>滑窗 · LC179 <code>a+b &gt; b+a</code> · LC207 Kahn 判环 · LC2063 贡献法 <code>(i+1)(n−i)</code>。</li>
+            <li><strong>图树快算</strong>：完全图 <code>|E| = n(n−1)/2</code>（36 边 ⇒ <code>n=9</code>）；树度数总和 <code>2(n−1)</code>；缺度 <code>2|E| − 已知度数和</code>。</li>
+            <li><strong>棋盘铺砖 &amp; 鸽巢</strong>：整除（<code>64%3≠0</code>）→ 奇偶（<code>61</code>为奇）→ 对角同色黑白染色（<code>30黑 ≠ 32白</code>）；鸽巢至少 <code>⌈N / k⌉</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <footer>
+      HKU MSc(CS) 笔试备考全彩漫画 · 第17课（纯离线零外部依赖阅读器 · 10 页全彩图解）
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll(".page-card"));
+      const pills = Array.from(document.querySelectorAll(".pill"));
+      const chBtns = Array.from(document.querySelectorAll(".chapter-tabs .btn"));
+      const detailsList = Array.from(document.querySelectorAll("details.verify-card"));
+      const btnScroll = document.getElementById("btnScroll");
+      const btnFlip = document.getElementById("btnFlip");
+      const btnZoom = document.getElementById("btnZoom");
+      const btnToggleCards = document.getElementById("btnToggleCards");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const flipLabel = document.getElementById("flipLabel");
+      const progressFill = document.getElementById("progressFill");
+
+      let currentPage = 1;
+      let isFlipMode = false;
+      let isFitZoom = false;
+      let allExpanded = false;
+      const totalPages = cards.length;
+
+      function updateActiveUI(pageNum) {
+        currentPage = Math.max(1, Math.min(totalPages, pageNum));
+        pills.forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.jump) === currentPage);
+        });
+        cards.forEach((c) => {
+          c.classList.toggle("is-current", Number(c.dataset.page) === currentPage);
+        });
+        const curCard = cards[currentPage - 1];
+        if (curCard) {
+          flipLabel.textContent = "第 " + currentPage + " / " + totalPages + " 页 · " + curCard.dataset.title;
+          const curCh = curCard.dataset.ch;
+          if (isFlipMode) {
+            chBtns.forEach((b) => {
+              b.classList.toggle("active", b.dataset.ch === curCh);
+            });
+          }
+        }
+        if (isFlipMode) {
+          progressFill.style.width = ((currentPage / totalPages) * 100).toFixed(1) + "%";
+        }
+      }
+
+      function updateScrollProgress() {
+        if (isFlipMode) return;
+        const docEl = document.documentElement;
+        const maxScroll = docEl.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 100;
+        progressFill.style.width = pct.toFixed(1) + "%";
+
+        let closestPage = 1;
+        let minDist = Infinity;
+        cards.forEach((card) => {
+          if (card.style.display === "none") return;
+          const rect = card.getBoundingClientRect();
+          const dist = Math.abs(rect.top - 140);
+          if (dist < minDist) {
+            minDist = dist;
+            closestPage = Number(card.dataset.page);
+          }
+        });
+        pills.forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.jump) === closestPage);
+        });
+      }
+
+      function setMode(flip) {
+        isFlipMode = flip;
+        document.body.classList.toggle("mode-flip", flip);
+        btnScroll.classList.toggle("active", !flip);
+        btnFlip.classList.toggle("active", flip);
+        if (flip) {
+          cards.forEach((c) => { c.style.display = ""; });
+          updateActiveUI(currentPage);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          updateScrollProgress();
+        }
+      }
+
+      function jumpToPage(pageNum) {
+        updateActiveUI(pageNum);
+        if (isFlipMode) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          cards.forEach((c) => { c.style.display = ""; });
+          document.querySelectorAll(".chapter-banner").forEach((b) => { b.style.display = ""; });
+          const target = document.getElementById("page-" + currentPage);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
+
+      chBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ch = btn.dataset.ch;
+          chBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          if (isFlipMode) {
+            const firstPage = ch === "1" ? 1 : ch === "2" ? 6 : 1;
+            jumpToPage(firstPage);
+            return;
+          }
+          if (ch === "all") {
+            cards.forEach((c) => { c.style.display = ""; });
+            document.querySelectorAll(".chapter-banner").forEach((b) => { b.style.display = ""; });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            cards.forEach((c) => {
+              c.style.display = c.dataset.ch === ch ? "" : "none";
+            });
+            document.querySelectorAll(".chapter-banner").forEach((b) => {
+              b.style.display = b.id === "ch-" + ch ? "" : "none";
+            });
+            const banner = document.getElementById("ch-" + ch);
+            if (banner) banner.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          updateScrollProgress();
+        });
+      });
+
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          jumpToPage(Number(pill.dataset.jump));
+        });
+      });
+
+      btnScroll.addEventListener("click", () => setMode(false));
+      btnFlip.addEventListener("click", () => setMode(true));
+
+      btnPrev.addEventListener("click", () => jumpToPage(currentPage - 1));
+      btnNext.addEventListener("click", () => jumpToPage(currentPage + 1));
+
+      btnZoom.addEventListener("click", () => {
+        isFitZoom = !isFitZoom;
+        document.body.classList.toggle("zoom-fit", isFitZoom);
+        btnZoom.textContent = isFitZoom ? "高度：适应屏高" : "宽度：舒适 760px";
+      });
+
+      btnToggleCards.addEventListener("click", () => {
+        allExpanded = !allExpanded;
+        detailsList.forEach((d) => { d.open = allExpanded; });
+        btnToggleCards.textContent = allExpanded ? "收起全部考点卡" : "展开全部考点卡";
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!isFlipMode) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          jumpToPage(currentPage - 1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          jumpToPage(currentPage + 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          jumpToPage(1);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          jumpToPage(totalPages);
+        }
+      });
+
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      updateActiveUI(1);
+      updateScrollProgress();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKU MSc(CS) 第16课全彩漫画 · 代码找 Bug 全套（Q22 Off-by-one）× 递推数列与交错求和（Q7）</title>
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede2;
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --border: #e5dccb;
+      --accent: #1e40af;
+      --accent-soft: #dbeafe;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --crimson: #b91c1c;
+      --crimson-soft: #fee2e2;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    /* Top Reading Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(30, 64, 175, 0.12);
+      z-index: 1000;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1e40af, #d97706, #0f766e);
+      transition: width 0.15s ease-out;
+    }
+
+    /* Header */
+    .site-header {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 58%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 18px 18px;
+      border-bottom: 4px solid #f59e0b;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      color: #eff6ff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 11px;
+      border-radius: 999px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .site-header h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.8vw, 28px);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: #dbeafe;
+      font-size: 14px;
+    }
+
+    .exam-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar-wrap {
+      position: sticky;
+      top: 4px;
+      z-index: 900;
+      background: rgba(248, 245, 239, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .toolbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-tabs,
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #f8fbff;
+    }
+
+    .btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(30, 64, 175, 0.22);
+    }
+
+    .btn.secondary.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22);
+    }
+
+    /* Quick-Jump Pill Strip */
+    .pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill.active {
+      background: #1e3a8a;
+      color: #fff;
+      border-color: #1e3a8a;
+    }
+
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--muted);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .pill.exam-hot .pill-tag {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    .pill.active .pill-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 14px 48px;
+    }
+
+    /* Chapter Banner */
+    .chapter-banner {
+      max-width: 760px;
+      margin: 26px auto 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-left: 5px solid var(--accent);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .chapter-banner.ch2 {
+      border-left-color: var(--teal);
+    }
+
+    .chapter-banner h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .chapter-banner span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Page Card */
+    .page-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 auto 30px;
+      scroll-margin-top: 138px;
+    }
+
+    .page-meta {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .page-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .exam-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      border: 1px solid #fecaca;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .exam-badge.gold {
+      color: #92400e;
+      background: var(--gold-soft);
+      border-color: #fde68a;
+    }
+
+    .comic-frame {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .comic-img {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: #faf6ee;
+    }
+
+    /* Zoom Fit Screen Height */
+    body.zoom-fit .comic-img {
+      max-height: calc(100vh - 150px);
+      width: auto;
+      max-width: 100%;
+    }
+
+    /* Flip Mode */
+    body.mode-flip .chapter-banner {
+      display: none !important;
+    }
+
+    body.mode-flip .page-card {
+      display: none;
+    }
+
+    body.mode-flip .page-card.is-current {
+      display: flex;
+    }
+
+    body.mode-flip .flip-bar {
+      display: flex;
+    }
+
+    /* Collapsible Exam Verification Card */
+    details.verify-card {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details.verify-card summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.verify-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.verify-card summary::after {
+      content: "展开 ▾";
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    details.verify-card[open] summary::after {
+      content: "收起 ▴";
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .card-body ul {
+      margin: 6px 0 8px;
+      padding-left: 20px;
+    }
+
+    .card-body li {
+      margin-bottom: 5px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 13.5px;
+      color: #0f172a;
+      overflow-x: auto;
+    }
+
+    .trap-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--crimson);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: #7f1d1d;
+    }
+
+    code {
+      background: #eef2ff;
+      color: #1e3a8a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.92em;
+    }
+
+    /* Single-page Flip Bar */
+    .flip-bar {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .flip-status {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    #flipLabel {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .kbd-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      max-width: 760px;
+      margin: 24px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .toolbar-wrap {
+        padding: 8px 10px;
+      }
+      .btn {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+      .flip-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="nav-links" aria-label="课程导航">
+        <a href="../../lessons/0016-off-by-one-and-recurrences.html">← 返回第16课交互讲义</a>
+        <a href="../lesson11/index.html">第11课漫画 · 内存/GC/概率</a>
+        <a href="../lesson10/index.html">第10课漫画 · 哈希与探测</a>
+        <a href="../lesson09/index.html">第09课漫画 · 算法范式</a>
+      </nav>
+      <div class="title-row">
+        <h1>哆啦A梦 × 大雄 · HKU MSc(CS) 第16课全彩漫画</h1>
+        <span class="exam-chip">2025–2026 真题全覆盖 · 共 10 页</span>
+      </div>
+      <p class="subtitle">代码找 Bug 全套（Q22 Off-by-one 差一错误与隐藏边界）× 递推数列构造等比、累加法与交错求和（Q7）</p>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="chapter-tabs" role="tablist" aria-label="章节切换">
+          <button class="btn active" type="button" data-ch="all">全部 10 页</button>
+          <button class="btn" type="button" data-ch="1">一、代码找 Bug 全套（Off-by-one）P1–P5</button>
+          <button class="btn" type="button" data-ch="2">二、递推数列与交错求和 P6–P10</button>
+        </div>
+        <div class="mode-group">
+          <button class="btn secondary active" type="button" id="btnScroll">条漫连读</button>
+          <button class="btn secondary" type="button" id="btnFlip">翻页模式</button>
+          <button class="btn" type="button" id="btnZoom">宽度：舒适 760px</button>
+          <button class="btn" type="button" id="btnToggleCards">展开全部考点卡</button>
+        </div>
+      </div>
+
+      <div class="pill-strip" id="pillStrip" aria-label="页码快跳">
+        <button class="pill exam-hot active" type="button" data-jump="1">P1 <span class="pill-tag">判素数&lt;=</span></button>
+        <button class="pill exam-hot" type="button" data-jump="2">P2 <span class="pill-tag">防溢出</span></button>
+        <button class="pill exam-hot" type="button" data-jump="3">P3 <span class="pill-tag">翻转n//2</span></button>
+        <button class="pill exam-hot" type="button" data-jump="4">P4 <span class="pill-tag">fact(0)</span></button>
+        <button class="pill" type="button" data-jump="5">P5 <span class="pill-tag">猜数/单峰</span></button>
+        <button class="pill exam-hot" type="button" data-jump="6">P6 <span class="pill-tag">bₙ=2ⁿ+1</span></button>
+        <button class="pill exam-hot" type="button" data-jump="7">P7 <span class="pill-tag">Cₙ=3ⁿ+1</span></button>
+        <button class="pill exam-hot" type="button" data-jump="8">P8 <span class="pill-tag">累加法</span></button>
+        <button class="pill exam-hot" type="button" data-jump="9">P9 <span class="pill-tag">交错求和</span></button>
+        <button class="pill" type="button" data-jump="10">P10 <span class="pill-tag">急救卡</span></button>
+      </div>
+    </div>
+  </div>
+
+  <main id="readerMain">
+    <div class="flip-bar" aria-label="单页翻页控制">
+      <button class="btn" type="button" id="btnPrev">← 上一页</button>
+      <div class="flip-status">
+        <span id="flipLabel">第 1 / 10 页 · P01 判素数漏等号：while i * i &lt; n 错判 4</span>
+        <span class="kbd-hint">快捷键：← / → 翻页 · Home 首页 · End 末页</span>
+      </div>
+      <button class="btn" type="button" id="btnNext">下一页 →</button>
+    </div>
+
+    <!-- Chapter 1 -->
+    <section class="chapter-banner ch1" id="ch-1">
+      <h2>一、代码找 Bug 全套（HKU Q22 Off-by-one · P1–P5）</h2>
+      <span>判素数漏等号 · 二分中点防整型溢出 · 数组翻两遍 · 阶乘递归漏 Base Case · 二分猜数与单峰边界勘误</span>
+    </section>
+
+    <article class="page-card" id="page-1" data-page="1" data-ch="1" data-title="P01 判素数漏等号：while i * i &lt; n 错判 4">
+      <div class="page-meta">
+        <span class="page-title">P01 · 判素数漏等号：<code>while i * i &lt; n</code> 错判 4！</span>
+        <span class="exam-badge">HKU 2026.11.15 京 Set B 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-01.png" alt="P01 判素数漏等号导致4、9、25错判为素数的哆啦A梦全彩漫画" loading="eager" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准代码追踪与考场核对卡（HKU 2026.11.15 京 Set B）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            错代码：while i * i &lt; n: &nbsp;&nbsp;&nbsp;// ❌ 漏掉等号（Off-by-one）<br />
+            正代码：while i * i &lt;= n: &nbsp;&nbsp;// ✓ 必须包含平方根本身
+          </div>
+          <ul>
+            <li><strong>干跑追踪（<code>n = 4</code>）</strong>：初始 <code>i = 2</code>，判断 <code>2 * 2 &lt; 4</code> 即 <code>4 &lt; 4</code> 为 <code>False</code>，直接跳过循环返回 <code>True</code>！</li>
+            <li><strong>全部受害输入</strong>：所有<strong>质数的平方</strong>（<code>4 = 2<sup>2</sup></code>、<code>9 = 3<sup>2</sup></code>、<code>25 = 5<sup>2</sup></code>、<code>49 = 7<sup>2</sup></code>…）都会被错判成素数！</li>
+          </ul>
+          <div class="trap-box">考场秒杀口诀：素数试除上界必须带等号 <code>i * i &lt;= n</code>，边界单测必测 <code>n = 0, 1, 2, 4, 9</code>。</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-2" data-page="2" data-ch="1" data-title="P02 二分中点防整型溢出：mid = low + (high - low) / 2">
+      <div class="page-meta">
+        <span class="page-title">P02 · 二分中点防整型溢出：<code>mid = low + (high - low) / 2</code></span>
+        <span class="exam-badge">HKU 2026.11.28 沪原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-02.png" alt="P02 二分中点防整型溢出的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准溢出原理与核对卡（HKU 2026.11.28 沪原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            错写法：mid = (low + high) / 2 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// ❌ 32位整型中 low + high 可能超过 2<sup>31</sup> − 1<br />
+            正写法：mid = low + (high − low) / 2 &nbsp;&nbsp;// ✓ 先做减法绝不越界
+          </div>
+          <ul>
+            <li><strong>数值实证（32-bit signed int 上限 <code>2,147,483,647</code>）</strong>：取 <code>low = 2,000,000,000</code>、<code>high = 2,100,000,000</code>，<code>low + high = 4,100,000,000</code> 溢出回绕成负数 <code>-194,967,296</code>，导致数组下标负越界崩溃；改用 <code>low + (high - low) / 2</code> 精准得到 <code>2,050,000,000</code>。</li>
+            <li><strong>历史彩蛋</strong>：该 Bug 在 Java <code>Arrays.binarySearch</code> 中真实潜伏了 9 年（至 2006 年才由 Joshua Bloch 公开修复）。</li>
+          </ul>
+          <div class="trap-box">考场定位：题目若问 <code>(low + high) / 2</code> 有何隐患，直选 <strong>Integer Overflow（整型溢出）</strong>。</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-3" data-page="3" data-ch="1" data-title="P03 翻转数组翻两遍：for i in range(n) 变回原样">
+      <div class="page-meta">
+        <span class="page-title">P03 · 翻转数组翻两遍：<code>for i in range(n)</code> 变回原样！</span>
+        <span class="exam-badge">HKU 2026.11.22 深原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-03.png" alt="P03 翻转数组循环上限应为 n//2 的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准步步追踪与核对卡（HKU 2026.11.22 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            错代码：for i in range(n): swap(a[i], a[n - 1 - i]) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// ❌ 跑满全程翻两遍！<br />
+            正代码：for i in range(n // 2): swap(a[i], a[n - 1 - i]) // ✓ 只跑前一半，O(1) 额外空间
+          </div>
+          <ul>
+            <li><strong>干跑追踪（<code>a = [1, 2, 3, 4]</code>，<code>n = 4</code>）</strong>：
+              <code>i = 0</code> → <code>[4, 2, 3, 1]</code>；
+              <code>i = 1</code> → <code>[4, 3, 2, 1]</code>（此时已完全翻转！）；
+              <code>i = 2</code> → <code>[4, 2, 3, 1]</code>（开始撤回！）；
+              <code>i = 3</code> → <code>[1, 2, 3, 4]</code>（原路变回原样！）。
+            </li>
+            <li><strong>奇数长度验证</strong>：如 <code>n = 5</code> 时 <code>n // 2 = 2</code>，交换 <code>(0, 4)</code> 与 <code>(1, 3)</code>，中间元素 <code>a[2]</code> 无需与自身交换。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-4" data-page="4" data-ch="1" data-title="P04 阶乘递归漏终止条件：fact(0) 栈溢出">
+      <div class="page-meta">
+        <span class="page-title">P04 · 阶乘递归漏终止条件：<code>fact(0)</code> 栈溢出！</span>
+        <span class="exam-badge">HKU 2026.11.23 深原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-04.png" alt="P04 阶乘递归漏掉 n<=1 守门员导致栈溢出的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准递归栈溢出核对卡（HKU 2026.11.23 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            错代码：if n == 1: return 1; return n * fact(n - 1) &nbsp;&nbsp;// ❌ 漏掉 n = 0！<br />
+            正代码：if n &lt;= 1: return 1; return n * fact(n - 1) &nbsp;// ✓ 同时守住 0! = 1 与 1! = 1
+          </div>
+          <ul>
+            <li><strong>故障路径</strong>：调用 <code>fact(0)</code> 时跳过 <code>n == 1</code>，陷入 <code>fact(0) → 0 × fact(-1) → fact(-2) → …</code> 无限递归，必触发 <strong><code>RecursionError</code> / <code>Stack Overflow</code></strong>。</li>
+            <li><strong>数学约定</strong>：必须牢记 <code>0! = 1</code>（空乘积定义，同时满足组合数 <code>C(n, 0) = n! / (0! · n!) = 1</code>）。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-5" data-page="5" data-ch="1" data-title="P05 二分猜数 &amp; 单峰数列隐藏边界勘误">
+      <div class="page-meta">
+        <span class="page-title">P05 · 二分猜数 &amp; 单峰数列隐藏边界勘误</span>
+        <span class="exam-badge gold">HKU 25 题库 · 4 大 AI Bug 避坑</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-05.png" alt="P05 二分猜数与单峰数列隐藏边界勘误的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页两大隐藏边界勘误核对卡（HKU 题库避坑）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>暗雷 ① 二分猜数答 No 含等号</strong>：若询问 <code>m &lt; guess</code> 得到回答 <code>No</code>，逻辑取反是 <code>m &ge; guess</code>（注意包含 <code>m == guess</code>！），因此下界更新必须是 <strong><code>low = guess</code></strong>；若错写 <code>low = guess + 1</code>，当真实答案恰好等于 <code>guess</code> 时会被直接踢出搜索区间！</li>
+            <li><strong>暗雷 ② 单峰数列（Unimodal Array）峰值不能在端点</strong>：单峰定义为<strong>先严格递增、后严格递减</strong>，因此峰值下标 <code>peak</code> 必须满足 <code>0 &lt; peak &lt; n − 1</code>。纯递增 <code>[1, 2, 3]</code>（峰在 <code>n − 1</code>）和纯递减 <code>[3, 2, 1]</code>（峰在 <code>0</code>）均<strong>不是</strong>单峰数列！</li>
+          </ul>
+          <div class="formula-box">
+            单峰检查关键护栏：if i == 0 or i == n - 1: return False &nbsp;// 排除纯单调数组！
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Chapter 2 -->
+    <section class="chapter-banner ch2" id="ch-2">
+      <h2>二、数学双轨——递推通项进阶 &amp; 交错求和（HKU Q7 · P6–P10）</h2>
+      <span>线性递推不动点造等比（bₙ / Cₙ）· 考场 5 秒代值秒杀术 · 累加法对消 · 交错求和奇偶开关灯 · 全课总纲急救卡</span>
+    </section>
+
+    <article class="page-card" id="page-6" data-page="6" data-ch="2" data-title="P06 线性递推构造等比法一：b₁ = 3, bₙ = 2bₙ₋₁ − 1">
+      <div class="page-meta">
+        <span class="page-title">P06 · 线性递推构造等比法一：<code>b<sub>1</sub> = 3, b<sub>n</sub> = 2b<sub>n−1</sub> − 1</code></span>
+        <span class="exam-badge">HKU 2026.11.15 京 Set B 原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-06.png" alt="P06 线性递推不动点构造等比求通项 b_n = 2^n + 1 的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准三步推导与验算卡（HKU 2026.11.15 京 Set B）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            已知：b<sub>1</sub> = 3，&nbsp; b<sub>n</sub> = 2b<sub>n−1</sub> − 1<br />
+            ① 求不动点：令 c = 2c − 1 &nbsp;⇒&nbsp; c = 1<br />
+            ② 两边同减 1：b<sub>n</sub> − 1 = 2(b<sub>n−1</sub> − 1) &nbsp;（公比 q = 2 的等比数列）<br />
+            ③ 首项 b<sub>1</sub> − 1 = 3 − 1 = 2 &nbsp;⇒&nbsp; b<sub>n</sub> − 1 = 2 · 2<sup>n−1</sup> = 2<sup>n</sup> &nbsp;⇒&nbsp; b<sub>n</sub> = 2<sup>n</sup> + 1
+          </div>
+          <ul>
+            <li><strong>数值验算</strong>：<code>b<sub>1</sub> = 2<sup>1</sup> + 1 = 3</code>，<code>b<sub>2</sub> = 2<sup>2</sup> + 1 = 5</code>（<code>2×3 − 1 = 5</code> ✓），<code>b<sub>3</sub> = 9</code>，<code>b<sub>10</sub> = 2<sup>10</sup> + 1 = 1025</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-7" data-page="7" data-ch="2" data-title="P07 线性递推构造等比法二：C₁ = 4, Cₙ = 3Cₙ₋₁ − 2">
+      <div class="page-meta">
+        <span class="page-title">P07 · 线性递推构造等比法二：<code>C<sub>1</sub> = 4, C<sub>n</sub> = 3C<sub>n−1</sub> − 2</code></span>
+        <span class="exam-badge">HKU 2026.11.22 深原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-07.png" alt="P07 线性递推 C_n = 3^n + 1 与考场5秒代值秒杀术的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准双法验算卡（HKU 2026.11.22 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            已知：C<sub>1</sub> = 4，&nbsp; C<sub>n</sub> = 3C<sub>n−1</sub> − 2<br />
+            【正规不动点法】c = 3c − 2 ⇒ c = 1；C<sub>n</sub> − 1 = 3(C<sub>n−1</sub> − 1)，首项 C<sub>1</sub> − 1 = 3<br />
+            ⇒ C<sub>n</sub> − 1 = 3 · 3<sup>n−1</sup> = 3<sup>n</sup> &nbsp;⇒&nbsp; C<sub>n</sub> = 3<sup>n</sup> + 1
+          </div>
+          <ul>
+            <li><strong>【考场 5 秒代值大法】</strong>：手算前三项 <code>C<sub>1</sub> = 4</code>、<code>C<sub>2</sub> = 3×4 − 2 = 10</code>、<code>C<sub>3</sub> = 3×10 − 2 = 28</code>，直接代入五个选项，唯一满足 <code>4, 10, 28</code> 的即是 <code>3<sup>n</sup> + 1</code>！</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-8" data-page="8" data-ch="2" data-title="P08 累加法（Telescoping Sum）：d₁ = 2, dₙ = dₙ₋₁ + 2n">
+      <div class="page-meta">
+        <span class="page-title">P08 · 累加法（Telescoping Sum）：<code>d<sub>1</sub> = 2, d<sub>n</sub> = d<sub>n−1</sub> + 2n</code></span>
+        <span class="exam-badge">HKU 2026.11.23 深原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-08.png" alt="P08 累加法多米诺对消求通项 d_n = n(n+1) 的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准累加对消核对卡（HKU 2026.11.23 深原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            已知：d<sub>1</sub> = 2，&nbsp; d<sub>n</sub> − d<sub>n−1</sub> = 2n<br />
+            列出差分：d<sub>2</sub> − d<sub>1</sub> = 4，&nbsp; d<sub>3</sub> − d<sub>2</sub> = 6，&nbsp; …，&nbsp; d<sub>n</sub> − d<sub>n−1</sub> = 2n<br />
+            全部累加对消中间项：d<sub>n</sub> − d<sub>1</sub> = 4 + 6 + … + 2n<br />
+            ⇒ d<sub>n</sub> = 2 + 4 + 6 + … + 2n = 2 · n(n + 1) / 2 = n(n + 1)
+          </div>
+          <ul>
+            <li><strong>数值验算</strong>：<code>d<sub>1</sub> = 1×2 = 2</code>，<code>d<sub>2</sub> = 2×3 = 6</code>（<code>2 + 4</code> ✓），<code>d<sub>3</sub> = 3×4 = 12</code>（<code>6 + 6</code> ✓），<code>d<sub>10</sub> = 10×11 = 110</code>。</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-9" data-page="9" data-ch="2" data-title="P09 交错求和秒算：∑(i=0 to 8) (1 + (−1)ⁱ)">
+      <div class="page-meta">
+        <span class="page-title">P09 · 交错求和秒算：<code>∑<sub>i=0..8</sub> (1 + (−1)<sup>i</sup>)</code></span>
+        <span class="exam-badge">HKU 2025.11.30 沪/京原题</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-09.png" alt="P09 交错求和奇偶开关灯秒算等于10的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页精准奇偶分组核对卡（HKU 2025.11.30 沪/京原题）</summary>
+        <div class="card-body">
+          <div class="formula-box">
+            计算：∑<sub>i=0</sub><sup>8</sup> [ 1 + (−1)<sup>i</sup> ]<br />
+            ① 下标 i ∈ {0, 1, 2, 3, 4, 5, 6, 7, 8}，共 8 − 0 + 1 = 9 项！<br />
+            ② 偶数 i ∈ {0, 2, 4, 6, 8}（共 5 项）：每项 = 1 + 1 = 2<br />
+            ③ 奇数 i ∈ {1, 3, 5, 7}（共 4 项）：每项 = 1 − 1 = 0<br />
+            总和 = 5 × 2 + 4 × 0 = 10
+          </div>
+          <div class="trap-box">高频错选坑：忘记 <code>i = 0</code> 也是偶数（<code>(−1)<sup>0</sup> = +1</code>），误把总项数算成 8 项而错选 8！</div>
+        </div>
+      </details>
+    </article>
+
+    <article class="page-card" id="page-10" data-page="10" data-ch="2" data-title="P10 Lesson 0016 全课急救卡（Q22 找 Bug + Q7 递推求和一页通关）">
+      <div class="page-meta">
+        <span class="page-title">P10 · Lesson 0016 全课急救卡（Q22 Off-by-one 找 Bug + Q7 递推求和一页通关）</span>
+        <span class="exam-badge gold">考前必背 · 双栏总复习</span>
+      </div>
+      <div class="comic-frame">
+        <img class="comic-img" src="./page-10.png" alt="P10 第16课全课双栏急救卡的哆啦A梦全彩漫画" loading="lazy" />
+      </div>
+      <details class="verify-card">
+        <summary>本页全课总纲速记核对卡（Q22 + Q7 一页通关）</summary>
+        <div class="card-body">
+          <ul>
+            <li><strong>Q22 代码找 Bug 四大必背口诀</strong>：
+              ① 判素数用 <code>i * i &lt;= n</code>（防漏质数平方 <code>4, 9, 25</code>）；
+              ② 二分中点用 <code>low + (high − low) / 2</code>（防 32 位整型溢出）；
+              ③ 数组翻转用 <code>range(n // 2)</code>（防翻两遍变回原样）；
+              ④ 阶乘递归守 <code>n &lt;= 1</code>（<code>0! = 1</code>），二分猜数答 No 写 <code>low = guess</code>，单峰数列排除首尾端点 <code>0</code> 与 <code>n − 1</code>。
+            </li>
+            <li><strong>Q7 递推与求和三大绝招</strong>：
+              ① 常数项线性递推用<strong>不动点构造等比</strong>（<code>c = ac + b</code>，同减 <code>c</code>）；
+              ② 变增量递推 <code>d<sub>n</sub> − d<sub>n−1</sub> = f(n)</code> 用<strong>累加法（Telescoping Sum）</strong>对消中间项；
+              ③ 交错求和先数清起始下标（别漏 <code>i = 0</code>），选择题终极大杀器永远是<strong>手算 <code>n = 1, 2, 3</code> 代选项 5 秒验杀</strong>！
+            </li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <footer>
+      HKU MSc(CS) 笔试备考全彩漫画 · 第16课（纯离线零外部依赖阅读器 · 10 页全彩图解）
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll(".page-card"));
+      const pills = Array.from(document.querySelectorAll(".pill"));
+      const chBtns = Array.from(document.querySelectorAll(".chapter-tabs .btn"));
+      const detailsList = Array.from(document.querySelectorAll("details.verify-card"));
+      const btnScroll = document.getElementById("btnScroll");
+      const btnFlip = document.getElementById("btnFlip");
+      const btnZoom = document.getElementById("btnZoom");
+      const btnToggleCards = document.getElementById("btnToggleCards");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const flipLabel = document.getElementById("flipLabel");
+      const progressFill = document.getElementById("progressFill");
+
+      let currentPage = 1;
+      let isFlipMode = false;
+      let isFitZoom = false;
+      let allExpanded = false;
+      const totalPages = cards.length;
+
+      function updateActiveUI(pageNum) {
+        currentPage = Math.max(1, Math.min(totalPages, pageNum));
+        pills.forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.jump) === currentPage);
+        });
+        cards.forEach((c) => {
+          c.classList.toggle("is-current", Number(c.dataset.page) === currentPage);
+        });
+        const curCard = cards[currentPage - 1];
+        if (curCard) {
+          flipLabel.textContent = "第 " + currentPage + " / " + totalPages + " 页 · " + curCard.dataset.title;
+          const curCh = curCard.dataset.ch;
+          if (isFlipMode) {
+            chBtns.forEach((b) => {
+              b.classList.toggle("active", b.dataset.ch === curCh);
+            });
+          }
+        }
+        if (isFlipMode) {
+          progressFill.style.width = ((currentPage / totalPages) * 100).toFixed(1) + "%";
+        }
+      }
+
+      function updateScrollProgress() {
+        if (isFlipMode) return;
+        const docEl = document.documentElement;
+        const maxScroll = docEl.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 100;
+        progressFill.style.width = pct.toFixed(1) + "%";
+
+        let closestPage = 1;
+        let minDist = Infinity;
+        cards.forEach((card) => {
+          if (card.style.display === "none") return;
+          const rect = card.getBoundingClientRect();
+          const dist = Math.abs(rect.top - 140);
+          if (dist < minDist) {
+            minDist = dist;
+            closestPage = Number(card.dataset.page);
+          }
+        });
+        pills.forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.jump) === closestPage);
+        });
+      }
+
+      function setMode(flip) {
+        isFlipMode = flip;
+        document.body.classList.toggle("mode-flip", flip);
+        btnScroll.classList.toggle("active", !flip);
+        btnFlip.classList.toggle("active", flip);
+        if (flip) {
+          cards.forEach((c) => { c.style.display = ""; });
+          updateActiveUI(currentPage);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          updateScrollProgress();
+        }
+      }
+
+      function jumpToPage(pageNum) {
+        updateActiveUI(pageNum);
+        if (isFlipMode) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          cards.forEach((c) => { c.style.display = ""; });
+          document.querySelectorAll(".chapter-banner").forEach((b) => { b.style.display = ""; });
+          chBtns.forEach((b) => { b.classList.toggle("active", b.dataset.ch === "all"); });
+          const target = document.getElementById("page-" + currentPage);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
+
+      chBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ch = btn.dataset.ch;
+          chBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          if (isFlipMode) {
+            const firstPage = ch === "1" ? 1 : ch === "2" ? 6 : 1;
+            jumpToPage(firstPage);
+            return;
+          }
+          if (ch === "all") {
+            cards.forEach((c) => { c.style.display = ""; });
+            document.querySelectorAll(".chapter-banner").forEach((b) => { b.style.display = ""; });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            cards.forEach((c) => {
+              c.style.display = c.dataset.ch === ch ? "" : "none";
+            });
+            document.querySelectorAll(".chapter-banner").forEach((b) => {
+              b.style.display = b.id === "ch-" + ch ? "" : "none";
+            });
+            const banner = document.getElementById("ch-" + ch);
+            if (banner) banner.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          updateScrollProgress();
+        });
+      });
+
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          jumpToPage(Number(pill.dataset.jump));
+        });
+      });
+
+      btnScroll.addEventListener("click", () => setMode(false));
+      btnFlip.addEventListener("click", () => setMode(true));
+
+      btnPrev.addEventListener("click", () => jumpToPage(currentPage - 1));
+      btnNext.addEventListener("click", () => jumpToPage(currentPage + 1));
+
+      btnZoom.addEventListener("click", () => {
+        isFitZoom = !isFitZoom;
+        document.body.classList.toggle("zoom-fit", isFitZoom);
+        btnZoom.textContent = isFitZoom ? "高度：适应屏高" : "宽度：舒适 760px";
+      });
+
+      btnToggleCards.addEventListener("click", () => {
+        allExpanded = !allExpanded;
+        detailsList.forEach((d) => { d.open = allExpanded; });
+        btnToggleCards.textContent = allExpanded ? "收起全部考点卡" : "展开全部考点卡";
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!isFlipMode) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          jumpToPage(currentPage - 1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          jumpToPage(currentPage + 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          jumpToPage(1);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          jumpToPage(totalPages);
+        }
+      });
+
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      updateActiveUI(1);
+      updateScrollProgress();
+    })();
+  </script>
+</body>
+</html>
