@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0011: 内存管理（泄漏 / 悬空指针 / Mark-and-Sweep GC）与 OOP — HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.55rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+pre.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.58;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+pre.code-block .kw { color: #38bdf8; }
+pre.code-block .cm { color: #94a3b8; }
+pre.code-block .hi { color: #fbbf24; font-weight: 700; }
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+select {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+.svg-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+svg { width: 100%; height: auto; display: block; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+@media (max-width: 680px) { .stat-bar { grid-template-columns: 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: #0f172a; }
+
+.stepper-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.step-dot {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+table.data-table th { background: #f1f5f9; color: #0f172a; }
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · CS 内存/OOP + 数学概率分布</span>
+    <span class="badge badge-tip">Lesson 0011 · 目标日程 12/06</span>
+    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+  </div>
+  <h1>内存管理 / GC / OOP ＋ 离散概率分布（二项 / 几何 / 泊松）</h1>
+  <p class="subtitle">一边秒清内存泄漏、悬空指针、Mark-and-Sweep GC 与抽象类接口，一边彻底拿下港大统计三大离散分布公式与直觉！</p>
+  <div class="top-links">
+    <a href="./0010-hashing-and-probing.html">← Lesson 0010: 哈希表 + 数论级数</a>
+    <a href="./0009-algorithm-paradigms.html">Lesson 0009: 算法范式 + 线代下</a>
+    <a href="../reference/probability-cheatsheet.html">概率速查表</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="m1">1. 内存泄漏 vs 悬空指针</button>
+  <button type="button" class="tab-btn" data-tab="m2">2. Mark-and-Sweep GC</button>
+  <button type="button" class="tab-btn" data-tab="m3">3. OOP 抽象类与接口</button>
+  <button type="button" class="tab-btn" data-tab="m-math">4. 📐 数学双轨：二项/几何/泊松分布</button>
+  <button type="button" class="tab-btn" data-tab="m4">5. 闪卡 &amp; 8 题混合实战</button>
+</nav>
+
+<!-- TAB 1 -->
+<section id="m1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 先把栈（Stack）和堆（Heap）讲成人话</h2>
+    <div class="grid-2">
+      <div class="mini-card">
+        <strong>栈（Stack）= 桌面便签纸（自动管）</strong>
+        存函数里的局部变量和指针（门禁卡）。函数一结束，整张便签纸<strong>自动撕掉回收</strong>，不需要你操心。
+      </div>
+      <div class="mini-card">
+        <strong>堆（Heap）= 租来的大仓库（手动/GC 管）</strong>
+        用 <code>malloc</code> / <code>new</code> 租下来的大块内存。在 C/C++ 里你不手动 <code>free</code> / <code>delete</code> 退租，它就<strong>一直占着地盘</strong>！
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="danger-box" style="margin:0;">
+        <strong>💧 内存泄漏（Memory Leak · HKU 高频）</strong><br>
+        <strong>「门禁卡丢了，仓库还没退租！」</strong><br>
+        堆上申请了内存，但指向它的所有指针都被覆盖或销毁了 → 谁也找不到这块内存来用、也没法 <code>free</code> 它，内存越漏越少！
+      </div>
+      <div class="alert-box" style="margin:0;">
+        <strong>⚠️ 悬空指针（Dangling Pointer · HKU 2026.11.22）</strong><br>
+        <strong>「仓库早退租了，手里还留着旧门禁卡！」</strong><br>
+        指向的内存已经被 <code>free</code> 释放了，但指针变量里还留着旧地址！再拿去读写 <code>*p</code> 就会直接读脏数据或崩溃！<br>
+        → <strong>防坑标准动作：</strong><code>free(p); p = NULL;</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互解剖台：切换 3 种 C 语言内存场景，亲眼看清泄漏与悬空！</h2>
+    <div class="controls-row">
+      <label for="mem-mode" style="font-size:0.86rem;font-weight:600;">选择场景：</label>
+      <select id="mem-mode" aria-label="选择内存管理演示场景">
+        <option value="leak">场景 1 · 内存泄漏 Memory Leak（丢了钥匙，孤儿块永占堆！）</option>
+        <option value="dangling">场景 2 · 悬空指针 Dangling Pointer（释放后没置 NULL！）</option>
+        <option value="safe">场景 3 · 安全规范释放（free 后立刻 p = NULL！）</option>
+      </select>
+      <button type="button" class="btn neutral" id="mem-prev">← 上一步</button>
+      <button type="button" class="btn" id="mem-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="mem-reset">重置 (Reset)</button>
+    </div>
+    <div class="stepper-nav" id="mem-pills"></div>
+    <div class="svg-wrap">
+      <svg id="mem-svg" viewBox="0 0 680 215" role="img" aria-label="栈指针与堆内存块状态示意图"></svg>
+    </div>
+    <div class="step-box" id="mem-explain"></div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section id="m2" class="tab-panel">
+  <div class="card">
+    <h2>2. Mark-and-Sweep 垃圾回收（HKU 2026.11.23 / 26fall 必考！）</h2>
+    <p>Python、Java 等语言不用你手动 <code>free</code>，靠的是自动<strong>垃圾回收器（GC）</strong>。最经典的 <strong>Mark-and-Sweep（标记-清除）</strong>就干两件事：</p>
+    <div class="grid-2">
+      <div class="success-box" style="margin:0;">
+        <strong>第 1 步 · Mark（标记阶段）</strong><br>
+        从 <strong>Root Set（栈上局部变量、全局变量、CPU 寄存器）</strong>出发，顺着引用箭头一路遍历（DFS/BFS），<strong>能走到的所有堆对象全打上绿勾（Marked / Reachable）</strong>！
+      </div>
+      <div class="danger-box" style="margin:0;">
+        <strong>第 2 步 · Sweep（清除阶段）★ 港大考题核心！</strong><br>
+        从头到尾扫一遍<strong>整个堆（Heap）</strong>，把所有<strong>没被打勾（Unmarked / Unreachable）的堆对象</strong>统统回收释放！
+      </div>
+    </div>
+
+    <div class="alert-box">
+      <strong>港大两大经典陷阱（考场 1 秒排雷）：</strong><br>
+      ① <strong>回收的是堆（Heap）对象，不是栈（Stack）对象！</strong>（栈随函数返回自动弹掉，不用 GC 扫）；<br>
+      ② <strong>孤立的循环引用（如 <code>E ↔ F</code> 互相指着，但 Root 走不到它们）会被 Mark-and-Sweep 完美回收！</strong>（只有简单的「引用计数 Reference Counting」才会被循环引用坑死导致泄漏！）。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互演示：Mark-and-Sweep 4 步实景演练（看它如何清掉循环引用！）</h2>
+    <div class="controls-row">
+      <button type="button" class="btn neutral" id="gc-prev">← 上一步</button>
+      <button type="button" class="btn" id="gc-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="gc-reset">重置 (Reset)</button>
+    </div>
+    <div class="stepper-nav" id="gc-pills"></div>
+    <div class="svg-wrap">
+      <svg id="gc-svg" viewBox="0 0 680 245" role="img" aria-label="Mark-and-Sweep 垃圾回收标记清除动画"></svg>
+    </div>
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">当前 GC 阶段</span><span class="val" id="gc-phase">—</span></div>
+      <div class="stat-pill"><span class="lbl">已标记存活堆对象</span><span class="val" id="gc-alive" style="color:var(--success);">—</span></div>
+      <div class="stat-pill"><span class="lbl">被清除回收堆对象</span><span class="val" id="gc-freed" style="color:var(--danger);">—</span></div>
+    </div>
+    <div class="step-box" id="gc-explain"></div>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section id="m3" class="tab-panel">
+  <div class="card">
+    <h2>3. OOP 面向对象三大考场必背点（HKU 2026.11.15 / 11.23 / 2026.5.3）</h2>
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong>封装（Encapsulation）</strong>
+        把<strong>数据（private 字段）</strong>和<strong>操作数据的方法</strong>打包进同一个类里，对外隐藏内部细节，只提供受控的 public 接口（就像 ATM 机不让你直接伸手摸钞箱，只能按按钮取款）。
+      </div>
+      <div class="mini-card">
+        <strong>抽象类（Abstract Class）</strong>
+        <strong>「半成品图纸」</strong>！里面可以有已经写好的方法和属性，但只要含有一个没写实现的<strong>抽象/纯虚方法</strong>，就<strong>绝对不能直接 <code>new</code> 实例化</strong>，必须由子类继承补全后才能 <code>new</code> 子类！
+      </div>
+      <div class="mini-card">
+        <strong>接口（Interface）</strong>
+        <strong>「纯能力契约 / 插座标准」</strong>！只规定“必须会哪些行为”（如 <code>Flyable</code> 会飞），不存实例状态；一个类只能继承 1 个父类，但可以同时实现<strong>多个接口</strong>！
+      </div>
+    </div>
+
+    <h3>抽象类 vs 接口 考场速查对比</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>对比维度</th><th>Abstract Class（抽象类）</th><th>Interface（接口）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>语义定位</strong></td><td>「是什么」（is-a，共享骨架代码，如 <code>Animal</code>）</td><td>「能干嘛」（can-do，行为契约，如 <code>Comparable</code>）</td></tr>
+        <tr><td><strong>能否直接 <code>new</code>？</strong></td><td><strong>不能！</strong>（可能含未实现的抽象方法）</td><td><strong>不能！</strong>（只有契约声明，无具体实现）</td></tr>
+        <tr><td><strong>继承数量（Java/C#）</strong></td><td>单继承（<code>extends</code> 只能 1 个）</td><td>多实现（<code>implements</code> 可同时接多个）</td></tr>
+        <tr><td><strong>字段与构造器</strong></td><td>可以有实例字段、构造器、普通已实现方法</td><td>无实例字段、无构造器（仅常量与方法契约）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>交互编译检测：哪段代码会报错？点开 1 秒验明真身！</h2>
+    <div class="controls-row">
+      <button type="button" class="btn secondary oop-btn active-mode" data-oop="c1">代码 1：直接 new 抽象类</button>
+      <button type="button" class="btn secondary oop-btn" data-oop="c2">代码 2：子类补全后 new 子类</button>
+      <button type="button" class="btn secondary oop-btn" data-oop="c3">代码 3：多接口 implements</button>
+      <button type="button" class="btn neutral" id="oop-reset">重置 (Reset)</button>
+    </div>
+    <div class="grid-2">
+      <pre class="code-block" id="oop-code"></pre>
+      <div>
+        <div class="formula-box" id="oop-verdict"></div>
+        <div class="step-box" id="oop-why"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB MATH (Dual Track: Discrete Probability Distributions) -->
+<section id="m-math" class="tab-panel">
+  <div class="card">
+    <h2>📐 数学双轨（统计分布）：三大高频离散分布（二项 / 几何 / 泊松）</h2>
+    <p>港大官方考纲里 <strong>Statistics</strong> 占重头！记住下面 3 张「人话故事卡」，看到题目关键词 3 秒对号入座：</p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong>1. 二项分布 Binomial(n, p) ★</strong>
+        <em>故事</em>：独立抛 <code>n</code> 次硬币（每次正面概率 <code>p</code>），<strong>恰好出现 k 次正面</strong>的概率：<br>
+        <code>P(X=k) = C(n,k) · pᵏ · (1−p)ⁿ⁻ᵏ</code><br>
+        <strong>E[X] = np</strong> · <strong>Var(X) = np(1−p)</strong>
+      </div>
+      <div class="mini-card">
+        <strong>2. 几何分布 Geometric(p)</strong>
+        <em>故事</em>：一直抛直到<strong>第 k 次才首次成功</strong>（前 k−1 次全失败）：<br>
+        <code>P(X=k) = (1−p)ᵏ⁻¹ · p</code><br>
+        <strong>E[X] = 1/p</strong> · <strong>无记忆性！</strong>
+      </div>
+      <div class="mini-card">
+        <strong>3. 泊松分布 Poisson(λ)</strong>
+        <em>故事</em>：单位时间内平均发生 <code>λ</code> 次（如每小时来 λ 个请求），<strong>恰好发生 k 次</strong>：<br>
+        <code>P(X=k) = (λᵏ · e⁻λ) / k!</code><br>
+        <strong>E[X] = Var(X) = λ</strong>（均值方差相等！）
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验：二项分布 Binomial(n, p) 动态柱状图（HKU 5 孩/抛硬币真题模型）</h2>
+    <p>拖动总次数 <strong>n</strong> 和单次成功概率 <strong>p</strong>，观察分布形状、期望 <code>E[X]=np</code> 与方差 <code>Var(X)=np(1−p)</code> 怎么实时变化！（默认即港大真题原型：<code>n=5, p=0.5</code>，5 个孩子里恰好有 1 个女孩的概率！）</p>
+    <div class="controls-row">
+      <div style="flex:1 1 180px;">
+        <label for="m11-n" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">试验次数 n = <strong id="m11-n-val">5</strong></label>
+        <input id="m11-n" type="range" min="2" max="12" step="1" value="5" style="width:100%;accent-color:var(--primary);" aria-label="调整二项分布试验次数 n">
+      </div>
+      <div style="flex:1 1 180px;">
+        <label for="m11-p" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">单次成功概率 p = <strong id="m11-p-val">0.50</strong></label>
+        <input id="m11-p" type="range" min="0.1" max="0.9" step="0.05" value="0.5" style="width:100%;accent-color:var(--primary);" aria-label="调整二项分布成功概率 p">
+      </div>
+      <button type="button" class="btn secondary" id="m11-reset">重置为真题 (n=5, p=0.5)</button>
+    </div>
+    <div class="svg-wrap">
+      <svg id="m11-svg" viewBox="0 0 680 220" role="img" aria-label="二项分布概率质量函数柱状图"></svg>
+    </div>
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">期望 E[X] = n · p</span><span class="val" id="m11-ex" style="color:var(--primary);">2.50</span></div>
+      <div class="stat-pill"><span class="lbl">方差 Var(X) = n·p·(1−p)</span><span class="val" id="m11-var">1.25</span></div>
+      <div class="stat-pill"><span class="lbl">恰好成功 1 次 P(X=1)</span><span class="val" id="m11-p1" style="color:var(--success);">5/32 = 15.6%</span></div>
+    </div>
+    <div class="step-box" id="m11-explain"></div>
+  </div>
+</section>
+
+<!-- TAB 4 -->
+<section id="m4" class="tab-panel">
+  <div class="card">
+    <h2>5. 费曼闪卡快检（CS + 数学双轨检验，先回想再翻牌！）</h2>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（概念辨析）：用一句话讲清「内存泄漏（Memory Leak）」和「悬空指针（Dangling Pointer）」正好相反在哪？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a"><strong>内存泄漏</strong>是「内存没释放，但指针丢了」（仓库没退租、门禁卡丢了）；<strong>悬空指针</strong>正好反过来，是「内存已经释放了，但指针还留着旧地址」（仓库退租了、门禁卡没销毁）！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（GC 陷阱）：如果堆上两个对象 E 和 F 互相引用（E ↔ F），但从 Root Set 根本走不到它们，Mark-and-Sweep GC 能回收它们吗？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a"><strong>完全可以回收！</strong>因为 Mark 阶段是从 Root Set 出发遍历可达对象，根本走不到 E 和 F，它们都保持 Unmarked；Sweep 阶段扫堆时就会直接把 E 和 F 一锅端回收！（真正怕循环引用的是 Reference Counting 引用计数！）</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（OOP 原理）：为什么 Java / C++ 编译器禁止直接实例化（<code>new</code>）一个抽象类？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">因为抽象类可能包含只有方法签名、没有具体函数体的<strong>抽象方法 / 纯虚函数</strong>。如果允许直接创建它的对象，调用那个没实现的方法时程序根本不知道该执行什么代码，所以必须先由具体子类补全实现后才能实例化子类！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 数学双轨 · 三大分布）：哪一个离散分布满足「期望 = 方差 = λ」？哪一个满足「每次中奖率 1/4，平均要抽几次才第一次中奖」？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① 期望 = 方差 = λ 是 <strong>泊松分布 Poisson(λ)</strong>！② 等第一次成功是 <strong>几何分布 Geometric(p=1/4)</strong>，平均次数 <code>E[X] = 1/p = <strong>4 次</strong></code>！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>6. 港大真题节拍混合实战（8 题：6 道 CS + 2 道概率分布 · 限时 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q11-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q11-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q11-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q11-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q11-list"></div>
+    <div class="quiz-summary" id="q11-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html" target="_blank" rel="noopener">Oracle Java Tutorial: Abstract Methods &amp; Interfaces</a> ·
+  <a href="https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/" target="_blank" rel="noopener">MIT Memory &amp; GC Foundations</a><br>
+  <strong>刷完把 6 题得分发给我！</strong>下一站 Module 4 收官课：<strong>Lesson 0012（Python/C 代码陷阱、递归越界 Bug 与位运算）</strong>！
+</footer>
+
+<script>
+/* 0. Tabs & Flip */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Tab 1: Stack & Heap Memory Bug Stepper */
+(function () {
+  const modeEl = document.getElementById('mem-mode');
+  const pillsEl = document.getElementById('mem-pills');
+  const svg = document.getElementById('mem-svg');
+  const expEl = document.getElementById('mem-explain');
+
+  const scenarios = {
+    leak: [
+      {
+        t: '1. 申请堆块 #1',
+        pVal: '0x100', target: 1, b1: 'ok', b2: 'none',
+        exp: '<strong>第 1 步：</strong>执行 <code>int *p = malloc(64);</code>。栈上的指针 <code>p</code> 拿着地址 <code>0x100</code>，稳稳指向堆上的内存块 #1。'
+      },
+      {
+        t: '2. 把 p 改指向新块 #2',
+        pVal: '0x200', target: 2, b1: 'leaked', b2: 'ok',
+        exp: '<strong style="color:#dc2626;">第 2 步（🚨 内存泄漏发生！）：</strong>没调用 <code>free(p)</code> 就直接写 <code>p = malloc(64);</code>！现在 <code>p</code> 改指堆块 #2（0x200），<strong>堆块 #1（0x100）没有任何指针能找到它，却依然占着堆内存不释放</strong>——这就是 <strong>Memory Leak</strong>！'
+      }
+    ],
+    dangling: [
+      {
+        t: '1. 申请堆块 #1',
+        pVal: '0x100', target: 1, b1: 'ok', b2: 'none',
+        exp: '<strong>第 1 步：</strong>执行 <code>int *p = malloc(64);</code>，指针 <code>p</code> 正常指向堆块 #1（0x100）。'
+      },
+      {
+        t: '2. free(p) 但不置 NULL',
+        pVal: '0x100 (危险!)', target: 1, b1: 'freed', b2: 'none',
+        exp: '<strong style="color:#dc2626;">第 2 步（⚠️ 变成悬空指针！）：</strong>调用 <code>free(p);</code> 把堆块 #1 退租还给系统了，但栈上 <code>p</code> 里还死死存着旧地址 <code>0x100</code>！此时 <code>p</code> 就是一个 <strong>Dangling Pointer（悬空指针）</strong>，后续再写 <code>*p = 5</code> 就会破坏别人内存或崩溃！'
+      }
+    ],
+    safe: [
+      {
+        t: '1. 申请并使用堆块 #1',
+        pVal: '0x100', target: 1, b1: 'ok', b2: 'none',
+        exp: '<strong>第 1 步：</strong>执行 <code>int *p = malloc(64);</code>，正常读写堆块 #1。'
+      },
+      {
+        t: '2. free(p) 后立刻置 NULL',
+        pVal: 'NULL ✓', target: 0, b1: 'freed', b2: 'none',
+        exp: '<strong style="color:#059669;">第 2 步（✅ 满分规范）：</strong>执行 <code>free(p); p = NULL;</code>！堆块 #1 归还系统（不泄漏），指针 <code>p</code> 也清空指向 <code>NULL</code>（绝不悬空）！'
+      }
+    ]
+  };
+
+  let curMode = 'leak', idx = 0;
+
+  function render() {
+    const steps = scenarios[curMode];
+    const st = steps[idx];
+    pillsEl.innerHTML = '';
+    steps.forEach(function (s, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === idx ? ' active' : '');
+      b.textContent = s.t;
+      b.addEventListener('click', function () { idx = i; render(); });
+      pillsEl.appendChild(b);
+    });
+
+    let html = '<defs>';
+    html += '<marker id="m-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="#0284c7"/></marker>';
+    html += '<marker id="m-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="#dc2626"/></marker>';
+    html += '</defs>';
+
+    // Stack & Heap regions
+    html += '<rect x="20" y="16" width="210" height="182" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>';
+    html += '<text x="125" y="38" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#334155">Stack 栈区（自动管理）</text>';
+    html += '<rect x="330" y="16" width="330" height="182" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>';
+    html += '<text x="495" y="38" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#334155">Heap 堆区（malloc / new）</text>';
+
+    // Pointer p box
+    const pStroke = st.b1 === 'freed' && st.target === 1 ? '#dc2626' : '#0284c7';
+    html += '<rect x="46" y="82" width="158" height="54" rx="8" fill="#ffffff" stroke="' + pStroke + '" stroke-width="2.2"/>';
+    html += '<text x="125" y="104" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#0f172a">指针 p</text>';
+    html += '<text x="125" y="124" text-anchor="middle" font-family="monospace" font-size="12" fill="' + pStroke + '">' + st.pVal + '</text>';
+
+    // Heap Block 1
+    let b1Fill = '#e0f2fe', b1Str = '#0284c7', b1Txt = '堆块 #1 (0x100)', b1Sub = '已分配 · 正常使用';
+    if (st.b1 === 'leaked') { b1Fill = '#fee2e2'; b1Str = '#dc2626'; b1Sub = '🚨 无人指向却未释放 (泄漏!)'; }
+    else if (st.b1 === 'freed') { b1Fill = '#f1f5f9'; b1Str = '#94a3b8'; b1Sub = '已 free 退租 (不可访问!)'; }
+    html += '<rect x="370" y="56" width="250" height="54" rx="8" fill="' + b1Fill + '" stroke="' + b1Str + '" stroke-width="2.2" ' + (st.b1 === 'freed' ? 'stroke-dasharray="6,4"' : '') + '/>';
+    html += '<text x="495" y="79" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#0f172a">' + b1Txt + '</text>';
+    html += '<text x="495" y="99" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="' + b1Str + '">' + b1Sub + '</text>';
+
+    // Heap Block 2
+    if (st.b2 === 'ok') {
+      html += '<rect x="370" y="126" width="250" height="54" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>';
+      html += '<text x="495" y="149" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#0f172a">堆块 #2 (0x200)</text>';
+      html += '<text x="495" y="169" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#065f46">新分配 · p 指向这里</text>';
+    }
+
+    // Arrow from p
+    if (st.target === 1) {
+      const bad = st.b1 === 'freed';
+      html += '<line x1="204" y1="109" x2="362" y2="85" stroke="' + (bad ? '#dc2626' : '#0284c7') + '" stroke-width="2.8" ' + (bad ? 'stroke-dasharray="6,4"' : '') + ' marker-end="url(#m-arr-' + (bad ? 'err' : 'ok') + ')"/>';
+      if (bad) {
+        html += '<rect x="224" y="64" width="122" height="22" rx="5" fill="#fee2e2" stroke="#dc2626"/>';
+        html += '<text x="285" y="79" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#991b1b">悬空指针危险!</text>';
+      }
+    } else if (st.target === 2) {
+      html += '<line x1="204" y1="115" x2="362" y2="152" stroke="#0284c7" stroke-width="2.8" marker-end="url(#m-arr-ok)"/>';
+    }
+
+    svg.innerHTML = html;
+    expEl.innerHTML = st.exp;
+  }
+
+  modeEl.addEventListener('change', function () { curMode = modeEl.value; idx = 0; render(); });
+  document.getElementById('mem-next').addEventListener('click', function () { idx = (idx + 1) % scenarios[curMode].length; render(); });
+  document.getElementById('mem-prev').addEventListener('click', function () { const n = scenarios[curMode].length; idx = (idx - 1 + n) % n; render(); });
+  document.getElementById('mem-reset').addEventListener('click', function () { idx = 0; render(); });
+  render();
+})();
+
+/* 2. Tab 2: Mark-and-Sweep GC 4-Step Animator */
+(function () {
+  const pillsEl = document.getElementById('gc-pills');
+  const svg = document.getElementById('gc-svg');
+  const phaseEl = document.getElementById('gc-phase');
+  const aliveEl = document.getElementById('gc-alive');
+  const freedEl = document.getElementById('gc-freed');
+  const expEl = document.getElementById('gc-explain');
+
+  const objs = {
+    A: { x: 260, y: 66 },
+    B: { x: 400, y: 66 },
+    C: { x: 540, y: 66 },
+    D: { x: 260, y: 175 },
+    E: { x: 420, y: 175 },
+    F: { x: 560, y: 175 }
+  };
+
+  const steps = [
+    {
+      t: '1. 初始堆状态',
+      phase: 'GC 触发前', alive: '（未开始标记）', freed: '无',
+      st: { A: 'raw', B: 'raw', C: 'raw', D: 'raw', E: 'raw', F: 'raw' },
+      exp: '<strong>第 1 步（看清全图）：</strong>左边是 <strong>Root Set（栈局部变量 x）</strong>，指向堆对象 <code>A → B → C</code>。下面 <code>D</code> 是孤立对象，而 <strong><code>E ↔ F</code> 互相引用成环</strong>，但没人从 Root 连向它们！'
+    },
+    {
+      t: '2. Mark 阶段（从 Root 标活）',
+      phase: 'Mark（标记可达对象）', alive: 'A, B, C (Marked ✓)', freed: '等待清除…',
+      st: { A: 'marked', B: 'marked', C: 'marked', D: 'unmarked', E: 'unmarked', F: 'unmarked' },
+      exp: '<strong>第 2 步（Mark 标记）：</strong>GC 从 Root Set 出发顺着箭头走，把能走到的 <code>A, B, C</code> 全部打上绿勾 <strong>Marked ✓</strong>。注意：<code>D</code> 和互相指着的环 <code>E ↔ F</code> 从 Root 根本走不到，全部保持<strong>未标记（红框待清理）</strong>！'
+    },
+    {
+      t: '3. Sweep 阶段（扫堆回收！）',
+      phase: 'Sweep（清除未标记堆对象）', alive: 'A, B, C', freed: 'D, E, F（含循环引用!）',
+      st: { A: 'marked', B: 'marked', C: 'marked', D: 'freed', E: 'freed', F: 'freed' },
+      exp: '<strong>第 3 步（Sweep 清除 · 港大原题！）：</strong>GC 线性扫描整个<strong>堆（Heap）</strong>，把所有<strong>未标记的堆对象（D、E、F）</strong>统统回收释放！哪怕 <code>E ↔ F</code> 彼此循环引用，也照样被一锅端清得干干净净！'
+    },
+    {
+      t: '4. 清除完毕、擦掉绿勾',
+      phase: 'GC 完成（堆空间释放）', alive: 'A, B, C（重置待下次）', freed: '已释放 3 块堆内存',
+      st: { A: 'raw', B: 'raw', C: 'raw', D: 'gone', E: 'gone', F: 'gone' },
+      exp: '<strong>第 4 步（收尾）：</strong>把存活对象 <code>A, B, C</code> 的标记位清零，等下次内存紧张再跑新一轮 Mark-and-Sweep！记住：<strong>GC 只回收不可达的堆对象，绝不碰栈帧！</strong>'
+    }
+  ];
+
+  let idx = 0;
+  function render() {
+    const cur = steps[idx];
+    pillsEl.innerHTML = '';
+    steps.forEach(function (s, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === idx ? ' active' : '');
+      b.textContent = s.t;
+      b.addEventListener('click', function () { idx = i; render(); });
+      pillsEl.appendChild(b);
+    });
+
+    let html = '<defs>';
+    html += '<marker id="gc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#64748b"/></marker>';
+    html += '<marker id="gc-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="#059669"/></marker>';
+    html += '</defs>';
+
+    // Containers
+    html += '<rect x="16" y="16" width="136" height="212" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>';
+    html += '<text x="84" y="40" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0369a1">Root Set (栈)</text>';
+    html += '<rect x="38" y="52" width="92" height="32" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>';
+    html += '<text x="84" y="73" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="700" fill="#0f172a">var x</text>';
+
+    html += '<rect x="180" y="16" width="484" height="212" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>';
+    html += '<text x="422" y="36" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#334155">Heap 堆区（GC 扫描与回收区域）</text>';
+
+    // Arrows
+    const okEdge = cur.st.A === 'marked';
+    const eStroke = okEdge ? '#059669' : '#64748b';
+    const eMark = okEdge ? 'url(#gc-arr-ok)' : 'url(#gc-arr)';
+    html += '<line x1="130" y1="68" x2="228" y2="68" stroke="' + eStroke + '" stroke-width="2.5" marker-end="' + eMark + '"/>';
+    html += '<line x1="286" y1="66" x2="368" y2="66" stroke="' + eStroke + '" stroke-width="2.5" marker-end="' + eMark + '"/>';
+    html += '<line x1="426" y1="66" x2="508" y2="66" stroke="' + eStroke + '" stroke-width="2.5" marker-end="' + eMark + '"/>';
+
+    // Cycle arrows between E and F (only if not gone)
+    if (cur.st.E !== 'gone') {
+      const cyOp = cur.st.E === 'freed' ? '0.35' : '1';
+      html += '<g opacity="' + cyOp + '">';
+      html += '<path d="M 446 164 Q 490 140 532 164" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#gc-arr)"/>';
+      html += '<path d="M 534 186 Q 490 210 448 186" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#gc-arr)"/>';
+      html += '<text x="490" y="146" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#991b1b">孤立循环引用!</text>';
+      html += '</g>';
+    }
+
+    // Heap objects
+    Object.keys(objs).forEach(function (k) {
+      const p = objs[k], s = cur.st[k];
+      if (s === 'gone') {
+        html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="24" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="4,4"/>';
+        html += '<text x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#94a3b8">已释放</text>';
+        return;
+      }
+      let fill = '#ffffff', stroke = '#64748b', sub = '未标记', subCol = '#64748b';
+      if (s === 'marked') { fill = '#d1fae5'; stroke = '#059669'; sub = 'Marked ✓'; subCol = '#065f46'; }
+      else if (s === 'unmarked') { fill = '#fee2e2'; stroke = '#dc2626'; sub = 'Unmarked!'; subCol = '#991b1b'; }
+      else if (s === 'freed') { fill = '#fee2e2'; stroke = '#dc2626'; sub = '清除回收 ✗'; subCol = '#991b1b'; }
+      html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="24" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5" ' + (s === 'freed' ? 'stroke-dasharray="5,3"' : '') + '/>';
+      html += '<text x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#0f172a">' + k + '</text>';
+      html += '<text x="' + p.x + '" y="' + (p.y + 39) + '" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="' + subCol + '">' + sub + '</text>';
+    });
+
+    svg.innerHTML = html;
+    phaseEl.textContent = cur.phase;
+    aliveEl.textContent = cur.alive;
+    freedEl.textContent = cur.freed;
+    expEl.innerHTML = cur.exp;
+  }
+
+  document.getElementById('gc-next').addEventListener('click', function () { idx = (idx + 1) % steps.length; render(); });
+  document.getElementById('gc-prev').addEventListener('click', function () { idx = (idx - 1 + steps.length) % steps.length; render(); });
+  document.getElementById('gc-reset').addEventListener('click', function () { idx = 0; render(); });
+  render();
+})();
+
+/* 3. Tab 3: OOP Code Compile Checker */
+(function () {
+  const btns = document.querySelectorAll('.oop-btn');
+  const codeEl = document.getElementById('oop-code');
+  const verEl = document.getElementById('oop-verdict');
+  const whyEl = document.getElementById('oop-why');
+
+  const cases = {
+    c1: {
+      code: '<span class="kw">abstract class</span> Shape {\n    <span class="kw">abstract double</span> area(); <span class="cm">// 没写实现!</span>\n}\n<span class="hi">Shape s = new Shape();</span> <span class="cm">// 试图直接 new</span>',
+      ver: '❌ 编译报错！（HKU 2026.11.23 真题）',
+      why: '<code>Shape</code> 是抽象类，里面的 <code>area()</code> 根本没有方法体！如果允许 <code>new Shape()</code>，调用 <code>s.area()</code> 时程序无代码可跑，所以编译器直接拒绝实例化！'
+    },
+    c2: {
+      code: '<span class="kw">class</span> Circle <span class="kw">extends</span> Shape {\n    <span class="kw">double</span> r = 3;\n    <span class="kw">double</span> area() { <span class="kw">return</span> 3.14 * r * r; }\n}\n<span class="hi">Shape s = new Circle();</span> <span class="cm">// 多态引用具体子类!</span>',
+      ver: '✅ 编译通过并正常运行！',
+      why: '虽然不能 <code>new Shape()</code>，但可以用抽象类作为<strong>父类引用类型</strong>指向已经补全所有抽象方法的具体子类对象 <code>new Circle()</code>——这就是多态（Polymorphism）的经典用法！'
+    },
+    c3: {
+      code: '<span class="kw">interface</span> Flyable { <span class="kw">void</span> fly(); }\n<span class="kw">interface</span> Swimmable { <span class="kw">void</span> swim(); }\n<span class="kw">class</span> Duck <span class="kw">implements</span> <span class="hi">Flyable, Swimmable</span> {\n    <span class="kw">public void</span> fly() {}\n    <span class="kw">public void</span> swim() {}\n}',
+      ver: '✅ 编译通过（接口支持多实现！）',
+      why: 'Java/C# 禁止一个类同时 <code>extends</code> 两个父类（避免菱形继承冲突），但允许同时 <code>implements</code> 任意多个接口，把多种能力契约自由拼装到同一个类上！'
+    }
+  };
+
+  let cur = 'c1';
+  function render() {
+    btns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.oop === cur); });
+    const c = cases[cur];
+    codeEl.innerHTML = c.code;
+    verEl.textContent = c.ver;
+    whyEl.innerHTML = c.why;
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { cur = b.dataset.oop; render(); }); });
+  document.getElementById('oop-reset').addEventListener('click', function () { cur = 'c1'; render(); });
+  render();
+})();
+
+/* 4. Tab 4: 6-Question Timed HKU Drill (Answers: C / E / A / D / B / C) */
+(function () {
+  const questions = [
+    {
+      tag: 'Memory Leak · HKU 2026.11.15 / 2026.5.3 Prototype',
+      stem: 'Which situation best describes a Memory Leak in a C/C++ program?',
+      options: [
+        'A pointer references memory already freed',
+        'A stack variable goes out of scope safely',
+        'Heap memory is unreachable and never freed',
+        'An array index goes past the last element',
+        'Two variables hold copies of the same integer'
+      ],
+      answer: 2, // C
+      explanation: '内存泄漏（Memory Leak）的准确定义：堆内存分配后丢失所有可达引用且未被释放，导致程序既用不到它也回收不了它！（A 描述的是悬空指针！）'
+    },
+    {
+      tag: 'Dangling Pointer · HKU 2026.11.22 Prototype',
+      stem: 'In C/C++, what is a Dangling Pointer?',
+      options: [
+        'A pointer initialized directly to NULL',
+        'A pointer pointing to a global constant',
+        'A pointer stored inside a read-only file',
+        'A pointer that has never been declared',
+        'A pointer still referring to freed memory'
+      ],
+      answer: 4, // E
+      explanation: '悬空指针（Dangling Pointer）指内存已经被 free/delete 释放了，但指针仍然保存着那块作废内存的地址！防止悬空的规范做法是释放后立刻置 NULL。'
+    },
+    {
+      tag: 'Mark-and-Sweep GC · HKU 2026.11.23 Exact Prototype',
+      stem: 'During the Sweep phase of a Mark-and-Sweep garbage collector, which objects are reclaimed?',
+      options: [
+        'All unmarked heap objects unreachable from roots',
+        'All marked heap objects reachable from roots',
+        'All local variables stored on the call stack',
+        'Only heap objects without cyclic references',
+        'All global static constants in the program'
+      ],
+      answer: 0, // A
+      explanation: 'Sweep（清除）阶段扫描整个堆（Heap），回收所有从 Root Set 不可达、未被标记（unmarked）的堆对象——包括不可达的循环引用对象！绝不碰栈变量！'
+    },
+    {
+      tag: 'Abstract Class · HKU 2026.11.15 / 11.23 Prototype',
+      stem: 'Why can an abstract class NOT be directly instantiated with the new operator in Java or C++?',
+      options: [
+        'Because abstract classes cannot define fields',
+        'Because abstract classes cannot have subclasses',
+        'Because abstract classes always allocate zero bytes',
+        'Because it may contain unimplemented methods',
+        'Because abstract classes run only on the stack'
+      ],
+      answer: 3, // D
+      explanation: '抽象类可能包含没有函数体实现的抽象/纯虚方法（unimplemented methods），因此不能直接 new 实例化，必须由具体子类实现后再实例化子类！'
+    },
+    {
+      tag: 'OOP Encapsulation · HKU 2026.5.3 Prototype',
+      stem: 'Which statement best defines Encapsulation in Object-Oriented Programming?',
+      options: [
+        'Allowing one class to inherit from two parents',
+        'Bundling data and methods while hiding details',
+        'Converting one primitive type into a larger type',
+        'Deleting unused heap memory automatically',
+        'Splitting a large program into separate threads'
+      ],
+      answer: 1, // B
+      explanation: '封装（Encapsulation）= 把数据和操作数据的方法打包在一起，并隐藏内部实现细节（private），仅暴露受控访问接口！'
+    },
+    {
+      tag: 'Spaced Review (L0010) · Open Addressing Deletion',
+      stem: 'In a linear-probing hash table, what happens when a Search operation encounters a TOMBSTONE (deleted) slot?',
+      options: [
+        'It stops and reports key not found',
+        'It immediately triggers a full rehash',
+        'It skips past and continues probing',
+        'It deletes the next occupied element',
+        'It resets the table capacity to zero'
+      ],
+      answer: 2, // C
+      explanation: '查找（Search）遇到 Tombstone 墓碑必须跳过并继续往右探测（遇到真正的 EMPTY 才能停下报不存在），这样才不会截断探测链！'
+    },
+    {
+      tag: '📐 Math Track · Binomial Distribution (HKU 5-Child Prototype)',
+      stem: 'A fair coin is tossed 5 times independently. What is the probability of obtaining EXACTLY 1 head?',
+      options: [
+        '1/32',
+        '5/32',
+        '10/32',
+        '5/16',
+        '1/5'
+      ],
+      answer: 1, // B
+      explanation: '套二项分布公式 Binomial(5, 1/2)：P(X=1) = C(5, 1) · (1/2)¹ · (1/2)⁴ = 5 / 32！（同样适用于 5 个孩子恰好 1 个女孩的港大真题！）'
+    },
+    {
+      tag: '📐 Math Track · Geometric Distribution Expectation',
+      stem: 'Each independent API retry succeeds with probability p = 1/4. What is the expected number of tries needed until the FIRST success?',
+      options: [
+        '1 try',
+        '2 tries',
+        '3 tries',
+        '4 tries',
+        '5 tries'
+      ],
+      answer: 3, // D
+      explanation: '等待首次成功服从几何分布 Geometric(p)，期望公式为 E[X] = 1 / p = 1 / (1/4) = 4 次！'
+    }
+  ];
+
+  const listEl = document.getElementById('q11-list');
+  const scoreEl = document.getElementById('q11-score');
+  const timerEl = document.getElementById('q11-timer');
+  const timerBtn = document.getElementById('q11-timer-btn');
+  const sumEl = document.getElementById('q11-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true; timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85 ? '漂亮！内存、GC 和 OOP 概念全部达标（≥85%），把得分发给我记录，下一课解锁 Lesson 0012（Python/C 陷阱与位运算）！' : '把错题号发给我，我帮你 1 分钟彻底区分！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = ''; sumEl.classList.remove('show');
+    answered = {}; remaining = totalSec; stopTimer();
+    timerEl.textContent = fmt(remaining); timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div'); box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div'); opts.className = 'opt-list';
+      const fb = document.createElement('div'); fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(fb); listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q11-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+
+/* 5. Math Dual-Track (Binomial Distribution Live Bar Chart) */
+(function () {
+  const nEl = document.getElementById('m11-n');
+  const pEl = document.getElementById('m11-p');
+  const nVal = document.getElementById('m11-n-val');
+  const pVal = document.getElementById('m11-p-val');
+  const svg = document.getElementById('m11-svg');
+  const exEl = document.getElementById('m11-ex');
+  const varEl = document.getElementById('m11-var');
+  const p1El = document.getElementById('m11-p1');
+  const expEl = document.getElementById('m11-explain');
+
+  function comb(n, k) {
+    let res = 1;
+    for (let i = 1; i <= k; i++) res = (res * (n - i + 1)) / i;
+    return res;
+  }
+
+  function renderBinom() {
+    const n = parseInt(nEl.value, 10);
+    const p = parseFloat(pEl.value);
+    nVal.textContent = String(n);
+    pVal.textContent = p.toFixed(2);
+
+    const probs = [];
+    let maxP = 0.01;
+    for (let k = 0; k <= n; k++) {
+      const pr = comb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+      probs.push(pr);
+      if (pr > maxP) maxP = pr;
+    }
+
+    const W = 680, H = 220, padL = 42, padR = 20, padT = 26, padB = 34;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const stepW = plotW / (n + 1);
+    const barW = Math.min(40, stepW * 0.65);
+
+    let html = '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="#cbd5e1" stroke-width="1.6"/>';
+    probs.forEach(function (pr, k) {
+      const bh = (pr / maxP) * plotH;
+      const cx = padL + (k + 0.5) * stepW;
+      const x = cx - barW / 2;
+      const y = (H - padB) - bh;
+      const isK1 = k === 1;
+      const fill = isK1 ? '#059669' : '#0284c7';
+      html += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + fill + '" opacity="0.88"/>';
+      html += '<text x="' + cx.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#334155">' + (pr * 100).toFixed(1) + '%</text>';
+      html += '<text x="' + cx.toFixed(1) + '" y="' + (H - padB + 16) + '" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="' + (isK1 ? '#065f46' : '#475569') + '">k=' + k + '</text>';
+    });
+    svg.innerHTML = html;
+
+    const ex = n * p;
+    const vr = n * p * (1 - p);
+    exEl.textContent = ex.toFixed(2);
+    varEl.textContent = vr.toFixed(2);
+    p1El.textContent = (probs[1] * 100).toFixed(1) + '%' + (n === 5 && Math.abs(p - 0.5) < 0.001 ? ' (5/32)' : '');
+    expEl.innerHTML = '<strong>分布直觉：</strong>绿色柱子是 <code>P(X=1) = C(' + n + ',1)·' + p.toFixed(2) + '¹·' + (1 - p).toFixed(2) + '^' + (n - 1) + ' = ' + (probs[1] * 100).toFixed(1) + '%</code>。试着把 <code>p</code> 调成 <code>0.5</code>（完全对称）、调小到 <code>0.2</code>（右偏）、调大到 <code>0.8</code>（左偏），一眼看清期望永远压在分布的重心 <strong>np = ' + ex.toFixed(2) + '</strong> 上！';
+  }
+
+  nEl.addEventListener('input', renderBinom);
+  pEl.addEventListener('input', renderBinom);
+  document.getElementById('m11-reset').addEventListener('click', function () { nEl.value = '5'; pEl.value = '0.5'; renderBinom(); });
+  renderBinom();
+})();
+</script>
+</body>
+</html>

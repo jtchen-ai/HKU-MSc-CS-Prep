@@ -1,0 +1,25 @@
+# Local debug logs & duplicate backup outputs (kept locally on disk, excluded from Git)
+outputs/
+
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Office temporary lock files
+~$*.doc
+~$*.docx
+~$*.pdf
+~$*.pptx
+~$*.xlsx
+
+# Python / Node temporary artifacts
+__pycache__/
+*.pyc
+node_modules/
+.env
+*.local

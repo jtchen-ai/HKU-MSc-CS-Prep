@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 0004: Propositional Logic, Sets &amp; Recurrences — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <span><strong>HKU MSc(CS) 笔试备考</strong> · Lesson 0004（Day 4 / 14）</span>
+      <div class="topbar-links">
+        <a href="./0003-combinatorics-four-models.html">← Lesson 0003</a>
+        <a href="../reference/logic-recurrence-cheatsheet.html">Logic &amp; Recurrence 速查表</a>
+        <a href="./0005-calculus-limits-and-derivatives.html">Lesson 0005 →</a>
+        <a href="#drill">直达 5 题实战</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Module 2 · Discrete Logic &amp; Recurrences · Lesson 0004</div>
+    <h1>Propositional Logic, Sets &amp; Recurrences<br><span style="font-size:1.3rem;color:var(--muted);">命题否定、永真式判别、集合剥壳法与递推通项</span></h1>
+    <p class="subtitle">2026.11.23 真题专门标为“最容易混淆”的第 7 题命题逻辑 + 递推数列与集合论一次清空。</p>
+
+    <div class="meta-strip">
+      <span><strong>预计用时：</strong>15 分钟</span>
+      <span><strong>目标进度：</strong>Day 4 / 14</span>
+      <span><strong>真题锚点：</strong>2026.11.22 Q5 &amp; Q7 · 2026.11.23 Q7 &amp; Q8 · 2026.5.3 Q8 · 2024.12.4 Q2</span>
+    </div>
+
+    <h2>1. 这节课要拿下哪 4 类零容错题</h2>
+    <p>
+      命题逻辑、集合属于关系和递推数列在港大卷面上分值稳、题干短，但<strong>概念极其容易混</strong>（2026.11.23 考后复盘把命题逻辑排在了易错榜第 1 位）。这节课用四个机械化规则，让你每题 45 秒内铁板钉钉。
+    </p>
+
+    <h2>2. 核心知识（4 条机械判别规则）</h2>
+
+    <h3>2.1 命题判定与量词否命题（Negation Flip Rule）</h3>
+    <ul>
+      <li><strong>什么是 Proposition（2026.5.3 Q8）？</strong>能明确判定为 True 或 False 的<strong>陈述句</strong>。疑问句、祈使句、以及带未绑定自由变量的式子（如 <code>x + 2 = 5</code>）<strong>都不是命题</strong>。</li>
+      <li><strong>写否命题的两步翻转（2026.11.22 Q5）</strong>：把<strong>量词翻转</strong>（<code>∀ 所有 ↔ ∃ 存在至少一个</code>），再把内部连接词按<strong>德摩根定律翻转</strong>（<code>∨ 或 ↔ ∧ 且</code>）
+        <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 3]</a>。
+      </li>
+    </ul>
+
+    <div class="formula-box">
+      <span class="formula-label">HKU 2026.11.22 原题示例</span>
+      <div style="margin-bottom:0.35rem;">原命题："Every node in a red-black tree is either red or black." &nbsp;<code>∀x (R(x) ∨ B(x))</code></div>
+      <div>否命题：<strong>"There exists at least one node that is neither red nor black."</strong> &nbsp;<code>∃x (¬R(x) ∧ ¬B(x))</code></div>
+    </div>
+
+    <h3>2.2 永真式（Tautology）的 15 秒“反例证伪法”</h3>
+    <p>
+      <strong>永真式（Tautology）</strong>指在所有真值指派下结果恒为 True 的复合命题。牢记 <code>A → B</code> <strong>只在 A = True 且 B = False 时为假</strong>！
+    </p>
+    <p>
+      考场遇到 5 个形如 <code>(前提) → 结论</code> 的选项时，不用画完 5 张真值表——直接尝试<strong>令结论为 False，反推前提能不能同时为 True</strong>：能造出反例立刻淘汰，<strong>造不出反例的就是永真式</strong>
+      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 3]</a>！
+    </p>
+
+    <div class="sandbox">
+      <div style="font-weight:600;margin-bottom:0.6rem;">交互真值表检验器：切换常见推理公式，一眼看穿永真式 vs 经典谬误</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;" id="tt-buttons"></div>
+      <div class="sandbox-output" id="tt-out"></div>
+    </div>
+
+    <h3>2.3 集合论嵌套陷阱：“只剥一层外壳”法则（HKU 2024.12.4 Q2）</h3>
+    <p>
+      判断 <code>x ∈ S</code> 是否成立，只需做一个机械动作：<strong>剥掉 S 最外层的一对花括号 <code>{ }</code></strong>，看里面用逗号隔开的顶层元素里有没有跟 <code>x</code> <strong>一字不差</strong>的项：
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>表达式</th>
+          <th>剥掉右侧最外层 <code>{ }</code> 后的元素清单</th>
+          <th>真假</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>a = {a}</code></td><td>左侧是元素 <code>a</code>，右侧是含 1 个元素的集合 <code>{a}</code></td><td>❌ False</td></tr>
+        <tr><td><code>3 ∈ {3}</code></td><td><code>3</code>（命中！）</td><td>✅ True</td></tr>
+        <tr><td><code>4 ∈ {1, 2, 3, {4}}</code></td><td><code>1</code>, <code>2</code>, <code>3</code>, <code>{4}</code>（里面是集合 <code>{4}</code>，没有裸 <code>4</code>！）</td><td>❌ False</td></tr>
+        <tr><td><code>∅ ∈ {∅}</code></td><td><code>∅</code>（命中！）</td><td>✅ True</td></tr>
+        <tr><td><code>∅ ∈ {{∅}}</code></td><td><code>{∅}</code>（只有带括号的 <code>{∅}</code>，没有裸 <code>∅</code>！）</td><td>❌ False</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.4 递推数列求通项两板斧 + 选择题防坑验算</h3>
+    <ol>
+      <li><strong>线性齐次化（不动点平移法，2026.11.22 Q7）</strong>：遇到 <span class="math">Cₙ = a·Cₙ₋₁ + b</span>，先令 <span class="math">r = a·r + b</span> 求出不动点 <span class="math">r</span>，两边同减 <span class="math">r</span> 立刻变纯等比数列：
+        <span class="math">Cₙ − r = a(Cₙ₋₁ − r) ⇒ Cₙ = (C₁ − r)a<sup>n−1</sup> + r</span>。
+      </li>
+      <li><strong>累加消项法（Telescoping Sum，2026.11.23 Q8）</strong>：遇到 <span class="math">dₙ = dₙ₋₁ + f(n)</span>，直接展开累加 <span class="math">dₙ = d₁ + f(2) + … + f(n)</span>。</li>
+    </ol>
+
+    <div class="callout tip">
+      <strong class="label">选择题考场双保险：必代 n = 1, 2, 3！</strong>
+      算出通项公式后，一定要把 <code>n = 1, 2, 3</code> 代回选项验算——<strong>绝对不能只验 n = 1 和 n = 2</strong>！例如 <code>C₁=4, C₂=10, C₃=28</code>，干扰项 <code>6n − 2</code> 在 <code>n=1,2</code> 也碰巧等于 <code>4, 10</code>，代到 <code>n=3</code> 才原形毕露（<code>16 ≠ 28</code>）！
+    </div>
+
+    <h2>3. 间隔提取热身（含 Lesson 0003 回顾！）</h2>
+    <div class="recall-grid">
+      <div class="recall-card">
+        <div class="recall-prompt">间隔复习（Lesson 0003）：5 个人围坐圆桌（旋转视为同一种），Alice 与 Bob 不相邻有多少种坐法？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          套用 <strong>Circular Non-Adjacent</strong>：<span class="math">(5 − 1)! − 2(5 − 2)! = 4! − 2·3! = 24 − 12 = <strong>12</strong></span> 种。
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">本课自检：不画完整真值表，用 10 秒找一组 (P, Q) 反例，证明 ((P → Q) ∧ ¬P) → ¬Q 不是永真式。</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          令结论 <code>¬Q = False</code>（即 <strong>Q = True</strong>）；再看前提：只要令 <strong>P = False</strong>，那么 <code>P → Q</code> 为 True，<code>¬P</code> 也为 True，前提全真而结论为假！反例 <code>(P=F, Q=T)</code> 一秒证伪。
+        </div>
+      </div>
+    </div>
+
+    <h2 id="drill">4. 港大真题节拍实战（5 题 · 限时 9 分钟 · 禁用计算器）</h2>
+    <p>
+      本组 5 题完整覆盖 2026.11.22、2026.11.23 与 2024.12.4 真题。点击“开始限时”独立完成：
+    </p>
+
+    <div id="hku-quiz-4" class="quiz-shell"></div>
+
+    <footer class="lesson-footer">
+      <h3>推荐一手拓展阅读（Primary Source）</h3>
+      <p>
+        推荐查阅 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">MIT 6.042J <em>Mathematics for Computer Science</em> 第 3 章（Logical Formulas）与第 21 章（Recurrences）</a>。
+      </p>
+      <p>
+        <strong>本课关联文档：</strong>
+        <a href="./0003-combinatorics-four-models.html">← Lesson 0003: 组合计数四大模型</a> ·
+        <a href="../reference/logic-recurrence-cheatsheet.html">Logic &amp; Recurrence 速查表（可打印）</a> ·
+        <a href="./0005-calculus-limits-and-derivatives.html">下一课：Lesson 0005 — 无计算器微积分上 →</a>
+      </p>
+
+      <div class="agent-reminder">
+        <strong>做完回来告诉我得分与错题：</strong>
+        把第 3 课与第 4 课的得分、卡壳题告诉我！这两课过关后，我们就攻克完整个离散概率大块，接着进入 <strong>Lesson 0005 &amp; 0006（微积分速算 + 线代保底）</strong>。
+      </div>
+    </footer>
+  </main>
+
+  <script src="../assets/quiz.js"></script>
+  <script>
+    // Interactive Propositional Logic Truth-Table Verifier
+    (function () {
+      const imp = function (a, b) { return (!a) || b; };
+      const formulas = [
+        {
+          label: 'Modus Tollens: ((P→Q) ∧ ¬Q) → ¬P',
+          note: '逆否拒后推理（HKU 2026.11.23 真题永真式）',
+          evalFn: function (p, q) { return imp(imp(p, q) && !q, !p); }
+        },
+        {
+          label: 'Modus Ponens: ((P→Q) ∧ P) → Q',
+          note: '肯定前件推理（经典永真式）',
+          evalFn: function (p, q) { return imp(imp(p, q) && p, q); }
+        },
+        {
+          label: '谬误1: ((P→Q) ∧ Q) → P',
+          note: '肯定后件谬误（P=F, Q=T 时为假！）',
+          evalFn: function (p, q) { return imp(imp(p, q) && q, p); }
+        },
+        {
+          label: '谬误2: ((P→Q) ∧ ¬P) → ¬Q',
+          note: '否定前件谬误（P=F, Q=T 时为假！）',
+          evalFn: function (p, q) { return imp(imp(p, q) && !p, !q); }
+        }
+      ];
+
+      const btnWrap = document.getElementById('tt-buttons');
+      const outEl = document.getElementById('tt-out');
+
+      function render(idx) {
+        const f = formulas[idx];
+        btnWrap.querySelectorAll('button').forEach(function (b, i) {
+          b.className = i === idx ? 'btn' : 'btn secondary';
+        });
+        const rows = [[true, true], [true, false], [false, true], [false, false]];
+        let allTrue = true;
+        let html = '<div style="margin-bottom:0.5rem;"><strong>' + f.label + '</strong> — ' + f.note + '</div>';
+        html += '<table style="margin:0.5rem 0;"><thead><tr><th>P</th><th>Q</th><th>P → Q</th><th>整个公式结果</th></tr></thead><tbody>';
+        rows.forEach(function (pair) {
+          const p = pair[0], q = pair[1];
+          const pq = imp(p, q);
+          const val = f.evalFn(p, q);
+          if (!val) allTrue = false;
+          const rowStyle = val ? '' : ' style="background:#fcecec;color:#9c1f24;font-weight:600;"';
+          html += '<tr' + rowStyle + '><td>' + (p ? 'T' : 'F') + '</td><td>' + (q ? 'T' : 'F') + '</td><td>' + (pq ? 'T' : 'F') + '</td><td>' + (val ? 'True' : 'FALSE ← 反例！') + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        html += allTrue
+          ? '<strong style="color:#1b6b3a;">✓ 结论：全部 4 行恒为 True → 这是永真式（Tautology）！</strong>'
+          : '<strong style="color:#9c1f24;">✗ 结论：存在 False 反例行 → 不是永真式！</strong>';
+        outEl.innerHTML = html;
+      }
+
+      formulas.forEach(function (f, i) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = f.label;
+        b.addEventListener('click', function () { render(i); });
+        btnWrap.appendChild(b);
+      });
+      render(0);
+    })();
+
+    // HKU Timed 5-Question Drill (matched word/char lengths, varied answers B/E/C/A/D)
+    window.initHKUQuiz('hku-quiz-4', {
+      secondsPerQuestion: 108,
+      questions: [
+        {
+          tag: 'Quantifier Negation · HKU 2026.11.22 Q5',
+          stem: 'Consider the statement: "Every node in a red-black tree is either red or black." Which of the following is its logical negation?',
+          options: [
+            'Every tree node is neither red nor black.',
+            'Some tree node is neither red nor black.',
+            'Every tree node is both red and black.',
+            'Some tree node is both red and black.',
+            'Some tree node is either red or black.'
+          ],
+          answer: 1, // B
+          explanation: '全称量词“Every (∀)”否定后变为存在量词“Some (∃)”；内部“red OR black”经德摩根定律否定后变为“neither red nor black (¬R ∧ ¬B)”。故正确否命题为：存在至少一个节点既不是红色也不是黑色。',
+          citation: { label: 'MIT 6.042J Ch. 3', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Propositional Tautology · HKU 2026.11.23 Q7',
+          stem: 'Let P and Q be propositions. Which of the following compound propositions is a tautology (always true regardless of truth assignments)?',
+          options: [
+            '((P → Q) ∧ Q) → P',
+            '((P → Q) ∧ ¬P) → ¬Q',
+            '((P ∨ Q) ∧ P) → ¬Q',
+            '((P → Q) ∧ ¬Q) → P',
+            '((P → Q) ∧ ¬Q) → ¬P'
+          ],
+          answer: 4, // E
+          explanation: '选项 E 是经典的逆否拒后推理（Modus Tollens）：若 ¬P 为假即 P=True，且 ¬Q=True 即 Q=False，则 P→Q 为假，无法使前提同时为真，故永真！反例检验：A、B 在 (P=F, Q=T) 为假；C 在 (P=T, Q=T) 为假；D 在 (P=F, Q=F) 为假。',
+          citation: { label: 'MIT 6.042J Ch. 3', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Set Membership · HKU 2024.12.4 Q2',
+          stem: 'How many of the following five set statements are TRUE?<br><code>(1) a = {a} &nbsp; (2) 3 ∈ {3} &nbsp; (3) 4 ∈ {1, 2, 3, {4}} &nbsp; (4) ∅ ∈ {∅} &nbsp; (5) ∅ ∈ {{∅}}</code>',
+          options: ['0 true', '1 true', '2 true', '3 true', '4 true'],
+          answer: 2, // C
+          explanation: '用“只剥一层外括号”法则逐个验证：(1) False（元素 ≠ 集合）；(2) True（剥壳得 3）；(3) False（剥壳得 1, 2, 3, {4}，没有裸 4）；(4) True（剥壳得 ∅）；(5) False（剥壳只剩 {∅}）。因此恰有 2 个为真。',
+          citation: { label: 'MIT 6.042J Ch. 4', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Linear Recurrence · HKU 2026.11.22 Q7',
+          stem: 'A sequence satisfies C₁ = 4 and Cₙ = 3Cₙ₋₁ − 2 for all n ≥ 2. What is the closed-form formula for Cₙ?',
+          options: ['3ⁿ + 1', '3ⁿ + 2', '3ⁿ − 1', '2ⁿ + 2', '6n − 2'],
+          answer: 0, // A
+          explanation: '不动点平移：解 r = 3r − 2 得 r = 1，于是 Cₙ − 1 = 3(Cₙ₋₁ − 1)，首项 C₁ − 1 = 3，公比 3，故 Cₙ − 1 = 3·3ⁿ⁻¹ = 3ⁿ ⇒ Cₙ = 3ⁿ + 1。代入验证：n=1→4, n=2→10, n=3→28（注意 E 项 6n−2 前两项同为 4, 10，n=3 时露馅为 16！）。',
+          citation: { label: 'MIT 6.042J Ch. 21', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Telescoping Recurrence · HKU 2026.11.23 Q8',
+          stem: 'A sequence satisfies d₁ = 2 and dₙ = dₙ₋₁ + 2n for all n ≥ 2. What is the closed-form expression for dₙ?',
+          options: ['n² − n', 'n² + 1', 'n² + 2', 'n² + n', '2n + 2'],
+          answer: 3, // D
+          explanation: '累加法：dₙ = 2 + 4 + 6 + … + 2n = 2 · n(n+1)/2 = n(n+1) = n² + n。代入验证前 3 项：d₁ = 2, d₂ = 6, d₃ = 12，仅 D 满足。',
+          citation: { label: 'MIT 6.042J Ch. 21', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

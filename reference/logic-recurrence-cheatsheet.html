@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logic, Sets &amp; Recurrences Quick Reference — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <span><strong>Reference Sheet</strong> · Logic, Sets &amp; Recurrences (Lesson 0004)</span>
+      <div class="topbar-links">
+        <a href="../lessons/0003-combinatorics-four-models.html">Lesson 0003</a>
+        <a href="../lessons/0004-logic-sets-and-recurrences.html">← Lesson 0004</a>
+        <a href="#" onclick="window.print();return false;">打印 / 存为 PDF</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Quick Reference · Printable Cheat Sheet</div>
+    <h1>Logic, Sets &amp; Recurrences 速查表</h1>
+    <p class="subtitle">HKU MSc(CS) 闭卷笔试专用（覆盖命题否定、永真式判别、集合嵌套与线性递推通项）</p>
+
+    <h2>1. 命题逻辑与永真式（Propositional Logic）</h2>
+    <div class="formula-box">
+      <span class="formula-label">Quantifier &amp; De Morgan Negation（量词与德摩根否定）</span>
+      <div class="math" style="margin-bottom:0.4rem;">¬(∀x, P(x) ∨ Q(x)) &nbsp;≡&nbsp; ∃x, (¬P(x) ∧ ¬Q(x))</div>
+      <div class="math">P → Q &nbsp;≡&nbsp; ¬P ∨ Q &nbsp;≡&nbsp; ¬Q → ¬P（逆否等价 Contrapositive）</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>推理形式</th>
+          <th>公式</th>
+          <th>是否永真式（Tautology）？</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Modus Ponens（肯定前件）</strong></td>
+          <td><code>((P → Q) ∧ P) → Q</code></td>
+          <td>✅ <strong>永真式</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Modus Tollens（逆否拒后）</strong></td>
+          <td><code>((P → Q) ∧ ¬Q) → ¬P</code></td>
+          <td>✅ <strong>永真式</strong>（HKU 2026.11.23 真题）</td>
+        </tr>
+        <tr>
+          <td>Affirming the Consequent（肯定后件）</td>
+          <td><code>((P → Q) ∧ Q) → P</code></td>
+          <td>❌ 谬误（反例：P = F, Q = T）</td>
+        </tr>
+        <tr>
+          <td>Denying the Antecedent（否定前件）</td>
+          <td><code>((P → Q) ∧ ¬P) → ¬Q</code></td>
+          <td>❌ 谬误（反例：P = F, Q = T）</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. 集合属于 <code>∈</code> 的“剥一层壳”法则（HKU 2024.12.4）</h2>
+    <p>判断 <code>x ∈ S</code>：<strong>只剥掉 S 最外层一对花括号 <code>{ }</code></strong>，看 <code>x</code> 是否原样作为逗号分隔的某一项出现。</p>
+    <ul>
+      <li><code>3 ∈ {3}</code> ✅；<code>∅ ∈ {∅}</code> ✅；<code>a = {a}</code> ❌（元素 ≠ 单元素集合）</li>
+      <li><code>4 ∈ {1, 2, 3, {4}}</code> ❌（剥一层后是 <code>1, 2, 3, {4}</code>，没有裸 <code>4</code>）</li>
+      <li><code>∅ ∈ {{∅}}</code> ❌（剥一层后唯一元素是 <code>{∅}</code>，不是 <code>∅</code>）</li>
+    </ul>
+
+    <h2>3. 递推数列两板斧（HKU 2026.11.22 / 11.23）</h2>
+    <div class="formula-box">
+      <span class="formula-label">Pattern A: Linear Shift（不动点平移，形如 Cₙ = a·Cₙ₋₁ + b）</span>
+      <div class="math">先解不动点 r = a·r + b ⇒ Cₙ − r = a(Cₙ₋₁ − r) ⇒ <strong>Cₙ = (C₁ − r)·a<sup>n−1</sup> + r</strong></div>
+    </div>
+    <div class="formula-box">
+      <span class="formula-label">Pattern B: Telescoping Sum（累加法，形如 dₙ = dₙ₋₁ + f(n)）</span>
+      <div class="math">dₙ = d₁ + ∑<sub>k=2..n</sub> f(k) &nbsp;&nbsp;|&nbsp;&nbsp; 常用：∑<sub>k=1..n</sub> k = n(n+1)/2，∑<sub>k=1..n</sub> 2k = n(n+1)</div>
+    </div>
+    <p><strong>选择题考场防呆验算</strong>：算出通项后立刻代 <code>n = 1, 2, 3</code> 三个值（绝不只验 <code>n = 1, 2</code>，因为一次函数可能前两项巧合撞车！）。</p>
+
+    <footer class="lesson-footer">
+      <p><strong>Primary Sources：</strong>
+        <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">MIT 6.042J <em>Mathematics for Computer Science</em> (Ch. 1, 3, 21)</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

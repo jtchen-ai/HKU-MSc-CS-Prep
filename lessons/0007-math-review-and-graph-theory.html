@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 0007: Math Interleaved Review &amp; Graph Theory — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    .dt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .dt-svg-wrap {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.65rem;
+      margin: 0.75rem 0;
+    }
+    .dt-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .dt-stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.65rem;
+    }
+    .dt-stat {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.55rem 0.75rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+    }
+    .dt-stat strong { display: block; font-size: 1rem; color: var(--ink); font-family: var(--mono); }
+    .dt-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+    .dt-pill {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .dt-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .edge-badge {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.12rem 0.5rem;
+      border-radius: 4px;
+    }
+    .eb-back { background: var(--err-bg); color: var(--err); }
+    .eb-tree { background: var(--ok-bg); color: var(--ok); }
+    .eb-cross { background: var(--surface-strong); color: var(--muted); }
+    .dt-concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin: 0.9rem 0 1.2rem;
+      font-family: var(--sans);
+    }
+    .dt-concept-card {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.8rem 0.9rem;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .dt-concept-card.white { border-top-color: #94a3b8; }
+    .dt-concept-card.gray { border-top-color: #d97706; background: #fffdf5; }
+    .dt-concept-card.black { border-top-color: #1e293b; background: #f8fafc; }
+    .dt-concept-card strong { display: block; margin-bottom: 0.3rem; font-size: 0.94rem; color: var(--ink); }
+    .dt-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.1rem;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px dashed var(--rule);
+      margin-bottom: 0.45rem;
+    }
+    .dt-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      vertical-align: -1px;
+      margin-right: 0.3rem;
+      border: 1.8px solid #5b5a52;
+    }
+    .dt-state-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.55rem;
+      margin: 0.65rem 0;
+    }
+    .dt-state-box {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+    }
+    .dt-state-box .dt-st-label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 0.15rem;
+    }
+    .dt-state-box .dt-st-val {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    .dt-mini-list {
+      margin: 0.5rem 0 1rem;
+      padding-left: 1.2rem;
+    }
+    .dt-mini-list li { margin-bottom: 0.45rem; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar" aria-label="课程导航">
+      <span><strong>HKU MSc(CS) 笔试备考</strong> · Lesson 0007（Day 7 / 15）</span>
+      <div class="topbar-links">
+        <a href="./0006-integrals-and-linear-algebra.html">← Lesson 0006</a>
+        <a href="../reference/graph-theory-cheatsheet.html">图论高频速查表</a>
+        <a href="../reference/calculus-linalg-cheatsheet.html">微积分速查表</a>
+        <a href="#drill">直达 6 题实战</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Module 3 · CS Core: Graph Theory + Math Interleaved Review · Lesson 0007</div>
+    <h1>Graph Theory High-Frequency Core<br><span style="font-size:1.3rem;color:var(--muted);">握手定理、二分图最大边数、DFS 回边判环与 Kahn 拓扑排序（含数学总复测）</span></h1>
+    <p class="subtitle">正式切入占分 24% 的 DSA 专业课模块！用 4 道 2026.11 刚考过的图论真题模型，顺手把数学板块唯二薄弱点彻底闭环。</p>
+
+    <div class="meta-strip">
+      <span><strong>预计用时：</strong>18 分钟</span>
+      <span><strong>目标定位：</strong>CS 核心第一课 + 数学长期留存验收</span>
+      <span><strong>真题锚点：</strong>HKU 2026.11.22（握手定理、Kahn 拓扑）· HKU 2026.11.23（二分图最大边、DFS 回边判环）</span>
+    </div>
+
+    <h2>1. 这节课结束后你能秒杀哪 4 类港大图论真题</h2>
+    <p>
+      在 2026.11.22 和 2026.11.23 两份最新 27fall 现行卷中，图论几乎场场贡献 2–3 道“10 秒送分题”，全部集中在四个核心机制：① <strong>握手定理</strong>由度数秒算边数；② <strong>完全二分图</strong>最大边数；③ <strong>有向图 DFS 三色标记与回边（Back Edge）判环</strong>；④ <strong>Kahn 入度剥壳拓扑排序</strong>。
+    </p>
+
+    <h2>2. 计数模型一 &amp; 二：握手定理与完全二分图（交互机制图）</h2>
+    <p>
+      先看无向图的两个底层恒等式
+      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J Ch. 11–12]</a>：
+    </p>
+    <ul>
+      <li><strong>握手定理（Handshake Lemma · HKU 2026.11.22）</strong>：每条无向边有 2 个端点，因此把所有顶点度数相加，恰好每条边被数了 2 次：
+        <div class="formula-box">
+          <span class="formula-label">Handshake Lemma &amp; Parity Check</span>
+          <span class="math">∑<sub>v ∈ V</sub> deg(v) = 2 |E| &nbsp;&nbsp;⇒&nbsp;&nbsp; <strong>|E| = (1/2) ∑ deg(v)</strong></span>
+        </div>
+        <em>顺手推论</em>：任何无向图中，度数为<strong>奇数</strong>的顶点个数必为<strong>偶数</strong>（若题目问某度数序列能否构成图，总和为奇数直接判不可能！）。
+      </li>
+      <li><strong>二分图最大边数（Complete Bipartite Graph K<sub>|U|,|V|</sub> · HKU 2026.11.23）</strong>：二分图把顶点分成左右两组 <span class="math">U</span> 与 <span class="math">V</span>，<strong>组内严禁连边</strong>，边只能跨组连接。左侧每个点最多连向右测所有 <span class="math">|V|</span> 个点，因此：
+        <div class="formula-box">
+          <span class="formula-label">Maximum Edges in a Bipartite Graph</span>
+          <span class="math"><strong>|E|<sub>max</sub> = |U| × |V|</strong> &nbsp;&nbsp;（若只给总点数 n，则最大边数 = <strong>⌊n² / 4⌋</strong>）</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="sandbox">
+      <div class="dt-toolbar">
+        <strong>交互二分图与握手定理验证器（默认即 HKU 2026.11.23 真题 |U|=5, |V|=6）：</strong>
+        <button type="button" class="btn secondary" id="bip-reset">重置为真题 (5, 6)</button>
+      </div>
+      <div class="sandbox-controls">
+        <div>
+          <label for="bip-u">左侧顶点数 |U| = <strong id="bip-u-val">5</strong></label>
+          <input id="bip-u" type="range" min="1" max="7" step="1" value="5" aria-label="调整二分图左侧顶点数 U">
+        </div>
+        <div>
+          <label for="bip-v">右侧顶点数 |V| = <strong id="bip-v-val">6</strong></label>
+          <input id="bip-v" type="range" min="1" max="7" step="1" value="6" aria-label="调整二分图右侧顶点数 V">
+        </div>
+      </div>
+      <div class="dt-svg-wrap">
+        <svg id="bip-svg" viewBox="0 0 680 230" role="img" aria-label="完全二分图连边与度数求和示意图"></svg>
+      </div>
+      <div class="dt-stat-row" id="bip-stats"></div>
+    </div>
+
+    <h2>3. 节点、有向环与拓扑排序：彻底讲透（零基础大白话版）</h2>
+    <p>
+      前面第 2 节的边都没有箭头（双向通车）；这一节我们要看的是<strong>带箭头的图（有向图）</strong>，港大必考两个问题：<strong>① 图里有没有“死循环（环）”？ ② 能不能排出一份合法的先后顺序？</strong>
+      <a class="cite" href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">[Erickson, Algorithms Ch. 6]</a>
+    </p>
+
+    <h3>3.1 先把 4 个基础名词翻译成“选课语言”</h3>
+    <p>忘掉抽象数学定义，直接把图想成<strong>大学选课的先修课关系图</strong>：</p>
+    <ul class="dt-mini-list">
+      <li><strong>节点（Node / Vertex）</strong>：图上的圆圈（<code>A, B, C, D</code>），每个圆圈代表<strong>一门课</strong>。</li>
+      <li><strong>有向边（Directed Edge，如 <code>A → B</code>）</strong>：一条<strong>单行箭头</strong>，意思是「<strong>必须先修完 A，才能修 B</strong>」（不能反着走！）。</li>
+      <li><strong>入度（In-degree）</strong>：<strong>箭头扎进这个圆圈里的条数</strong> = 这门课前面还有<strong>几门前置课没修</strong>。
+        <br>→ <strong>入度 = 0</strong> 意味着<strong>零门槛</strong>，没有任何前置课卡着你，<strong>现在就能直接学！</strong></li>
+      <li><strong>有向环（Directed Cycle）</strong>：顺着单行箭头一直走，居然<strong>绕回了曾经走过的圆圈</strong>（例如 <code>B → D → C → B</code>）。
+        <br>→ 翻译成选课就是<strong>死锁</strong>：「学 B 前得先学 C，学 C 前得先学 D，学 D 又得先学 B」——三门课互相卡死，<strong>永远排不出课表！</strong></li>
+      <li><strong>DAG（有向无环图）</strong>：全是单行道、<strong>没有任何死锁环</strong>的图 → 一定能排出一份合法的修课顺序表，这份表就叫<strong>拓扑排序（Topological Order）</strong>。</li>
+    </ul>
+
+    <div class="formula-box">
+      <span class="formula-label">4 句等价结论（考场秒选核心）</span>
+      <span class="math">能排出修课顺序（拓扑序） ⟺ 没死锁环（DAG） ⟺ DFS 没撞回自己绳子（无 Back Edge） ⟺ Kahn 能把全部 |V| 门课剥光</span>
+    </div>
+
+    <h3>3.2 方法一：DFS 判环为什么一定要给节点涂「白 / 灰 / 黑」三色？</h3>
+    <p>
+      <strong>DFS（深度优先搜索）</strong>就是顺着单行箭头<strong>“一条路走到黑”</strong>；走到死胡同（没出路了），就<strong>原路退回上一步</strong>，再试下一条岔路。
+      <br>想象你进单行道迷宫时，<strong>腰上系了一根从起点一路牵到脚下的绳子</strong>（程序里叫「<strong>递归调用栈</strong>」），并用三种颜色给路过的圆圈贴标签：
+    </p>
+
+    <div class="dt-concept-grid">
+      <div class="dt-concept-card white">
+        <strong>⚪ WHITE（白色 · 还没来过）</strong>
+        从来没踩过的新节点。走到这里说明发现了新大陆（这条边叫 <strong>Tree Edge 树边</strong>）。
+      </div>
+      <div class="dt-concept-card gray">
+        <strong>🟡 GRAY（灰/黄色 · 正挂在脚下绳子上！）</strong>
+        你<strong>一路踩过来、还没退出来</strong>的节点。只要你沿着绳子往回看，里面全是 <code>GRAY</code>（都是你此刻的“活跃祖先”）。
+      </div>
+      <div class="dt-concept-card black">
+        <strong>⚫ BLACK（黑色 · 彻底探完收工，退出绳子）</strong>
+        这个点后面的所有岔路都已经查完、确认没环，你已经<strong>安全退出来并插上完工旗</strong>——它<strong>不再挂在当前绳子上</strong>！
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <strong class="label">1 句话打通判环生死线（看你撞上了什么颜色！）</strong>
+      当你站在当前节点 <code>u</code>，顺着箭头 <code>u → v</code> 往前看目标节点 <code>v</code>：
+      <ul style="margin:0.45rem 0 0;padding-left:1.2rem;">
+        <li><strong>撞到 🟡 GRAY（绳子上的自己人）→ 100% 有环！</strong> 因为 <code>v</code> 此刻还拴在你身后的绳子上，你从 <code>v</code> 出发绕了一圈又顺着单行道指回了 <code>v</code> 本人，绳子头尾相接闭合了！这条边就是 <strong>Back Edge（回边）</strong>。</li>
+        <li><strong>撞到 ⚫ BLACK（早就收工离场的人）→ 绝不是环！</strong> 因为 <code>v</code> 早已退出绳子，从 <code>v</code> 出发根本走不到现在的你（要是能走到你，当初探 <code>v</code> 时早就把你逛到了！）。你们只是像<strong>两条河流汇合到同一个下游</strong>——<strong>汇合 ≠ 转圈！</strong></li>
+      </ul>
+    </div>
+
+    <div class="callout">
+      <strong class="label">港大最爱挖的坑：菱形图长得像个圈，为什么「不是有向环」？</strong>
+      看选课例子：<code>A(编程) → B(数据结构)</code>、<code>A(编程) → C(离散数学)</code>、<code>C(离散数学) → B(数据结构)</code>。
+      <br>如果把箭头擦掉，<code>A–B–C</code> 确实像个三角形；但<strong>盯紧箭头方向</strong>：站在 <code>B</code> 上，根本没有箭头能带你回 <code>A</code> 或 <code>C</code>！你完全可以按 <strong><code>A → C → B</code></strong> 顺利修完所有课，没有任何死锁！
+      <br>DFS 跑起来也是一样：先走完 <code>A → B</code> 后，<code>B</code> 没出路、收工退出绳子变 <strong>⚫ BLACK</strong>；之后走另一条岔路 <code>A → C</code> 再看到 <code>C → B</code> 时，<code>B</code> 已经是 <strong>BLACK（不在绳子上）</strong>，这只是一条汇合用的 <strong>Cross Edge（交叉边）</strong>，绝不是环！
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>有向图 DFS 边类型 (u → v)</th>
+          <th>目标点 v 的颜色</th>
+          <th>大白话含义（用“绳子”理解）</th>
+          <th>有没有环？</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="edge-badge eb-tree">Tree Edge（树边）</span></td>
+          <td><code>WHITE</code>（未访问）</td>
+          <td>踩到全新的路口，拉长脚下的绳子。</td>
+          <td>无</td>
+        </tr>
+        <tr>
+          <td><span class="edge-badge eb-back">Back Edge（回边）★</span></td>
+          <td><strong><code>GRAY</code>（在绳子上！）</strong></td>
+          <td><strong>箭头指回了自己身后的绳子 → 首尾闭合转成圈！</strong>（HKU 2026.11.23 真题）</td>
+          <td><strong>100% 有环！</strong></td>
+        </tr>
+        <tr>
+          <td><span class="edge-badge eb-cross">Forward Edge（前向边）</span></td>
+          <td><code>BLACK</code>（已收工后代）</td>
+          <td>抄近道连到早已查完的“后代”节点，单向汇合。</td>
+          <td>无</td>
+        </tr>
+        <tr>
+          <td><span class="edge-badge eb-cross">Cross Edge（交叉边）</span></td>
+          <td><code>BLACK</code>（已收工旁支）</td>
+          <td>跨岔路汇合到早已查完的“旁支”节点（如菱形图 <code>C→B</code>）。</td>
+          <td><strong>绝不是环！</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>3.3 方法二：Kahn 算法（「剥洋葱排课表」，比 DFS 还直观！）</h3>
+    <p>不想记颜色？用 <strong>Kahn 算法（HKU 2026.11.22 真题）</strong>直接按选课逻辑一步步“剥壳”：</p>
+    <ol class="dt-mini-list">
+      <li><strong>数前置课</strong>：算出每个节点的<strong>入度</strong>（有几条箭头指向自己）。</li>
+      <li><strong>专挑零门槛</strong>：把所有<strong>入度 = 0</strong> 的节点放进队列（这些课现在就能学）。</li>
+      <li><strong>学完划掉箭头</strong>：每次从队列弹出一个点写进课表，并把它射出去的箭头全部擦掉 → 邻居的前置课少了一门，<strong>入度减 1</strong>；谁的入度刚减到 <code>0</code>，立刻入队！</li>
+      <li><strong>一句话判环</strong>：队列空的时候数一数排出了几门课——<strong>全部 <code>|V|</code> 个都排完 = 没环（DAG）</strong>；如果<strong>还剩几个点没排出来，且它们入度全 ≥ 1</strong>（互相卡死、剥不动了）→ <strong>100% 证明剩下的点里藏着有向环！</strong></li>
+    </ol>
+
+    <h3>3.4 交互拆解台：4 种场景一步不跳慢慢看（支持回退！）</h3>
+    <div class="sandbox">
+      <div class="dt-toolbar">
+        <label for="graph-demo-mode" style="margin:0;font-weight:600;color:var(--ink);">切换场景：</label>
+        <select id="graph-demo-mode" aria-label="选择有向图 DFS 或 Kahn 算法步进演示" style="padding:0.35rem 0.6rem;border:1px solid var(--rule);border-radius:4px;font-family:var(--sans);font-size:0.86rem;">
+          <option value="dfs_cycle">演示 1 · DFS 抓有向环（一步不跳看绳子首尾相撞！）</option>
+          <option value="dfs_dag">演示 2 · DFS 破解菱形图陷阱（撞到 BLACK = 汇合无环！）</option>
+          <option value="kahn">演示 3 · Kahn 剥壳排课表（无环 DAG · HKU 2026.11.22）</option>
+          <option value="kahn_cycle">演示 4 · Kahn 遇到有环卡死（同一张有环图，对比看秒懂！）</option>
+        </select>
+      </div>
+      <div class="dt-toolbar">
+        <button type="button" class="btn secondary" id="graph-prev">← 上一步</button>
+        <button type="button" class="btn" id="graph-next">下一步 (Next) →</button>
+        <button type="button" class="btn secondary" id="graph-reset">重置 (Reset)</button>
+      </div>
+      <div class="dt-pills" id="graph-pills" aria-label="算法执行步骤"></div>
+      <div class="dt-svg-wrap">
+        <div class="dt-legend" id="graph-legend"></div>
+        <svg id="graph-svg" viewBox="0 0 680 235" role="img" aria-label="有向图 DFS 三色标记与 Kahn 入度剥壳动态图"></svg>
+      </div>
+      <div class="dt-state-grid" id="graph-state"></div>
+      <div class="sandbox-output" id="graph-explain"></div>
+    </div>
+
+    <h2>4. 数学全模块交叉复测 + 费曼概念检（先回想再翻牌！）</h2>
+    <p>趁着刚切入 CS 核心课，先用 4 张间隔闪卡把数学板块（含 <code>LR-0006</code> 留存的 2 个薄弱点）与本课图论机制一次锁死：</p>
+
+    <div class="recall-grid">
+      <div class="recall-card">
+        <div class="recall-prompt">数学薄弱点复测 1（隔板法 k−1）：整数方程 x₁ + x₂ + x₃ = 10，满足 x₁ ≥ 1、x₂ &gt; 2、x₃ ≥ 0，平移后剩余和 S 与隔板数各是多少？解数 = ?</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          严格不等号先改写：<span class="math">x₂ &gt; 2 ⟺ x₂ ≥ 3</span>。扣除最小下界 <code>1 + 3 + 0 = 4</code> 得剩余和 <strong>S = 6</strong>；共 <code>k = 3</code> 个变量，只需 <strong>k − 1 = 2 块隔板</strong> → <span class="math">C(6 + 2, 2) = C(8, 2) = <strong>28</strong></span>！
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">数学薄弱点复测 2（永真式）：在 ((P → Q) ∧ ¬P) → ¬Q 与 ((P → Q) ∧ ¬Q) → ¬P 中，哪条是永真式？另一条的 1 秒反例是什么？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          <strong><code>((P → Q) ∧ ¬Q) → ¬P</code>（Modus Tollens 逆否拒后）</strong>是永真式！另一条 <code>((P → Q) ∧ ¬P) → ¬Q</code> 是“否定前件谬误”，反例 <code>P = False, Q = True</code>（没下雨但地湿了）直接推翻！
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">数学微积分快检（L0005–0006）：① lim<sub>x→0</sub> [sin(4x) / ln(1 + 2x)] = ? ② 算 ∫ x·e<sup>x</sup> dx 按 LIATE 选谁作 u？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          ① 等价无穷小：<code>4x / 2x = <strong>2</strong></code>。② 按 <strong>LIATE</strong>，代数 <strong>A</strong>（<code>x</code>）排在指数 <strong>E</strong>（<code>e<sup>x</sup></code>）前面，所以选 <code>u = x, dv = e<sup>x</sup> dx</code> → <span class="math">x e<sup>x</sup> − e<sup>x</sup> + C</span>。
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">费曼概念检（Concept Gate）：用一句话讲清楚——为什么有向图 DFS 撞到 GRAY 节点必有环，撞到 BLACK 节点却不一定有环？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          用“牵绳子”一句话记住：<code>GRAY</code> 代表节点<strong>此刻还拴在你脚下的绳子（当前递归调用栈）上</strong>，说明从它出发有一条路正连着现在的你 <code>u</code>，现在 <code>u</code> 又指回它，绳子首尾相撞闭合，<strong>100% 是有向环（Back Edge）</strong>！而 <code>BLACK</code> 节点早已彻底收工退出绳子，从它出发走不到现在的你，指向它只是两条河在下游汇合（Cross/Forward Edge），<strong>汇合 ≠ 转圈，绝不是环</strong>。
+        </div>
+      </div>
+    </div>
+
+    <h2 id="drill">5. 港大真题节拍实战（6 题交叉卷 · 限时 11 分钟 · 禁用计算器）</h2>
+    <p>
+      前 4 题直击 2026.11 图论真题四大模型，后 2 题为数学薄弱点（隔板法 <code>k−1</code> + 永真式）的新数字迁移复测——<strong>如果后 2 题这次全对，我们就正式把 <code>Stars &amp; Bars</code> 和 <code>Modus Tollens</code> 晋升进 <code>GLOSSARY.md</code>！</strong>
+    </p>
+
+    <div id="hku-quiz-7" class="quiz-shell"></div>
+
+    <footer class="lesson-footer">
+      <h3>推荐一手拓展阅读（Primary Source）</h3>
+      <p>
+        图论计数与二分图推荐 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">MIT 6.042J Mathematics for Computer Science (Ch. 11–12)</a>；DFS 边分类与 Kahn 拓扑排序推荐 <a href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Jeff Erickson — Algorithms (Ch. 6 Depth-First Search)</a>。
+      </p>
+      <p>
+        <strong>本课关联文档：</strong>
+        <a href="./0006-integrals-and-linear-algebra.html">← Lesson 0006: 积分与线性代数保底</a> ·
+        <a href="../reference/graph-theory-cheatsheet.html">图论高频速查表（可打印）</a> ·
+        <span>下一课（Day 8）：Lesson 0008 二叉树遍历还原（BST / 前+中推后序）+ 时间复杂度速断（对数 / 调和级数 / 滑窗 / 递归）</span>
+      </p>
+
+      <div class="agent-reminder">
+        <strong>刷完把 6 题得分（特别是 Q5 隔板法与 Q6 永真式是否全过！）发给我！</strong>
+        有任何一步卡壳或对某题干扰项有异议，随时直接问我；验收通过后立刻帮你更新 <code>GLOSSARY.md</code> 与 <code>SYLLABUS.md</code>，再无缝解锁 <strong>Lesson 0008（树遍历 + 复杂度速断）</strong>！
+      </div>
+    </footer>
+  </main>
+
+  <script src="../assets/quiz.js"></script>
+  <script>
+    /* 1. Interactive Complete Bipartite Graph + Handshake Lemma SVG Explorer */
+    (function () {
+      const uEl = document.getElementById('bip-u');
+      const vEl = document.getElementById('bip-v');
+      const uVal = document.getElementById('bip-u-val');
+      const vVal = document.getElementById('bip-v-val');
+      const svg = document.getElementById('bip-svg');
+      const statsEl = document.getElementById('bip-stats');
+
+      function draw() {
+        const U = parseInt(uEl.value, 10);
+        const V = parseInt(vEl.value, 10);
+        uVal.textContent = String(U);
+        vVal.textContent = String(V);
+
+        const edges = U * V;
+        const degSum = U * V + V * U;
+        const n = U + V;
+        const mantel = Math.floor((n * n) / 4);
+
+        const leftX = 160, rightX = 520, topY = 34, botY = 200;
+        const posY = function (i, count) {
+          if (count === 1) return (topY + botY) / 2;
+          return topY + (i * (botY - topY)) / (count - 1);
+        };
+
+        let html = '';
+        // Group containers
+        html += '<rect x="95" y="14" width="130" height="204" rx="10" fill="#f7f6ee" stroke="#d8d5c5"/>';
+        html += '<rect x="455" y="14" width="130" height="204" rx="10" fill="#f3f8f4" stroke="#b9d8c3"/>';
+        html += '<text x="160" y="210" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#8b1e24" font-weight="600">U 组（' + U + ' 点，每点度=' + V + '）</text>';
+        html += '<text x="520" y="210" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1b6b3a" font-weight="600">V 组（' + V + ' 点，每点度=' + U + '）</text>';
+
+        // Cross edges
+        for (let i = 0; i < U; i++) {
+          const y1 = posY(i, U);
+          for (let j = 0; j < V; j++) {
+            const y2 = posY(j, V);
+            html += '<line x1="' + leftX + '" y1="' + y1 + '" x2="' + rightX + '" y2="' + y2 + '" stroke="#94a3b8" stroke-width="1.2" opacity="0.65"/>';
+          }
+        }
+        // Left nodes
+        for (let i = 0; i < U; i++) {
+          const y = posY(i, U);
+          html += '<circle cx="' + leftX + '" cy="' + y + '" r="11" fill="#8b1e24"/>';
+          html += '<text x="' + leftX + '" y="' + (y + 4) + '" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#ffffff" font-weight="600">u' + (i + 1) + '</text>';
+        }
+        // Right nodes
+        for (let j = 0; j < V; j++) {
+          const y = posY(j, V);
+          html += '<circle cx="' + rightX + '" cy="' + y + '" r="11" fill="#1b6b3a"/>';
+          html += '<text x="' + rightX + '" y="' + (y + 4) + '" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#ffffff" font-weight="600">v' + (j + 1) + '</text>';
+        }
+        svg.innerHTML = html;
+
+        statsEl.innerHTML =
+          '<div class="dt-stat">最大边数 |E| = |U| × |V|<strong style="color:var(--accent);">' + U + ' × ' + V + ' = ' + edges + '</strong></div>' +
+          '<div class="dt-stat">握手定理验证 ∑deg(v) = 2|E|<strong>' + U + '·' + V + ' + ' + V + '·' + U + ' = ' + degSum + ' = 2×' + edges + '</strong></div>' +
+          '<div class="dt-stat">总点数 n=' + n + ' 的二分图极值 ⌊n²/4⌋<strong>' + mantel + (edges === mantel ? '（已达最大！）' : '') + '</strong></div>';
+      }
+
+      uEl.addEventListener('input', draw);
+      vEl.addEventListener('input', draw);
+      document.getElementById('bip-reset').addEventListener('click', function () {
+        uEl.value = '5';
+        vEl.value = '6';
+        draw();
+      });
+      draw();
+    })();
+
+    /* 2. Directed DFS 3-Color & Kahn's Algorithm Stepper (4 Modes, Zero Skipped Steps) */
+    (function () {
+      const modeEl = document.getElementById('graph-demo-mode');
+      const pillsEl = document.getElementById('graph-pills');
+      const legendEl = document.getElementById('graph-legend');
+      const svg = document.getElementById('graph-svg');
+      const stateEl = document.getElementById('graph-state');
+      const expEl = document.getElementById('graph-explain');
+
+      const nodes = {
+        A: { x: 100, y: 112, course: '编程基础' },
+        B: { x: 295, y: 50,  course: '数据结构' },
+        C: { x: 295, y: 174, course: '离散数学' },
+        D: { x: 525, y: 112, course: '算法设计' }
+      };
+
+      const scenarios = {
+        dfs_cycle: {
+          kind: 'dfs',
+          edges: [
+            { id: 'AB', u: 'A', v: 'B' },
+            { id: 'BD', u: 'B', v: 'D' },
+            { id: 'DC', u: 'D', v: 'C' },
+            { id: 'CB', u: 'C', v: 'B' }
+          ],
+          steps: [
+            {
+              t: '1. 起点 A 进场',
+              cur: 'A',
+              stack: ['A'],
+              colors: { A: 'GRAY', B: 'WHITE', C: 'WHITE', D: 'WHITE' },
+              hi: null, edgeKind: '', edgeTag: '', cycleEdges: [],
+              verdict: '探索中…',
+              text: '<strong>第 1 步（起点 A）：</strong>从 <code>A</code> 开始走单行道，给 <code>A</code> 涂上 <strong>🟡 GRAY</strong>（代表它现在拴在我们脚下的绳子上）。当前绳子（递归栈）= <code>[A]</code>。'
+            },
+            {
+              t: '2. 走树边 A→B',
+              cur: 'B',
+              stack: ['A', 'B'],
+              colors: { A: 'GRAY', B: 'GRAY', C: 'WHITE', D: 'WHITE' },
+              hi: 'AB', edgeKind: 'tree', edgeTag: 'Tree Edge', cycleEdges: [],
+              verdict: '无环（探索中）',
+              text: '<strong>第 2 步（A → B）：</strong><code>B</code> 原本是 ⚪ WHITE（没来过），所以 <code>A → B</code> 是一条 <strong>Tree Edge（树边）</strong>。踩进 <code>B</code>，把它也拴上绳子涂成 🟡 GRAY，绳子拉长为 <code>[A → B]</code>。'
+            },
+            {
+              t: '3. 走树边 B→D',
+              cur: 'D',
+              stack: ['A', 'B', 'D'],
+              colors: { A: 'GRAY', B: 'GRAY', C: 'WHITE', D: 'GRAY' },
+              hi: 'BD', edgeKind: 'tree', edgeTag: 'Tree Edge', cycleEdges: [],
+              verdict: '无环（探索中）',
+              text: '<strong>第 3 步（B → D）：</strong><code>D</code> 也是 ⚪ WHITE 新节点，继续沿着单行道往前踩，绳子拉长为 <code>[A → B → D]</code>（三个点全还没退栈，全是 🟡 GRAY）。'
+            },
+            {
+              t: '4. 走树边 D→C',
+              cur: 'C',
+              stack: ['A', 'B', 'D', 'C'],
+              colors: { A: 'GRAY', B: 'GRAY', C: 'GRAY', D: 'GRAY' },
+              hi: 'DC', edgeKind: 'tree', edgeTag: 'Tree Edge', cycleEdges: [],
+              verdict: '无环（探索中）',
+              text: '<strong>第 4 步（D → C）：</strong><code>C</code> 还是 ⚪ WHITE 新节点，继续前进！现在绳子上挂着 4 个点 <code>[A → B → D → C]</code>，大家都在同一条正在行进的单行道上。'
+            },
+            {
+              t: '5. C→B 撞绳子抓环！',
+              cur: 'C',
+              stack: ['A', 'B', 'D', 'C'],
+              colors: { A: 'GRAY', B: 'GRAY', C: 'GRAY', D: 'GRAY' },
+              hi: 'CB', edgeKind: 'back', edgeTag: 'Back Edge! (撞GRAY)', cycleEdges: ['BD', 'DC', 'CB'],
+              verdict: '🚨 实锤有环 B→D→C→B！',
+              text: '<strong>第 5 步（关键抓现行！C → B）：</strong>站在 <code>C</code> 往前看，发现箭头指向 <code>B</code>——而 <strong><code>B</code> 此刻是 🟡 GRAY，正挂在身后的绳子 <code>[A → B → D → C]</code> 上！</strong>说明你绕了一大圈又撞回了自己的祖先，这条 <code>C → B</code> 就是 <strong>Back Edge（回边）</strong>，红色闭合圈 <strong><code>B → D → C → B</code></strong> 就是有向环！'
+            }
+          ]
+        },
+        dfs_dag: {
+          kind: 'dfs',
+          edges: [
+            { id: 'AB', u: 'A', v: 'B' },
+            { id: 'AC', u: 'A', v: 'C' },
+            { id: 'CB', u: 'C', v: 'B' },
+            { id: 'BD', u: 'B', v: 'D' }
+          ],
+          steps: [
+            {
+              t: '1. 走 A→B',
+              cur: 'B',
+              stack: ['A', 'B'],
+              colors: { A: 'GRAY', B: 'GRAY', C: 'WHITE', D: 'WHITE' },
+              hi: 'AB', edgeKind: 'tree', edgeTag: 'Tree Edge', cycleEdges: [],
+              verdict: '探索中…',
+              text: '<strong>第 1 步（A → B）：</strong>注意看箭头，这是一张长得像菱形的单行道图。DFS 先从 <code>A</code> 走进 <code>B</code>，当前绳子 = <code>[A → B]</code>。'
+            },
+            {
+              t: '2. 走 B→D（到死胡同）',
+              cur: 'D',
+              stack: ['A', 'B', 'D'],
+              colors: { A: 'GRAY', B: 'GRAY', C: 'WHITE', D: 'GRAY' },
+              hi: 'BD', edgeKind: 'tree', edgeTag: 'Tree Edge', cycleEdges: [],
+              verdict: '无环（探索中）',
+              text: '<strong>第 2 步（B → D）：</strong>继续一条路走到黑，踩进 <code>D</code>，绳子 = <code>[A → B → D]</code>。但 <code>D</code> 后面<strong>没有任何射出去的箭头</strong>（死胡同）！'
+            },
+            {
+              t: '3. D、B 收工变 BLACK',
+              cur: 'A',
+              stack: ['A'],
+              colors: { A: 'GRAY', B: 'BLACK', C: 'WHITE', D: 'BLACK' },
+              hi: null, edgeKind: '', edgeTag: '', cycleEdges: [],
+              verdict: 'D、B 已安全收工',
+              text: '<strong>第 3 步（原路退栈）：</strong><code>D</code> 没路了，插上完工旗变 <strong>⚫ BLACK</strong> 退出绳子；退回 <code>B</code> 后，<code>B</code> 的所有出边也全查完了，于是 <code>B</code> 也变 <strong>⚫ BLACK</strong> 退出绳子！现在绳子缩回 <code>[A]</code>。'
+            },
+            {
+              t: '4. 改走岔路 A→C',
+              cur: 'C',
+              stack: ['A', 'C'],
+              colors: { A: 'GRAY', B: 'BLACK', C: 'GRAY', D: 'BLACK' },
+              hi: 'AC', edgeKind: 'tree', edgeTag: 'Tree Edge', cycleEdges: [],
+              verdict: '无环（探索中）',
+              text: '<strong>第 4 步（A → C）：</strong>回到 <code>A</code>，发现还有另一条没走过的岔路 <code>A → C</code>！踩进 <code>C</code>，当前绳子变成 <code>[A → C]</code>（注意：<code>B</code> 根本不在这条绳子上！）。'
+            },
+            {
+              t: '5. C→B 撞 BLACK（无环！）',
+              cur: 'C',
+              stack: ['A', 'C'],
+              colors: { A: 'GRAY', B: 'BLACK', C: 'GRAY', D: 'BLACK' },
+              hi: 'CB', edgeKind: 'cross', edgeTag: 'Cross Edge (无环!)', cycleEdges: [],
+              verdict: '✅ 合法 DAG，绝不是环！',
+              text: '<strong>第 5 步（破解陷阱！C → B）：</strong>从 <code>C</code> 看到箭头 <code>C → B</code>，但看一眼 <code>B</code> 的颜色——它是 <strong>⚫ BLACK（早就收工退场，不在绳子 <code>[A → C]</code> 里）</strong>！从 <code>B</code> 走不回 <code>C</code>，这只是两条支流在 <code>B</code> 汇合（<strong>Cross Edge 交叉边</strong>），<strong>绝不构成环！</strong>'
+            }
+          ]
+        },
+        kahn: {
+          kind: 'kahn',
+          edges: [
+            { id: 'AB', u: 'A', v: 'B' },
+            { id: 'AC', u: 'A', v: 'C' },
+            { id: 'CB', u: 'C', v: 'B' },
+            { id: 'BD', u: 'B', v: 'D' }
+          ],
+          steps: [
+            {
+              t: '1. 数前置课（入度）',
+              indeg: { A: 0, B: 2, C: 1, D: 1 },
+              queue: ['A'], popped: [], hi: null, stuck: [],
+              verdict: '找到零门槛课程 A',
+              text: '<strong>第 1 步（数箭头）：</strong>数每个节点被多少个箭头指着（= 欠几门前置课）：<code>A=0</code>（零门槛！），<code>C=1</code>（欠A），<code>B=2</code>（欠A和C），<code>D=1</code>（欠B）。先把入度为 0 的 <code>[A]</code> 放进队列。'
+            },
+            {
+              t: '2. 剥掉 A → C 归零',
+              indeg: { A: -1, B: 1, C: 0, D: 1 },
+              queue: ['C'], popped: ['A'], hi: 'AC', stuck: [],
+              verdict: '已排 1 / 4 门课',
+              text: '<strong>第 2 步（修完 A）：</strong>弹出 <code>A</code> 写进课表，并擦掉 <code>A</code> 射出的两条箭头（变灰虚线）：<code>C</code> 欠的课从 1→<strong>0</strong>（立刻入队！），<code>B</code> 欠的课从 2→1（还欠 C，暂时不能学）。'
+            },
+            {
+              t: '3. 剥掉 C → B 归零',
+              indeg: { A: -1, B: 0, C: -1, D: 1 },
+              queue: ['B'], popped: ['A', 'C'], hi: 'CB', stuck: [],
+              verdict: '已排 2 / 4 门课',
+              text: '<strong>第 3 步（修完 C）：</strong>弹出队列里的 <code>C</code> 写进课表，擦掉 <code>C → B</code>：<code>B</code> 最后一门前置课也消掉了，入度从 1→<strong>0</strong>，<code>B</code> 终于解锁入队！'
+            },
+            {
+              t: '4. 依次剥掉 B、D 完工！',
+              indeg: { A: -1, B: -1, C: -1, D: -1 },
+              queue: [], popped: ['A', 'C', 'B', 'D'], hi: 'BD', stuck: [],
+              verdict: '✅ 弹出 4 = |V| → 无环 DAG！',
+              text: '<strong>第 4 步（全剥光！）：</strong>弹出 <code>B</code> 让 <code>D</code> 入度归零，再弹出 <code>D</code>。总共弹出了 <strong>4 = |V|</strong> 门课，全部排完 → 得到合法拓扑序 <strong><code>A → C → B → D</code></strong>，100% 无环！'
+            }
+          ]
+        },
+        kahn_cycle: {
+          kind: 'kahn',
+          edges: [
+            { id: 'AB', u: 'A', v: 'B' },
+            { id: 'BD', u: 'B', v: 'D' },
+            { id: 'DC', u: 'D', v: 'C' },
+            { id: 'CB', u: 'C', v: 'B' }
+          ],
+          steps: [
+            {
+              t: '1. 数前置课（入度）',
+              indeg: { A: 0, B: 2, C: 1, D: 1 },
+              queue: ['A'], popped: [], hi: null, stuck: [],
+              verdict: '只有 A 零门槛',
+              text: '<strong>第 1 步（换成演示 1 那张有环图！）：</strong>数一下入度：<code>A=0</code>，<code>B=2</code>（被 A 和 C 指着），<code>D=1</code>（被 B 指着），<code>C=1</code>（被 D 指着）。先把唯一入度为 0 的 <code>[A]</code> 入队。'
+            },
+            {
+              t: '2. 剥掉 A → 没人归零！',
+              indeg: { A: -1, B: 1, C: 1, D: 1 },
+              queue: [], popped: ['A'], hi: 'AB', stuck: [],
+              verdict: '⚠️ 队列空了！',
+              text: '<strong>第 2 步（修完 A）：</strong>弹出 <code>A</code>，擦掉 <code>A → B</code>，于是 <code>B</code> 的入度从 2 降到 <strong>1</strong>（因为还被 <code>C → B</code> 卡着！）。现在环顾四周：<code>B=1, D=1, C=1</code>，<strong>没有一个入度为 0 的点了！</strong>'
+            },
+            {
+              t: '3. 全员卡死 → 实锤有环！',
+              indeg: { A: -1, B: 1, C: 1, D: 1 },
+              queue: [], popped: ['A'], hi: null, stuck: ['BD', 'DC', 'CB'],
+              verdict: '🚨 仅弹出 1 < 4 → 必有环！',
+              text: '<strong>第 3 步（Kahn 抓环原理）：</strong>队列已经空了，算法被迫停下，但只排出了 <strong>1 门课（&lt; 总数 4）</strong>！剩下的 <code>B, D, C</code> 入度全 ≥ 1、互相死锁卡成一团剥不掉——这就是 <strong>有向环 <code>B → D → C → B</code></strong> 的铁证！'
+            }
+          ]
+        }
+      };
+
+      let curMode = 'dfs_cycle', curStep = 0;
+
+      function edgeCoords(u, v) {
+        const a = nodes[u], b = nodes[v];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        const r = 24;
+        return {
+          x1: a.x + (dx / len) * r,
+          y1: a.y + (dy / len) * r,
+          x2: b.x - (dx / len) * (r + 6),
+          y2: b.y - (dy / len) * (r + 6),
+          mx: (a.x + b.x) / 2,
+          my: (a.y + b.y) / 2
+        };
+      }
+
+      function render() {
+        const sc = scenarios[curMode];
+        const st = sc.steps[curStep];
+        const isKahn = sc.kind === 'kahn';
+
+        // Legend
+        if (isKahn) {
+          legendEl.innerHTML =
+            '<span><i class="dt-dot" style="background:#f9ecec;border-color:#8b1e24;"></i>入度=0（可开课/入队）</span>' +
+            '<span><i class="dt-dot" style="background:#ffffff;border-color:#5b5a52;"></i>入度≥1（被前置课卡住）</span>' +
+            '<span><i class="dt-dot" style="background:#eaf6ee;border-color:#1b6b3a;"></i>已剥离写入课表 ✓</span>' +
+            '<span><i class="dt-dot" style="background:#fcecec;border-color:#9c1f24;"></i>卡死死锁环</span>';
+        } else {
+          legendEl.innerHTML =
+            '<span><i class="dt-dot" style="background:#ffffff;border-color:#5b5a52;"></i>WHITE（未访问）</span>' +
+            '<span><i class="dt-dot" style="background:#fef3c7;border-color:#d97706;"></i>GRAY（在当前绳子/栈上）</span>' +
+            '<span><i class="dt-dot" style="background:#1e293b;border-color:#0f172a;"></i>BLACK（已收工退栈）</span>';
+        }
+
+        // Pills
+        pillsEl.innerHTML = '';
+        sc.steps.forEach(function (s, i) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'dt-pill' + (i === curStep ? ' active' : '');
+          b.textContent = s.t;
+          b.addEventListener('click', function () { curStep = i; render(); });
+          pillsEl.appendChild(b);
+        });
+
+        let html = '<defs>';
+        html += '<marker id="arr-def" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#64748b"/></marker>';
+        html += '<marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#cbd5e1"/></marker>';
+        html += '<marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="#1b6b3a"/></marker>';
+        html += '<marker id="arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="#9c1f24"/></marker>';
+        html += '<marker id="arr-cross" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="#475569"/></marker>';
+        html += '</defs>';
+
+        // Edges
+        sc.edges.forEach(function (e) {
+          const c = edgeCoords(e.u, e.v);
+          let stroke = '#64748b', width = 2.1, marker = 'url(#arr-def)', dash = '';
+          const inCycle = (!isKahn && st.cycleEdges && st.cycleEdges.indexOf(e.id) !== -1) ||
+                          (isKahn && st.stuck && st.stuck.indexOf(e.id) !== -1);
+
+          if (isKahn && st.popped.indexOf(e.u) !== -1) {
+            stroke = '#cbd5e1'; marker = 'url(#arr-dim)'; dash = 'stroke-dasharray="5,4"';
+          }
+          if (inCycle) {
+            stroke = '#dc2626'; width = 3.2; marker = 'url(#arr-err)'; dash = '';
+          }
+          if (st.hi === e.id) {
+            if (!isKahn && st.edgeKind === 'back') {
+              stroke = '#9c1f24'; width = 4; marker = 'url(#arr-err)';
+            } else if (!isKahn && st.edgeKind === 'cross') {
+              stroke = '#475569'; width = 3.4; marker = 'url(#arr-cross)'; dash = 'stroke-dasharray="6,4"';
+            } else {
+              stroke = '#1b6b3a'; width = 3.4; marker = 'url(#arr-ok)';
+            }
+          }
+          html += '<line x1="' + c.x1 + '" y1="' + c.y1 + '" x2="' + c.x2 + '" y2="' + c.y2 + '" stroke="' + stroke + '" stroke-width="' + width + '" ' + dash + ' marker-end="' + marker + '"/>';
+
+          // Edge badge label on highlighted edge
+          if (st.hi === e.id && !isKahn && st.edgeTag) {
+            let ox = 0, oy = -16;
+            if (e.u === 'C' && e.v === 'B') { ox = -76; oy = 0; }
+            else if ((e.u === 'A' && e.v === 'C') || (e.u === 'D' && e.v === 'C')) { oy = 18; }
+            const w = st.edgeTag.length > 14 ? 128 : 96;
+            const bg = st.edgeKind === 'back' ? '#fcecec' : (st.edgeKind === 'cross' ? '#f1f5f9' : '#eaf6ee');
+            const fg = st.edgeKind === 'back' ? '#9c1f24' : (st.edgeKind === 'cross' ? '#334155' : '#1b6b3a');
+            html += '<rect x="' + (c.mx + ox - w / 2) + '" y="' + (c.my + oy - 11) + '" width="' + w + '" height="20" rx="4" fill="' + bg + '" stroke="' + fg + '" stroke-width="1"/>';
+            html += '<text x="' + (c.mx + ox) + '" y="' + (c.my + oy + 3) + '" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="' + fg + '">' + st.edgeTag + '</text>';
+          }
+        });
+
+        // Cycle center label when loop is caught
+        if ((!isKahn && st.cycleEdges && st.cycleEdges.length) || (isKahn && st.stuck && st.stuck.length)) {
+          html += '<rect x="350" y="99" width="112" height="26" rx="13" fill="#fcecec" stroke="#9c1f24" stroke-width="1.5"/>';
+          html += '<text x="406" y="116" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#9c1f24">死锁有向环!</text>';
+        }
+
+        // Nodes
+        Object.keys(nodes).forEach(function (name) {
+          const p = nodes[name];
+          let fill = '#ffffff', stroke = '#5b5a52', textCol = '#1a1a18', sub = '', ring = false;
+          if (isKahn) {
+            const d = st.indeg[name];
+            const isStuckNode = st.stuck && st.stuck.length > 0 && d > 0;
+            if (d === -1) { fill = '#eaf6ee'; stroke = '#1b6b3a'; sub = '已排进课表 ✓'; }
+            else if (isStuckNode) { fill = '#fcecec'; stroke = '#9c1f24'; sub = '卡死! 入度=' + d; }
+            else if (d === 0) { fill = '#f9ecec'; stroke = '#8b1e24'; sub = '入度=0 (可开课!)'; ring = true; }
+            else { sub = '前置课(入度)=' + d; }
+          } else {
+            const col = st.colors[name];
+            if (col === 'GRAY') { fill = '#fef3c7'; stroke = '#d97706'; sub = 'GRAY (在绳子上)'; }
+            else if (col === 'BLACK') { fill = '#1e293b'; stroke = '#0f172a'; textCol = '#ffffff'; sub = 'BLACK (已收工)'; }
+            else { sub = 'WHITE (未访问)'; }
+            if (st.cur === name) ring = true;
+          }
+
+          if (ring) {
+            html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="28" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-dasharray="4,3"/>';
+          }
+          html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="22" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5"/>';
+          html += '<text x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="' + textCol + '">' + name + '</text>';
+          if (isKahn) {
+            html += '<text x="' + p.x + '" y="' + (p.y - 29) + '" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#64748b">' + p.course + '</text>';
+          }
+          html += '<text x="' + p.x + '" y="' + (p.y + 39) + '" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#334155" font-weight="600">' + sub + '</text>';
+        });
+
+        svg.innerHTML = html;
+
+        // Live State Dashboard
+        if (isKahn) {
+          const qText = st.queue.length ? '[' + st.queue.join(', ') + ']' : '[ 空 ]';
+          const outText = st.popped.length ? st.popped.join(' → ') : '（尚未排出）';
+          stateEl.innerHTML =
+            '<div class="dt-state-box"><span class="dt-st-label">当前可开课队列（入度 = 0）</span><span class="dt-st-val">' + qText + '</span></div>' +
+            '<div class="dt-state-box"><span class="dt-st-label">已排好课表（已弹出 ' + st.popped.length + ' / 4）</span><span class="dt-st-val">' + outText + '</span></div>' +
+            '<div class="dt-state-box"><span class="dt-st-label">实时判环结论</span><span class="dt-st-val" style="color:var(--accent);">' + st.verdict + '</span></div>';
+        } else {
+          const stackText = st.stack.length ? st.stack.join(' → ') : '（空）';
+          stateEl.innerHTML =
+            '<div class="dt-state-box"><span class="dt-st-label">当前站立节点</span><span class="dt-st-val">' + st.cur + '</span></div>' +
+            '<div class="dt-state-box"><span class="dt-st-label">脚下的绳子 / 递归栈（所有 GRAY 点）</span><span class="dt-st-val" style="color:#b45309;">' + stackText + '</span></div>' +
+            '<div class="dt-state-box"><span class="dt-st-label">实时判环结论</span><span class="dt-st-val" style="color:var(--accent);">' + st.verdict + '</span></div>';
+        }
+
+        expEl.innerHTML = st.text;
+      }
+
+      modeEl.addEventListener('change', function () { curMode = modeEl.value; curStep = 0; render(); });
+      document.getElementById('graph-prev').addEventListener('click', function () {
+        const n = scenarios[curMode].steps.length;
+        curStep = (curStep - 1 + n) % n;
+        render();
+      });
+      document.getElementById('graph-next').addEventListener('click', function () {
+        curStep = (curStep + 1) % scenarios[curMode].steps.length;
+        render();
+      });
+      document.getElementById('graph-reset').addEventListener('click', function () { curStep = 0; render(); });
+      render();
+    })();
+
+    /* 3. HKU Timed 6-Question Interleaved Drill (Answers varied cleanly: D / B / E / A / C / D) */
+    window.initHKUQuiz('hku-quiz-7', {
+      secondsPerQuestion: 108,
+      questions: [
+        {
+          tag: 'Handshake Lemma · HKU 2026.11.22 Prototype',
+          stem: 'A simple undirected graph has 6 vertices whose degrees are 5, 4, 3, 3, 3, and 2. How many edges does this graph have?',
+          options: ['5 edges', '8 edges', '9 edges', '10 edges', '20 edges'],
+          answer: 3, // D
+          explanation: '由握手定理 ∑deg(v) = 2|E|：度数总和 = 5 + 4 + 3 + 3 + 3 + 2 = 20，因此边数 |E| = 20 / 2 = 10。（选 20 是忘了除以 2！）',
+          citation: { label: 'MIT 6.042J Ch. 11', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Bipartite Graph · HKU 2026.11.23 Exact Prototype',
+          stem: 'A simple bipartite graph G = (U, V, E) has |U| = 5 and |V| = 6. What is the maximum possible number of edges in G?',
+          options: ['11 edges', '30 edges', '45 edges', '55 edges', '60 edges'],
+          answer: 1, // B
+          explanation: '二分图严禁组内连边，最大边数即完全二分图 K₅,₆ 的边数 |U| × |V| = 5 × 6 = 30。（55 = C(11,2) 是普通完全图 K₁₁ 的边数，违背了二分图条件！）',
+          citation: { label: 'MIT 6.042J Ch. 12', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Directed DFS Cycle · HKU 2026.11.23 Prototype',
+          stem: 'During a Depth-First Search (DFS) on a directed graph, encountering which type of edge guarantees that the graph contains a directed cycle?',
+          options: [
+            'Tree edge (to unvisited node)',
+            'Cross edge (to finished branch)',
+            'Forward edge (to finished child)',
+            'Bridge edge (disconnects graph)',
+            'Back edge (to active ancestor)'
+          ],
+          answer: 4, // E
+          explanation: '有向图含环当且仅当 DFS 出现 Back Edge（回边），即从当前点指向仍在递归栈上（GRAY）的活跃祖先。Cross Edge 和 Forward Edge 都指向已退栈（BLACK）节点，不构成环。',
+          citation: { label: 'Erickson Ch. 6', url: 'http://jeffe.cs.illinois.edu/teaching/algorithms/' }
+        },
+        {
+          tag: 'Topological Sort · HKU 2026.11.22 Prototype',
+          stem: 'Which graph algorithm computes a topological ordering of a DAG by repeatedly removing vertices with in-degree 0 and updating neighbor in-degrees?',
+          options: [
+            "Kahn's algorithm",
+            "Prim's algorithm",
+            "Kruskal's algorithm",
+            "Dijkstra's algorithm",
+            "Bellman-Ford algorithm"
+          ],
+          answer: 0, // A
+          explanation: '反复弹出入度为 0 的顶点并把邻接点入度减 1，正是 Kahn\'s algorithm（O(V+E)）。Prim/Kruskal 求最小生成树，Dijkstra/Bellman-Ford 求最短路。',
+          citation: { label: 'Erickson Ch. 6', url: 'http://jeffe.cs.illinois.edu/teaching/algorithms/' }
+        },
+        {
+          tag: 'Interleaved Math Repair · Stars & Bars (LR-0006)',
+          stem: 'How many integer solutions satisfy a + b + c + d = 11 subject to a > 0, b > 1, c ≥ 2, and d > 0?',
+          options: ['28 solutions', '35 solutions', '56 solutions', '84 solutions', '126 solutions'],
+          answer: 2, // C
+          explanation: '先改写严格不等号得下界：a ≥ 1, b ≥ 2, c ≥ 2, d ≥ 1（总下界 1+2+2+1 = 6），平移后剩余和 S = 11 − 6 = 5。共 k = 4 个变量，只需 k − 1 = 3 块隔板！总数 = C(5 + 3, 3) = C(8, 3) = (8×7×6)/6 = 56。（84 = C(9,3) 是多算了 1 块隔板！）',
+          citation: { label: 'MIT 6.042J Ch. 14', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Interleaved Math Repair · Propositional Tautology (LR-0006)',
+          stem: 'Let A and B be propositions. Which of the following compound propositions is ALWAYS true (a tautology)?',
+          options: [
+            '((A → B) ∧ B) → A',
+            '((A → B) ∧ ¬A) → ¬B',
+            '((A ∨ B) ∧ A) → ¬B',
+            '((A → B) ∧ ¬B) → ¬A',
+            '((A → B) ∧ ¬B) → A'
+          ],
+          answer: 3, // D
+          explanation: '((A → B) ∧ ¬B) → ¬A 是经典的 Modus Tollens（逆否拒后推理）：若“下雨→地湿”且“地没湿”，则必然“没下雨”，永真！A、B 均在 (A=F, B=T) 时为假；C 在 (A=T, B=T) 为假；E 在 (A=F, B=F) 为假。',
+          citation: { label: 'MIT 6.042J Ch. 3', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

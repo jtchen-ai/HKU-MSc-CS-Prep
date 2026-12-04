@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Combinatorics Quick Reference — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <span><strong>Reference Sheet</strong> · Combinatorics (Lesson 0003)</span>
+      <div class="topbar-links">
+        <a href="../lessons/0003-combinatorics-four-models.html">← Lesson 0003</a>
+        <a href="../lessons/0004-logic-sets-and-recurrences.html">Lesson 0004 →</a>
+        <a href="#" onclick="window.print();return false;">打印 / 存为 PDF</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Quick Reference · Printable Cheat Sheet</div>
+    <h1>Combinatorics 组合计数速查表</h1>
+    <p class="subtitle">HKU MSc(CS) 闭卷无计算器笔试专用（覆盖 2026.11.15 / 11.22 / 11.23 全部 6 道组合真题模型）</p>
+
+    <h2>1. 港大四大高频模型一表对照</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>模型与英文关键词</th>
+          <th>识别信号</th>
+          <th>核心公式（闭卷直接套）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 隔板法 + 下界平移</strong><br>Stars &amp; Bars</td>
+          <td><code>x₁ + … + xₖ = N</code> 整数解，带下界 <code>xᵢ &gt; cᵢ</code> 或 <code>xᵢ ≥ cᵢ</code></td>
+          <td>先化成 <code>xᵢ ≥ mᵢ</code>（严格大于 <code>&gt; c</code> 先加 1 变 <code>≥ c+1</code>），令 <code>yᵢ = xᵢ − mᵢ ≥ 0</code>，剩余和 <code>S = N − ∑mᵢ</code>，答案 <strong>C(S + k − 1, k − 1)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>2. 插空法（不相邻）</strong><br>Gap / Slot Insertion</td>
+          <td><code>m</code> 个普通人 + <code>r</code> 个特殊人排成一排，特殊人 <em>cannot sit next to each other</em></td>
+          <td>① 排普通人 <code>m!</code>，形成 <strong>m + 1</strong> 个空位；② 选空塞入特殊人：人不同乘 <strong>P(m+1, r)</strong>，物相同乘 <strong>C(m+1, r)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>3. 圆排列 + 捆绑反减</strong><br>Circular Permutation</td>
+          <td>围圆桌坐，<em>rotations considered identical</em>，A 与 B 不相邻</td>
+          <td>总圆排列 <strong>(n − 1)!</strong>；A/B 相邻用捆绑法 <strong>2 · (n − 2)!</strong>；不相邻 = <strong>(n − 1)! − 2(n − 2)!</strong></td>
+        </tr>
+        <tr>
+          <td><strong>4. 对称性 &amp; 定频串 &amp; 容斥</strong><br>Symmetry / Inclusion–Exclusion</td>
+          <td>“G 在 H 左侧”、“恰好 k 个 A”、“能被 a 或 b 整除”</td>
+          <td>① 对称性：<strong>n! / 2</strong>；② 定频串：<strong>C(L, k)·(alphabet − 1)<sup>L−k</sup></strong>；③ 容斥：<strong>⌊N/a⌋ + ⌊N/b⌋ − ⌊N/lcm(a,b)⌋</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. 港大真题高频陷阱自检</h2>
+    <div class="callout">
+      <strong class="label">三大秒杀避坑点</strong>
+      <ul style="margin:0.35rem 0 0;padding-left:1.2rem;">
+        <li><strong>严格大于 <code>&gt;</code> 必须加 1</strong>：<code>x₁ &gt; 1</code> 意味着最小取值是 <code>2</code>，不是 <code>1</code>！</li>
+        <li><strong>圆排列别忘“固定一人消旋转”</strong>：6 人圆桌总数是 <code>5! = 120</code> 不是 <code>6!</code>；捆绑 A/B 后有 <code>AB</code>、<code>BA</code> 两种内部顺序，千万别漏乘 <code>2</code>！</li>
+        <li><strong>整除容斥的交集是 <code>lcm(a, b)</code>，不是 <code>a × b</code></strong>：例如同时被 4 和 6 整除的是 <code>12</code> 的倍数，不是 <code>24</code>！</li>
+      </ul>
+    </div>
+
+    <footer class="lesson-footer">
+      <p><strong>Primary Sources：</strong>
+        <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">MIT 6.042J <em>Mathematics for Computer Science</em> (Ch. 11: Counting)</a> ·
+        <a href="http://probabilitybook.net/" target="_blank" rel="noopener">Blitzstein &amp; Hwang, <em>Introduction to Probability</em> (Ch. 1)</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

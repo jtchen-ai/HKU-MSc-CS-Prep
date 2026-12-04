@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculus &amp; Linear Algebra Quick Reference — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <span><strong>Reference Sheet</strong> · Calculus &amp; Linear Algebra (Lessons 0005–0006)</span>
+      <div class="topbar-links">
+        <a href="../lessons/0005-calculus-limits-and-derivatives.html">Lesson 0005</a>
+        <a href="../lessons/0006-integrals-and-linear-algebra.html">Lesson 0006</a>
+        <a href="#" onclick="window.print();return false;">打印 / 存为 PDF</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Quick Reference · Printable Cheat Sheet</div>
+    <h1>Calculus &amp; Linear Algebra 速查表</h1>
+    <p class="subtitle">HKU MSc(CS) 闭卷无计算器微积分 + 线上 SEB 场线性代数保底压缩卡</p>
+
+    <h2>1. 极限速算（Limits · Lesson 0005）</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>类型</th>
+          <th>港大速杀技巧</th>
+          <th>真题示例</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>0/0 多项式分式</strong></td>
+          <td>先因式分解消去零因子 <code>(x − a)</code> 再直接代入</td>
+          <td><code>lim(x→2) (x²−5x+6)/(x²−4) = (x−3)/(x+2) = −1/4</code>（2026.11.23）</td>
+        </tr>
+        <tr>
+          <td><strong>x → 0 超越函数</strong></td>
+          <td>等价无穷小直接替换（乘除可用！）：<br><code>sin(ax) ~ ax</code> · <code>tan(ax) ~ ax</code> · <code>ln(1+ax) ~ ax</code> · <code>e^(ax)−1 ~ ax</code> · <code>1−cos(ax) ~ (ax)²/2</code></td>
+          <td><code>lim(x→0) ln(3x+1)/sin(2x) = 3x / 2x = 3/2</code>（2026.11.22）</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. 求导与单调极值（Derivatives · Lesson 0005）</h2>
+    <div class="formula-box">
+      <span class="formula-label">Chain Rule &amp; Product Rule（二阶导双核）</span>
+      <div class="math" style="margin-bottom:0.4rem;">[f(g(x))]' = f'(g(x)) · <strong>g'(x)</strong> &nbsp;&nbsp;|&nbsp;&nbsp; (u·v)' = u'v + uv'</div>
+      <div class="math">(√u)' = u' / (2√u) &nbsp;&nbsp;|&nbsp;&nbsp; (e<sup>u</sup>)' = e<sup>u</sup> · u' &nbsp;&nbsp;|&nbsp;&nbsp; (ln u)' = u' / u</div>
+    </div>
+    <p><strong>严格递减极大区间</strong>：解 <code>f'(x) &lt; 0</code>；考场选择题若同时出现真子区间（如 <code>(-1, 2)</code>）和完整区间（<code>(-1, 3)</code>），必选<strong>完整极大区间</strong>（2026.11.23 Q9）。</p>
+
+    <h2>3. 积分三大套路（Integrals · Lesson 0006）</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>技巧</th>
+          <th>识别特征</th>
+          <th>公式 / 口诀</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>换元法 (u-sub)</strong></td>
+          <td>被积函数里同时出现内层 <code>g(x)</code> 及其导数 <code>g'(x)</code></td>
+          <td>令 <code>u = g(x), du = g'(x)dx</code>（如 <code>∫ x sin(x²) dx</code> 令 <code>u = x²</code>）</td>
+        </tr>
+        <tr>
+          <td><strong>分部积分 (IBP)</strong></td>
+          <td>乘积型如 <code>x·ln(x)</code>、<code>x²·cos(x)</code>、<code>x·eˣ</code></td>
+          <td><code>∫ u dv = uv − ∫ v du</code>，按 <strong>LIATE</strong>（对数 &gt; 反三角 &gt; 代数 &gt; 三角 &gt; 指数）选 <code>u</code></td>
+        </tr>
+        <tr>
+          <td><strong>选择题反杀技</strong></td>
+          <td>不定积分五选一卡住时</td>
+          <td><strong>直接对选项求导</strong>，导数等于被积函数即秒杀！</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. 线性代数保底（2×2 核心速查 · Lesson 0006）</h2>
+    <div class="formula-box">
+      <span class="formula-label">2×2 Determinant, Unique Solution &amp; Eigenvalues</span>
+      <div class="math" style="margin-bottom:0.45rem;">det[[a, b], [c, d]] = ad − bc &nbsp;&nbsp;|&nbsp;&nbsp; Ax = b 有唯一解 ⟺ A 可逆 ⟺ <strong>det(A) ≠ 0</strong></div>
+      <div class="math">特征值速算：<strong>λ₁ + λ₂ = tr(A) = a + d</strong> &nbsp;&nbsp;且&nbsp;&nbsp; <strong>λ₁ · λ₂ = det(A) = ad − bc</strong></div>
+    </div>
+
+    <footer class="lesson-footer">
+      <p><strong>Primary Sources：</strong>
+        <a href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">Paul's Online Math Notes (Calculus I &amp; II, Lamar University)</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

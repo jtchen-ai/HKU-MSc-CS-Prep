@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0017: 递归短代码追踪（Q23–Q25）× 图树快算与棋盘不变量（Q10）— HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.52rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+.mini-card.highlight {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+pre.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.58;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+pre.code-block .kw { color: #38bdf8; }
+pre.code-block .cm { color: #94a3b8; }
+pre.code-block .hi { color: #fbbf24; font-weight: 700; }
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+select, input[type="number"] {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+input[type="range"] {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+.svg-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+svg { width: 100%; height: auto; display: block; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+.stat-bar.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 720px) { .stat-bar, .stat-bar.four { grid-template-columns: 1fr 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: #0f172a; }
+
+.stepper-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.step-dot {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+/* Ackermann Trace Tape */
+.trace-tape {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+.trace-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+.trace-line.current {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  font-weight: 700;
+  color: #0c4a6e;
+}
+.trace-line.done-val {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  font-weight: 700;
+}
+.trace-tag {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  color: #334155;
+  white-space: nowrap;
+}
+.trace-line.current .trace-tag { background: var(--primary); color: #ffffff; }
+.trace-line.done-val .trace-tag { background: var(--success); color: #ffffff; }
+
+/* Clickable Grid Path DP Table */
+.dp-table-wrap { overflow-x: auto; margin: 10px 0; }
+.dp-grid {
+  display: grid;
+  grid-template-columns: 54px repeat(5, minmax(64px, 1fr));
+  gap: 6px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.dp-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 6px;
+}
+.dp-cell {
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: var(--font-mono);
+  color: var(--text-main);
+}
+.dp-cell:hover { border-color: var(--primary); background: var(--primary-light); }
+.dp-cell .dp-num { display: block; font-size: 1.12rem; font-weight: 800; }
+.dp-cell .dp-coord { display: block; font-size: 0.72rem; color: var(--text-muted); }
+.dp-cell.in-sub { background: #f0f9ff; border-color: #bae6fd; }
+.dp-cell.parent { background: var(--warning-light); border-color: var(--warning); color: #92400e; }
+.dp-cell.selected { background: var(--accent); border-color: var(--accent); color: #ffffff; transform: scale(1.03); }
+.dp-cell.selected .dp-coord { color: #ccfbf1; }
+
+/* next_permutation Tiles */
+.perm-stage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 10px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 10px 0;
+}
+.perm-tile {
+  width: 64px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: #f8fafc;
+  text-align: center;
+  font-family: var(--font-mono);
+  transition: all 0.2s ease;
+}
+.perm-tile .p-val { display: block; font-size: 1.35rem; font-weight: 800; color: #0f172a; }
+.perm-tile .p-idx { display: block; font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+.perm-tile .p-role {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  min-height: 18px;
+}
+.perm-tile.pivot { border-color: var(--danger); background: var(--danger-light); }
+.perm-tile.pivot .p-role { background: var(--danger); color: #ffffff; }
+.perm-tile.swap { border-color: var(--warning); background: var(--warning-light); }
+.perm-tile.swap .p-role { background: var(--warning); color: #ffffff; }
+.perm-tile.suffix { border-color: var(--primary); background: var(--primary-light); }
+.perm-tile.suffix .p-role { background: var(--primary); color: #ffffff; }
+.perm-tile.done { border-color: var(--success); background: var(--success-light); }
+.perm-tile.done .p-role { background: var(--success); color: #ffffff; }
+
+/* Collapsible 26fall Coding Backup */
+details.backup-row {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+}
+details.backup-row[open] {
+  background: #ffffff;
+  border-color: var(--primary);
+}
+details.backup-row summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 0.93rem;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+details.backup-row summary::-webkit-details-marker { display: none; }
+.backup-tag {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--primary-light);
+  color: #0369a1;
+  white-space: nowrap;
+}
+.backup-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.9rem;
+}
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · Q23–Q25 递归短代码 + Q10 图树棋盘数学</span>
+    <span class="badge badge-tip">Lesson 0017 · HKU 26fall 真题特攻</span>
+    <span class="badge badge-zero">秒杀公式 · 零失误手推台</span>
+  </div>
+  <h1>递归短代码追踪（阿克曼 / 网格路径 / next_permutation）× 图树快算与棋盘不变量</h1>
+  <p class="subtitle">用 4 条阿克曼口诀、杨辉三角路径表与 3 步字典序步进器秒杀 Q23–Q25 代码题，同步打通 Q10 完全图、树度数与 8×8 棋盘着色不变量！</p>
+  <div class="top-links">
+    <a href="./0011-memory-gc-and-oop.html">← 回看 Lesson 0011: 内存管理 / GC / OOP</a>
+    <a href="../reference/graph-theory-cheatsheet.html">📐 打开图论速查表 (Graph Cheatsheet)</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="t1">1. 阿克曼函数 &amp; 网格路径 DP</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. next_permutation &amp; 短代码速览</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 📐 图树快算 &amp; 棋盘不变量</button>
+  <button type="button" class="tab-btn" data-tab="t4">4. 闪卡检验 &amp; 8 题混合实战</button>
+</nav>
+
+<!-- ===================== TAB 1 ===================== -->
+<section id="t1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 阿克曼函数 Ackermann（HKU 2026.11.15 京 Set B 原题！）</h2>
+    <p>考场遇到嵌套递归 <code>cal(m - 1, cal(m, n - 1))</code>，千万别傻傻把 44 层调用树全画在草稿纸上！认出它是<strong>阿克曼函数（Ackermann Function）</strong>，直接套 4 行闭式口诀 3 秒出答案！</p>
+
+    <div class="grid-2">
+      <div>
+        <pre class="code-block"><span class="cm"># HKU 2026.11.15 京 Set B 原题代码</span>
+<span class="kw">def</span> cal(m, n):
+    <span class="kw">if</span> m == 0:
+        <span class="kw">return</span> n + 1
+    <span class="kw">if</span> n == 0:
+        <span class="kw">return</span> cal(m - 1, 1)
+    <span class="kw">return</span> <span class="hi">cal(m - 1, cal(m, n - 1))</span></pre>
+      </div>
+      <div>
+        <div class="grid-2" style="gap:8px;">
+          <div class="mini-card">
+            <strong>第 0 层 · m = 0</strong>
+            <code>A(0, n) = n + 1</code><br>直接加 1
+          </div>
+          <div class="mini-card">
+            <strong>第 1 层 · m = 1</strong>
+            <code>A(1, n) = n + 2</code><br>每降 1 加 1，基准 2
+          </div>
+          <div class="mini-card highlight">
+            <strong>★ 第 2 层 · m = 2（必考！）</strong>
+            <code>A(2, n) = 2n + 3</code><br>例：<code>A(2, 3) = 9</code>
+          </div>
+          <div class="mini-card">
+            <strong>第 3 层 · m = 3</strong>
+            <code>A(3, n) = 2<sup>n+3</sup> − 3</code><br>例：<code>A(3, 2) = 29</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>交互式阿克曼逐步展开器（Interactive Ackermann Unfolder）</h3>
+    <div class="controls-row">
+      <label for="ack-m" style="font-size:0.86rem;font-weight:600;">选择 m：</label>
+      <select id="ack-m" aria-label="选择阿克曼参数 m">
+        <option value="0">m = 0（线性 n + 1）</option>
+        <option value="1">m = 1（线性 n + 2）</option>
+        <option value="2" selected>m = 2（港大真题 2n + 3）</option>
+      </select>
+      <label for="ack-n" style="font-size:0.86rem;font-weight:600;">选择 n：</label>
+      <select id="ack-n" aria-label="选择阿克曼参数 n">
+        <option value="0">n = 0</option>
+        <option value="1">n = 1</option>
+        <option value="2">n = 2</option>
+        <option value="3" selected>n = 3（11.15 京 Set B 原题！）</option>
+        <option value="4">n = 4</option>
+        <option value="5">n = 5</option>
+      </select>
+      <button type="button" class="btn neutral" id="ack-prev">← 上一步</button>
+      <button type="button" class="btn" id="ack-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="ack-all">一键展完</button>
+      <button type="button" class="btn neutral" id="ack-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">目标调用</span><span class="val" id="ack-target">cal(2, 3)</span></div>
+      <div class="stat-pill"><span class="lbl">秒杀公式 → 最终答案</span><span class="val" id="ack-formula" style="color:var(--success);">2×3 + 3 = 9</span></div>
+      <div class="stat-pill"><span class="lbl">底层实际递归总调用数</span><span class="val" id="ack-calls" style="color:var(--primary);">44 次</span></div>
+    </div>
+
+    <div class="stepper-nav" id="ack-pills"></div>
+    <div class="trace-tape" id="ack-tape"></div>
+    <div class="step-box" id="ack-explain"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. 网格路径递归与杨辉三角 DP 表（HKU 2026.11.23 深原题！）</h2>
+    <p>每次只能<strong>向下或向右</strong>走一步，到达第 <code>r</code> 行第 <code>c</code> 列有多少条路径？代码写的是递归，本质就是把<strong>杨辉三角（Pascal's Triangle）</strong>斜着填进表格！</p>
+
+    <div class="grid-2">
+      <pre class="code-block"><span class="cm"># HKU 2026.11.23 深原题</span>
+<span class="kw">def</span> count_paths(r, c):
+    <span class="kw">if</span> r == 1 <span class="kw">or</span> c == 1:
+        <span class="kw">return</span> 1
+    <span class="kw">return</span> <span class="hi">count_paths(r - 1, c) + count_paths(r, c - 1)</span></pre>
+      <div>
+        <div class="formula-box" style="margin-top:8px;">
+          <strong>1-indexed 组合数秒杀公式：</strong><br>
+          count_paths(r, c) = C((r − 1) + (c − 1), r − 1) = <strong>C(r + c − 2, r − 1)</strong><br>
+          • (3, 3) → C(4, 2) = 4×3 / 2 = <strong>6</strong>（11.23 原题！）<br>
+          • (4, 3) → C(5, 2) = 5×4 / 2 = <strong>10</strong>
+        </div>
+        <div class="alert-box" style="margin-bottom:0;">
+          <strong>⚠️ 审题防坑：</strong>先盯紧 <code>base case</code>！若写 <code>r == 1 or c == 1</code>（1-indexed），要走 <code>(r−1)</code> 步下 + <code>(c−1)</code> 步右，套 <code>C(r+c−2, r−1)</code>；若写 <code>r == 0 or c == 0</code>（0-indexed），则是 <code>C(r+c, r)</code>！
+        </div>
+      </div>
+    </div>
+
+    <h3>交互式可点击网格 DP 表（点任意格子查看递推来源与组合数）</h3>
+    <div class="controls-row">
+      <span style="font-size:0.86rem;font-weight:600;">快捷真题定位：</span>
+      <button type="button" class="btn active-mode" id="dp-preset-33">HKU 原题 (3, 3) = 6</button>
+      <button type="button" class="btn secondary" id="dp-preset-43">进阶 (4, 3) = 10</button>
+      <button type="button" class="btn secondary" id="dp-preset-44">方形 (4, 4) = 20</button>
+      <button type="button" class="btn neutral" id="dp-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="dp-table-wrap">
+      <div class="dp-grid" id="dp-grid" role="group" aria-label="5乘5网格路径计数交互表"></div>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">当前选中坐标</span><span class="val" id="dp-cur">count_paths(3, 3)</span></div>
+      <div class="stat-pill"><span class="lbl">递推来源（上 + 左）</span><span class="val" id="dp-sum" style="color:var(--warning);">3 + 3 = 6</span></div>
+      <div class="stat-pill"><span class="lbl">组合数秒杀</span><span class="val" id="dp-comb" style="color:var(--success);">C(4, 2) = 6</span></div>
+    </div>
+    <div class="step-box" id="dp-explain"></div>
+  </div>
+</section>
+
+<!-- ===================== TAB 2 ===================== -->
+<section id="t2" class="tab-panel">
+  <div class="card">
+    <h2>3. <code>next_permutation</code> 三步曲步进器（HKU 25.11.29 &amp; 24.12.4 真题！）</h2>
+    <p>C++ STL 的 <code>std::next_permutation</code> 是港大最爱考的手动模拟题！想找到比当前排列<strong>刚好大一点点</strong>的下一个字典序，只要死记「<strong>一找爬坡、二换微大、三转后缀</strong>」3 步：</p>
+
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong>① 从右找爬坡点（Pivot）</strong>
+        从右往左扫描，找到第一个满足 <code>a[i] &lt; a[i+1]</code> 的位置 <code>i</code>（它右边已经是降序最大了，不动它就没法变大！）。
+      </div>
+      <div class="mini-card">
+        <strong>② 右侧换最小大于者</strong>
+        在 <code>i</code> 右边的降序后缀里，从右往左找第一个 <code>a[j] &gt; a[i]</code>（这就是大于 <code>a[i]</code> 的最小数！），执行 <code>swap(a[i], a[j])</code>。
+      </div>
+      <div class="mini-card highlight">
+        <strong>③ 反转右侧后缀（最易忘！）</strong>
+        把 <code>a[i+1 .. end]</code> 整体 <strong>reverse</strong> 成升序，让后面变得尽量小！忘了这步必掉陷阱选项！
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <label for="perm-case" style="font-size:0.86rem;font-weight:600;">选择真题数组：</label>
+      <select id="perm-case" aria-label="选择 next_permutation 演示案例">
+        <option value="p1">案例 1（HKU 25.11.29）：{4, 3, 1, 2, 5} → {4, 3, 1, 5, 2}</option>
+        <option value="p2" selected>案例 2（必考三步反转）：{1, 2, 5, 4, 3} → {1, 3, 2, 4, 5}</option>
+        <option value="p3">案例 3（高频短数组）：{1, 2, 4, 3} → {1, 3, 2, 4}</option>
+      </select>
+      <button type="button" class="btn neutral" id="perm-prev">← 上一步</button>
+      <button type="button" class="btn" id="perm-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="perm-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="stepper-nav" id="perm-pills"></div>
+    <div class="perm-stage" id="perm-stage" aria-live="polite"></div>
+    <div class="step-box" id="perm-explain"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. 短代码秒杀两连击（大整数位数 &amp; 递推心算）</h2>
+    <div class="grid-2">
+      <div>
+        <h3>连击 A · 整数十进制位数（HKU 25.11.16）</h3>
+        <pre class="code-block"><span class="kw">int</span> cnt = 0;
+<span class="kw">while</span> (num != 0) {
+    num /= 10;   <span class="cm">// 每轮砍掉个位数字</span>
+    cnt++;
+}</pre>
+        <div class="success-box">
+          <strong>1 秒结论：</strong>只要输入是正整数（如 <code>123456789</code>），循环每执行一次就抹掉十进制最右边 1 位，所以结束时 <code>cnt</code> = <strong>十进制总位数（9）</strong>！<br>
+          <span style="color:#475569;font-size:0.86rem;">小坑提示：若输入恰好是 <code>num = 0</code>，<code>while (num != 0)</code> 一次也不进，<code>cnt = 0</code>；若改成 <code>num /= 2</code>，则数的是二进制位数！</span>
+        </div>
+      </div>
+      <div>
+        <h3>连击 B · 经典短递归 <code>f(3) = 7</code></h3>
+        <pre class="code-block"><span class="kw">def</span> f(n):
+    <span class="kw">if</span> n &lt;= 0:
+        <span class="kw">return</span> 0
+    <span class="kw">return</span> <span class="hi">2 * f(n - 1) + 1</span></pre>
+        <div class="formula-box">
+          <strong>小参数防错铁律：从 Base Case 顺推填表！</strong><br>
+          f(0) = 0 → f(1) = 1 → f(2) = 3 → <strong>f(3) = 7</strong><br>
+          闭式通项：<strong>f(n) = 2<sup>n</sup> − 1</strong>（正是汉诺塔最少移动步数！）
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. 26fall 5 道高频编程大题兜底速览（点击展开核心模板）</h2>
+    <p>笔试若出现编程/伪代码思路题，记住每道题的<strong>「1 句话核心套路 + 复杂度」</strong>即可稳拿高分：</p>
+
+    <details class="backup-row">
+      <summary>
+        <span>1. LC 12 · Integer to Roman（整数转罗马数字）</span>
+        <span class="backup-tag">贪心查表 · O(1)</span>
+      </summary>
+      <div class="backup-body">
+        <strong>核心套路：</strong>把 13 个关键数值（含 6 个减法组合：<code>1000 M, 900 CM, 500 D, 400 CD, 100 C, 90 XC, 50 L, 40 XL, 10 X, 9 IX, 5 V, 4 IV, 1 I</code>）按<strong>从大到小</strong>硬编码成表；遍历该表，只要 <code>num &gt;= val</code> 就不断减去 <code>val</code> 并拼接对应符号。
+      </div>
+    </details>
+
+    <details class="backup-row">
+      <summary>
+        <span>2. LC 159 · Longest Substring with At Most Two Distinct Characters</span>
+        <span class="backup-tag">滑动窗口 · O(n)</span>
+      </summary>
+      <div class="backup-body">
+        <strong>核心套路：</strong>双指针 <code>[left, right]</code> + 哈希表记录窗口内各字符频次。右指针每进一个字符计数 <code>+1</code>；当 <code>map.size() &gt; 2</code> 时，不断右移 <code>left</code> 并把 <code>s[left]</code> 计数 <code>−1</code>（归 0 立刻从 map 删除），每次合法后更新 <code>ans = max(ans, right − left + 1)</code>。
+      </div>
+    </details>
+
+    <details class="backup-row">
+      <summary>
+        <span>3. LC 179 · Largest Number（最大数）</span>
+        <span class="backup-tag">自定义排序 · O(n log n)</span>
+      </summary>
+      <div class="backup-body">
+        <strong>核心套路：</strong>把所有整数转成字符串，按自定义比较器排序：比较拼接结果 <code>(a + b) &gt; (b + a)</code>（谁拼在前面字典序更大，谁就排前面）。<strong>必踩防坑：</strong>排完若首元素是 <code>"0"</code>（例如 <code>[0, 0]</code>），直接返回单个 <code>"0"</code> 而非 <code>"00"</code>！
+      </div>
+    </details>
+
+    <details class="backup-row">
+      <summary>
+        <span>4. LC 207 · Course Schedule（课程表 / 有向图判环）</span>
+        <span class="backup-tag">Kahn 拓扑排序 · O(V + E)</span>
+      </summary>
+      <div class="backup-body">
+        <strong>核心套路：</strong>把先修关系 <code>[a, b]</code> 建成有向边 <code>b → a</code>，统计每个节点入度 <code>indeg[a]++</code>。所有入度为 0 的课入队 BFS；每次弹出一门课就把它所有后继课入度 <code>−1</code>，新归 0 的立刻入队。最后判断<strong>弹出总数是否等于 <code>numCourses</code></strong>（若小于，则存在环，无法修完）。
+      </div>
+    </details>
+
+    <details class="backup-row">
+      <summary>
+        <span>5. LC 2063 · Vowels of All Substrings（所有子字符串中的元音总数）</span>
+        <span class="backup-tag">贡献法数学 · O(n)</span>
+      </summary>
+      <div class="backup-body">
+        <strong>核心套路：</strong>绝不枚举 <code>O(n²)</code> 个子串！改算每个元音字符 <code>s[i]</code>（属于 <code>a/e/i/o/u</code>）被多少个子串包含：左端点可在 <code>0..i</code> 共 <code>(i + 1)</code> 种选法，右端点可在 <code>i..n−1</code> 共 <code>(n − i)</code> 种选法，故贡献为 <strong><code>(i + 1) × (n − i)</code></strong>！遍历累加（C++/Java 务必用 64 位整数 <code>long long</code> 防溢出）。
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== TAB 3 ===================== -->
+<section id="t3" class="tab-panel">
+  <div class="card">
+    <h2>6. 📐 图与树快算神器（HKU 11.29 沪 / 11.21 深 / 11.22 深三连原题！）</h2>
+    <div class="grid-3">
+      <div class="mini-card highlight">
+        <strong>① 完全无向图 K<sub>n</sub>（11.29 沪）</strong>
+        边数 <code>|E| = n(n − 1) / 2</code><br>
+        已知 36 条边：<code>n(n−1) = 72</code> ⇒ <strong><code>n = 9</code></strong>！
+      </div>
+      <div class="mini-card">
+        <strong>② 树 Tree 必背 3 条（11.21 深）</strong>
+        <code>n</code> 个顶点 ⇔ <strong><code>n − 1</code> 条边</strong> ⇔<br>
+        全图度数和 <strong><code>∑deg(v) = 2(n − 1)</code></strong>！
+      </div>
+      <div class="mini-card">
+        <strong>③ 握手定理缺度反推（11.22 深）</strong>
+        总度数 <code>∑deg(v) = 2|E|</code>（必为偶数！）<br>
+        8 点 11 边：<code>22 − 18 = <strong>4</strong></code>！
+      </div>
+    </div>
+
+    <h3>交互式图/树公式求解与可视化台</h3>
+    <div class="controls-row">
+      <span style="font-size:0.86rem;font-weight:600;">切换题型：</span>
+      <button type="button" class="btn active-mode" data-gmode="kn">① 完全图 K<sub>n</sub>（36 边 → 9 点）</button>
+      <button type="button" class="btn secondary" data-gmode="tree">② 树 Tree（n−1 边 / 2(n−1) 度）</button>
+      <button type="button" class="btn secondary" data-gmode="hand">③ 握手定理缺度反推</button>
+      <button type="button" class="btn neutral" id="g-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="controls-row" id="g-subcontrols"></div>
+
+    <div class="svg-wrap">
+      <svg id="g-svg" viewBox="0 0 680 230" role="img" aria-label="图与树结构及握手定理可视化示意图"></svg>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl" id="g-lbl1">顶点数 n</span><span class="val" id="g-val1">9</span></div>
+      <div class="stat-pill"><span class="lbl" id="g-lbl2">边数 |E|</span><span class="val" id="g-val2" style="color:var(--primary);">36</span></div>
+      <div class="stat-pill"><span class="lbl" id="g-lbl3">度数和 ∑deg(v)</span><span class="val" id="g-val3" style="color:var(--success);">72</span></div>
+    </div>
+    <div class="step-box" id="g-explain"></div>
+  </div>
+
+  <div class="card">
+    <h2>7. 📐 8×8 棋盘覆盖不变量可视化（HKU 2025.01 真题！）</h2>
+    <p>港大超爱考<strong>「能否用骨牌无缝铺满残缺棋盘」</strong>——别去硬拼！只要找一个<strong>不变量（Invariant）</strong>（面积整除性 / 奇偶性 / 黑白格数量差），10 秒直接证明「不可能」！</p>
+
+    <div class="controls-row">
+      <span style="font-size:0.86rem;font-weight:600;">切换棋盘真题：</span>
+      <button type="button" class="btn secondary" data-bmode="tri">① 1×3 三格骨牌铺满 8×8</button>
+      <button type="button" class="btn secondary" data-bmode="three">② 挖掉 3 角后用 1×2 铺满</button>
+      <button type="button" class="btn active-mode" data-bmode="opp">③ 挖掉对角 2 角后用 1×2（25.01 真题！）</button>
+      <button type="button" class="btn neutral" id="b-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="grid-2" style="align-items:center;">
+      <div class="svg-wrap" style="margin:0;">
+        <svg id="board-svg" viewBox="0 0 360 360" role="img" aria-label="8乘8黑白棋盘与残缺角不变量示意图" style="max-width:340px;margin:0 auto;"></svg>
+      </div>
+      <div>
+        <div class="stat-bar four" style="grid-template-columns:1fr 1fr;">
+          <div class="stat-pill"><span class="lbl">剩余格子总数</span><span class="val" id="b-rem">62</span></div>
+          <div class="stat-pill"><span class="lbl">骨牌规格</span><span class="val" id="b-tile">1×2 多米诺</span></div>
+          <div class="stat-pill"><span class="lbl">白格数 (White)</span><span class="val" id="b-white" style="color:var(--primary);">32</span></div>
+          <div class="stat-pill"><span class="lbl">黑格数 (Black)</span><span class="val" id="b-black" style="color:var(--danger);">30</span></div>
+        </div>
+        <div class="danger-box" id="b-verdict" style="margin-top:10px;"></div>
+        <div class="step-box" id="b-explain"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>8. 📐 鸽巢原理 Pigeonhole Principle（<code>⌈N / k⌉</code> 必考快算）</h2>
+    <div class="grid-2">
+      <div class="formula-box" style="margin:0;">
+        <strong>两大高频问法：</strong><br>
+        ① <strong>已知鸽数 N、笼数 k</strong>：至少有一个笼子装了 <strong>⌈N / k⌉</strong> 只鸽子！<br>
+        ② <strong>反问最少抽几个才能保证某类 ≥ m 个</strong>：最坏情况每类先塞满 <code>m − 1</code> 个，再多抽 1 个 ⇒ <strong>k(m − 1) + 1</strong>！
+      </div>
+      <div class="controls-row" style="margin:0;flex-direction:column;align-items:stretch;">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <label for="ph-n" style="font-size:0.86rem;font-weight:600;">鸽子数 N：</label>
+          <input type="number" id="ph-n" min="1" max="500" value="13" style="width:80px;" aria-label="鸽子数量 N">
+          <label for="ph-k" style="font-size:0.86rem;font-weight:600;">笼子数 k：</label>
+          <input type="number" id="ph-k" min="1" max="100" value="12" style="width:80px;" aria-label="笼子数量 k">
+          <button type="button" class="btn neutral" id="ph-reset">重置 (Reset)</button>
+        </div>
+        <div id="ph-out" style="font-size:0.9rem;background:#ffffff;border:1px solid var(--border);border-radius:7px;padding:8px 12px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 4 ===================== -->
+<section id="t4" class="tab-panel">
+  <div class="card">
+    <h2>9. 费曼闪卡快检（先在脑中脱口而出，再翻牌核对！）</h2>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（阿克曼公式）：考场看到 <code>cal(m-1, cal(m, n-1))</code> 时，背出 <code>m = 0, 1, 2, 3</code> 的 4 条闭式秒杀公式，并口算 <code>A(2, 3)</code> 和 <code>A(2, 5)</code>！</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">
+        ① <code>A(0, n) = n + 1</code>；② <code>A(1, n) = n + 2</code>；③ <strong><code>A(2, n) = 2n + 3</code></strong>；④ <code>A(3, n) = 2<sup>n+3</sup> − 3</code>。<br>
+        代入立得：<code>A(2, 3) = 2×3 + 3 = <strong>9</strong></code>；<code>A(2, 5) = 2×5 + 3 = <strong>13</strong></code>！
+      </div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（next_permutation 防坑）：把 <code>[1, 2, 5, 4, 3]</code> 变成下一个字典序，哪 3 步缺一不可？如果漏掉第 3 步会错成什么？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">
+        ① 从右找第一个爬坡点 <code>a[i] &lt; a[i+1]</code>（得到 <code>2 &lt; 5</code>，pivot = <code>2</code>）；② 在右侧降序后缀从右找首个大于 <code>2</code> 的数 <code>3</code> 并交换，得到 <code>[1, 3, 5, 4, 2]</code>；③ <strong>反转右侧后缀 <code>[5, 4, 2] → [2, 4, 5]</code></strong>，得到正解 <strong><code>[1, 3, 2, 4, 5]</code></strong>！（漏掉第 3 步就会误选 <code>[1, 3, 5, 4, 2]</code>！）
+      </div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（📐 图与树公式）：完全无向图 <code>K<sub>n</sub></code> 有多少条边？<code>n</code> 个顶点的树有多少条边、所有顶点度数之和是多少？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">
+        ① 完全无向图 <code>K<sub>n</sub></code> 边数 = <strong><code>n(n − 1) / 2</code></strong>（如 36 条边 ⇒ <code>n(n−1)=72</code> ⇒ <code>n=9</code>）；<br>
+        ② <code>n</code> 顶点的树必有 <strong><code>n − 1</code> 条边</strong>，由握手定理 <code>∑deg(v) = 2|E|</code>，所有顶点度数总和恒为 <strong><code>2(n − 1)</code></strong>！
+      </div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 棋盘着色不变量）：<code>8×8</code> 棋盘挖掉对角线上的 2 个角后还剩 62 格（明明是偶数！），为什么还是不能用 31 块 <code>1×2</code> 多米诺骨牌铺满？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">
+        因为对角线上的两个角<strong>颜色相同</strong>（比如都是黑格）！挖掉它们后，棋盘剩下 <strong>32 个白格 vs 30 个黑格</strong>。但每一块 <code>1×2</code> 多米诺骨牌必定覆盖<strong>恰好 1 白 + 1 黑</strong>，31 块骨牌需要 31 白 + 31 黑，黑白数量不匹配，所以<strong>绝对不可能铺满</strong>！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>10. 港大真题节拍 8 题混合限时实战（5 道递归追踪 + 3 道图/棋盘数学 · 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q17-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q17-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q17-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q17-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q17-list"></div>
+    <div class="quiz-summary" id="q17-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="https://en.cppreference.com/w/cpp/algorithm/next_permutation" target="_blank" rel="noopener">cppreference: std::next_permutation</a> ·
+  <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/" target="_blank" rel="noopener">MIT 6.042J: Graph Theory, Invariants &amp; Counting</a> ·
+  <a href="../reference/graph-theory-cheatsheet.html">本地图论速查表</a><br>
+  <strong>完成 8 题后把得分与错题号发给导师！</strong>任何一步递归展开或图论证明卡壳，随时直接发问！
+</footer>
+
+<script>
+/* 0. Tabs & Flashcard Flip */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Tab 1A: Interactive Ackermann Step-by-Step Unfolder */
+(function () {
+  const mEl = document.getElementById('ack-m');
+  const nEl = document.getElementById('ack-n');
+  const targetEl = document.getElementById('ack-target');
+  const formulaEl = document.getElementById('ack-formula');
+  const callsEl = document.getElementById('ack-calls');
+  const pillsEl = document.getElementById('ack-pills');
+  const tapeEl = document.getElementById('ack-tape');
+  const expEl = document.getElementById('ack-explain');
+
+  function ackExact(m, n) {
+    let calls = 0;
+    function run(mm, nn) {
+      calls++;
+      if (mm === 0) return nn + 1;
+      if (nn === 0) return run(mm - 1, 1);
+      return run(mm - 1, run(mm, nn - 1));
+    }
+    return { val: run(m, n), calls: calls };
+  }
+
+  function wrap(prefixCount, inner, label) {
+    let s = inner;
+    for (let i = 0; i < prefixCount; i++) {
+      s = 'cal(' + label + ', ' + s + ')';
+    }
+    return s;
+  }
+
+  function buildSteps(m, n) {
+    const steps = [];
+    if (m === 0) {
+      steps.push({
+        tag: '起点',
+        expr: 'cal(0, ' + n + ')',
+        exp: '<strong>第 1 步（命中 m == 0）：</strong>直接走第一条基准返回 <code>n + 1</code>，不需要任何深层递归！'
+      });
+      steps.push({
+        tag: '返回',
+        expr: String(n + 1),
+        done: true,
+        exp: '<strong>最终答案 = ' + (n + 1) + '：</strong>完全符合速算公式 <code>A(0, n) = n + 1 = ' + n + ' + 1 = ' + (n + 1) + '</code>！'
+      });
+      return steps;
+    }
+
+    if (m === 1) {
+      steps.push({
+        tag: '起点',
+        expr: 'cal(1, ' + n + ')',
+        exp: '<strong>起点：</strong>求 <code>cal(1, ' + n + ')</code>。' + (n === 0 ? '满足 <code>n == 0</code>，直接降层到 <code>cal(0, 1)</code>！' : '进入嵌套递归，把 <code>n</code> 逐层减 1，外层不断套 <code>cal(0, ...)</code>（每次加 1）。')
+      });
+      for (let d = 1; d <= n; d++) {
+        steps.push({
+          tag: '展开 ' + d,
+          expr: wrap(d, 'cal(1, ' + (n - d) + ')', '0'),
+          exp: '<strong>向下展开：</strong>把 <code>cal(1, ' + (n - d + 1) + ')</code> 拆成 <code>cal(0, cal(1, ' + (n - d) + '))</code>。'
+        });
+      }
+      steps.push({
+        tag: '触底',
+        expr: wrap(n, 'cal(0, 1)', '0'),
+        exp: '<strong>命中 n == 0：</strong><code>cal(1, 0) → cal(0, 1) = 2</code>！接下来把外层一共 ' + n + ' 个 <code>cal(0, ...)</code> 依次加 1 回收。'
+      });
+      steps.push({
+        tag: '返回',
+        expr: '2 + ' + n + ' = ' + (n + 2),
+        done: true,
+        exp: '<strong>最终答案 = ' + (n + 2) + '：</strong>每脱掉一层 <code>cal(0, x)</code> 就加 1，一共加 ' + n + ' 次，正好得到 <code>A(1, ' + n + ') = ' + n + ' + 2 = ' + (n + 2) + '</code>！'
+      });
+      return steps;
+    }
+
+    // m === 2
+    steps.push({
+      tag: '起点',
+      expr: 'cal(2, ' + n + ')',
+      exp: '<strong>起点（HKU 必考层 m = 2）：</strong>' + (n === 0 ? '命中 <code>n == 0</code>，转成 <code>cal(1, 1)</code>！' : '既不满足 <code>m == 0</code> 也不满足 <code>n == 0</code>，进入 <code>cal(1, cal(2, ' + (n - 1) + '))</code>！')
+    });
+    for (let d = 1; d <= n; d++) {
+      steps.push({
+        tag: '展开 ' + d,
+        expr: wrap(d, 'cal(2, ' + (n - d) + ')', '1'),
+        exp: '<strong>展开内层：</strong><code>cal(2, ' + (n - d + 1) + ') → cal(1, cal(2, ' + (n - d) + '))</code>，外层累计套了 ' + d + ' 个 <code>cal(1, ...)</code>。'
+      });
+    }
+    steps.push({
+      tag: '触底',
+      expr: wrap(n, 'cal(1, 1)', '1') + (n > 0 ? ('  →  ' + wrap(n, '3', '1')) : ''),
+      exp: '<strong>触底换层：</strong>最内层 <code>cal(2, 0)</code> 命中 <code>n == 0</code> 变成 <code>cal(1, 1)</code>。套第 1 层速算 <code>A(1, x) = x + 2</code>，立得 <strong><code>cal(1, 1) = 3</code></strong>！'
+    });
+    let curVal = 3;
+    for (let rem = n - 1; rem >= 0; rem--) {
+      const nextVal = curVal + 2;
+      steps.push({
+        tag: rem === 0 ? '返回' : '回代',
+        expr: wrap(rem + 1, String(curVal), '1') + '  →  ' + wrap(rem, String(nextVal), '1'),
+        done: rem === 0,
+        exp: '<strong>用 A(1, x) = x + 2 向上回代：</strong>最内层 <code>cal(1, ' + curVal + ') = ' + curVal + ' + 2 = <strong>' + nextVal + '</strong></code>（这正是 <code>cal(2, ' + (n - rem) + ')</code> 的值）！' + (rem === 0 ? ' 完美吻合秒杀公式 <strong>A(2, ' + n + ') = 2×' + n + ' + 3 = ' + nextVal + '</strong>！' : '')
+      });
+      curVal = nextVal;
+    }
+    if (n === 0) {
+      steps.push({
+        tag: '返回',
+        expr: 'cal(1, 1)  →  3',
+        done: true,
+        exp: '<strong>最终答案 = 3：</strong>吻合速算公式 <code>A(2, 0) = 2×0 + 3 = 3</code>！'
+      });
+    }
+    return steps;
+  }
+
+  let steps = [];
+  let idx = 0;
+
+  function load() {
+    const m = parseInt(mEl.value, 10);
+    const n = parseInt(nEl.value, 10);
+    const res = ackExact(m, n);
+    steps = buildSteps(m, n);
+    idx = 0;
+    targetEl.textContent = 'cal(' + m + ', ' + n + ')';
+    if (m === 0) formulaEl.textContent = n + ' + 1 = ' + res.val;
+    else if (m === 1) formulaEl.textContent = n + ' + 2 = ' + res.val;
+    else formulaEl.textContent = '2×' + n + ' + 3 = ' + res.val;
+    callsEl.textContent = res.calls + ' 次';
+    render();
+  }
+
+  function render() {
+    pillsEl.innerHTML = '';
+    steps.forEach(function (st, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === idx ? ' active' : '');
+      b.textContent = (i + 1) + '. ' + st.tag;
+      b.addEventListener('click', function () { idx = i; render(); });
+      pillsEl.appendChild(b);
+    });
+
+    tapeEl.innerHTML = '';
+    for (let i = 0; i <= idx; i++) {
+      const st = steps[i];
+      const row = document.createElement('div');
+      row.className = 'trace-line' + (i === idx ? (st.done ? ' done-val' : ' current') : '');
+      row.innerHTML = '<span class="trace-tag">Step ' + (i + 1) + ' · ' + st.tag + '</span><span>' + st.expr + '</span>';
+      tapeEl.appendChild(row);
+    }
+    expEl.innerHTML = steps[idx].exp;
+  }
+
+  mEl.addEventListener('change', load);
+  nEl.addEventListener('change', load);
+  document.getElementById('ack-prev').addEventListener('click', function () {
+    idx = (idx - 1 + steps.length) % steps.length;
+    render();
+  });
+  document.getElementById('ack-next').addEventListener('click', function () {
+    idx = (idx + 1) % steps.length;
+    render();
+  });
+  document.getElementById('ack-all').addEventListener('click', function () {
+    idx = steps.length - 1;
+    render();
+  });
+  document.getElementById('ack-reset').addEventListener('click', function () {
+    mEl.value = '2';
+    nEl.value = '3';
+    load();
+  });
+  load();
+})();
+
+/* 2. Tab 1B: Interactive Grid Path DP Table */
+(function () {
+  const gridEl = document.getElementById('dp-grid');
+  const curEl = document.getElementById('dp-cur');
+  const sumEl = document.getElementById('dp-sum');
+  const combEl = document.getElementById('dp-comb');
+  const expEl = document.getElementById('dp-explain');
+  const btn33 = document.getElementById('dp-preset-33');
+  const btn43 = document.getElementById('dp-preset-43');
+  const btn44 = document.getElementById('dp-preset-44');
+
+  const N = 5;
+  const dp = [];
+  for (let r = 0; r <= N; r++) {
+    dp[r] = [];
+    for (let c = 0; c <= N; c++) {
+      if (r === 0 || c === 0) dp[r][c] = 0;
+      else if (r === 1 || c === 1) dp[r][c] = 1;
+      else dp[r][c] = dp[r - 1][c] + dp[r][c - 1];
+    }
+  }
+
+  let selR = 3, selC = 3;
+
+  function render() {
+    gridEl.innerHTML = '';
+    const corner = document.createElement('div');
+    corner.className = 'dp-hdr';
+    corner.textContent = 'r \\ c';
+    gridEl.appendChild(corner);
+
+    for (let c = 1; c <= N; c++) {
+      const h = document.createElement('div');
+      h.className = 'dp-hdr';
+      h.textContent = 'c=' + c;
+      gridEl.appendChild(h);
+    }
+
+    for (let r = 1; r <= N; r++) {
+      const rh = document.createElement('div');
+      rh.className = 'dp-hdr';
+      rh.textContent = 'r=' + r;
+      gridEl.appendChild(rh);
+
+      for (let c = 1; c <= N; c++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let cls = 'dp-cell';
+        if (r === selR && c === selC) cls += ' selected';
+        else if (selR > 1 && selC > 1 && ((r === selR - 1 && c === selC) || (r === selR && c === selC - 1))) cls += ' parent';
+        else if (r <= selR && c <= selC) cls += ' in-sub';
+        btn.className = cls;
+        btn.setAttribute('aria-label', '选择坐标 r=' + r + ', c=' + c + ', 路径数 ' + dp[r][c]);
+        btn.innerHTML = '<span class="dp-num">' + dp[r][c] + '</span><span class="dp-coord">(' + r + ',' + c + ')</span>';
+        btn.addEventListener('click', (function (rr, cc) {
+          return function () { selR = rr; selC = cc; render(); };
+        })(r, c));
+        gridEl.appendChild(btn);
+      }
+    }
+
+    btn33.className = 'btn ' + (selR === 3 && selC === 3 ? 'active-mode' : 'secondary');
+    btn43.className = 'btn ' + (selR === 4 && selC === 3 ? 'active-mode' : 'secondary');
+    btn44.className = 'btn ' + (selR === 4 && selC === 4 ? 'active-mode' : 'secondary');
+
+    const val = dp[selR][selC];
+    const totalMoves = (selR - 1) + (selC - 1);
+    const downMoves = selR - 1;
+    curEl.textContent = 'count_paths(' + selR + ', ' + selC + ')';
+    combEl.textContent = 'C(' + totalMoves + ', ' + downMoves + ') = ' + val;
+
+    if (selR === 1 || selC === 1) {
+      sumEl.textContent = 'Base Case = 1';
+      expEl.innerHTML = '<strong>基准条件命中：</strong>因为 <code>r == 1</code> 或 <code>c == 1</code>，在网格边界上只能一路直走（无分叉），所以直接返回 <strong>1</strong>！对应组合数 <code>C(' + totalMoves + ', ' + downMoves + ') = 1</code>。';
+    } else {
+      const up = dp[selR - 1][selC];
+      const left = dp[selR][selC - 1];
+      sumEl.textContent = up + ' + ' + left + ' = ' + val;
+      expEl.innerHTML = '<strong>递推分解（橙色两格相加）：</strong><code>count_paths(' + selR + ',' + selC + ') = count_paths(' + (selR - 1) + ',' + selC + ') [上=' + up + '] + count_paths(' + selR + ',' + (selC - 1) + ') [左=' + left + '] = <strong>' + val + '</strong></code>。<br><strong>组合数原理：</strong>从 <code>(1,1)</code> 走到 <code>(' + selR + ',' + selC + ')</code> 总共必须走 <code>' + totalMoves + '</code> 步，其中选出 <code>' + downMoves + '</code> 步向下（其余向右），所以答案直接是 <strong><code>C(' + totalMoves + ', ' + downMoves + ') = ' + val + '</code></strong>！';
+    }
+  }
+
+  btn33.addEventListener('click', function () { selR = 3; selC = 3; render(); });
+  btn43.addEventListener('click', function () { selR = 4; selC = 3; render(); });
+  btn44.addEventListener('click', function () { selR = 4; selC = 4; render(); });
+  document.getElementById('dp-reset').addEventListener('click', function () { selR = 3; selC = 3; render(); });
+  render();
+})();
+
+/* 3. Tab 2: Interactive next_permutation Stepper */
+(function () {
+  const caseEl = document.getElementById('perm-case');
+  const pillsEl = document.getElementById('perm-pills');
+  const stageEl = document.getElementById('perm-stage');
+  const expEl = document.getElementById('perm-explain');
+
+  const cases = {
+    p1: [
+      {
+        t: '初始数组',
+        arr: [4, 3, 1, 2, 5],
+        roles: ['', '', '', '', ''],
+        cls: ['', '', '', '', ''],
+        exp: '<strong>原始排列（HKU 25.11.29 / 24.12.4）：</strong><code>{4, 3, 1, 2, 5}</code>。我们的目标是求出字典序中紧跟在它后面的下一个排列。'
+      },
+      {
+        t: '① 找爬坡点 i',
+        arr: [4, 3, 1, 2, 5],
+        roles: ['', '', '', 'pivot i', '后缀'],
+        cls: ['', '', '', 'pivot', 'suffix'],
+        exp: '<strong>第 1 步（从右往左找第一个 a[i] &lt; a[i+1]）：</strong>比较最后两位 <code>a[3]=2 &lt; a[4]=5</code> 立刻满足！锁定爬坡点 <strong><code>i = 3</code>（值为 2）</strong>，右侧降序后缀为 <code>[5]</code>。'
+      },
+      {
+        t: '② 交换微大 j',
+        arr: [4, 3, 1, 5, 2],
+        roles: ['', '', '', '已换入', '已换出'],
+        cls: ['', '', '', 'swap', 'swap'],
+        exp: '<strong>第 2 步（右侧从右找首个大于 2 的数并交换）：</strong>右侧后缀 <code>[5]</code> 里只有 <code>5 &gt; 2</code>，将 <code>a[3]=2</code> 与 <code>a[4]=5</code> 互换，数组变成 <code>{4, 3, 1, 5, 2}</code>。'
+      },
+      {
+        t: '③ 反转后缀完成',
+        arr: [4, 3, 1, 5, 2],
+        roles: ['', '', '', '完成', '后缀反转'],
+        cls: ['', '', '', 'done', 'done'],
+        exp: '<strong>第 3 步（反转后缀 a[4..4]）：</strong>右侧后缀 <code>[2]</code> 只有 1 个元素，反转不变！最终答案：<strong><code>{4, 3, 1, 5, 2}</code></strong>！'
+      }
+    ],
+    p2: [
+      {
+        t: '初始数组',
+        arr: [1, 2, 5, 4, 3],
+        roles: ['', '', '', '', ''],
+        cls: ['', '', '', '', ''],
+        exp: '<strong>原始排列（经典必考完整三步）：</strong><code>{1, 2, 5, 4, 3}</code>。注意右边 <code>5, 4, 3</code> 已经排到了最大降序，必须动到前面的 <code>2</code>！'
+      },
+      {
+        t: '① 找爬坡点 i',
+        arr: [1, 2, 5, 4, 3],
+        roles: ['', 'pivot i', '后缀↓', '后缀↓', '后缀↓'],
+        cls: ['', 'pivot', 'suffix', 'suffix', 'suffix'],
+        exp: '<strong>第 1 步（从右往左扫）：</strong><code>4 &gt; 3</code>（降）、<code>5 &gt; 4</code>（降）、<code>2 &lt; 5</code>（升！）。锁定 <strong><code>i = 1</code>（值 = 2）</strong>，右边蓝色区间 <code>[5, 4, 3]</code> 是递减后缀。'
+      },
+      {
+        t: '② 交换微大 j',
+        arr: [1, 3, 5, 4, 2],
+        roles: ['', '已换入 3', '后缀↓', '后缀↓', '已换出 2'],
+        cls: ['', 'swap', 'suffix', 'suffix', 'swap'],
+        exp: '<strong>第 2 步（在 [5, 4, 3] 中找大于 2 的最小数）：</strong>从右往左看第一个大于 2 的就是 <code>a[4] = 3</code>！交换 <code>2</code> 和 <code>3</code> 得到 <code>{1, 3, 5, 4, 2}</code>。（⚠️ 此时绝不能停手，后面 <code>5,4,2</code> 还是倒序的！）'
+      },
+      {
+        t: '③ 反转后缀完成',
+        arr: [1, 3, 2, 4, 5],
+        roles: ['', '锁定', '反转↑', '反转↑', '反转↑'],
+        cls: ['', 'done', 'done', 'done', 'done'],
+        exp: '<strong>第 3 步（反转后缀 [5, 4, 2] → [2, 4, 5]）：</strong>把 <code>i = 1</code> 右侧全部翻成最小升序，得到最终正解 <strong><code>{1, 3, 2, 4, 5}</code></strong>！'
+      }
+    ],
+    p3: [
+      {
+        t: '初始数组',
+        arr: [1, 2, 4, 3],
+        roles: ['', '', '', ''],
+        cls: ['', '', '', ''],
+        exp: '<strong>原始排列（实战高危题）：</strong><code>{1, 2, 4, 3}</code>。很多同学在考场会错选 <code>{1, 3, 4, 2}</code>，看看为什么！'
+      },
+      {
+        t: '① 找爬坡点 i',
+        arr: [1, 2, 4, 3],
+        roles: ['', 'pivot i', '后缀↓', '后缀↓'],
+        cls: ['', 'pivot', 'suffix', 'suffix'],
+        exp: '<strong>第 1 步：</strong>从右往左看 <code>4 &gt; 3</code>，直到 <code>a[1]=2 &lt; a[2]=4</code>！锁定爬坡点 <strong><code>i = 1</code>（值 = 2）</strong>。'
+      },
+      {
+        t: '② 交换微大 j',
+        arr: [1, 3, 4, 2],
+        roles: ['', '换入 3', '后缀↓', '换出 2'],
+        cls: ['', 'swap', 'suffix', 'swap'],
+        exp: '<strong>第 2 步：</strong>在后缀 <code>[4, 3]</code> 中从右找首个大于 2 的数是 <code>3</code>，互换得 <code>{1, 3, 4, 2}</code>（这就是最常见的半成品干扰项！）。'
+      },
+      {
+        t: '③ 反转后缀完成',
+        arr: [1, 3, 2, 4],
+        roles: ['', '锁定', '反转↑', '反转↑'],
+        cls: ['', 'done', 'done', 'done'],
+        exp: '<strong>第 3 步：</strong>把右侧后缀 <code>[4, 2]</code> 反转成 <code>[2, 4]</code>，得到最终正解 <strong><code>{1, 3, 2, 4}</code></strong>！'
+      }
+    ]
+  };
+
+  let curCase = 'p2', idx = 0;
+
+  function render() {
+    const steps = cases[curCase];
+    const st = steps[idx];
+
+    pillsEl.innerHTML = '';
+    steps.forEach(function (s, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === idx ? ' active' : '');
+      b.textContent = (i + 1) + '. ' + s.t;
+      b.addEventListener('click', function () { idx = i; render(); });
+      pillsEl.appendChild(b);
+    });
+
+    stageEl.innerHTML = '';
+    st.arr.forEach(function (val, i) {
+      const tile = document.createElement('div');
+      tile.className = 'perm-tile' + (st.cls[i] ? ' ' + st.cls[i] : '');
+      tile.innerHTML = '<span class="p-val">' + val + '</span><span class="p-idx">a[' + i + ']</span><span class="p-role">' + (st.roles[i] || '&nbsp;') + '</span>';
+      stageEl.appendChild(tile);
+    });
+    expEl.innerHTML = st.exp;
+  }
+
+  caseEl.addEventListener('change', function () { curCase = caseEl.value; idx = 0; render(); });
+  document.getElementById('perm-prev').addEventListener('click', function () {
+    const len = cases[curCase].length;
+    idx = (idx - 1 + len) % len;
+    render();
+  });
+  document.getElementById('perm-next').addEventListener('click', function () {
+    const len = cases[curCase].length;
+    idx = (idx + 1) % len;
+    render();
+  });
+  document.getElementById('perm-reset').addEventListener('click', function () {
+    curCase = 'p2';
+    caseEl.value = 'p2';
+    idx = 0;
+    render();
+  });
+  render();
+})();
+
+/* 4. Tab 3A: Interactive Graph Edge & Degree Quick-Solver */
+(function () {
+  const modeBtns = document.querySelectorAll('[data-gmode]');
+  const subEl = document.getElementById('g-subcontrols');
+  const svg = document.getElementById('g-svg');
+  const l1 = document.getElementById('g-lbl1'), v1 = document.getElementById('g-val1');
+  const l2 = document.getElementById('g-lbl2'), v2 = document.getElementById('g-val2');
+  const l3 = document.getElementById('g-lbl3'), v3 = document.getElementById('g-val3');
+  const expEl = document.getElementById('g-explain');
+
+  let mode = 'kn';
+  let knN = 9;
+  let treeN = 7;
+  let handV = 8, handE = 11, handKnown = 18;
+
+  function renderSubcontrols() {
+    if (mode === 'kn') {
+      subEl.innerHTML =
+        '<label for="kn-n" style="font-size:0.86rem;font-weight:600;">拖动顶点数 n（3..12）：<strong id="kn-n-txt">' + knN + '</strong></label>' +
+        '<input type="range" id="kn-n" min="3" max="12" value="' + knN + '" aria-label="调整完全图顶点数 n">' +
+        '<button type="button" class="btn secondary" id="kn-e36">11.29 沪原题：36 边 → n=9</button>' +
+        '<button type="button" class="btn secondary" id="kn-e28">练手：28 边 → n=8</button>' +
+        '<button type="button" class="btn secondary" id="kn-e45">练手：45 边 → n=10</button>';
+      document.getElementById('kn-n').addEventListener('input', function (e) {
+        knN = parseInt(e.target.value, 10);
+        document.getElementById('kn-n-txt').textContent = String(knN);
+        renderVisual();
+      });
+      document.getElementById('kn-e36').addEventListener('click', function () { knN = 9; renderSubcontrols(); renderVisual(); });
+      document.getElementById('kn-e28').addEventListener('click', function () { knN = 8; renderSubcontrols(); renderVisual(); });
+      document.getElementById('kn-e45').addEventListener('click', function () { knN = 10; renderSubcontrols(); renderVisual(); });
+    } else if (mode === 'tree') {
+      subEl.innerHTML =
+        '<label for="tree-n" style="font-size:0.86rem;font-weight:600;">拖动树顶点数 n（2..12）：<strong id="tree-n-txt">' + treeN + '</strong></label>' +
+        '<input type="range" id="tree-n" min="2" max="12" value="' + treeN + '" aria-label="调整树顶点数 n">' +
+        '<button type="button" class="btn secondary" id="tree-p5">n = 5</button>' +
+        '<button type="button" class="btn secondary" id="tree-p10">n = 10</button>';
+      document.getElementById('tree-n').addEventListener('input', function (e) {
+        treeN = parseInt(e.target.value, 10);
+        document.getElementById('tree-n-txt').textContent = String(treeN);
+        renderVisual();
+      });
+      document.getElementById('tree-p5').addEventListener('click', function () { treeN = 5; renderSubcontrols(); renderVisual(); });
+      document.getElementById('tree-p10').addEventListener('click', function () { treeN = 10; renderSubcontrols(); renderVisual(); });
+    } else {
+      subEl.innerHTML =
+        '<label for="hand-v" style="font-size:0.86rem;font-weight:600;">顶点数 V：</label>' +
+        '<input type="number" id="hand-v" min="2" max="30" value="' + handV + '" style="width:68px;" aria-label="图顶点数 V">' +
+        '<label for="hand-e" style="font-size:0.86rem;font-weight:600;">边数 |E|：</label>' +
+        '<input type="number" id="hand-e" min="1" max="100" value="' + handE + '" style="width:68px;" aria-label="图边数 E">' +
+        '<label for="hand-k" style="font-size:0.86rem;font-weight:600;">其余 V−1 点度数和：</label>' +
+        '<input type="number" id="hand-k" min="0" max="200" value="' + handKnown + '" style="width:74px;" aria-label="已知顶点度数之和">' +
+        '<button type="button" class="btn secondary" id="hand-1122">11.22 深原题（V=8, E=11, 和=18）</button>';
+      document.getElementById('hand-v').addEventListener('input', function (e) { handV = Math.max(2, parseInt(e.target.value, 10) || 2); renderVisual(); });
+      document.getElementById('hand-e').addEventListener('input', function (e) { handE = Math.max(1, parseInt(e.target.value, 10) || 1); renderVisual(); });
+      document.getElementById('hand-k').addEventListener('input', function (e) { handKnown = Math.max(0, parseInt(e.target.value, 10) || 0); renderVisual(); });
+      document.getElementById('hand-1122').addEventListener('click', function () {
+        handV = 8; handE = 11; handKnown = 18;
+        renderSubcontrols();
+        renderVisual();
+      });
+    }
+  }
+
+  function renderVisual() {
+    modeBtns.forEach(function (b) {
+      const act = b.dataset.gmode === mode;
+      b.className = 'btn ' + (act ? 'active-mode' : 'secondary');
+    });
+
+    if (mode === 'kn') {
+      const n = knN;
+      const E = (n * (n - 1)) / 2;
+      const cx = 340, cy = 115, r = 88;
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
+        pts.push({ x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) });
+      }
+      let h = '<text x="18" y="24" font-size="13" font-weight="700" fill="#0f172a">完全无向图 K' + n + '（蓝粗线展示顶点 1 的 ' + (n - 1) + ' 条出边）</text>';
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const isV0 = i === 0;
+          h += '<line x1="' + pts[i].x.toFixed(1) + '" y1="' + pts[i].y.toFixed(1) + '" x2="' + pts[j].x.toFixed(1) + '" y2="' + pts[j].y.toFixed(1) + '" stroke="' + (isV0 ? '#0284c7' : '#cbd5e1') + '" stroke-width="' + (isV0 ? '2.2' : '1.2') + '"/>';
+        }
+      }
+      pts.forEach(function (p, i) {
+        h += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="13" fill="' + (i === 0 ? '#0f766e' : '#0284c7') + '" stroke="#ffffff" stroke-width="2"/>';
+        h += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 4).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">' + (i + 1) + '</text>';
+      });
+      svg.innerHTML = h;
+
+      l1.textContent = '顶点数 n'; v1.textContent = String(n);
+      l2.textContent = '边数 |E| = n(n−1)/2'; v2.textContent = String(E);
+      l3.textContent = '每点度数 / 全图度数和'; v3.textContent = (n - 1) + ' / ' + (2 * E);
+      expEl.innerHTML = '<strong>反推技巧（HKU 11.29 沪原题）：</strong>已知 <code>|E| = ' + E + '</code>，立刻把边数乘 2 得 <code>n(n − 1) = ' + (2 * E) + '</code>，拆成两个相邻整数相乘 <strong><code>' + n + ' × ' + (n - 1) + ' = ' + (2 * E) + '</code></strong>，直接读出较大的那个数 <strong><code>n = ' + n + '</code></strong>！';
+    } else if (mode === 'tree') {
+      const n = treeN;
+      const E = n - 1;
+      const deg = new Array(n + 1).fill(0);
+      const pos = {};
+      for (let i = 1; i <= n; i++) {
+        const lvl = Math.floor(Math.log2(i));
+        const idxInLvl = i - Math.pow(2, lvl);
+        const slots = Math.pow(2, lvl);
+        const x = 40 + ((idxInLvl + 0.5) / slots) * 600;
+        const y = 44 + lvl * 56;
+        pos[i] = { x: x, y: y };
+        if (i > 1) {
+          const par = Math.floor(i / 2);
+          deg[i]++;
+          deg[par]++;
+        }
+      }
+      let h = '<text x="18" y="22" font-size="13" font-weight="700" fill="#0f172a">' + n + ' 个顶点的树（连线 = ' + E + ' 条，绿标签为各点度数）</text>';
+      for (let i = 2; i <= n; i++) {
+        const p = Math.floor(i / 2);
+        h += '<line x1="' + pos[p].x.toFixed(1) + '" y1="' + pos[p].y.toFixed(1) + '" x2="' + pos[i].x.toFixed(1) + '" y2="' + pos[i].y.toFixed(1) + '" stroke="#0284c7" stroke-width="2.2"/>';
+      }
+      const degList = [];
+      for (let i = 1; i <= n; i++) {
+        degList.push(deg[i]);
+        h += '<circle cx="' + pos[i].x.toFixed(1) + '" cy="' + pos[i].y.toFixed(1) + '" r="15" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>';
+        h += '<text x="' + pos[i].x.toFixed(1) + '" y="' + (pos[i].y + 4).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">v' + i + '</text>';
+        h += '<text x="' + (pos[i].x + 24).toFixed(1) + '" y="' + (pos[i].y + 4).toFixed(1) + '" font-size="11.5" font-weight="700" fill="#059669">d=' + deg[i] + '</text>';
+      }
+      svg.innerHTML = h;
+
+      l1.textContent = '顶点数 n'; v1.textContent = String(n);
+      l2.textContent = '边数 |E| = n − 1'; v2.textContent = String(E);
+      l3.textContent = '全图度数和 2(n − 1)'; v3.textContent = String(2 * E);
+      expEl.innerHTML = '<strong>现场验证（HKU 11.21 深原题）：</strong>把图中每个节点的度数直接加起来：<code>' + degList.join(' + ') + ' = <strong>' + (2 * E) + '</strong></code>！正好等于 <strong><code>2(n − 1) = 2×' + E + ' = ' + (2 * E) + '</code></strong>！无论树长什么形状（链状、星状、二叉树），只要有 <code>n</code> 个点，这三条铁律永远成立！';
+    } else {
+      const totalDeg = 2 * handE;
+      const missing = totalDeg - handKnown;
+      const ratioKnown = Math.max(0, Math.min(1, handKnown / Math.max(1, totalDeg)));
+      const barW = 540;
+      const knownW = barW * ratioKnown;
+      const remW = Math.max(0, barW - knownW);
+      const valid = missing >= 0 && missing <= handV - 1;
+
+      let h = '<text x="20" y="28" font-size="13.5" font-weight="700" fill="#0f172a">握手定理总度数天平：∑deg(v) = 2 × |E| = 2 × ' + handE + ' = ' + totalDeg + '</text>';
+      h += '<rect x="70" y="55" width="' + barW + '" height="44" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>';
+      h += '<rect x="70" y="55" width="' + knownW.toFixed(1) + '" height="44" rx="8" fill="#0284c7"/>';
+      if (remW > 2 && missing > 0) {
+        h += '<rect x="' + (70 + knownW).toFixed(1) + '" y="55" width="' + remW.toFixed(1) + '" height="44" rx="8" fill="' + (valid ? '#059669' : '#dc2626') + '"/>';
+      }
+      h += '<text x="' + (70 + Math.max(55, knownW / 2)).toFixed(1) + '" y="82" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">已知 ' + (handV - 1) + ' 点度数和 = ' + handKnown + '</text>';
+      if (missing > 0) {
+        h += '<text x="' + (70 + knownW + remW / 2).toFixed(1) + '" y="82" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">缺 d=' + missing + '</text>';
+      }
+      h += '<text x="340" y="142" text-anchor="middle" font-size="15" font-weight="800" fill="' + (valid ? '#0f766e' : '#dc2626') + '">缺省第 ' + handV + ' 个顶点度数 d = 2|E| − 已知和 = ' + totalDeg + ' − ' + handKnown + ' = ' + missing + '</text>';
+      h += '<text x="340" y="172" text-anchor="middle" font-size="12.5" fill="#475569">' + (valid ? '✅ 合法简单图度数（满足 0 ≤ d ≤ V−1 = ' + (handV - 1) + '）' : '⚠️ 注意：d = ' + missing + ' 超出简单图范围 [0, ' + (handV - 1) + ']，请检查输入！') + '</text>';
+      svg.innerHTML = h;
+
+      l1.textContent = '总度数预算 2|E|'; v1.textContent = String(totalDeg);
+      l2.textContent = '已知 (V−1) 点之和'; v2.textContent = String(handKnown);
+      l3.textContent = '反推缺省度数 d'; v3.textContent = String(missing);
+      expEl.innerHTML = '<strong>握手定理秒杀（HKU 11.22 深原题）：</strong>无向图每条边贡献两个端点各 1 度，所以全图总度数必为 <code>2|E| = ' + totalDeg + '</code>。已知其余 ' + (handV - 1) + ' 个顶点度数加起来是 <code>' + handKnown + '</code>（如原题 <code>[4,3,3,2,2,2,2]</code>），直接做减法 <code>' + totalDeg + ' − ' + handKnown + ' = <strong>' + missing + '</strong></code>！';
+    }
+  }
+
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      mode = b.dataset.gmode;
+      renderSubcontrols();
+      renderVisual();
+    });
+  });
+  document.getElementById('g-reset').addEventListener('click', function () {
+    mode = 'kn';
+    knN = 9;
+    treeN = 7;
+    handV = 8;
+    handE = 11;
+    handKnown = 18;
+    renderSubcontrols();
+    renderVisual();
+  });
+  renderSubcontrols();
+  renderVisual();
+})();
+
+/* 5. Tab 3B: Interactive 8x8 Checkerboard Invariant Visualizer */
+(function () {
+  const btns = document.querySelectorAll('[data-bmode]');
+  const svg = document.getElementById('board-svg');
+  const remEl = document.getElementById('b-rem');
+  const tileEl = document.getElementById('b-tile');
+  const whiteEl = document.getElementById('b-white');
+  const blackEl = document.getElementById('b-black');
+  const verEl = document.getElementById('b-verdict');
+  const expEl = document.getElementById('b-explain');
+
+  const configs = {
+    tri: {
+      removed: [],
+      tile: '1×3 三格骨牌',
+      verdict: '❌ 绝对不可能（Impossible）！不变量：面积整除性（64 mod 3 = 1 ≠ 0）',
+      explain: '<strong>秒杀理由：</strong>完整的 8×8 棋盘有 <code>64</code> 个格子。每块 <code>1×3</code> 三格骨牌恰好盖住 <code>3</code> 格，因此无论怎么摆，能覆盖的格子总数必须是 3 的倍数！因为 <code>64 = 3 × 21 + 1</code>，永远多出 1 格，直接秒杀「不可能」！'
+    },
+    three: {
+      removed: [[0, 0], [0, 7], [7, 7]],
+      tile: '1×2 多米诺',
+      verdict: '❌ 绝对不可能（Impossible）！不变量：奇偶面积（剩余 61 为奇数！）',
+      explain: '<strong>秒杀理由：</strong>挖掉 3 个角后剩下 <code>64 − 3 = <strong>61</strong></code> 个格子。每块 <code>1×2</code> 多米诺占 2 格，铺完后的总格数必定是<strong>偶数</strong>！61 是奇数，不可能被 2 整除，1 秒淘汰！'
+    },
+    opp: {
+      removed: [[0, 0], [7, 7]],
+      tile: '1×2 多米诺',
+      verdict: '❌ 绝对不可能（Impossible）！不变量：黑白着色（32 白 vs 30 黑！）',
+      explain: '<strong>HKU 2025.01.11 经典原题：</strong>挖掉左上角 <code>(0,0)</code> 和右下角 <code>(7,7)</code> 后，剩余 <code>62</code> 格虽然是偶数，但<strong>对角线两端同为黑色</strong>！所以剩下 <strong>32 个白格 + 30 个黑格</strong>。看图中青色示范骨牌：任何一块 <code>1×2</code> 多米诺永远覆盖 <strong>1 白 + 1 黑</strong>！31 块骨牌需要 31 白 + 31 黑，绝不可能覆盖 32 白 + 30 黑！'
+    }
+  };
+
+  let cur = 'opp';
+
+  function isRemoved(arr, r, c) {
+    return arr.some(function (p) { return p[0] === r && p[1] === c; });
+  }
+
+  function render() {
+    btns.forEach(function (b) {
+      b.className = 'btn ' + (b.dataset.bmode === cur ? 'active-mode' : 'secondary');
+    });
+    const cfg = configs[cur];
+    const cell = 40, pad = 20;
+    let white = 0, black = 0;
+    let h = '<rect x="' + (pad - 2) + '" y="' + (pad - 2) + '" width="' + (cell * 8 + 4) + '" height="' + (cell * 8 + 4) + '" rx="4" fill="#94a3b8"/>';
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const x = pad + c * cell;
+        const y = pad + r * cell;
+        const isBlack = (r + c) % 2 === 0; // (0,0) and (7,7) are Black -> 30B vs 32W when removed!
+        const rem = isRemoved(cfg.removed, r, c);
+        if (rem) {
+          h += '<rect x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell + '" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>';
+          h += '<line x1="' + (x + 8) + '" y1="' + (y + 8) + '" x2="' + (x + cell - 8) + '" y2="' + (y + cell - 8) + '" stroke="#dc2626" stroke-width="2.6"/>';
+          h += '<line x1="' + (x + cell - 8) + '" y1="' + (y + 8) + '" x2="' + (x + 8) + '" y2="' + (y + cell - 8) + '" stroke="#dc2626" stroke-width="2.6"/>';
+        } else {
+          if (isBlack) black++; else white++;
+          h += '<rect x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell + '" fill="' + (isBlack ? '#334155' : '#f8fafc') + '" stroke="#cbd5e1" stroke-width="0.6"/>';
+        }
+      }
+    }
+
+    // Sample tile overlay to make the invariant visual
+    if (cur === 'tri') {
+      h += '<rect x="' + (pad + 2 * cell + 3) + '" y="' + (pad + 3 * cell + 3) + '" width="' + (cell * 3 - 6) + '" height="' + (cell - 6) + '" rx="6" fill="rgba(2,132,199,0.88)" stroke="#ffffff" stroke-width="2"/>';
+      h += '<text x="' + (pad + 3.5 * cell) + '" y="' + (pad + 3.5 * cell + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1×3 = 3格</text>';
+    } else {
+      h += '<rect x="' + (pad + 3 * cell + 3) + '" y="' + (pad + 3 * cell + 3) + '" width="' + (cell * 2 - 6) + '" height="' + (cell - 6) + '" rx="6" fill="rgba(15,118,110,0.9)" stroke="#ffffff" stroke-width="2"/>';
+      h += '<text x="' + (pad + 4 * cell) + '" y="' + (pad + 3.5 * cell + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1黑+1白</text>';
+    }
+    svg.innerHTML = h;
+
+    remEl.textContent = String(white + black);
+    tileEl.textContent = cfg.tile;
+    whiteEl.textContent = String(white);
+    blackEl.textContent = String(black);
+    verEl.innerHTML = '<strong>' + cfg.verdict + '</strong>';
+    expEl.innerHTML = cfg.explain;
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { cur = b.dataset.bmode; render(); });
+  });
+  document.getElementById('b-reset').addEventListener('click', function () { cur = 'opp'; render(); });
+  render();
+})();
+
+/* 6. Tab 3C: Pigeonhole Principle Mini Calculator */
+(function () {
+  const nEl = document.getElementById('ph-n');
+  const kEl = document.getElementById('ph-k');
+  const outEl = document.getElementById('ph-out');
+
+  function update() {
+    const N = Math.max(1, parseInt(nEl.value, 10) || 1);
+    const k = Math.max(1, parseInt(kEl.value, 10) || 1);
+    const ans = Math.ceil(N / k);
+    outEl.innerHTML = '至少有一个笼子装了 <strong>⌈' + N + ' / ' + k + '⌉ = ' + ans + '</strong> 只鸽子！' +
+      '（例：想保证至少 <strong>' + ans + '</strong> 只同笼，最坏需 <code>' + k + '×(' + ans + '−1) + 1 = ' + (k * (ans - 1) + 1) + '</code> 只）';
+  }
+  nEl.addEventListener('input', update);
+  kEl.addEventListener('input', update);
+  document.getElementById('ph-reset').addEventListener('click', function () {
+    nEl.value = '13';
+    kEl.value = '12';
+    update();
+  });
+  update();
+})();
+
+/* 7. Tab 4: 8-Question Timed HKU Mixed Drill (Answers: C / B / D / E / A / D / C / B) */
+(function () {
+  const questions = [
+    {
+      tag: 'Ackermann Recursion · HKU 2026.11.15 京 Set B Exact',
+      stem: 'Given cal(m, n): if m == 0 return n + 1; if n == 0 return cal(m - 1, 1); else return cal(m - 1, cal(m, n - 1)). What does cal(2, 3) return?',
+      options: ['5', '7', '9', '11', '13'],
+      answer: 2,
+      explanation: '直接套阿克曼第 2 层口诀 A(2, n) = 2n + 3：cal(2, 3) = 2×3 + 3 = 9！（也可以顺推 cal(2,0)=3 → cal(2,1)=5 → cal(2,2)=7 → cal(2,3)=9！）'
+    },
+    {
+      tag: 'Grid Path DP · HKU 2026.11.23 深 Exact',
+      stem: 'Given count_paths(r, c): if r == 1 or c == 1 return 1; else return count_paths(r - 1, c) + count_paths(r, c - 1). What does count_paths(3, 3) return?',
+      options: ['4', '6', '8', '9', '10'],
+      answer: 1,
+      explanation: '套 1-indexed 网格路径公式 C(r + c − 2, r − 1) = C(4, 2) = 4×3 / 2 = 6！（或填 3×3 杨辉三角表：第一行第一列全 1 → (2,2)=2 → (2,3)=(3,2)=3 → (3,3)=3+3=6！）'
+    },
+    {
+      tag: 'next_permutation · HKU 25.11.29 Prototype',
+      stem: 'Applying C++ std::next_permutation once to the array [1, 2, 4, 3] produces which sequence?',
+      options: [
+        '[1, 3, 4, 2]',
+        '[1, 4, 2, 3]',
+        '[1, 2, 3, 4]',
+        '[1, 3, 2, 4]',
+        '[2, 1, 3, 4]'
+      ],
+      answer: 3,
+      explanation: '严格按三步曲：① 从右找爬坡点 2 < 4（pivot=2）；② 右侧 [4, 3] 中大于 2 的最小数是 3，交换得 [1, 3, 4, 2]；③ 反转后缀 [4, 2] → [2, 4]，得正解 [1, 3, 2, 4]！（A 是忘了第 3 步反转的经典陷阱！）'
+    },
+    {
+      tag: 'Short-Code Loop · HKU 25.11.16 Exact',
+      stem: 'Starting with int num = 123456789, cnt = 0;, what is the value of cnt after while (num != 0) { num /= 10; cnt++; } terminates?',
+      options: ['5', '6', '7', '8', '9'],
+      answer: 4,
+      explanation: '每次整除 10 砍掉最右边的 1 位十进制数字，123456789 共有 9 位数字，因此循环恰好执行 9 次后 num 变为 0，最终 cnt = 9！'
+    },
+    {
+      tag: 'Ackermann Formula Transfer · Q23–Q25 Speed Drill',
+      stem: 'For the same Ackermann function cal(m, n) where A(2, n) = 2n + 3, what value does cal(2, 5) return?',
+      options: ['13', '15', '17', '23', '29'],
+      answer: 0,
+      explanation: '把 n = 5 直接代入 A(2, n) = 2n + 3，得 2×5 + 3 = 13！1 秒出答案，完全不用手画 90 次递归调用！'
+    },
+    {
+      tag: '📐 Math Track · Complete Undirected Graph (HKU 2026.11.29 沪 Exact)',
+      stem: 'A complete undirected graph has exactly 36 edges. How many vertices does this graph have?',
+      options: ['6', '7', '8', '9', '12'],
+      answer: 3,
+      explanation: '完全无向图边数公式 |E| = n(n − 1) / 2 = 36 ⇒ n(n − 1) = 72 = 9 × 8 ⇒ n = 9！'
+    },
+    {
+      tag: '📐 Math Track · Tree Degree Sum (HKU 2026.11.21 深 Exact)',
+      stem: 'What is the sum of the degrees of ALL vertices in an undirected tree with n vertices (n >= 1)?',
+      options: [
+        'n − 1',
+        'n + 1',
+        '2(n − 1)',
+        '2n + 2',
+        'n(n − 1)'
+      ],
+      answer: 2,
+      explanation: '含 n 个顶点的树恰好有 |E| = n − 1 条边；根据握手定理 ∑deg(v) = 2|E|，全图所有顶点度数之和恒等于 2(n − 1)！'
+    },
+    {
+      tag: '📐 Math Track · Checkerboard Invariant (HKU 2025.01.11 Exact)',
+      stem: 'Can 1x2 dominoes completely tile an 8x8 chessboard after two diagonally opposite corners are removed?',
+      options: [
+        'Yes, because 62 remaining squares is an even number',
+        'No, because black and white squares differ (32 vs 30)',
+        'Yes, because every row still has an even tile count',
+        'No, because 62 squares cannot be divided by 2 evenly',
+        'Yes, because removing corners preserves board symmetry'
+      ],
+      answer: 1,
+      explanation: '对角线上的两个角颜色相同！挖掉后剩下 32 白 vs 30 黑。因为每块 1×2 多米诺必覆盖 1 白 + 1 黑，无法覆盖黑白不等的残缺棋盘，所以绝对不可能！'
+    }
+  ];
+
+  const listEl = document.getElementById('q17-list');
+  const scoreEl = document.getElementById('q17-score');
+  const timerEl = document.getElementById('q17-timer');
+  const timerBtn = document.getElementById('q17-timer-btn');
+  const sumEl = document.getElementById('q17-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    running = false;
+  }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true;
+    timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85 ? '太稳了！递归短代码追踪与图树棋盘不变量双轨达标（≥85%），把得分发给导师记录进学习档案！' : '把错题号发给导师，我们 1 分钟把漏掉的公式或不变量彻底焊死！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = '';
+    sumEl.classList.remove('show');
+    answered = {};
+    remaining = totalSec;
+    stopTimer();
+    timerEl.textContent = fmt(remaining);
+    timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div');
+      box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div');
+      opts.className = 'opt-list';
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+
+      box.appendChild(opts);
+      box.appendChild(fb);
+      listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q17-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

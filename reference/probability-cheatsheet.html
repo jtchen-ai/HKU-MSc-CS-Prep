@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Probability Quick Reference — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <span><strong>Reference Sheet</strong> · Probability (Lessons 0001–0002)</span>
+      <div class="topbar-links">
+        <a href="../lessons/0001-bayes-and-conditional-probability.html">Lesson 0001</a>
+        <a href="../lessons/0002-expectation-variance-and-bounds.html">Lesson 0002</a>
+        <a href="#" onclick="window.print();return false;">打印 / 存为 PDF</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Quick Reference · Printable Cheat Sheet</div>
+    <h1>Probability &amp; Expectation 速查表</h1>
+    <p class="subtitle">HKU MSc(CS) 闭卷无计算器笔试专用压缩卡（整合 Lesson 0001 条件概率/贝叶斯 + Lesson 0002 期望/方差/上下界/偏态）</p>
+
+    <h2>1. 条件概率与贝叶斯（Lesson 0001）</h2>
+
+    <div class="formula-box">
+      <span class="formula-label">Conditional Probability · Total Probability · Bayes' Theorem</span>
+      <div class="math" style="margin-bottom:0.5rem;">
+        P(A | B) = <span class="frac"><span class="num">P(A ∩ B)</span><span class="den">P(B)</span></span>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
+      </div>
+      <div class="math">
+        P(H<sub>k</sub> | E) =
+        <span class="frac">
+          <span class="num">P(E | H<sub>k</sub>) · P(H<sub>k</sub>)</span>
+          <span class="den">∑<sub>i</sub> P(E | H<sub>i</sub>) · P(H<sub>i</sub>)</span>
+        </span>
+      </div>
+    </div>
+
+    <p><strong>90 秒无计算器整数分支权重法</strong>：画两层树 → 算每条命中观测事件 <span class="math">E</span> 的分支乘积 → 全部命中叶子<strong>同乘正整数消去小数/分母</strong> → 目标叶子 ÷ 所有命中叶子之和。</p>
+
+    <h2>2. 期望、方差、独立对立与上下界（Lesson 0002）</h2>
+
+    <div class="formula-box">
+      <span class="formula-label">Expectation, Variance Shortcut &amp; Linear Scaling</span>
+      <div class="math" style="margin-bottom:0.45rem;">
+        E[X] = ∑ x<sub>i</sub> P(X = x<sub>i</sub>)
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <strong>E[X²] = Var(X) + (E[X])²</strong>
+      </div>
+      <div class="math">
+        E[aX² + bX + c] = a·E[X²] + b·E[X] + c
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        Var(aX + b) = a² · Var(X)
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <span class="formula-label">Independent Complement · Fréchet Bounds · Binomial</span>
+      <div class="math" style="margin-bottom:0.45rem;">
+        P(at least one of independent A<sub>i</sub>) = 1 − ∏ (1 − p<sub>i</sub>)
+      </div>
+      <div class="math" style="margin-bottom:0.45rem;">
+        max(0, P(A) + P(B) − 1) ≤ P(A ∩ B) ≤ min(P(A), P(B))
+      </div>
+      <div class="math">
+        X ~ Bin(n, p): &nbsp; P(X = k) = C(n, k) p<sup>k</sup>(1−p)<sup>n−k</sup>, &nbsp; E[X] = np, &nbsp; Var(X) = np(1−p)
+      </div>
+    </div>
+
+    <h2>3. 港大真题高频陷阱速查</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>陷阱类型</th>
+          <th>真题示例</th>
+          <th>考场避坑口诀</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>条件缩容遗漏</strong></td>
+          <td>双骰子和 ≥ 9，求至少一 6（2026.11.15）</td>
+          <td>分母不是 36！列有序对 (a,b)，保留 (3,6) 与 (6,3) 为不同样本点。</td>
+        </tr>
+        <tr>
+          <td><strong>集合并集作条件</strong></td>
+          <td>求 P(A | A∪B)（2024.12.4）</td>
+          <td>A ⊆ A∪B ⇒ 分子就是 P(A)，分母必须减 P(A∩B)。</td>
+        </tr>
+        <tr>
+          <td><strong>基率忽略</strong></td>
+          <td>罕见病/Bug 高精度检测（2022 / 26fall）</td>
+          <td>设总样本 10,000，分别算真阳性数与假阳性数再相除。</td>
+        </tr>
+        <tr>
+          <td><strong>误把 E[X²] 当 (E[X])²</strong></td>
+          <td>已知 E[X], Var(X) 求 E[2X²−3X+1]（2026.11.23）</td>
+          <td>必须先算 E[X²] = Var(X) + (E[X])²，绝不能直接平方期望！</td>
+        </tr>
+        <tr>
+          <td><strong>擅自假设独立</strong></td>
+          <td>仅给 P(A), P(B) 求交集极值（2025.1.2）</td>
+          <td>没写 independent 就不能乘 P(A)P(B)，直接套上下界公式。</td>
+        </tr>
+        <tr>
+          <td><strong>偏态方向记反</strong></td>
+          <td>Mean &gt; Median 是何分布（26fall）</td>
+          <td>尾巴朝哪叫哪偏：Mean &gt; Median ⇒ 长右尾 ⇒ Right-skewed（正偏）。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer class="lesson-footer">
+      <p><strong>Primary Sources：</strong>
+        <a href="http://probabilitybook.net/" target="_blank" rel="noopener">Blitzstein &amp; Hwang, <em>Introduction to Probability</em> (Ch. 2, 4)</a> ·
+        <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">MIT 6.042J <em>Mathematics for Computer Science</em></a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

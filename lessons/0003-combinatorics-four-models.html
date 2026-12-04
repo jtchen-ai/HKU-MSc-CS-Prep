@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 0003: Combinatorics — Four HKU Models — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <span><strong>HKU MSc(CS) 笔试备考</strong> · Lesson 0003（Day 3 / 14）</span>
+      <div class="topbar-links">
+        <a href="./0002-expectation-variance-and-bounds.html">← Lesson 0002</a>
+        <a href="../reference/combinatorics-cheatsheet.html">Combinatorics 速查表</a>
+        <a href="./0004-logic-sets-and-recurrences.html">Lesson 0004 →</a>
+        <a href="#drill">直达 5 题实战</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Module 1 · Probability &amp; Combinatorics · Lesson 0003</div>
+    <h1>Combinatorics: Four HKU Models<br><span style="font-size:1.3rem;color:var(--muted);">隔板法、插空法、圆排列、对称性与容斥原理</span></h1>
+    <p class="subtitle">2026.11 三套 27fall 真题一共考了 7 道组合计数题，全部落在这 4 个固定模型里。</p>
+
+    <div class="meta-strip">
+      <span><strong>预计用时：</strong>15 分钟</span>
+      <span><strong>目标进度：</strong>Day 3 / 14（你已提前冲刺！）</span>
+      <span><strong>真题锚点：</strong>2026.11.15 Q2 &amp; Q3 · 2026.11.22 Q3 &amp; Q4 · 2026.11.23 Q2, Q5 &amp; Q6</span>
+    </div>
+
+    <h2>1. 为什么这节课性价比极高</h2>
+    <p>
+      在 2026 年 11 月的三场 27fall 现行卷中，组合计数几乎占到数学部分的<strong>一半题量</strong>：不定方程整数解、不相邻插空、圆桌不相邻、指定字母次数的字符串、字母相对顺序、整除容斥。它们在考场没有计算器、平均只有 1.8 分钟，只要认准模型套路，完全不需要临场硬推。
+    </p>
+
+    <h2>2. 核心知识（港大必考四大模型）</h2>
+
+    <h3>2.1 模型一：隔板法 + 下界平移（Stars &amp; Bars with Lower-Bound Shifting）</h3>
+    <p>
+      题目给整数方程 <span class="math">x₁ + x₂ + … + xₖ = N</span> 并带下界限制（2026.11.15 Q2）。记住标准隔板法<strong>只适用于非负整数 <span class="math">yᵢ ≥ 0</span></strong>
+      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 11]</a>：
+    </p>
+    <ol>
+      <li><strong>先把严格不等号 <code>&gt;</code> 改写成 <code>≥</code></strong>：整数满足 <code>x₁ &gt; 1</code> ⟺ <code>x₁ ≥ 2</code>（<strong>这是港大第一大坑！</strong>）。</li>
+      <li><strong>做下界平移</strong>：令 <span class="math">yᵢ = xᵢ − mᵢ ≥ 0</span>，把所有最小下界 <span class="math">mᵢ</span> 先从总和 <span class="math">N</span> 里扣除，得剩余和 <span class="math">S = N − ∑mᵢ</span>。</li>
+      <li><strong>套公式</strong>：<span class="math">S</span> 颗星配 <span class="math">k − 1</span> 块隔板，共有 <span class="math"><strong>C(S + k − 1, k − 1)</strong></span> 种放法。</li>
+    </ol>
+
+    <div class="sandbox">
+      <div style="font-weight:600;margin-bottom:0.6rem;">交互演示器：下界平移 → 隔板法可视化（默认即 HKU 2026.11.15 原题！）</div>
+      <div class="sandbox-controls">
+        <div>
+          <label for="sb-n">方程总和 N = <strong id="sb-n-val">12</strong></label>
+          <input id="sb-n" type="range" min="8" max="16" step="1" value="12">
+        </div>
+        <div>
+          <label for="sb-m1">最小下界 m₁（x₁ ≥ m₁）：<strong id="sb-m1-val">2</strong></label>
+          <input id="sb-m1" type="range" min="0" max="4" step="1" value="2">
+        </div>
+        <div>
+          <label for="sb-m2">最小下界 m₂（x₂ ≥ m₂）：<strong id="sb-m2-val">3</strong></label>
+          <input id="sb-m2" type="range" min="0" max="4" step="1" value="3">
+        </div>
+      </div>
+      <div style="font-size:0.84rem;color:var(--muted);margin-bottom:0.6rem;">（固定其余两项下界为 m₃ = 1（即 x₃ &gt; 0），m₄ = 2（即 x₄ &gt; 1），共 k = 4 个变量）</div>
+      <div class="sandbox-output" id="sb-out"></div>
+    </div>
+
+    <h3>2.2 模型二：插空法处理“互不相邻”（Gap / Slot Insertion）</h3>
+    <p>
+      把 <span class="math">m</span> 个无限制元素和 <span class="math">r</span> 个“互不相邻”元素排成一排（2026.11.15 Q3）：
+    </p>
+    <div class="formula-box">
+      <span class="formula-label">Gap Insertion（先排普通，再插空位）</span>
+      <div class="math" style="margin-bottom:0.45rem;"><code>_ E _ E _ E _ E _</code> &nbsp;（4 个普通人排好后，天然产生 4 + 1 = <strong>5 个空位</strong>）</div>
+      <div class="math">人/元素互异：<strong>m! × P(m + 1, r)</strong> &nbsp;&nbsp;|&nbsp;&nbsp; 特殊元素全相同：<strong>m! × C(m + 1, r)</strong></div>
+    </div>
+
+    <h3>2.3 模型三：圆排列 + 捆绑反减（Circular Permutation）</h3>
+    <p>
+      <span class="math">n</span> 个人围坐圆桌，<strong>旋转视为同一种坐法（rotations are identical）</strong>（2026.11.22 Q4）。
+      因为有 <span class="math">n</span> 种旋转等价，只需<strong>固定第 1 个人当参考点</strong>，其余 <span class="math">n − 1</span> 人全排列，总数即 <span class="math">(n − 1)!</span>
+      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 1]</a>。
+    </p>
+    <div class="formula-box">
+      <span class="formula-label">Circular Non-Adjacent（圆桌两人不相邻：正难则反）</span>
+      <span class="math">Total − Adjacent = (n − 1)! − <strong>2 · (n − 2)!</strong></span>
+    </div>
+    <p>
+      <strong>为什么相邻要乘 2？</strong>把 Alice 和 Bob 捆成一个超级块，剩下 <span class="math">n − 1</span> 个块排圆桌有 <span class="math">(n − 2)!</span> 种，而块内部还有 <code>AB</code> 和 <code>BA</code> 两种顺序。
+    </p>
+
+    <h3>2.4 模型四：定频串、对称性除以 2 与容斥原理</h3>
+    <ul>
+      <li><strong>定频字符串（2026.11.22 Q3）</strong>：用 <code>{A, B, C}</code> 造长度为 6 且<strong>恰好含 2 个 A</strong> 的字符串 → 先给两个相同的 A 选位置 <span class="math">C(6, 2)</span>，剩下 4 位只能从 <code>{B, C}</code> 里各选 2 种，答案 <span class="math">C(6, 2) × 2⁴</span>。</li>
+      <li><strong>对称性直除（2026.11.23 Q5）</strong>：<code>GRAPH</code> 的全部排列中，G 在 H 左侧（不必相邻）的占多少？因为 G 在 H 左和 H 在 G 左严格一一对称，直接 <span class="math">5! / 2 = 60</span>！</li>
+      <li><strong>整数容斥原理（2026.11.23 Q6）</strong>：<span class="math">1..N</span> 中能被 <span class="math">a</span> 或 <span class="math">b</span> 整除的个数 = <span class="math">⌊N/a⌋ + ⌊N/b⌋ − <strong>⌊N/lcm(a, b)⌋</strong></span>。</li>
+    </ul>
+
+    <div class="callout">
+      <strong class="label">高频失分警告：lcm(a, b) ≠ a × b！</strong>
+      2026.11.23 真题给的 <code>3</code> 和 <code>5</code> 互质，所以 <code>lcm(3,5) = 15 = 3×5</code>。但如果考场换成 <strong>4 和 6</strong>，同时被 4 和 6 整除的是 <strong><code>lcm(4, 6) = 12</code></strong> 的倍数，绝对不是 <code>24</code>！
+    </div>
+
+    <h2>3. 间隔提取热身（含 Lesson 0002 回顾！）</h2>
+    <div class="recall-grid">
+      <div class="recall-card">
+        <div class="recall-prompt">间隔复习（Lesson 0002）：已知 E[X] = 2，Var(X) = 5，求 E[3X² − 4]（不碰计算器）。</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          先用 <strong>Variance Shortcut</strong>：<span class="math">E[X²] = Var(X) + (E[X])² = 5 + 2² = 9</span>；再由线性性得 <span class="math">3(9) − 4 = <strong>23</strong></span>。
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">本课自检：用 30 秒口算——集合 {1, 2, 3, 4, 5, 6, 7} 中，至少含一个偶数的 3 元子集有多少个？（HKU 2026.11.23 Q2）</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          正难则反（总子集 − 全奇数子集）：集合里有 4 个奇数 {1,3,5,7}，所以答案 = <span class="math">C(7, 3) − C(4, 3) = 35 − 4 = <strong>31</strong></span>。
+        </div>
+      </div>
+    </div>
+
+    <h2 id="drill">4. 港大真题节拍实战（5 题 · 限时 9 分钟 · 禁用计算器）</h2>
+    <p>
+      本组 5 题浓缩了 2026.11.15 / 11.22 / 11.23 全部核心组合真题及 <code>lcm</code> 防坑变体。请点击“开始限时”用草稿纸独立算完：
+    </p>
+
+    <div id="hku-quiz-3" class="quiz-shell"></div>
+
+    <footer class="lesson-footer">
+      <h3>推荐一手拓展阅读（Primary Source）</h3>
+      <p>
+        推荐查阅 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">MIT 6.042J <em>Mathematics for Computer Science</em> 第 11 章（Counting）</a>（涵盖 Bijection Rule、Division Rule 与 Inclusion–Exclusion）。
+      </p>
+      <p>
+        <strong>本课关联文档：</strong>
+        <a href="./0002-expectation-variance-and-bounds.html">← Lesson 0002: 期望与方差</a> ·
+        <a href="../reference/combinatorics-cheatsheet.html">Combinatorics 速查表（可打印）</a> ·
+        <a href="./0004-logic-sets-and-recurrences.html">下一课：Lesson 0004 — 命题逻辑、集合论与递推通项 →</a>
+      </p>
+
+      <div class="agent-reminder">
+        <strong>做完来打卡：</strong>
+        把第 3 课和第 4 课的得分与错题号一起发我！确认掌握后我会把这批组合模型晋升到 <code>GLOSSARY.md</code>，再直接上 <strong>Lesson 0005 &amp; 0006（微积分速算 + 线代保底）</strong>。
+      </div>
+    </footer>
+  </main>
+
+  <script src="../assets/quiz.js"></script>
+  <script>
+    // Interactive Stars & Bars Shift Visualizer
+    (function () {
+      const nEl = document.getElementById('sb-n');
+      const m1El = document.getElementById('sb-m1');
+      const m2El = document.getElementById('sb-m2');
+      const outEl = document.getElementById('sb-out');
+
+      function comb(n, k) {
+        if (k < 0 || k > n) return 0;
+        k = Math.min(k, n - k);
+        let res = 1;
+        for (let i = 1; i <= k; i++) res = (res * (n - i + 1)) / i;
+        return Math.round(res);
+      }
+
+      function update() {
+        const N = parseInt(nEl.value, 10);
+        const m1 = parseInt(m1El.value, 10);
+        const m2 = parseInt(m2El.value, 10);
+        const m3 = 1, m4 = 2, k = 4;
+
+        document.getElementById('sb-n-val').textContent = N;
+        document.getElementById('sb-m1-val').textContent = m1;
+        document.getElementById('sb-m2-val').textContent = m2;
+
+        const minSum = m1 + m2 + m3 + m4;
+        const S = N - minSum;
+        if (S < 0) {
+          outEl.innerHTML = '下界之和 <strong>' + minSum + '</strong> 已超过总和 <strong>' + N + '</strong> → 剩余 S &lt; 0，<strong>解数 = 0</strong>。';
+          return;
+        }
+        const ans = comb(S + k - 1, k - 1);
+        const stars = '★ '.repeat(S).trim() || '(0 颗星)';
+        const bars = '| '.repeat(k - 1).trim();
+        outEl.innerHTML =
+          '1. 扣除最小下界：S = ' + N + ' − (' + m1 + '+' + m2 + '+' + m3 + '+' + m4 + ') = <strong>' + S + '</strong>（转化为 y₁+y₂+y₃+y₄ = ' + S + '，yᵢ ≥ 0）<br>' +
+          '2. 排星与隔板：<strong>' + S + '</strong> 颗星 [ <span style="color:#8b1e24;">' + stars + '</span> ] + <strong>' + (k - 1) + '</strong> 块隔板 [ <code>' + bars + '</code> ]<br>' +
+          '3. 整数解总数：C(' + S + ' + ' + (k - 1) + ', ' + (k - 1) + ') = C(' + (S + k - 1) + ', ' + (k - 1) + ') = <strong style="color:#1b6b3a;font-size:1.1em;">' + ans + '</strong>';
+      }
+
+      [nEl, m1El, m2El].forEach(function (el) { el.addEventListener('input', update); });
+      update();
+    })();
+
+    // HKU Timed 5-Question Drill (ascending, equal char length per question, varied answers E/D/B/A/C)
+    window.initHKUQuiz('hku-quiz-3', {
+      secondsPerQuestion: 108,
+      questions: [
+        {
+          tag: 'Stars & Bars · HKU 2026.11.15 Q2',
+          stem: 'How many integer solutions satisfy x₁ + x₂ + x₃ + x₄ = 12 subject to x₁ > 1, x₂ > 2, x₃ > 0, and x₄ > 1?',
+          options: ['10', '15', '20', '28', '35'],
+          answer: 4, // E
+          explanation: '严格不等号先加 1 变成下界：x₁ ≥ 2, x₂ ≥ 3, x₃ ≥ 1, x₄ ≥ 2。下界总和为 2+3+1+2 = 8，剩余 S = 12 − 8 = 4。令 yᵢ ≥ 0，共 k = 4 个变量，隔板法得 C(4 + 4 − 1, 4 − 1) = C(7, 3) = (7×6×5)/6 = 35。',
+          citation: { label: 'MIT 6.042J Ch. 11', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Circular Permutation · HKU 2026.11.22 Q4',
+          stem: 'Six distinct people sit around a circular table where rotations are considered identical. In how many arrangements are Alice and Bob NOT seated next to each other?',
+          options: ['24', '48', '60', '72', '96'],
+          answer: 3, // D
+          explanation: '总圆排列 = (6−1)! = 5! = 120。把 Alice 和 Bob 捆成一块排圆桌，有 (5−1)! × 2! = 24 × 2 = 48 种相邻坐法。不相邻 = 120 − 48 = 72。（选 96 是漏乘了 AB/BA 的 2!。）',
+          citation: { label: 'Stat 110 Ch. 1', url: 'http://probabilitybook.net/' }
+        },
+        {
+          tag: 'Fixed-Count Strings · HKU 2026.11.22 Q3',
+          stem: 'How many 6-character strings formed from the alphabet {A, B, C} contain the letter A exactly twice?',
+          options: ['120', '240', '360', '480', '729'],
+          answer: 1, // B
+          explanation: '第一步从 6 个位置里选 2 个放 A：C(6, 2) = 15（两个 A 相同不能用 P(6,2)）。第二步其余 4 位每位只能从 {B, C} 里选：2⁴ = 16。总数 = 15 × 16 = 240。（选 480 是误用了排列 P(6,2)。）',
+          citation: { label: 'MIT 6.042J Ch. 11', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Gap Insertion · HKU 2026.11.15 Q3',
+          stem: 'Four engineers and three scientists are seated in a row of 7 distinct chairs. If no two scientists may sit next to each other, how many valid seating arrangements exist?',
+          options: ['1440', '2160', '2880', '4320', '5040'],
+          answer: 0, // A
+          explanation: '先排 4 位不同的工程师：4! = 24 种，产生 4 + 1 = 5 个空位（含两端）。再把 3 位不同的科学家放进 5 个空位：P(5, 3) = 5 × 4 × 3 = 60。总数 = 24 × 60 = 1440。',
+          citation: { label: 'MIT 6.042J Ch. 11', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Inclusion–Exclusion · HKU 2026.11.23 Q6 Variant',
+          stem: 'How many positive integers n ≤ 120 are divisible by either 4 or 6 (or both)?',
+          options: ['30', '35', '40', '45', '50'],
+          answer: 2, // C
+          explanation: '能被 4 整除的有 ⌊120/4⌋ = 30 个，能被 6 整除的有 ⌊120/6⌋ = 20 个。同时被 4 和 6 整除即被 lcm(4, 6) = 12 整除，有 ⌊120/12⌋ = 10 个。由容斥原理：30 + 20 − 10 = 40。（选 45 是误用 4×6 = 24 当交集！）',
+          citation: { label: 'MIT 6.042J Ch. 11', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

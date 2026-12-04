@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0016: 代码找 Bug 全套（Q22 Off-by-one）× 递推数列与交错求和（Q7） — HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.55rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+pre.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.58;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+pre.code-block .kw { color: #38bdf8; }
+pre.code-block .cm { color: #94a3b8; }
+pre.code-block .hi { color: #fbbf24; font-weight: 700; }
+pre.code-block .bad { color: #f87171; font-weight: 700; text-decoration: underline wavy #f87171; }
+pre.code-block .good { color: #34d399; font-weight: 700; }
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.sub-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+select {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+.btn.chip { padding: 5px 11px; font-size: 0.83rem; }
+
+.svg-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+svg { width: 100%; height: auto; display: block; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+@media (max-width: 680px) { .stat-bar { grid-template-columns: 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: #0f172a; }
+
+.stepper-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.step-dot {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+.term-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.term-chip {
+  min-width: 72px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+.term-chip.even { background: var(--success-light); border-color: var(--success); color: #065f46; }
+.term-chip.odd { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
+.term-chip .idx { display: block; font-size: 0.75rem; font-weight: 600; opacity: 0.85; }
+.term-chip .val { display: block; font-size: 1.02rem; font-weight: 700; margin-top: 2px; }
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+table.data-table th { background: #f1f5f9; color: #0f172a; }
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · Q22 代码找 Bug + Q7 递推与交错求和</span>
+    <span class="badge badge-tip">Lesson 0016 · 港大高频送分双核</span>
+    <span class="badge badge-zero">零基础大白话 · DeepTutor 交互引擎</span>
+  </div>
+  <h1>代码找 Bug 全套（Q22 Off-by-one）× 递推数列与交错求和（Q7）</h1>
+  <p class="subtitle">一遍吃透港大 Q22 场场必考的四大边界/溢出/死递归陷阱，顺手拿下 Q7 构造等比、累加法与交错求和 5 秒绝技！</p>
+  <div class="top-links">
+    <a href="./0011-memory-gc-and-oop.html">← Lesson 0011: 内存管理 / GC / OOP</a>
+    <a href="../reference/logic-recurrence-cheatsheet.html">逻辑与递推速查表</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="m1">1. 港大四大 Off-by-one 真题（Q22）</button>
+  <button type="button" class="tab-btn" data-tab="m2">2. 边界避坑补充（二分猜数 &amp; 单峰）</button>
+  <button type="button" class="tab-btn" data-tab="m3">3. 📐 数学双轨：递推通项 &amp; 交错求和</button>
+  <button type="button" class="tab-btn" data-tab="m4">4. 闪卡 &amp; 8 题混合实战（14 分钟）</button>
+</nav>
+
+<!-- ==================== TAB 1 ==================== -->
+<section id="m1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 港大 Q22 场场必考：四大代码找 Bug 原题全景</h2>
+    <p>港大笔试的 Q22 代码查错题从不靠生僻语法吓人，专挑<strong>差 1 个符号（Off-by-one）或差 1 个边界条件</strong>的致命漏洞！记住下面 4 张真题通缉令，考场 5 秒锁定罪犯：</p>
+    <div class="grid-2">
+      <div class="danger-box" style="margin:0;">
+        <strong>🐛 Bug #1 · 判素数漏等号（HKU 2026.11.15 京 Set B 原题）</strong><br>
+        错写 <code>while i * i &lt; n:</code>，导致 <strong>所有素数的平方（4, 9, 25, 49…）</strong> 统统跳过循环、被误判成素数！最小翻车合数是 <code>n = 4</code>。<br>
+        ✅ 修复：<code>while i * i &lt;= n:</code>
+      </div>
+      <div class="alert-box" style="margin:0;">
+        <strong>🐛 Bug #2 · 二分中点整型溢出（HKU 2026.11.28 沪原题）</strong><br>
+        32 位 C/Java 里写 <code>(low + high) / 2</code>，当 <code>low + high &gt; 2³¹ − 1</code> 时直接发生 <strong>Integer Overflow（溢出成负数）</strong>！<br>
+        ✅ 修复：<code>mid = low + (high - low) / 2</code>
+      </div>
+      <div class="alert-box" style="margin:0;">
+        <strong>🐛 Bug #3 · 翻转数组翻两遍（HKU 2026.11.22 深原题）</strong><br>
+        写 <code>for i in range(n): swap(a[i], a[n-1-i])</code>，前半段刚翻好，后半段又逐个换回原样——<strong>结果数组纹丝不动</strong>！<br>
+        ✅ 修复：<code>for i in range(n // 2):</code>
+      </div>
+      <div class="danger-box" style="margin:0;">
+        <strong>🐛 Bug #4 · 阶乘漏基例 fact(0)（HKU 2026.11.23 深原题）</strong><br>
+        递归基例只写 <code>if n == 1: return 1</code>，调用 <code>fact(0)</code> 直接错过 1，陷入 <code>0 → −1 → −2 → …</code> <strong>无限递归爆栈（Stack Overflow）</strong>！<br>
+        ✅ 修复：<code>if n &lt;= 1: return 1</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互 Bug 猎人解剖台（Live Bug-Hunter Simulator · 4 大原题实时测试）</h2>
+    <p>先选一道港大原题，再点不同测试输入或步进按钮，<strong>亲眼看着 Bug 在哪一步引爆</strong>，然后一键切换「修复版代码」对照差异！</p>
+
+    <div class="controls-row">
+      <label for="bug-select" style="font-size:0.86rem;font-weight:600;">选择真题 Bug：</label>
+      <select id="bug-select" aria-label="选择要演示的港大 Q22 真题 Bug">
+        <option value="prime">Bug 1 · 判素数漏等号 while i*i &lt; n (11.15 京 Set B)</option>
+        <option value="mid">Bug 2 · 二分中点 32 位整型溢出 (11.28 沪)</option>
+        <option value="rev">Bug 3 · 翻转数组 range(n) 翻两遍 (11.22 深)</option>
+        <option value="fact">Bug 4 · 阶乘漏基例 fact(0) 无限递归 (11.23 深)</option>
+      </select>
+      <button type="button" class="btn secondary" id="bug-mode-toggle">当前：Bug 原代码（点此切换修复版）</button>
+      <button type="button" class="btn neutral" id="bug-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="sub-controls" id="bug-subcontrols" role="region" aria-label="当前 Bug 的交互输入测试控件"></div>
+
+    <div class="grid-2">
+      <div>
+        <pre class="code-block" id="bug-code"></pre>
+      </div>
+      <div>
+        <div class="formula-box" id="bug-verdict" style="margin-top:8px;"></div>
+        <div class="step-box" id="bug-explain"></div>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="bug-svg" viewBox="0 0 680 235" role="img" aria-label="代码 Bug 执行过程动态可视化图"></svg>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl" id="bug-s1-lbl">输入状态</span><span class="val" id="bug-s1-val">—</span></div>
+      <div class="stat-pill"><span class="lbl" id="bug-s2-lbl">执行结果</span><span class="val" id="bug-s2-val">—</span></div>
+      <div class="stat-pill"><span class="lbl" id="bug-s3-lbl">考场定位</span><span class="val" id="bug-s3-val">—</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 2 ==================== -->
+<section id="m2" class="tab-panel">
+  <div class="card">
+    <h2>2. 经典边界避坑补充（小红书 2025 刷题攻略高频勘误）</h2>
+    <p>除了四大必考原题，往届考生在小红书/笔试复盘里最常被<strong>似是而非的伪代码边界</strong>暗算。下面两张避坑卡专治「自以为写对了、一跑边界就挂」：</p>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <strong>避坑 ① · 二分猜数：回答 'n' 时绝对不能 low = guess + 1！</strong>
+        <p style="margin-top:6px;">假设猜数题每次只问系统：<code>Is m &lt; guess?</code>（目标 <code>m</code> 是否<strong>严格小于</strong>猜测值）。</p>
+        <pre class="code-block"><span class="kw">if</span> ask(<span class="hi">"m &lt; guess?"</span>) == <span class="hi">'y'</span>:
+    high = guess - 1     <span class="cm"># 确定 m &lt; guess，guess 肯定不对</span>
+<span class="kw">else</span>: <span class="cm"># 回答 'n' ⇒ 逻辑取反是 m &gt;= guess！</span>
+    <span class="bad">low = guess + 1</span>      <span class="cm"># ❌ 错！把 m == guess 亲手扔掉了！</span>
+    <span class="good">low = guess</span>          <span class="cm"># ✅ 对！guess 仍可能是答案！</span></pre>
+        <div class="alert-box" style="margin:8px 0 0 0;">
+          <strong>一句话记住：</strong><code>not (m &lt; guess)</code> 等价于 <strong><code>m ≥ guess</code></strong>（包含等于！）。所以左边界只能缩到 <code>low = guess</code>，并且中点要向上取整 <code>guess = low + (high - low + 1) // 2</code> 避免只剩两数时死循环！
+        </div>
+      </div>
+
+      <div class="mini-card">
+        <strong>避坑 ② · 单峰数列（Unimodal）：峰值不能在 0 或 n − 1！</strong>
+        <p style="margin-top:6px;">真正的单峰/山脉数组必须<strong>先严格上坡、再严格下坡</strong>，缺哪一半都不算山峰！</p>
+        <pre class="code-block">i = 0
+<span class="kw">while</span> i + 1 &lt; n <span class="kw">and</span> a[i] &lt; a[i+1]: i += 1
+peak = i
+<span class="good">if peak == 0 or peak == n - 1: return False</span>  <span class="cm"># ✅ 漏这行必挂！</span>
+<span class="kw">while</span> i + 1 &lt; n <span class="kw">and</span> a[i] &gt; a[i+1]: i += 1
+<span class="kw">return</span> i == n - 1</pre>
+        <div class="danger-box" style="margin:8px 0 0 0;">
+          <strong>漏掉端点检查的反例：</strong><br>
+          ① 纯递增 <code>[1, 2, 3, 4]</code> → 爬坡走到 <code>peak = n − 1</code>，下坡 0 步，误返 <code>True</code>！<br>
+          ② 纯递减 <code>[5, 4, 3, 1]</code> → 爬坡 0 步（<code>peak = 0</code>），下坡走完，误返 <code>True</code>！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互边界验尸器：亲测哪些数组会骗过「漏检端点」的单峰代码！</h2>
+    <div class="controls-row">
+      <span style="font-size:0.86rem;font-weight:600;">选择测试数组：</span>
+      <button type="button" class="btn secondary chip uni-btn" data-uni="mountain">[1, 3, 6, 4, 2] 真单峰</button>
+      <button type="button" class="btn secondary chip uni-btn active-mode" data-uni="inc">[1, 2, 4, 7, 9] 纯递增反例</button>
+      <button type="button" class="btn secondary chip uni-btn" data-uni="dec">[9, 7, 5, 3, 1] 纯递减反例</button>
+      <button type="button" class="btn secondary chip uni-btn" data-uni="flat">[1, 4, 4, 2, 1] 平顶反例</button>
+      <button type="button" class="btn neutral chip" id="uni-reset">重置 (Reset)</button>
+    </div>
+    <div class="svg-wrap">
+      <svg id="uni-svg" viewBox="0 0 680 200" role="img" aria-label="单峰数组走势与峰值边界检测图"></svg>
+    </div>
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">爬坡停下的峰值下标 peak</span><span class="val" id="uni-peak">—</span></div>
+      <div class="stat-pill"><span class="lbl">❌ 漏检端点代码返回值</span><span class="val" id="uni-bug">—</span></div>
+      <div class="stat-pill"><span class="lbl">✅ 正确代码返回值</span><span class="val" id="uni-fix">—</span></div>
+    </div>
+    <div class="step-box" id="uni-explain"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3 ==================== -->
+<section id="m3" class="tab-panel">
+  <div class="card">
+    <h2>📐 数学双轨（Q7）：递推数列通项两大手法 ＋ 考场 5 秒绝技</h2>
+    <div class="success-box">
+      <strong>⚡ 考场 5 秒绝技（选择题 100% 零失误）：</strong><br>
+      港大 Q7 全是 5 选 1 选择题！遇到求递推通项 <code>aₙ</code> 时，<strong>先直接手算前 3 项 <code>n = 1, 2, 3</code></strong>，把这三个数字挨个代入 5 个选项排除——<strong>注意一定要验到 <code>n = 3</code></strong>（很多干扰项故意在 <code>n = 1, 2</code> 凑巧相等，到 <code>n = 3</code> 立刻现原形！）
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <strong>手法 1 · 构造等比数列法（型如 aₙ = p·aₙ₋₁ + q）</strong>
+        先解不动点 <code>c = p·c + q</code>（即 <code>c = q / (1 − p)</code>），再把递推式两边同时减去 <code>c</code>：<br>
+        <code>aₙ − c = p · (aₙ₋₁ − c)</code><br>
+        瞬间变成公比为 <code>p</code> 的纯等比数列！最后加回 <code>c</code> 即得通项。
+      </div>
+      <div class="mini-card">
+        <strong>手法 2 · 累加法 / 望远镜求和（型如 dₙ = dₙ₋₁ + f(n)）</strong>
+        把 <code>d₂ − d₁ = f(2)</code>、<code>d₃ − d₂ = f(3)</code>、…、<code>dₙ − dₙ₋₁ = f(n)</code> 竖着全加起来，中间项全部正负抵消：<br>
+        <code>dₙ = d₁ + f(2) + f(3) + … + f(n)</code><br>
+        套等差求和公式一步出答案！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互递推展开器（Interactive Recurrence Unfolder · 3 道港大真题原题）</h2>
+    <div class="controls-row">
+      <label for="rec-select" style="font-size:0.86rem;font-weight:600;">选择港大真题：</label>
+      <select id="rec-select" aria-label="选择港大 Q7 递推数列真题">
+        <option value="b">真题 1 · 构造等比：b₁=3, bₙ=2bₙ₋₁−1 (11.15 京 Set B)</option>
+        <option value="c">真题 2 · 构造等比：C₁=4, Cₙ=3Cₙ₋₁−2 (11.22 深)</option>
+        <option value="d">真题 3 · 累加法：d₁=2, dₙ=dₙ₋₁+2n (11.23 深)</option>
+      </select>
+      <button type="button" class="btn neutral" id="rec-prev">← 上一步</button>
+      <button type="button" class="btn" id="rec-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="rec-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="stepper-nav" id="rec-pills"></div>
+
+    <div class="svg-wrap">
+      <svg id="rec-svg" viewBox="0 0 680 215" role="img" aria-label="递推数列逐项展开与通项变换图"></svg>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">前 3 项（5 秒代入验算键）</span><span class="val" id="rec-first3">—</span></div>
+      <div class="stat-pill"><span class="lbl">核心变换 / 差分结构</span><span class="val" id="rec-trick" style="color:var(--accent);">—</span></div>
+      <div class="stat-pill"><span class="lbl">最终闭式通项</span><span class="val" id="rec-closed" style="color:var(--primary);">—</span></div>
+    </div>
+
+    <div class="step-box" id="rec-explain"></div>
+  </div>
+
+  <div class="card">
+    <h2>交错求和快算实验室（HKU 2025.11.30 原题：∑<sub>i=0..8</sub> (1 + (−1)ⁱ)）</h2>
+    <p>遇到 <code>(−1)ⁱ</code> 别硬展开！只看下标 <code>i</code> 的<strong>奇偶性</strong>：偶数项亮绿灯贡献 <code>2</code>，奇数项直接归 <code>0</code>。唯一要防的是 <strong>下界从 <code>i = 0</code> 起步</strong> 的 Off-by-one 陷阱！</p>
+    <div class="controls-row">
+      <div style="flex:1 1 220px;">
+        <label for="alt-n" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:4px;">求和上界 N = <strong id="alt-n-val">8</strong>（默认即 HKU 2025.11.30 原题：i = 0 到 8）</label>
+        <input id="alt-n" type="range" min="2" max="12" step="1" value="8" style="width:100%;accent-color:var(--primary);" aria-label="调整交错求和上界 N">
+      </div>
+      <button type="button" class="btn secondary" id="alt-reset">重置为真题 (N = 8)</button>
+    </div>
+
+    <div class="term-grid" id="alt-chips" role="list" aria-label="交错求和各项展开值"></div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">总项数（含 i = 0！）</span><span class="val" id="alt-total">9 项</span></div>
+      <div class="stat-pill"><span class="lbl">偶数项个数（每项 = 2）</span><span class="val" id="alt-evens" style="color:var(--success);">5 个</span></div>
+      <div class="stat-pill"><span class="lbl">最终总和 ∑(1 + (−1)ⁱ)</span><span class="val" id="alt-sum" style="color:var(--primary);">10</span></div>
+    </div>
+    <div class="step-box" id="alt-explain"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4 ==================== -->
+<section id="m4" class="tab-panel">
+  <div class="card">
+    <h2>4. 费曼闪卡快检（CS 找 Bug ＋ 数学双轨，先回想再翻牌！）</h2>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（Q22 素数边界）：判素数代码误写成 <code>while i * i &lt; n:</code>（漏等号）时，为什么 <code>n = 15</code> 反而能判对，而 <code>n = 4, 9, 25</code> 会全部翻车？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">因为 <code>15 = 3 × 5</code> 有一个严格小于 <code>√15</code> 的因子 <code>3</code>（<code>3² = 9 &lt; 15</code> 会进循环抓到它）；但<strong>素数的平方 <code>n = p²</code>（4, 9, 25, 49…）</strong> 唯一的真因子就是 <code>p = √n</code>，恰好满足 <code>p × p == n</code>，漏掉等号就会跳过循环，把它们全部误判成素数！</div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（Q22 溢出与翻转）：① 为什么 32 位语言里二分中点必须写 <code>low + (high - low) / 2</code>？② 翻转数组写 <code>for i in range(n)</code> 最终得到什么结果？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① 防止 <code>low + high</code> 超过 32 位有符号整数上限 <code>2³¹ − 1</code> 导致<strong>整型溢出（Integer Overflow）</strong>变成负数！② <code>range(n)</code> 会把每对对称元素交换<strong>两次</strong>，结果数组<strong>完全还原回原样</strong>，必须改成 <code>range(n // 2)</code>！</div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（基例与边界勘误）：① <code>fact(0)</code> 在基例只写 <code>if n == 1</code> 时会发生什么？② 单峰数组检查漏了 <code>peak == 0 or peak == n - 1</code> 会放过哪两类假单峰？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① <code>0</code> 直接跳过 <code>n == 1</code>，递归调用 <code>fact(-1) → fact(-2) → …</code> 停不下来，触发 <strong>无限递归 / 栈溢出（Stack Overflow / RecursionError）</strong>！② 会把<strong>纯递增数组</strong>（如 <code>[1,2,3,4]</code>，<code>peak = n−1</code>）和<strong>纯递减数组</strong>（如 <code>[4,3,2,1]</code>，<code>peak = 0</code>）误判为单峰！</div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 Q7 递推与交错求和）：① 选择题求递推通项时，最稳的 5 秒排雷步骤是什么？② 算 <code>∑(i=0 to 8) (1 + (−1)ⁱ)</code> 为什么答案是 10 而不是 8？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① 直接手算 <strong><code>n = 1, 2, 3</code></strong> 三项数值代入 5 个选项排除（必须验到 <code>n = 3</code> 防止前两项碰巧撞车）！② 下界从 <strong><code>i = 0</code></strong> 开始，偶数索引是 <code>{0, 2, 4, 6, 8}</code> 共 <strong>5 个</strong>而非 4 个，每个贡献 <code>2</code>，所以 <code>5 × 2 = 10</code>！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. 港大真题节拍混合实战（8 题：5 道找 Bug ＋ 3 道递推求和 · 限时 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q16-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q16-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q16-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q16-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q16-list"></div>
+    <div class="quiz-summary" id="q16-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/" target="_blank" rel="noopener">Google Research: Binary Search Integer Overflow (Joshua Bloch)</a> ·
+  <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/" target="_blank" rel="noopener">MIT 6.042J: Recurrences &amp; Sums</a><br>
+  <strong>配套复习：</strong><a href="./0011-memory-gc-and-oop.html">Lesson 0011（内存 / GC / OOP）</a> ·
+  <a href="../reference/logic-recurrence-cheatsheet.html">逻辑与递推速查表</a> —— 刷完 8 题记得把得分和卡壳点发给我记录！
+</footer>
+
+<script>
+/* 0. Tabs & Flashcard Flip */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Tab 1: Interactive Live Bug-Hunter Simulator (4 HKU Real Exam Bugs) */
+(function () {
+  const selEl = document.getElementById('bug-select');
+  const toggleBtn = document.getElementById('bug-mode-toggle');
+  const resetBtn = document.getElementById('bug-reset');
+  const subEl = document.getElementById('bug-subcontrols');
+  const codeEl = document.getElementById('bug-code');
+  const verdictEl = document.getElementById('bug-verdict');
+  const explainEl = document.getElementById('bug-explain');
+  const svg = document.getElementById('bug-svg');
+  const s1L = document.getElementById('bug-s1-lbl'), s1V = document.getElementById('bug-s1-val');
+  const s2L = document.getElementById('bug-s2-lbl'), s2V = document.getElementById('bug-s2-val');
+  const s3L = document.getElementById('bug-s3-lbl'), s3V = document.getElementById('bug-s3-val');
+
+  const INT_MAX = 2147483647;
+  let state = {
+    bug: 'prime',
+    fixed: false,
+    primeN: 4,
+    midLow: 1500000000,
+    midHigh: 2000000000,
+    revArrKey: 'a4',
+    revStep: 4,
+    factN: 0,
+    factDepth: 5
+  };
+
+  const revPresets = {
+    a4: [1, 2, 3, 4],
+    a5: [10, 20, 30, 40, 50],
+    a6: ['A', 'B', 'C', 'D', 'E', 'F']
+  };
+
+  function isTruePrime(n) {
+    if (n < 2) return false;
+    for (let i = 2; i * i <= n; i++) {
+      if (n % i === 0) return false;
+    }
+    return true;
+  }
+
+  function toSigned32(val) {
+    return val | 0;
+  }
+
+  function buildSubcontrols() {
+    subEl.innerHTML = '';
+    if (state.bug === 'prime') {
+      const lbl = document.createElement('span');
+      lbl.style.fontSize = '0.84rem'; lbl.style.fontWeight = '600';
+      lbl.textContent = '点选测试整数 n：';
+      subEl.appendChild(lbl);
+      [2, 3, 4, 9, 15, 25].forEach(function (v) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn secondary chip' + (state.primeN === v ? ' active-mode' : '');
+        b.textContent = (v === 4 || v === 9 || v === 25) ? ('n = ' + v + ' ★') : ('n = ' + v);
+        b.addEventListener('click', function () { state.primeN = v; render(); });
+        subEl.appendChild(b);
+      });
+      const wrap = document.createElement('div');
+      wrap.style.display = 'flex'; wrap.style.alignItems = 'center'; wrap.style.gap = '6px'; wrap.style.marginLeft = '6px';
+      const rl = document.createElement('label');
+      rl.htmlFor = 'prime-slider'; rl.style.fontSize = '0.83rem'; rl.style.fontWeight = '600';
+      rl.textContent = '自定义 n=' + state.primeN;
+      const inp = document.createElement('input');
+      inp.id = 'prime-slider'; inp.type = 'range'; inp.min = '2'; inp.max = '49'; inp.value = String(state.primeN);
+      inp.style.width = '110px'; inp.style.accentColor = '#0284c7';
+      inp.setAttribute('aria-label', '自定义测试素数判定的整数 n');
+      inp.addEventListener('input', function () { state.primeN = parseInt(inp.value, 10); render(); });
+      wrap.appendChild(rl); wrap.appendChild(inp);
+      subEl.appendChild(wrap);
+    } else if (state.bug === 'mid') {
+      const lbl = document.createElement('span');
+      lbl.style.fontSize = '0.84rem'; lbl.style.fontWeight = '600';
+      lbl.textContent = '32 位下标测试：';
+      subEl.appendChild(lbl);
+      [
+        { t: '安全小数 (10, 20)', lo: 10, hi: 20 },
+        { t: '🚨 港大溢出 (15亿, 20亿)', lo: 1500000000, hi: 2000000000 },
+        { t: '🚨 极限溢出 (20亿, 21.4亿)', lo: 2000000000, hi: 2140000000 }
+      ].forEach(function (p) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn secondary chip' + (state.midLow === p.lo && state.midHigh === p.hi ? ' active-mode' : '');
+        b.textContent = p.t;
+        b.addEventListener('click', function () { state.midLow = p.lo; state.midHigh = p.hi; render(); });
+        subEl.appendChild(b);
+      });
+    } else if (state.bug === 'rev') {
+      const lbl = document.createElement('span');
+      lbl.style.fontSize = '0.84rem'; lbl.style.fontWeight = '600';
+      lbl.textContent = '数组与步进：';
+      subEl.appendChild(lbl);
+      [
+        { k: 'a4', t: '[1,2,3,4]' },
+        { k: 'a5', t: '[10,20,30,40,50]' },
+        { k: 'a6', t: '[A,B,C,D,E,F]' }
+      ].forEach(function (p) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn secondary chip' + (state.revArrKey === p.k ? ' active-mode' : '');
+        b.textContent = p.t;
+        b.addEventListener('click', function () {
+          state.revArrKey = p.k;
+          const n = revPresets[p.k].length;
+          state.revStep = state.fixed ? Math.floor(n / 2) : n;
+          render();
+        });
+        subEl.appendChild(b);
+      });
+      const n = revPresets[state.revArrKey].length;
+      const maxS = state.fixed ? Math.floor(n / 2) : n;
+      if (state.revStep > maxS) state.revStep = maxS;
+      const prevB = document.createElement('button');
+      prevB.type = 'button'; prevB.className = 'btn neutral chip'; prevB.textContent = '← 上一步';
+      prevB.addEventListener('click', function () { state.revStep = Math.max(0, state.revStep - 1); render(); });
+      const nextB = document.createElement('button');
+      nextB.type = 'button'; nextB.className = 'btn chip'; nextB.textContent = '下一步 (Next) →';
+      nextB.addEventListener('click', function () { state.revStep = (state.revStep + 1) % (maxS + 1); render(); });
+      subEl.appendChild(prevB); subEl.appendChild(nextB);
+    } else if (state.bug === 'fact') {
+      const lbl = document.createElement('span');
+      lbl.style.fontSize = '0.84rem'; lbl.style.fontWeight = '600';
+      lbl.textContent = '调用输入 fact(n)：';
+      subEl.appendChild(lbl);
+      [
+        { n: 3, t: 'fact(3) 正常' },
+        { n: 1, t: 'fact(1) 撞基例' },
+        { n: 0, t: 'fact(0) 🚨 真题爆栈' },
+        { n: -2, t: 'fact(-2) 负数' }
+      ].forEach(function (p) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn secondary chip' + (state.factN === p.n ? ' active-mode' : '');
+        b.textContent = p.t;
+        b.addEventListener('click', function () { state.factN = p.n; state.factDepth = 5; render(); });
+        subEl.appendChild(b);
+      });
+      const stepB = document.createElement('button');
+      stepB.type = 'button'; stepB.className = 'btn chip'; stepB.textContent = '继续压栈 (+1 层)';
+      stepB.addEventListener('click', function () { state.factDepth = state.factDepth >= 6 ? 2 : state.factDepth + 1; render(); });
+      subEl.appendChild(stepB);
+    }
+  }
+
+  function renderPrime() {
+    const n = state.primeN;
+    const realPrime = isTruePrime(n);
+    const fixed = state.fixed;
+    codeEl.innerHTML =
+      '<span class="kw">def</span> is_prime(n):\n' +
+      '    <span class="kw">if</span> n &lt; 2: <span class="kw">return</span> False\n' +
+      '    i = 2\n' +
+      '    ' + (fixed
+        ? '<span class="good">while i * i &lt;= n:</span>   <span class="cm"># ✅ 补上等号，抓获 √n 因子!</span>'
+        : '<span class="bad">while i * i &lt; n:</span>    <span class="cm"># ❌ 漏掉等号! 漏检 i = √n</span>') + '\n' +
+      '        <span class="kw">if</span> n % i == 0: <span class="kw">return</span> False\n' +
+      '        i += 1\n' +
+      '    <span class="kw">return</span> True';
+
+    const steps = [];
+    let algoResult = true;
+    let i = 2;
+    while (true) {
+      const cond = fixed ? (i * i <= n) : (i * i < n);
+      if (!cond) {
+        steps.push({ i: i, sq: i * i, entered: false, hit: false });
+        break;
+      }
+      const hit = (n % i === 0);
+      steps.push({ i: i, sq: i * i, entered: true, hit: hit });
+      if (hit) { algoResult = false; break; }
+      i += 1;
+      if (steps.length >= 6) break;
+    }
+
+    const wrong = (algoResult !== realPrime);
+    verdictEl.style.borderLeftColor = wrong ? '#dc2626' : '#059669';
+    verdictEl.innerHTML = wrong
+      ? '🚨 <strong>Bug 引爆！</strong>n = ' + n + ' 明明是合数（' + Math.round(Math.sqrt(n)) + ' × ' + Math.round(Math.sqrt(n)) + '），代码却错判为 <strong>Prime (True)</strong>！'
+      : '✅ <strong>判定正确：</strong>n = ' + n + ' → ' + (algoResult ? 'Prime (素数)' : 'Composite (合数)') + (fixed ? '（修复版稳健拦截！）' : '（这个数没踩中素数平方雷区）');
+
+    explainEl.innerHTML = wrong
+      ? '<strong>为什么翻车？</strong>因为 <code>n = ' + n + '</code> 是素数的平方！检查到 <code>i = ' + Math.round(Math.sqrt(n)) + '</code> 时，<code>i * i = ' + n + '</code>，而循环条件 <code>' + n + ' &lt; ' + n + '</code> 为 <strong>False</strong>，直接跳过循环返回 <code>True</code>！只要把 <code>&lt;</code> 改成 <code>&lt;=</code> 立刻修复！'
+      : (realPrime
+        ? '<code>n = ' + n + '</code> 本身就是素数，找不到真因子，返回 <code>True</code> 没问题。点上面的 <strong>n = 4 ★ / 9 ★ / 25 ★</strong> 亲眼看 Bug 爆发！'
+        : (fixed
+          ? '修复版 <code>i * i &lt;= ' + n + '</code> 在 <code>i = ' + steps[steps.length - 1].i + '</code> 时成功进入循环并检出 <code>' + n + ' % ' + steps[steps.length - 1].i + ' == 0</code>，正确返回 <code>False</code>！'
+          : '注意！<code>n = ' + n + '</code> 虽然是合数，但它有严格小于 <code>√' + n + '</code> 的因子 <code>' + steps[steps.length - 1].i + '</code>，所以 Bug 代码碰巧没暴露——真正被漏掉的是 <strong>4, 9, 25, 49</strong> 这些素数的平方！'));
+
+    // SVG trace boxes
+    const show = steps.slice(0, 6);
+    const boxW = Math.min(118, Math.floor(620 / Math.max(show.length, 1)) - 12);
+    const startX = Math.max(24, (680 - (show.length * (boxW + 14) - 14)) / 2);
+    let html = '<text x="340" y="24" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">执行轨迹：测试 n = ' + n + '（条件：' + (fixed ? 'i * i ≤ ' + n : 'i * i < ' + n) + '）</text>';
+
+    show.forEach(function (st, idx) {
+      const x = startX + idx * (boxW + 14);
+      const y = 46;
+      const isBugSkip = (!st.entered && st.sq === n && !fixed);
+      let fill = '#f8fafc', stroke = '#94a3b8', status = '循环终止', stCol = '#475569';
+      if (st.entered && st.hit) {
+        fill = '#d1fae5'; stroke = '#059669'; status = '整除! 返 False'; stCol = '#065f46';
+      } else if (st.entered) {
+        fill = '#e0f2fe'; stroke = '#0284c7'; status = '余 ' + (n % st.i) + ' → i++'; stCol = '#0369a1';
+      } else if (isBugSkip) {
+        fill = '#fee2e2'; stroke = '#dc2626'; status = '漏掉! 跳出循环'; stCol = '#991b1b';
+      }
+      html += '<rect x="' + x + '" y="' + y + '" width="' + boxW + '" height="112" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>';
+      html += '<text x="' + (x + boxW / 2) + '" y="' + (y + 24) + '" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#0f172a">i = ' + st.i + '</text>';
+      html += '<text x="' + (x + boxW / 2) + '" y="' + (y + 46) + '" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#334155">i² = ' + st.sq + '</text>';
+      html += '<text x="' + (x + boxW / 2) + '" y="' + (y + 68) + '" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="' + stCol + '">' + st.sq + (fixed ? ' ≤ ' : ' < ') + n + (st.entered ? ' ✓' : ' ✗') + '</text>';
+      html += '<text x="' + (x + boxW / 2) + '" y="' + (y + 94) + '" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="' + stCol + '">' + status + '</text>';
+      if (idx < show.length - 1) {
+        html += '<line x1="' + (x + boxW + 2) + '" y1="' + (y + 56) + '" x2="' + (x + boxW + 12) + '" y2="' + (y + 56) + '" stroke="#64748b" stroke-width="2"/>';
+      }
+    });
+
+    const bannerFill = wrong ? '#fee2e2' : '#d1fae5';
+    const bannerStroke = wrong ? '#dc2626' : '#059669';
+    const bannerTxt = wrong
+      ? '最终返回 True (误判素数!) ← 仅因为漏了一个 "=" 号!'
+      : '最终返回 ' + (algoResult ? 'True (素数)' : 'False (合数)') + ' — 与真实性质完全一致';
+    html += '<rect x="70" y="176" width="540" height="40" rx="8" fill="' + bannerFill + '" stroke="' + bannerStroke + '" stroke-width="1.8"/>';
+    html += '<text x="340" y="201" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="' + (wrong ? '#991b1b' : '#065f46') + '">' + bannerTxt + '</text>';
+    svg.innerHTML = html;
+
+    s1L.textContent = '当前测试 n（真身份）';
+    s1V.textContent = n + (realPrime ? '（真素数）' : '（真合数）');
+    s1V.style.color = '#0f172a';
+    s2L.textContent = fixed ? '修复版返回值' : 'Bug 版返回值';
+    s2V.textContent = algoResult ? 'True (Prime)' : 'False (Composite)';
+    s2V.style.color = wrong ? '#dc2626' : '#059669';
+    s3L.textContent = '最小翻车合数';
+    s3V.textContent = 'n = 4 (紧接着 9, 25)';
+    s3V.style.color = '#0284c7';
+  }
+
+  function renderMid() {
+    const lo = state.midLow, hi = state.midHigh, fixed = state.fixed;
+    const rawSum = lo + hi;
+    const overflow = rawSum > INT_MAX;
+    const sum32 = toSigned32(rawSum);
+    const bugMid = Math.trunc(sum32 / 2);
+    const safeMid = lo + Math.floor((hi - lo) / 2);
+
+    codeEl.innerHTML =
+      '<span class="cm">// 32-bit signed int (INT_MAX = 2,147,483,647)</span>\n' +
+      '<span class="kw">int</span> low = ' + lo.toLocaleString() + ';\n' +
+      '<span class="kw">int</span> high = ' + hi.toLocaleString() + ';\n' +
+      (fixed
+        ? '<span class="good">int mid = low + (high - low) / 2;</span> <span class="cm">// ✅ 永不溢出!</span>'
+        : '<span class="bad">int mid = (low + high) / 2;</span>       <span class="cm">// ❌ low+high 会爆 32 位!</span>');
+
+    const failed = (!fixed && overflow);
+    verdictEl.style.borderLeftColor = failed ? '#dc2626' : '#059669';
+    verdictEl.innerHTML = failed
+      ? '🚨 <strong>整型溢出（Integer Overflow）！</strong><code>low + high</code> 突破 <code>2³¹ − 1</code> 变成负数 <code>' + sum32.toLocaleString() + '</code>，算出非法下标 <strong>' + bugMid.toLocaleString() + '</strong>！'
+      : '✅ <strong>安全算出中点：</strong><code>mid = ' + safeMid.toLocaleString() + '</code>' + (fixed ? '（先算差值 <code>high - low = ' + (hi - lo).toLocaleString() + '</code>，全程不超过 high！）' : '（当前两数之和未超 21.47 亿，点击上方「港大溢出」看爆雷！）');
+
+    explainEl.innerHTML = '<strong>为什么数学相等，代码却生死两重天？</strong><br>在 32 位 C / C++ / Java 里，有符号 <code>int</code> 最大只能装 <strong>2³¹ − 1 = 2,147,483,647</strong>。一旦 <code>low + high</code> 超过这个上限，最高符号位被进位翻转成 <code>1</code>，整数字立刻变成<strong>大负数</strong>！而 <code>low + (high - low) / 2</code> 全程数值都夹在 <code>[0, high]</code> 之间，绝对不会溢出！';
+
+    const barMax = 2400000000;
+    const x0 = 55, barW = 550;
+    const xIntMax = x0 + (INT_MAX / barMax) * barW;
+    const bugW = Math.min(barW, (rawSum / barMax) * barW);
+    const safeW = Math.min(barW, (safeMid / barMax) * barW);
+
+    let html = '<text x="340" y="22" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">32 位有符号整数容量对照（红线 = INT_MAX = 2³¹ − 1）</text>';
+    // INT_MAX cliff line
+    html += '<line x1="' + xIntMax.toFixed(1) + '" y1="36" x2="' + xIntMax.toFixed(1) + '" y2="210" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4"/>';
+    html += '<text x="' + (xIntMax - 4).toFixed(1) + '" y="48" text-anchor="end" font-family="monospace" font-size="11.5" font-weight="700" fill="#dc2626">INT_MAX = 2.147B</text>';
+
+    // Track 1: Buggy (low + high)
+    html += '<text x="55" y="74" font-family="sans-serif" font-size="12" font-weight="700" fill="#991b1b">❌ 写法 1：(low + high) / 2 中间值 low + high</text>';
+    html += '<rect x="' + x0 + '" y="82" width="' + barW + '" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>';
+    html += '<rect x="' + x0 + '" y="82" width="' + Math.max(8, bugW).toFixed(1) + '" height="34" rx="6" fill="' + (overflow ? '#ef4444' : '#38bdf8') + '" opacity="0.88"/>';
+    html += '<text x="' + (x0 + 10) + '" y="104" font-family="monospace" font-size="12" font-weight="700" fill="' + (overflow ? '#ffffff' : '#0f172a') + '">low+high = ' + rawSum.toLocaleString() + (overflow ? ' → 32位溢出为 ' + sum32.toLocaleString() + ' !' : ' (安全)') + '</text>';
+
+    // Track 2: Safe low + (high - low) / 2
+    html += '<text x="55" y="148" font-family="sans-serif" font-size="12" font-weight="700" fill="#065f46">✅ 写法 2：low + (high − low) / 2 全程最大值</text>';
+    html += '<rect x="' + x0 + '" y="156" width="' + barW + '" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>';
+    html += '<rect x="' + x0 + '" y="156" width="' + Math.max(8, safeW).toFixed(1) + '" height="34" rx="6" fill="#10b981" opacity="0.88"/>';
+    html += '<text x="' + (x0 + 10) + '" y="178" font-family="monospace" font-size="12" font-weight="700" fill="#064e3b">差值=' + (hi - lo).toLocaleString() + ' → 安全 mid = ' + safeMid.toLocaleString() + '</text>';
+
+    svg.innerHTML = html;
+
+    s1L.textContent = '32 位上限 INT_MAX';
+    s1V.textContent = '2,147,483,647';
+    s1V.style.color = '#0f172a';
+    s2L.textContent = fixed ? '安全计算结果 mid' : 'Bug 写法结果 mid';
+    s2V.textContent = (fixed ? safeMid : bugMid).toLocaleString();
+    s2V.style.color = failed ? '#dc2626' : '#059669';
+    s3L.textContent = '港大真题关键词';
+    s3V.textContent = 'Integer Overflow';
+    s3V.style.color = '#0284c7';
+  }
+
+  function renderRev() {
+    const base = revPresets[state.revArrKey].slice();
+    const n = base.length;
+    const half = Math.floor(n / 2);
+    const fixed = state.fixed;
+    const maxS = fixed ? half : n;
+    const step = Math.min(state.revStep, maxS);
+
+    codeEl.innerHTML =
+      '<span class="kw">def</span> reverse_array(a):\n' +
+      '    n = len(a)\n' +
+      '    ' + (fixed
+        ? '<span class="good">for i in range(n // 2):</span>  <span class="cm"># ✅ 只走前半段!</span>'
+        : '<span class="bad">for i in range(n):</span>       <span class="cm"># ❌ 走完全程会翻两遍!</span>') + '\n' +
+      '        a[i], a[n - 1 - i] = a[n - 1 - i], a[i]\n' +
+      '    <span class="kw">return</span> a';
+
+    const arr = base.slice();
+    let lastPair = null;
+    for (let k = 0; k < step; k++) {
+      const j = n - 1 - k;
+      const tmp = arr[k]; arr[k] = arr[j]; arr[j] = tmp;
+      lastPair = [k, j];
+    }
+
+    const isUndoing = (!fixed && step > half);
+    const isBackToOrig = (!fixed && step === n);
+    verdictEl.style.borderLeftColor = isUndoing ? '#dc2626' : '#059669';
+    verdictEl.innerHTML = isBackToOrig
+      ? '🚨 <strong>彻底白干！</strong>执行完 <code>i = 0..' + (n - 1) + '</code> 后数组 <code>[' + arr.join(', ') + ']</code> <strong>一模一样还原回原数组</strong>！'
+      : (isUndoing
+        ? '🚨 <strong>正在撤销翻转（第 ' + step + ' 步, i = ' + (step - 1) + '）！</strong>前半段刚换好的元素又被换回去了！'
+        : (step === half
+          ? '✅ <strong>刚好完美翻转！</strong>执行到 <code>i = ' + (half - 1) + '</code>（共 <code>n // 2 = ' + half + '</code> 次交换）就已经得到完整倒序！'
+          : '▶ 当前进度：已完成 ' + step + ' / ' + maxS + ' 次交换，点击「下一步」观察翻过中点后会发生什么！'));
+
+    explainEl.innerHTML = '<strong>为什么 <code>range(n)</code> 会翻回原样？</strong><br>因为交换是对称操作：<code>i = 0</code> 交换 <code>(0, ' + (n - 1) + ')</code>，到了后半段 <code>i = ' + (n - 1) + '</code> 时又会再交换一次 <code>(' + (n - 1) + ', 0)</code>——<strong>每对元素都被换了两次</strong>！所以只需循环 <code>range(n // 2)</code>！';
+
+    const boxW = 72, gap = 16;
+    const totalW = n * boxW + (n - 1) * gap;
+    const startX = (680 - totalW) / 2;
+    let html = '<text x="340" y="24" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">数组翻转实景（步骤 ' + step + ' / ' + maxS + ' · 中点停机线 = ' + half + ' 次交换）</text>';
+
+    // Midline visual separator
+    const midX = startX + half * (boxW + gap) - gap / 2;
+    html += '<line x1="' + midX.toFixed(1) + '" y1="42" x2="' + midX.toFixed(1) + '" y2="165" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,4"/>';
+    html += '<text x="' + midX.toFixed(1) + '" y="182" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#0f766e">n // 2 停机线</text>';
+
+    arr.forEach(function (val, idx) {
+      const x = startX + idx * (boxW + gap);
+      const y = 86;
+      const active = lastPair && (idx === lastPair[0] || idx === lastPair[1]);
+      let fill = '#ffffff', stroke = '#94a3b8';
+      if (active) {
+        fill = isUndoing ? '#fee2e2' : '#d1fae5';
+        stroke = isUndoing ? '#dc2626' : '#059669';
+      }
+      html += '<rect x="' + x + '" y="' + y + '" width="' + boxW + '" height="54" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.4"/>';
+      html += '<text x="' + (x + boxW / 2) + '" y="' + (y + 33) + '" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#0f172a">' + val + '</text>';
+      html += '<text x="' + (x + boxW / 2) + '" y="' + (y + 70) + '" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#64748b">a[' + idx + ']</text>';
+    });
+
+    if (lastPair && lastPair[0] !== lastPair[1]) {
+      const xA = startX + lastPair[0] * (boxW + gap) + boxW / 2;
+      const xB = startX + lastPair[1] * (boxW + gap) + boxW / 2;
+      const arcCol = isUndoing ? '#dc2626' : '#059669';
+      html += '<path d="M ' + xA + ' 82 Q ' + ((xA + xB) / 2) + ' 36 ' + xB + ' 82" fill="none" stroke="' + arcCol + '" stroke-width="2.6"/>';
+      html += '<text x="' + ((xA + xB) / 2) + '" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="' + arcCol + '">' + (isUndoing ? '撤销交换! swap(' + lastPair[0] + ',' + lastPair[1] + ')' : '正向交换 swap(' + lastPair[0] + ',' + lastPair[1] + ')') + '</text>';
+    } else if (lastPair && lastPair[0] === lastPair[1]) {
+      const xA = startX + lastPair[0] * (boxW + gap) + boxW / 2;
+      html += '<text x="' + xA + '" y="68" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#d97706">中间元素自己换自己</text>';
+    }
+
+    html += '<text x="340" y="218" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="700" fill="' + (isBackToOrig ? '#991b1b' : '#0f172a') + '">初始：[' + base.join(', ') + ']   →   当前：[' + arr.join(', ') + ']</text>';
+    svg.innerHTML = html;
+
+    s1L.textContent = '原始数组';
+    s1V.textContent = '[' + base.join(', ') + ']';
+    s1V.style.color = '#0f172a';
+    s2L.textContent = '当前数组状态';
+    s2V.textContent = '[' + arr.join(', ') + ']';
+    s2V.style.color = isUndoing ? '#dc2626' : '#059669';
+    s3L.textContent = '正确循环上限';
+    s3V.textContent = 'range(' + half + ') = n // 2';
+    s3V.style.color = '#0284c7';
+  }
+
+  function renderFact() {
+    const n = state.factN, fixed = state.fixed;
+    codeEl.innerHTML =
+      '<span class="kw">def</span> fact(n):\n' +
+      '    ' + (fixed
+        ? '<span class="good">if n &lt;= 1:</span>  <span class="cm"># ✅ 接住 n = 0 (0! = 1) 与负数!</span>'
+        : '<span class="bad">if n == 1:</span>  <span class="cm"># ❌ 漏掉 n = 0! 直接越界跌入负数!</span>') + '\n' +
+      '        <span class="kw">return</span> 1\n' +
+      '    <span class="kw">return</span> n * fact(n - 1)';
+
+    const crashes = (!fixed && n <= 0);
+    const frames = [];
+    if (crashes) {
+      for (let k = 0; k < state.factDepth; k++) {
+        frames.push({ arg: n - k, base: false, bad: true });
+      }
+    } else {
+      let cur = n;
+      while (cur > 1 && frames.length < 6) {
+        frames.push({ arg: cur, base: false, bad: false });
+        cur -= 1;
+      }
+      frames.push({ arg: cur, base: true, bad: false });
+    }
+
+    let exactVal = 1;
+    for (let k = 2; k <= n; k++) exactVal *= k;
+
+    verdictEl.style.borderLeftColor = crashes ? '#dc2626' : '#059669';
+    verdictEl.innerHTML = crashes
+      ? '🚨 <strong>无限递归爆栈（Stack Overflow / RecursionError）！</strong><code>fact(' + n + ')</code> 永远撞不到 <code>n == 1</code>，一路跌向 <code>−∞</code>！'
+      : '✅ <strong>安全命中基例：</strong><code>fact(' + n + ') = ' + exactVal + '</code>' + (n <= 0 ? '（修复版 <code>n &lt;= 1</code> 一秒兜底返回 1！）' : '（从正数递减能顺利撞到 1）');
+
+    explainEl.innerHTML = crashes
+      ? '<strong>为什么 <code>fact(0)</code> 会崩溃？</strong><br>因为每次递归都在做 <code>n - 1</code>（往更小的方向走）！一旦初始值 <code>n = 0</code> 已经小于 <code>1</code>，<code>n == 1</code> 永远是 <code>False</code>，调用栈像叠叠乐一样无限增高，直到把内存栈撑爆！'
+      : '<strong>数学 + 编程双重保险：</strong>数学上规定 <code>0! = 1</code>，因此递归阶乘的标准基例永远写 <code>if n &lt;= 1: return 1</code>（而不是只写 <code>n == 1</code>）。点击上方 <strong>fact(0) 🚨</strong> 观看栈溢出！';
+
+    let html = '<text x="340" y="22" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">调用栈（Call Stack）展开轨迹：fact(' + n + ')</text>';
+    const rowH = 29;
+    frames.forEach(function (fr, idx) {
+      const y = 36 + idx * rowH;
+      const w = 440;
+      const x = 120;
+      const fill = fr.bad ? '#fee2e2' : (fr.base ? '#d1fae5' : '#e0f2fe');
+      const stroke = fr.bad ? '#dc2626' : (fr.base ? '#059669' : '#0284c7');
+      const note = fr.bad
+        ? (fr.arg + ' == 1 is False → calls fact(' + (fr.arg - 1) + ')')
+        : (fr.base ? ('命中基例 (' + fr.arg + (fixed ? ' ≤ 1' : ' == 1') + ') → return 1 ✓') : ('等待 ' + fr.arg + ' × fact(' + (fr.arg - 1) + ')'));
+      html += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="24" rx="5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.8"/>';
+      html += '<text x="' + (x + 12) + '" y="' + (y + 16) + '" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">Frame #' + (idx + 1) + ': fact(' + fr.arg + ')</text>';
+      html += '<text x="' + (x + w - 12) + '" y="' + (y + 16) + '" text-anchor="end" font-family="sans-serif" font-size="11.5" font-weight="700" fill="' + (fr.bad ? '#991b1b' : (fr.base ? '#065f46' : '#0369a1')) + '">' + note + '</text>';
+    });
+    if (crashes) {
+      const yEnd = 36 + frames.length * rowH + 6;
+      html += '<text x="340" y="' + Math.min(225, yEnd + 10) + '" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#dc2626">↓ … fact(-1000) → 💥 RecursionError / Stack Overflow!</text>';
+    }
+    svg.innerHTML = html;
+
+    s1L.textContent = '函数调用';
+    s1V.textContent = 'fact(' + n + ')';
+    s1V.style.color = '#0f172a';
+    s2L.textContent = '运行结局';
+    s2V.textContent = crashes ? 'Stack Overflow!' : ('返回 ' + exactVal);
+    s2V.style.color = crashes ? '#dc2626' : '#059669';
+    s3L.textContent = '标准基例写法';
+    s3V.textContent = 'if n <= 1: return 1';
+    s3V.style.color = '#0284c7';
+  }
+
+  function render() {
+    selEl.value = state.bug;
+    toggleBtn.textContent = state.fixed ? '当前：✅ 修复版代码（点此看 Bug 原版）' : '当前：❌ Bug 原代码（点此切换修复版）';
+    toggleBtn.className = state.fixed ? 'btn active-mode' : 'btn secondary';
+    buildSubcontrols();
+    if (state.bug === 'prime') renderPrime();
+    else if (state.bug === 'mid') renderMid();
+    else if (state.bug === 'rev') renderRev();
+    else renderFact();
+  }
+
+  selEl.addEventListener('change', function () {
+    state.bug = selEl.value;
+    state.fixed = false;
+    render();
+  });
+  toggleBtn.addEventListener('click', function () {
+    state.fixed = !state.fixed;
+    if (state.bug === 'rev') {
+      const n = revPresets[state.revArrKey].length;
+      state.revStep = state.fixed ? Math.floor(n / 2) : n;
+    }
+    render();
+  });
+  resetBtn.addEventListener('click', function () {
+    state = { bug: 'prime', fixed: false, primeN: 4, midLow: 1500000000, midHigh: 2000000000, revArrKey: 'a4', revStep: 4, factN: 0, factDepth: 5 };
+    render();
+  });
+  render();
+})();
+
+/* 2. Tab 2: Unimodal Boundary Checker */
+(function () {
+  const btns = document.querySelectorAll('.uni-btn');
+  const svg = document.getElementById('uni-svg');
+  const peakEl = document.getElementById('uni-peak');
+  const bugEl = document.getElementById('uni-bug');
+  const fixEl = document.getElementById('uni-fix');
+  const expEl = document.getElementById('uni-explain');
+
+  const cases = {
+    mountain: {
+      arr: [1, 3, 6, 4, 2],
+      exp: '<strong>完美单峰数组：</strong>先严格上升到 <code>peak = 2</code>（值 6），再严格下降到终点 <code>i = 4</code>。<code>0 &lt; peak &lt; 4</code> 成立，两套代码都正确返回 <code>True</code>。'
+    },
+    inc: {
+      arr: [1, 2, 4, 7, 9],
+      exp: '<strong style="color:#dc2626;">🚨 经典反例（纯递增）：</strong>爬坡循环直接走到最后一个元素 <code>peak = 4 = n − 1</code>，下坡循环执行 0 次，最后 <code>i == 4</code> 居然成立！漏检端点的 Bug 代码会<strong>误判为 True</strong>！补上 <code>peak == n - 1</code> 检查立刻拦截！'
+    },
+    dec: {
+      arr: [9, 7, 5, 3, 1],
+      exp: '<strong style="color:#dc2626;">🚨 经典反例（纯递减）：</strong>爬坡循环一步没走（<code>peak = 0</code>），接着下坡循环一路走到终点 <code>i = 4</code>！漏检端点的 Bug 代码同样会<strong>误判为 True</strong>！必须拦截 <code>peak == 0</code>！'
+    },
+    flat: {
+      arr: [1, 4, 4, 2, 1],
+      exp: '<strong>平顶（含相等元素）：</strong>爬坡停在 <code>peak = 1</code>，下坡检查 <code>4 &gt; 4</code> 为 <code>False</code> 立刻卡死在 <code>i = 1 != 4</code>，所以严格不等号本身就能拦住平顶——但唯独拦不住纯增/纯减！'
+    }
+  };
+
+  let cur = 'inc';
+  function render() {
+    btns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.uni === cur); });
+    const c = cases[cur];
+    const a = c.arr, n = a.length;
+    let i = 0;
+    while (i + 1 < n && a[i] < a[i + 1]) i += 1;
+    const peak = i;
+    while (i + 1 < n && a[i] > a[i + 1]) i += 1;
+    const bugRes = (i === n - 1);
+    const fixRes = (peak > 0 && peak < n - 1 && i === n - 1);
+
+    const W = 680, H = 200, padL = 70, padR = 70, baseY = 165, topY = 40;
+    const stepX = (W - padL - padR) / (n - 1);
+    const maxV = Math.max.apply(null, a);
+    const pts = a.map(function (v, idx) {
+      return { x: padL + idx * stepX, y: baseY - (v / maxV) * (baseY - topY), v: v, idx: idx };
+    });
+
+    let html = '<line x1="40" y1="' + baseY + '" x2="640" y2="' + baseY + '" stroke="#cbd5e1" stroke-width="1.5"/>';
+    for (let k = 0; k < pts.length - 1; k++) {
+      const col = pts[k + 1].v > pts[k].v ? '#0284c7' : (pts[k + 1].v < pts[k].v ? '#0f766e' : '#d97706');
+      html += '<line x1="' + pts[k].x + '" y1="' + pts[k].y + '" x2="' + pts[k + 1].x + '" y2="' + pts[k + 1].y + '" stroke="' + col + '" stroke-width="3.2"/>';
+    }
+    pts.forEach(function (p) {
+      const isPeak = p.idx === peak;
+      const badPeak = isPeak && (peak === 0 || peak === n - 1);
+      const fill = badPeak ? '#fee2e2' : (isPeak ? '#d1fae5' : '#ffffff');
+      const stroke = badPeak ? '#dc2626' : (isPeak ? '#059669' : '#0284c7');
+      html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (isPeak ? 15 : 12) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5"/>';
+      html += '<text x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">' + p.v + '</text>';
+      html += '<text x="' + p.x + '" y="185" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#64748b">idx=' + p.idx + '</text>';
+      if (isPeak) {
+        html += '<text x="' + p.x + '" y="' + (p.y - 20) + '" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="' + (badPeak ? '#dc2626' : '#059669') + '">' + (badPeak ? '🚨 端点假峰 peak=' + peak : '★ 合法峰顶 peak=' + peak) + '</text>';
+      }
+    });
+    svg.innerHTML = html;
+
+    peakEl.textContent = 'peak = ' + peak + (peak === 0 || peak === n - 1 ? '（越界端点!）' : '（合法内部）');
+    peakEl.style.color = (peak === 0 || peak === n - 1) ? '#dc2626' : '#059669';
+    bugEl.textContent = bugRes ? 'True' : 'False';
+    bugEl.style.color = (bugRes !== fixRes) ? '#dc2626' : '#0f172a';
+    fixEl.textContent = fixRes ? 'True' : 'False';
+    fixEl.style.color = '#059669';
+    expEl.innerHTML = c.exp;
+  }
+
+  btns.forEach(function (b) { b.addEventListener('click', function () { cur = b.dataset.uni; render(); }); });
+  document.getElementById('uni-reset').addEventListener('click', function () { cur = 'inc'; render(); });
+  render();
+})();
+
+/* 3. Tab 3A: Interactive Recurrence Unfolder (3 HKU Exact Prototypes) */
+(function () {
+  const selEl = document.getElementById('rec-select');
+  const pillsEl = document.getElementById('rec-pills');
+  const svg = document.getElementById('rec-svg');
+  const f3El = document.getElementById('rec-first3');
+  const trkEl = document.getElementById('rec-trick');
+  const clsEl = document.getElementById('rec-closed');
+  const expEl = document.getElementById('rec-explain');
+
+  const protos = {
+    b: {
+      name: 'b₁ = 3, bₙ = 2bₙ₋₁ − 1（HKU 2026.11.15 京 Set B）',
+      terms: [3, 5, 9, 17, 33],
+      shifted: [2, 4, 8, 16, 32],
+      shiftLbl: 'bₙ − 1（公比 ×2 的纯等比！）',
+      jumpTxt: '×2',
+      first3: '3, 5, 9',
+      trick: '同减 c = 1 → 等比 2ⁿ',
+      closed: 'bₙ = 2ⁿ + 1',
+      steps: [
+        { t: '1. 先算前 4 项（5 秒法）', exp: '<strong>第 1 步（考场 5 秒绝技）：</strong>手算 <code>b₁ = 3</code>，<code>b₂ = 2(3)−1 = 5</code>，<code>b₃ = 2(5)−1 = 9</code>，<code>b₄ = 2(9)−1 = 17</code>。选择题直接把 <code>(1→3, 2→5, 3→9)</code> 代入 5 个选项就能秒杀 <strong>2ⁿ + 1</strong>！' },
+        { t: '2. 找不动点 c = 1', exp: '<strong>第 2 步（构造等比核心）：</strong>令 <code>c = 2c − 1</code>，解出不动点 <strong><code>c = 1</code></strong>！把原式两边同时减去 <code>1</code>：<code>bₙ − 1 = 2bₙ₋₁ − 2 = 2(bₙ₋₁ − 1)</code>！' },
+        { t: '3. 露出纯等比骨架', exp: '<strong>第 3 步（看图里绿色下排）：</strong>把每一项都减 <code>1</code> 后变成 <code>2, 4, 8, 16, 32</code>——首项 <code>2¹</code>、公比 <code>2</code>，所以 <code>bₙ − 1 = 2ⁿ</code>！' },
+        { t: '4. 还原通项 & 验算', exp: '<strong>第 4 步（最终闭式）：</strong>把减掉的 <code>1</code> 加回去 → <strong><code>bₙ = 2ⁿ + 1</code></strong>！验算：<code>n=1→3, n=2→5, n=3→9, n=4→17</code>，分毫不差！' }
+      ]
+    },
+    c: {
+      name: 'C₁ = 4, Cₙ = 3Cₙ₋₁ − 2（HKU 2026.11.22 深）',
+      terms: [4, 10, 28, 82, 244],
+      shifted: [3, 9, 27, 81, 243],
+      shiftLbl: 'Cₙ − 1（公比 ×3 的纯等比！）',
+      jumpTxt: '×3',
+      first3: '4, 10, 28',
+      trick: '同减 c = 1 → 等比 3ⁿ',
+      closed: 'Cₙ = 3ⁿ + 1',
+      steps: [
+        { t: '1. 先算前 4 项（5 秒法）', exp: '<strong>第 1 步（考场 5 秒绝技）：</strong><code>C₁ = 4</code>，<code>C₂ = 3(4)−2 = 10</code>，<code>C₃ = 3(10)−2 = 28</code>，<code>C₄ = 3(28)−2 = 82</code>。代入选项一秒锁定 <strong>3ⁿ + 1</strong>！' },
+        { t: '2. 找不动点 c = 1', exp: '<strong>第 2 步（构造等比核心）：</strong>解 <code>c = 3c − 2</code> → <code>2c = 2</code> → <strong><code>c = 1</code></strong>！两边同减 <code>1</code>：<code>Cₙ − 1 = 3Cₙ₋₁ − 3 = 3(Cₙ₋₁ − 1)</code>！' },
+        { t: '3. 露出纯等比骨架', exp: '<strong>第 3 步（看图里绿色下排）：</strong>每项减 <code>1</code> 后变成 <code>3, 9, 27, 81, 243</code>——首项 <code>3¹</code>、公比 <code>3</code>，所以 <code>Cₙ − 1 = 3ⁿ</code>！' },
+        { t: '4. 还原通项 & 验算', exp: '<strong>第 4 步（最终闭式）：</strong>加回 <code>1</code> 得 <strong><code>Cₙ = 3ⁿ + 1</code></strong>！和 11.15 京原题完全是同胞兄弟，港大最爱改个底数原封不动重考！' }
+      ]
+    },
+    d: {
+      name: 'd₁ = 2, dₙ = dₙ₋₁ + 2n（HKU 2026.11.23 深）',
+      terms: [2, 6, 12, 20, 30],
+      shifted: ['+2', '+4', '+6', '+8', '+10'],
+      shiftLbl: '逐项新增量 Δdₙ = 2n（偶数列累加！）',
+      jumpTxt: '+2n',
+      first3: '2, 6, 12',
+      trick: '累加 2+4+…+2n',
+      closed: 'dₙ = n(n + 1)',
+      steps: [
+        { t: '1. 先算前 4 项（5 秒法）', exp: '<strong>第 1 步（考场 5 秒绝技）：</strong><code>d₁ = 2</code>，<code>d₂ = 2+4 = 6</code>，<code>d₃ = 6+6 = 12</code>，<code>d₄ = 12+8 = 20</code>。发现规律 <code>1×2, 2×3, 3×4, 4×5</code>，直接秒选 <strong>n(n + 1)</strong>！' },
+        { t: '2. 列出逐项差分', exp: '<strong>第 2 步（移项写差分）：</strong><code>d₂ − d₁ = 4</code>，<code>d₃ − d₂ = 6</code>，<code>d₄ − d₃ = 8</code>，…，<code>dₙ − dₙ₋₁ = 2n</code>。' },
+        { t: '3. 望远镜累加抵消', exp: '<strong>第 3 步（累加法核心）：</strong>左右全部竖着相加，中间的 <code>d₂, d₃, …, dₙ₋₁</code> 一正一负全消光！剩下 <code>dₙ = d₁ + 4 + 6 + … + 2n = 2 + 4 + 6 + … + 2n</code>。' },
+        { t: '4. 等差求和得通项', exp: '<strong>第 4 步（提公因式 2）：</strong><code>2 × (1 + 2 + … + n) = 2 × [n(n+1)/2] = <strong>n(n + 1)</strong></code>！（注意别漏约掉 2，2n(n+1) 是经典干扰项！）' }
+      ]
+    }
+  };
+
+  let curKey = 'b', stepIdx = 0;
+
+  function render() {
+    const p = protos[curKey];
+    pillsEl.innerHTML = '';
+    p.steps.forEach(function (st, idx) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (idx === stepIdx ? ' active' : '');
+      b.textContent = st.t;
+      b.addEventListener('click', function () { stepIdx = idx; render(); });
+      pillsEl.appendChild(b);
+    });
+
+    const boxW = 98, gap = 24, startX = 48;
+    let html = '<text x="340" y="22" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">' + p.name + '</text>';
+
+    // Row 1: Original sequence terms
+    p.terms.forEach(function (v, idx) {
+      const x = startX + idx * (boxW + gap);
+      const hi = (stepIdx === 0 && idx < 3) || stepIdx === 3;
+      html += '<rect x="' + x + '" y="40" width="' + boxW + '" height="54" rx="8" fill="' + (hi ? '#e0f2fe' : '#f8fafc') + '" stroke="' + (hi ? '#0284c7' : '#94a3b8') + '" stroke-width="2"/>';
+      html += '<text x="' + (x + boxW / 2) + '" y="60" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#64748b">n = ' + (idx + 1) + '</text>';
+      html += '<text x="' + (x + boxW / 2) + '" y="82" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">' + v + '</text>';
+    });
+
+    // Row 2: Transformed geometric / cumulative increments (highlighted from step 1 onward)
+    const showRow2 = stepIdx >= 1;
+    html += '<text x="340" y="120" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="' + (showRow2 ? '#0f766e' : '#94a3b8') + '">↓ ' + p.shiftLbl + '</text>';
+
+    p.shifted.forEach(function (v, idx) {
+      const x = startX + idx * (boxW + gap);
+      const fill = showRow2 ? '#d1fae5' : '#f8fafc';
+      const stroke = showRow2 ? '#059669' : '#e2e8f0';
+      const txtCol = showRow2 ? '#065f46' : '#94a3b8';
+      html += '<rect x="' + x + '" y="132" width="' + boxW + '" height="48" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"/>';
+      html += '<text x="' + (x + boxW / 2) + '" y="162" text-anchor="middle" font-family="monospace" font-size="15.5" font-weight="700" fill="' + txtCol + '">' + v + '</text>';
+      if (showRow2 && idx < p.shifted.length - 1) {
+        const ax1 = x + boxW + 2, ax2 = x + boxW + gap - 2;
+        html += '<text x="' + ((ax1 + ax2) / 2) + '" y="152" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#0f766e">' + (curKey === 'd' ? '＋' : p.jumpTxt) + '</text>';
+        html += '<line x1="' + ax1 + '" y1="158" x2="' + ax2 + '" y2="158" stroke="#0f766e" stroke-width="1.8"/>';
+      }
+    });
+
+    html += '<text x="340" y="204" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="' + (stepIdx === 3 ? '#0284c7' : '#64748b') + '">' + (stepIdx === 3 ? '★ 最终闭式通项：' + p.closed : '点击「下一步」或上方步骤胶囊查看完整推导') + '</text>';
+    svg.innerHTML = html;
+
+    f3El.textContent = p.first3;
+    trkEl.textContent = p.trick;
+    clsEl.textContent = p.closed;
+    expEl.innerHTML = p.steps[stepIdx].exp;
+  }
+
+  selEl.addEventListener('change', function () { curKey = selEl.value; stepIdx = 0; render(); });
+  document.getElementById('rec-next').addEventListener('click', function () { stepIdx = (stepIdx + 1) % 4; render(); });
+  document.getElementById('rec-prev').addEventListener('click', function () { stepIdx = (stepIdx + 3) % 4; render(); });
+  document.getElementById('rec-reset').addEventListener('click', function () { curKey = 'b'; selEl.value = 'b'; stepIdx = 0; render(); });
+  render();
+})();
+
+/* 4. Tab 3B: Alternating Sum Interactive Lab (HKU 2025.11.30) */
+(function () {
+  const nEl = document.getElementById('alt-n');
+  const nVal = document.getElementById('alt-n-val');
+  const chipsEl = document.getElementById('alt-chips');
+  const totEl = document.getElementById('alt-total');
+  const evEl = document.getElementById('alt-evens');
+  const sumEl = document.getElementById('alt-sum');
+  const expEl = document.getElementById('alt-explain');
+
+  function renderAlt() {
+    const N = parseInt(nEl.value, 10);
+    nVal.textContent = String(N);
+    chipsEl.innerHTML = '';
+    const evenList = [];
+    for (let i = 0; i <= N; i++) {
+      const isEven = (i % 2 === 0);
+      if (isEven) evenList.push(i);
+      const chip = document.createElement('div');
+      chip.className = 'term-chip ' + (isEven ? 'even' : 'odd');
+      chip.setAttribute('role', 'listitem');
+      chip.innerHTML = '<span class="idx">i = ' + i + '</span><span class="val">' + (isEven ? '+2' : '0') + '</span>';
+      chipsEl.appendChild(chip);
+    }
+    const totalTerms = N + 1;
+    const evenCount = evenList.length;
+    const totalSum = evenCount * 2;
+
+    totEl.textContent = totalTerms + ' 项 (0..' + N + ')';
+    evEl.textContent = evenCount + ' 个';
+    sumEl.textContent = String(totalSum);
+    expEl.innerHTML = '<strong>快算公式：</strong>偶数下标集合是 <code>{' + evenList.join(', ') + '}</code>，一共有 <strong>' + evenCount + ' 个</strong>（切记把 <code>i = 0</code> 算进去！）。每个偶数项都是 <code>1 + (−1)ⁱ = 2</code>，奇数项全为 <code>0</code>，所以总和 = <strong>' + evenCount + ' × 2 = ' + totalSum + '</strong>！' + (N === 8 ? '（这正是 HKU 2025.11.30 真题标准答案 <strong>10</strong>！）' : '');
+  }
+
+  nEl.addEventListener('input', renderAlt);
+  document.getElementById('alt-reset').addEventListener('click', function () { nEl.value = '8'; renderAlt(); });
+  renderAlt();
+})();
+
+/* 5. Tab 4: 8-Question Timed HKU Drill (5 Bug-Hunting + 3 Recurrence/Sum · 14 min) */
+(function () {
+  // Answer key spread: B, D, A, E, C, B, D, C
+  const questions = [
+    {
+      tag: 'Q22 Bug-Hunting · Prime Off-by-one (HKU 2026.11.15 京 Set B)',
+      stem: 'A prime-checking function uses the loop condition while (i * i < n) starting at i = 2 and returns true if no divisor is found. For which smallest composite integer n does it WRONGLY return true?',
+      options: [
+        'n = 2',
+        'n = 4',
+        'n = 6',
+        'n = 8',
+        'n = 9'
+      ],
+      answer: 1, // B
+      explanation: 'n = 2 是素数不是合数；n = 4 是最小合数，当 i = 2 时 2 * 2 < 4 为 False，直接跳过循环误判成素数！n = 9 也会错，但 4 是最小的。修复方法：while (i * i <= n)。'
+    },
+    {
+      tag: 'Q22 Bug-Hunting · Binary Search Midpoint (HKU 2026.11.28 沪)',
+      stem: 'In 32-bit C or Java binary search, why is mid = low + (high - low) / 2 strictly preferred over mid = (low + high) / 2?',
+      options: [
+        'It reduces time complexity to O(1)',
+        'It eliminates array bounds checks',
+        'It avoids division by zero errors',
+        'It prevents signed integer overflow',
+        'It works on unsorted input arrays'
+      ],
+      answer: 3, // D
+      explanation: '在 32 位有符号整数里，当 low 和 high 都很大时，low + high 会突破 2³¹ − 1 发生整型溢出（Integer Overflow）变成负数导致下标越界！改成 low + (high - low) / 2 全程不会超限。'
+    },
+    {
+      tag: 'Q22 Bug-Hunting · Array Reverse Twice (HKU 2026.11.22 深)',
+      stem: 'Given array a = [1, 2, 3, 4] of length n = 4, what is the final content of a after executing: for i in range(n): swap(a[i], a[n - 1 - i])?',
+      options: [
+        '[1, 2, 3, 4]',
+        '[4, 3, 2, 1]',
+        '[4, 2, 3, 1]',
+        '[2, 1, 4, 3]',
+        '[3, 4, 1, 2]'
+      ],
+      answer: 0, // A
+      explanation: 'i = 0, 1 把数组翻成了 [4, 3, 2, 1]，但紧接着 i = 2, 3 又把刚才的两对交换原路换了回来，最终数组纹丝不动仍是 [1, 2, 3, 4]！必须改为 range(n // 2)。'
+    },
+    {
+      tag: 'Q22 Bug-Hunting · Factorial Base Case (HKU 2026.11.23 深)',
+      stem: 'A recursive factorial function is written as: if (n == 1) return 1; else return n * fact(n - 1);. What happens when fact(0) is called?',
+      options: [
+        'It immediately returns the constant 1',
+        'It immediately returns the constant 0',
+        'It halts safely after one recursive call',
+        'It raises a compile-time syntax failure',
+        'It recurses infinitely until stack overflow'
+      ],
+      answer: 4, // E
+      explanation: '基例只检查 n == 1 漏掉了 n = 0，因此 fact(0) 会不断递归调用 fact(-1) → fact(-2) → … 永不终止，直至耗尽调用栈触发 Stack Overflow / RecursionError！'
+    },
+    {
+      tag: 'Boundary Pitfall · Unimodal Peak Endpoints',
+      stem: 'A function checks if an array is strictly unimodal (strictly increases to a peak, then strictly decreases) by walking uphill then downhill and returning (i == n - 1), WITHOUT checking (0 < peak < n - 1). Which array is WRONGLY accepted as unimodal?',
+      options: [
+        '[1, 4, 7, 5, 2]',
+        '[2, 5, 5, 3, 1]',
+        '[1, 2, 4, 7, 9]',
+        '[5, 2, 6, 3, 1]',
+        '[3, 1, 2, 4, 5]'
+      ],
+      answer: 2, // C
+      explanation: '[1, 2, 4, 7, 9] 是纯递增数组（根本没有下坡，不是单峰），但爬坡循环直接走到 peak = 4 = n − 1、下坡走 0 步后 i == n − 1 仍为 True，被漏检端点的代码误判接受！（A 本身就是合法单峰；B/D/E 都会中途停住返回 False。）'
+    },
+    {
+      tag: '📐 Math Q7 · Linear Recurrence (HKU 2026.11.15 京 Set B)',
+      stem: 'A sequence satisfies b₁ = 3 and bₙ = 2bₙ₋₁ − 1 for all n ≥ 2. What is the closed-form formula for bₙ?',
+      options: [
+        '2ⁿ − 1',
+        '2ⁿ + 1',
+        '2ⁿ + 2',
+        '3ⁿ − 1',
+        '2n + 1'
+      ],
+      answer: 1, // B
+      explanation: '两边同减不动点 1 得 bₙ − 1 = 2(bₙ₋₁ − 1) = 2ⁿ ⇒ bₙ = 2ⁿ + 1！用 5 秒代入法验算 n=1,2,3 得 3, 5, 9（注意 E 选项 2n+1 在 n=1,2 碰巧也是 3, 5，但 n=3 是 7 ≠ 9，完美示范为什么必须验到 n=3！）。'
+    },
+    {
+      tag: '📐 Math Q7 · Telescoping Recurrence (HKU 2026.11.23 深)',
+      stem: 'A sequence is defined by d₁ = 2 and dₙ = dₙ₋₁ + 2n for all n ≥ 2. What is the closed-form expression for dₙ?',
+      options: [
+        'n(n − 1)',
+        'n² + 2n',
+        '2n(n+1)',
+        'n(n + 1)',
+        'n² + 1'
+      ],
+      answer: 3, // D
+      explanation: '累加法：dₙ = 2 + 4 + 6 + … + 2n = 2 · [n(n+1)/2] = n(n + 1)！5 秒代入法：d₁ = 2, d₂ = 6, d₃ = 12，只有 D 满足 1×2=2, 2×3=6, 3×4=12！'
+    },
+    {
+      tag: '📐 Math Q7 · Alternating Sum (HKU 2025.11.30 Exact)',
+      stem: 'Evaluate the finite alternating sum: ∑(i = 0 to 8) (1 + (−1)ⁱ).',
+      options: [
+        '8',
+        '9',
+        '10',
+        '12',
+        '16'
+      ],
+      answer: 2, // C
+      explanation: '偶数 i ∈ {0, 2, 4, 6, 8} 一共 5 个（别漏掉 i = 0！），每项 1 + 1 = 2；奇数 i ∈ {1, 3, 5, 7} 每项 1 − 1 = 0。总和 = 5 × 2 = 10！（选 8 就是忘了 i = 0 的经典陷阱！）'
+    }
+  ];
+
+  const listEl = document.getElementById('q16-list');
+  const scoreEl = document.getElementById('q16-score');
+  const timerEl = document.getElementById('q16-timer');
+  const timerBtn = document.getElementById('q16-timer-btn');
+  const sumEl = document.getElementById('q16-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true; timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85
+          ? '漂亮！港大 Q22 代码找 Bug 全套与 Q7 递推/交错求和全部达标（≥85%），考场这类题稳稳送分！把得分发给我记录吧！'
+          : '把错题号发给我，我带你用 1 分钟把那道边界/递推彻底钉死！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = ''; sumEl.classList.remove('show');
+    answered = {}; remaining = totalSec; stopTimer();
+    timerEl.textContent = fmt(remaining); timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div'); box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div'); opts.className = 'opt-list';
+      const fb = document.createElement('div'); fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(fb); listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q16-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

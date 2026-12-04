@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0010: 哈希表底层全套（线性探测、墓碑删除与 Rehash）— HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.55rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+input[type="number"] {
+  width: 96px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+.btn.danger-btn { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+
+/* Hash Slots Grid */
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(56px, 1fr));
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 2px;
+}
+.slot-grid.m7 { grid-template-columns: repeat(7, minmax(64px, 1fr)); }
+.slot-grid.m14 { grid-template-columns: repeat(7, minmax(64px, 1fr)); }
+.slot-cell {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  text-align: center;
+  padding: 6px 4px;
+  font-family: var(--font-mono);
+  transition: all 0.18s ease;
+}
+.slot-idx {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.slot-val {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0f172a;
+  min-height: 22px;
+}
+.slot-tag {
+  display: block;
+  font-size: 0.68rem;
+  margin-top: 2px;
+  color: var(--text-muted);
+  min-height: 15px;
+}
+.slot-cell.filled { background: var(--primary-light); border-color: var(--primary); }
+.slot-cell.probe { background: var(--warning-light); border-color: var(--warning); }
+.slot-cell.landed { background: var(--success-light); border-color: var(--success); }
+.slot-cell.tomb { background: #f3e8ff; border-color: #7c3aed; }
+.slot-cell.broken { background: var(--danger-light); border-color: var(--danger); }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+@media (max-width: 680px) { .stat-bar { grid-template-columns: 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: #0f172a; }
+
+/* Euclidean Tiling Visualizer */
+.gcd-stage-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+  align-items: start;
+}
+@media (max-width: 820px) { .gcd-stage-grid { grid-template-columns: 1fr; } }
+.gcd-canvas-wrap {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+.gcd-canvas-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 290px;
+}
+.gcd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.gcd-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.gcd-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba(15,23,42,0.2); }
+.gcd-code-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+.gcd-code-line {
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background 0.18s ease;
+}
+.gcd-code-line.active-line {
+  background: rgba(56, 189, 248, 0.25);
+  color: #ffffff;
+  font-weight: 700;
+}
+.gcd-vars {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #334155;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+.gcd-var-chip {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 3px 8px;
+  color: #7dd3fc;
+}
+.gcd-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 0.86rem;
+}
+.gcd-table th, .gcd-table td {
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  text-align: left;
+}
+.gcd-table th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+.gcd-table tr.cur-row { background: var(--primary-light); font-weight: 600; }
+.gcd-table tr.done-row { background: var(--success-light); font-weight: 600; }
+
+.stepper-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.step-dot {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+table.data-table th { background: #f1f5f9; color: #0f172a; }
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · CS 哈希 + 数学数论与级数</span>
+    <span class="badge badge-tip">Lesson 0010 · 目标日程 12/05</span>
+    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+  </div>
+  <h1>哈希表底层全套 ＋ 数论与级数（模运算、GCD 与复利）</h1>
+  <p class="subtitle">哈希本身就是模运算！一边吃透线性探测、墓碑删除与 Rehash，一边打通模算术、欧几里得求 GCD、等差等比求和与复利真题！</p>
+  <div class="top-links">
+    <a href="./0009-algorithm-paradigms.html">← Lesson 0009: 算法范式 + 线代下</a>
+    <a href="./0011-memory-gc-and-oop.html">下一课 Lesson 0011: 内存/OOP + 概率分布 →</a>
+    <a href="../reference/logic-recurrence-cheatsheet.html">逻辑 &amp; 数列速查表</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="h1">1. 线性探测模拟</button>
+  <button type="button" class="tab-btn" data-tab="h2">2. 墓碑惰性删除</button>
+  <button type="button" class="tab-btn" data-tab="h3">3. 负载因子 &amp; Rehash</button>
+  <button type="button" class="tab-btn" data-tab="h-math">4. 📐 数学双轨：模运算、GCD 与复利</button>
+  <button type="button" class="tab-btn" data-tab="h4">5. 闪卡 &amp; 8 题混合实战</button>
+</nav>
+
+<!-- TAB 1 -->
+<section id="h1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 哈希表（Hash Table）是什么？——「按门牌号直达储物柜」</h2>
+    <p>如果在数组里挨个找一个数，最坏要扫完整个数组 <code>O(n)</code>；<strong>哈希表</strong>直接算一个公式（比如 <code>h(k) = k mod m</code>），1 秒算出你该放进<strong>几号储物柜（槽位 / Bucket）</strong>，所以平均查找和插入只要 <strong>O(1)</strong>！</p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong>哈希冲突（Collision）</strong>
+        两个不同的数算出了同一个柜号！比如表长 <code>m = 11</code> 时，<code>14 mod 11 = 3</code>，<code>25 mod 11 = 3</code>——撞柜了！
+      </div>
+      <div class="mini-card">
+        <strong>线性探测（Linear Probing）★</strong>
+        开放寻址（Open Addressing）最经典办法：<strong>本号柜被占了？顺手往右挪 1 格</strong>（<code>(h(k) + i) mod m</code>），遇到第一个空柜就塞进去！
+      </div>
+      <div class="mini-card">
+        <strong>一次聚集（Primary Clustering）</strong>
+        线性探测的缺点：连续占用的柜子越连越长形成“堵车长龙”，后面来的数要连续跳过整条长龙，最坏退化成 <strong>O(n)</strong>！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互模拟器：HKU 2026.11.22 原题（h(k) = k mod 11，依次插 14, 25, 36）</h2>
+    <div class="controls-row">
+      <button type="button" class="btn neutral" id="lp-prev">← 上一步</button>
+      <button type="button" class="btn" id="lp-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="lp-reset">重置为原题演示 (Reset)</button>
+      <span style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <label for="lp-custom" style="font-size:0.84rem;font-weight:600;">自己试插一个整数：</label>
+        <input id="lp-custom" type="number" min="0" max="999" value="47" aria-label="输入要插入哈希表的整数">
+        <button type="button" class="btn secondary" id="lp-add">插入模拟</button>
+      </span>
+    </div>
+    <div class="stepper-nav" id="lp-pills"></div>
+    <div class="slot-grid" id="lp-grid"></div>
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">哈希公式计算</span><span class="val" id="lp-calc">—</span></div>
+      <div class="stat-pill"><span class="lbl">探测路径（冲突 → 落槽）</span><span class="val" id="lp-path" style="color:var(--primary);">—</span></div>
+      <div class="stat-pill"><span class="lbl">当前负载因子 α = n / 11</span><span class="val" id="lp-alpha">0.00</span></div>
+    </div>
+    <div class="step-box" id="lp-explain"></div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section id="h2" class="tab-panel">
+  <div class="card">
+    <h2>2. 开放寻址删除的头号大坑：为什么不能直接清空，必须插「墓碑」？（HKU 2026.11.15 真题）</h2>
+    <p>接上刚刚的表：<code>14</code> 在槽 3，<code>25</code> 撞车挪到了槽 4，<code>36</code> 连撞两次挪到了槽 5（一条探测链 <code>3 → 4 → 5</code>）。现在假如我们要<strong>删除 <code>25</code>（槽 4）</strong>，然后马上<strong>查找 <code>36</code></strong>——亲手点一下下面两种删法，立刻看穿事故现场！</p>
+
+    <div class="controls-row">
+      <button type="button" class="btn secondary tb-mode active-mode" data-mode="naive">❌ 错误删法：直接把槽 4 置空 (EMPTY)</button>
+      <button type="button" class="btn secondary tb-mode" data-mode="tomb">✅ 正确删法：在槽 4 插墓碑 (TOMBSTONE)</button>
+      <button type="button" class="btn" id="tb-search">▶ 查找 36（36 mod 11 = 3）</button>
+      <button type="button" class="btn secondary" id="tb-insert">＋ 插入 47（看墓碑复用！）</button>
+      <button type="button" class="btn neutral" id="tb-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="slot-grid" id="tb-grid"></div>
+    <div class="step-box" id="tb-explain" style="margin-top:10px;"></div>
+
+    <div class="formula-box" style="margin-top:14px;">
+      <strong>墓碑（Tombstone / Lazy Deletion 惰性删除）两条铁规：</strong><br>
+      ① <strong>查找（Search）</strong>遇到墓碑 → <strong>绝不停下，继续往右探测！</strong>（遇到真正的 <code>EMPTY</code> 才说明真不在表里）；<br>
+      ② <strong>插入（Insert）</strong>遇到墓碑 → <strong>可以直接覆盖复用这个槽位</strong>（把新数塞进去，别浪费空间！）。
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section id="h3" class="tab-panel">
+  <div class="card">
+    <h2>3. 负载因子超阈值扩容翻倍：为什么必须全部 Rehash？（HKU 2026.11.23 真题）</h2>
+    <p><strong>负载因子（Load Factor）</strong>定义为 <code>α = 已存元素个数 n / 总槽位数 m</code>。当 <code>α</code> 超过阈值（例如 0.7 或 0.75）时，柜子太挤、碰撞暴增，哈希表会把数组扩容为 <strong>2 倍大小（m → 2m）</strong>。</p>
+    <div class="danger-box">
+      <strong>为什么不能直接把旧数组原封不动抄进新数组前半段？</strong><br>
+      因为查找永远是按<strong>新表长 <code>2m</code></strong> 来算下标 <code>hash(key) mod 2m</code>！同一个键，对 <code>m</code> 取模和对 <code>2m</code> 取模的结果常常<strong>完全不同</strong>——不重新算位置（<strong>Rehash</strong>），旧数据就永远找不到了！
+    </div>
+
+    <div class="controls-row">
+      <button type="button" class="btn secondary rh-mode active-mode" data-rh="wrong">❌ 偷懒直接拷贝（按旧下标抄进 14 槽）</button>
+      <button type="button" class="btn secondary rh-mode" data-rh="right">✅ 正确 Rehash（全部重算 k mod 14）</button>
+      <button type="button" class="btn neutral" id="rh-reset">重置 (Reset)</button>
+    </div>
+
+    <h3>扩容前（旧表 m = 7，已装 5 个元素：10, 17, 5, 12, 20，负载因子 α = 5/7 ≈ 0.71）</h3>
+    <div class="slot-grid m7" id="rh-old"></div>
+    <h3>扩容后（新表 m = 14，现在来查 <code>key = 10</code>：<code>10 mod 14 = 10</code>！）</h3>
+    <div class="slot-grid m14" id="rh-new"></div>
+    <div class="step-box" id="rh-explain" style="margin-top:10px;"></div>
+
+    <h3>两大冲突解决方法考场对比</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>方法</th><th>冲突怎么处理</th><th>删除操作</th><th>负载因子 α 范围</th><th>平均 / 最坏查找</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Open Addressing<br>开放寻址（线性探测）</strong></td><td>全部存在数组本身，撞了往右找空槽</td><td>必须插 <strong>Tombstone 墓碑</strong></td><td>必须 <strong>α ≤ 1</strong>（通常 &lt; 0.7）</td><td>O(1) / O(n)</td></tr>
+        <tr><td><strong>Separate Chaining<br>拉链法</strong></td><td>每个槽挂一条链表，撞了直接挂链表里</td><td>直接从链表删节点，<strong>无需墓碑</strong></td><td>允许 <strong>α &gt; 1</strong></td><td>O(1 + α) / O(n)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TAB MATH (Dual Track: Number Theory, Modular Arithmetic & Series) -->
+<section id="h-math" class="tab-panel">
+  <div class="card">
+    <h2>📐 数学双轨（数论与级数）：模运算、欧几里得 GCD、等差等比与复利</h2>
+    <p>哈希表里的 <code>k mod m</code> 本质就是数论的<strong>模算术</strong>！港大 26fall 与线上场把这 4 块考得很频繁：</p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong>1. 模运算（边算边取模！）</strong>
+        <code>(a + b) mod m = ((a mod m) + (b mod m)) mod m</code><br>
+        <code>(a · b) mod m = ((a mod m) · (b mod m)) mod m</code><br>
+        算大幂次如 <code>2¹⁰ mod 7</code>：发现 <code>2³ = 8 ≡ 1 (mod 7)</code>，立刻降幂成 <code>1³ · 2 = 2</code>！
+      </div>
+      <div class="mini-card">
+        <strong>2. 欧几里得 GCD（铺地砖切方块！）</strong>
+        把 <code>gcd(a, b)</code> 想成给 <code>a × b</code> 客厅铺<strong>最大正方形地砖</strong>：先铺满尽可能多的 <code>b × b</code> 大块，剩下的边角料长 <code>a mod b</code>，问题瞬间缩小成 <code>gcd(b, a mod b)</code>！<br>
+        最小公倍数公式：<strong><code>lcm(a,b) = a · b / gcd(a,b)</code></strong>
+      </div>
+      <div class="mini-card">
+        <strong>3. 等差/等比求和 &amp; 复利真题</strong>
+        等差：<code>Sₙ = n(a₁ + aₙ) / 2</code><br>
+        等比：<code>Sₙ = a₁(1 − rⁿ) / (1 − r)</code>（<code>|r|&lt;1</code> 无穷和 = <code>a₁/(1−r)</code>）<br>
+        复利（HKU 26fall）：<code>FV = P · (1 + r)ᵗ</code>！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验 A：欧几里得算法「铺地砖」可视化步进器（10 秒看懂为什么可以辗转相除！）</h2>
+    <div class="success-box" style="margin-top:4px;">
+      <strong>先忘掉抽象公式！想象你在装修客厅：</strong><br>
+      你有一间 <strong>长 <code>a</code> 米 × 宽 <code>b</code> 米</strong> 的长方形客厅，想买<strong>同一种正方形大地砖</strong>，<strong>不切砖、无缝隙</strong>把整个地面铺满——<strong>地砖边长最大能买几米？</strong>这个最大边长就是 <strong><code>gcd(a, b)</code></strong>！<br>
+      每次用当前短边做大正方形“切”过去，<strong>能严丝合缝铺满短边的瓷砖，必然也能铺满这些大正方形</strong>，所以直接扔掉它们，只专心处理<strong>剩下的小边角料</strong>就行！
+    </div>
+
+    <div class="controls-row">
+      <label for="m10-a" style="font-size:0.86rem;font-weight:600;">客厅长 a =</label>
+      <input id="m10-a" type="number" min="1" max="9999" value="252" aria-label="输入第一个正整数 a">
+      <label for="m10-b" style="font-size:0.86rem;font-weight:600;">客厅宽 b =</label>
+      <input id="m10-b" type="number" min="1" max="9999" value="105" aria-label="输入第二个正整数 b">
+      <button type="button" class="btn secondary" id="m10-gcd-run">套用新尺寸</button>
+      <span style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
+        <button type="button" class="btn neutral m10-preset" data-a="252" data-b="105">经典 (252, 105)</button>
+        <button type="button" class="btn neutral m10-preset" data-a="48" data-b="18">心算 (48, 18)</button>
+        <button type="button" class="btn neutral m10-preset" data-a="100" data-b="35">练手 (100, 35)</button>
+      </span>
+    </div>
+
+    <div class="controls-row" style="margin-top:0;">
+      <button type="button" class="btn neutral" id="m10-gcd-prev">← 上一步</button>
+      <button type="button" class="btn" id="m10-gcd-next">下一步：切大方块 →</button>
+      <button type="button" class="btn secondary" id="m10-gcd-tile-toggle">🔍 验证：用最终瓷砖铺满整间房</button>
+      <button type="button" class="btn neutral" id="m10-gcd-reset">重置 (252, 105)</button>
+    </div>
+
+    <div class="stepper-nav" id="m10-gcd-pills"></div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">最大正方形地砖 gcd(a, b)</span><span class="val" id="m10-gcd-val" style="color:var(--success);">—</span></div>
+      <div class="stat-pill"><span class="lbl">最小公倍数 lcm(a, b)</span><span class="val" id="m10-lcm-val" style="color:var(--primary);">—</span></div>
+      <div class="stat-pill"><span class="lbl">总共切了几刀（O(log b)）</span><span class="val" id="m10-gcd-steps">—</span></div>
+    </div>
+
+    <div class="gcd-stage-grid">
+      <div class="gcd-canvas-wrap">
+        <div style="font-size:0.86rem;font-weight:700;color:#0f172a;margin-bottom:6px;" id="m10-svg-title">房间切砖示意图</div>
+        <svg id="m10-gcd-svg" viewBox="0 0 560 270" role="img" aria-label="欧几里得算法铺地砖切方块几何演示"></svg>
+        <div class="gcd-legend">
+          <span><i class="gcd-swatch" style="background:#bae6fd;border-color:#0284c7;"></i>本步切掉的大正方形（已稳妥铺好，可忽略）</span>
+          <span><i class="gcd-swatch" style="background:#fef3c7;border-color:#d97706;"></i>剩下的小边角料（下一步的主角！）</span>
+          <span><i class="gcd-swatch" style="background:#d1fae5;border-color:#059669;"></i>严丝合缝铺满（余数 = 0，答案揭晓！）</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="gcd-code-box">
+          <div style="color:#94a3b8;font-size:0.76rem;margin-bottom:4px;"># 港大代码追踪高频考这 3 行（同步高亮当前步！）</div>
+          <div class="gcd-code-line" id="gcd-cl-0">def gcd(a, b):</div>
+          <div class="gcd-code-line" id="gcd-cl-1">&nbsp;&nbsp;while b != 0:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 还有边角料就继续切</div>
+          <div class="gcd-code-line" id="gcd-cl-2">&nbsp;&nbsp;&nbsp;&nbsp;a, b = b, a % b&nbsp;&nbsp;# 旧短边变长边，余料变短边</div>
+          <div class="gcd-code-line" id="gcd-cl-3">&nbsp;&nbsp;return a&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 没余料了！此刻的 a 就是砖边长</div>
+          <div class="gcd-vars" id="m10-gcd-vars"></div>
+        </div>
+        <div class="step-box" id="m10-gcd-explain" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="step-box" id="m10-gcd-trace" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验 B：HKU 26fall 复利真题 + 无穷等比求和速算台</h2>
+    <div class="controls-row">
+      <button type="button" class="btn secondary m10-ser active-mode" data-ser="compound">案例 1 · HKU 26fall 复利原题（存1600→10年取1000→再存10年）</button>
+      <button type="button" class="btn secondary m10-ser" data-ser="geom">案例 2 · 无穷等比级数 1 + 1/2 + 1/4 + ...（算法分析高频！）</button>
+      <button type="button" class="btn secondary m10-ser" data-ser="modpow">案例 3 · 大数取模速算 3¹⁰⁰ mod 7（找周期 1 秒出答案！）</button>
+      <button type="button" class="btn neutral" id="m10-ser-reset">重置 (Reset)</button>
+    </div>
+    <div class="formula-box" id="m10-ser-formula"></div>
+    <div class="step-box" id="m10-ser-why"></div>
+  </div>
+</section>
+
+<!-- TAB 4 -->
+<section id="h4" class="tab-panel">
+  <div class="card">
+    <h2>5. 费曼闪卡快检（CS + 数学双轨检验，先回想再翻牌！）</h2>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（墓碑原理）：用一句话解释——为什么线性探测哈希表删除元素时，直接把槽位清零/置空会导致严重 Bug？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">因为线性探测查找时一遇到 <code>EMPTY</code> 就会停止并判定“元素不存在”。直接清空会把探测链从中间切断，导致原本因冲突被挤到后面槽位的元素再也查不到！所以必须改放 <strong>Tombstone（墓碑）</strong>让查找继续跨过去。</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（Rehash 本质）：当哈希表容量从 m 翻倍到 2m 时，为什么要花 O(n) 时间重新哈希（Rehash）每个已有元素？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">因为桶下标 <code>h(k) = hash(k) mod m</code> 直接依赖当前表长 <code>m</code>！扩容后表长变成了 <code>2m</code>，之后所有查找都会去 <code>hash(k) mod 2m</code> 找人，如果不把旧元素按 <code>mod 2m</code> 重新安家，就会彻底失联。</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（复杂度辨析）：哈希表查询在什么情况下会从 O(1) 退化成最坏 O(n)？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">当哈希函数设计极差或遇到恶意输入，导致<strong>全部 n 个键都碰撞映射到同一个槽位</strong>（拉链法变成一条长度为 n 的单链表，线性探测变成一条长度为 n 的连续堵车长龙），查找就得扫完全部 n 个元素 → 最坏 <strong>O(n)</strong>！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 数学双轨 · 数论与级数）：不用计算器，如何 5 秒算出 <code>2¹⁰⁰ mod 7</code>？以及无穷等比级数 <code>1 + 1/3 + 1/9 + ...</code> 等于多少？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① 找余数 1 的小周期：<code>2³ = 8 ≡ 1 (mod 7)</code>，而 <code>100 = 3×33 + 1</code>，所以 <code>2¹⁰⁰ ≡ (2³)³³ · 2¹ ≡ 1³³ · 2 = <strong>2</strong></code>！② 无穷等比首项 <code>a₁ = 1</code>、公比 <code>r = 1/3</code>，和 = <code>1 / (1 − 1/3) = <strong>3/2</strong></code>！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>6. 港大真题节拍混合实战（8 题：6 道 CS + 2 道数论/级数 · 限时 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q10-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q10-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q10-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q10-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q10-list"></div>
+    <div class="quiz-summary" id="q10-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener">MIT 6.006 Hashing</a> ·
+  <a href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Jeff Erickson — Hashing Notes</a><br>
+  <strong>刷完把 6 题得分发给我！</strong>下一课无缝进入 <a href="./0011-memory-gc-and-oop.html">Lesson 0011（内存泄漏、悬空指针、Mark-and-Sweep GC 与 OOP）</a>！
+</footer>
+
+<script>
+/* 0. Tabs & Flip */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Tab 1: Linear Probing Simulator (m = 11) */
+(function () {
+  const M = 11;
+  const pillsEl = document.getElementById('lp-pills');
+  const gridEl = document.getElementById('lp-grid');
+  const calcEl = document.getElementById('lp-calc');
+  const pathEl = document.getElementById('lp-path');
+  const alphaEl = document.getElementById('lp-alpha');
+  const expEl = document.getElementById('lp-explain');
+  const customInput = document.getElementById('lp-custom');
+
+  const presetKeys = [14, 25, 36];
+  let keys = presetKeys.slice();
+  let stepIdx = 0; // 0 = empty, 1..keys.length
+
+  function computeState(count) {
+    const table = new Array(M).fill(null);
+    let lastInfo = null;
+    for (let kIdx = 0; kIdx < count; kIdx++) {
+      const k = keys[kIdx];
+      const h = ((k % M) + M) % M;
+      let probes = [];
+      let pos = h;
+      while (table[pos] !== null && probes.length < M) {
+        probes.push(pos);
+        pos = (pos + 1) % M;
+      }
+      if (probes.length < M) {
+        table[pos] = k;
+        lastInfo = { key: k, h: h, probes: probes, landed: pos, full: false };
+      } else {
+        lastInfo = { key: k, h: h, probes: probes, landed: -1, full: true };
+      }
+    }
+    return { table: table, last: lastInfo };
+  }
+
+  function render() {
+    pillsEl.innerHTML = '';
+    for (let i = 0; i <= keys.length; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === stepIdx ? ' active' : '');
+      b.textContent = i === 0 ? '0. 空表' : (i + '. 插入 ' + keys[i - 1]);
+      b.addEventListener('click', function () { stepIdx = i; render(); });
+      pillsEl.appendChild(b);
+    }
+
+    const st = computeState(stepIdx);
+    let html = '';
+    for (let i = 0; i < M; i++) {
+      let cls = 'slot-cell';
+      let tag = '';
+      if (st.table[i] !== null) cls += ' filled';
+      if (st.last && st.last.probes.indexOf(i) !== -1) { cls = 'slot-cell probe'; tag = '冲突!'; }
+      if (st.last && st.last.landed === i) { cls = 'slot-cell landed'; tag = '落槽 ✓'; }
+      html += '<div class="' + cls + '"><span class="slot-idx">槽 ' + i + '</span><span class="slot-val">' + (st.table[i] !== null ? st.table[i] : '·') + '</span><span class="slot-tag">' + tag + '</span></div>';
+    }
+    gridEl.innerHTML = html;
+
+    const filledCount = st.table.filter(function (x) { return x !== null; }).length;
+    alphaEl.textContent = filledCount + ' / 11 = ' + (filledCount / M).toFixed(2);
+
+    if (!st.last) {
+      calcEl.textContent = '空表（11 个空柜）';
+      pathEl.textContent = '点「下一步」开始插 14';
+      expEl.innerHTML = '<strong>初始状态：</strong>共有 0 到 10 共 11 个空槽位。点击「下一步」依次插入港大 2026.11.22 原题序列 <code>14 → 25 → 36</code>！';
+    } else if (st.last.full) {
+      calcEl.textContent = st.last.key + ' mod 11 = ' + st.last.h;
+      pathEl.textContent = '表已满！';
+      expEl.innerHTML = '<strong>表已满：</strong>全部 11 个槽位已被占满，必须扩容 Rehash！';
+    } else {
+      const p = st.last.probes.concat([st.last.landed]);
+      calcEl.textContent = st.last.key + ' mod 11 = ' + st.last.h;
+      pathEl.textContent = p.join(' → ') + (st.last.probes.length ? '（撞 ' + st.last.probes.length + ' 次）' : '（直接命中!）');
+      if (st.last.probes.length === 0) {
+        expEl.innerHTML = '<strong>插入 <code>' + st.last.key + '</code>：</strong>计算 <code>' + st.last.key + ' mod 11 = ' + st.last.h + '</code>，槽 ' + st.last.h + ' 正好空着，直接稳稳落槽！';
+      } else {
+        expEl.innerHTML = '<strong>插入 <code>' + st.last.key + '</code>：</strong>计算 <code>' + st.last.key + ' mod 11 = ' + st.last.h + '</code>，但槽 <code>' + st.last.probes.join(', ') + '</code> 都被占了（黄色冲突槽）！线性探测顺手往右一格格挪，最终落在第一个空槽 <strong>槽 ' + st.last.landed + '</strong>！';
+      }
+    }
+  }
+
+  document.getElementById('lp-next').addEventListener('click', function () { stepIdx = (stepIdx + 1) % (keys.length + 1); render(); });
+  document.getElementById('lp-prev').addEventListener('click', function () { stepIdx = (stepIdx - 1 + keys.length + 1) % (keys.length + 1); render(); });
+  document.getElementById('lp-reset').addEventListener('click', function () { keys = presetKeys.slice(); stepIdx = 0; render(); });
+  document.getElementById('lp-add').addEventListener('click', function () {
+    const v = parseInt(customInput.value, 10);
+    if (isNaN(v) || keys.length >= M) return;
+    keys = keys.slice(0, stepIdx);
+    keys.push(v);
+    stepIdx = keys.length;
+    render();
+  });
+  render();
+})();
+
+/* 2. Tab 2: Tombstone Bug vs Fix Simulator */
+(function () {
+  const modeBtns = document.querySelectorAll('.tb-mode');
+  const gridEl = document.getElementById('tb-grid');
+  const expEl = document.getElementById('tb-explain');
+  let mode = 'naive'; // 'naive' | 'tomb'
+  let action = 'init'; // 'init' | 'search' | 'insert'
+
+  function render() {
+    modeBtns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.mode === mode); });
+    const slots = new Array(11).fill('');
+    slots[3] = '14';
+    slots[4] = mode === 'naive' ? 'EMPTY' : 'TOMB';
+    slots[5] = '36';
+    if (action === 'insert') {
+      slots[4] = '47';
+    }
+
+    let html = '';
+    for (let i = 0; i < 11; i++) {
+      let cls = 'slot-cell', val = '·', tag = '';
+      if (slots[i] === '14' || slots[i] === '36') { cls += ' filled'; val = slots[i]; }
+      else if (slots[i] === '47') { cls = 'slot-cell landed'; val = '47'; tag = '新插入 ✓'; }
+      else if (slots[i] === 'TOMB') { cls = 'slot-cell tomb'; val = '🪦'; tag = 'TOMBSTONE'; }
+      else if (slots[i] === 'EMPTY') { cls = 'slot-cell'; val = '空'; tag = '被直接清空'; }
+
+      if (action === 'search') {
+        if (i === 3) { cls = 'slot-cell probe'; tag = '1. 查槽3≠36'; }
+        if (i === 4 && mode === 'naive') { cls = 'slot-cell broken'; val = '空!'; tag = '2. 撞空停下✗'; }
+        if (i === 4 && mode === 'tomb') { cls = 'slot-cell tomb'; val = '🪦'; tag = '2. 跨过墓碑→'; }
+        if (i === 5 && mode === 'tomb') { cls = 'slot-cell landed'; val = '36'; tag = '3. 找到 36 ✓'; }
+      }
+      html += '<div class="' + cls + '"><span class="slot-idx">槽 ' + i + '</span><span class="slot-val">' + val + '</span><span class="slot-tag">' + tag + '</span></div>';
+    }
+    gridEl.innerHTML = html;
+
+    if (action === 'init') {
+      expEl.innerHTML = mode === 'naive'
+        ? '<strong>当前状态（错误删法）：</strong>刚删除了槽 4 的 <code>25</code> 并直接置为 <code>EMPTY</code>。现在点上面蓝色按钮<strong>「▶ 查找 36」</strong>看看会发生什么惨案！'
+        : '<strong>当前状态（正确删法）：</strong>刚删除了槽 4 的 <code>25</code> 并插上紫色 <strong>🪦 TOMBSTONE（墓碑）</strong>。点<strong>「▶ 查找 36」</strong>或<strong>「＋ 插入 47」</strong>验证它如何完美工作！';
+    } else if (action === 'search') {
+      expEl.innerHTML = mode === 'naive'
+        ? '<strong style="color:#dc2626;">🚨 断链大事故！查找 36 竟然返回“不存在”！</strong><br>查找从 <code>36 mod 11 = 3</code> 出发：槽 3 是 14（不是）→ 往右看槽 4，发现是 <code>EMPTY</code> → 算法误以为探测链到此结束，<strong>直接放弃查找返回 False</strong>，明明槽 5 就躺着 36！'
+        : '<strong style="color:#059669;">✅ 成功找到 36！</strong><br>查找从槽 3 出发 → 槽 4 是 <strong>🪦 墓碑</strong>（意思是“这里以前有人但删掉了，后面可能还有人！”）→ <strong>继续跨过去</strong>看槽 5 → 稳稳命中 <code>36</code>！';
+    } else {
+      expEl.innerHTML = mode === 'naive'
+        ? '虽然插入 <code>47</code>（<code>47 mod 11 = 3</code>）恰好落进了空的槽 4，但刚才查找 <code>36</code> 时就已经出错了——绝不能直接置空！'
+        : '<strong style="color:#059669;">✅ 墓碑槽位被高效复用！</strong><br>插入 <code>47</code>（<code>47 mod 11 = 3</code>）：槽 3 被 14 占着 → 槽 4 是墓碑，<strong>插入操作允许直接覆盖墓碑</strong>，把 47 放进槽 4，空间一点不浪费！';
+    }
+  }
+
+  modeBtns.forEach(function (b) { b.addEventListener('click', function () { mode = b.dataset.mode; action = 'init'; render(); }); });
+  document.getElementById('tb-search').addEventListener('click', function () { action = 'search'; render(); });
+  document.getElementById('tb-insert').addEventListener('click', function () { action = 'insert'; render(); });
+  document.getElementById('tb-reset').addEventListener('click', function () { mode = 'naive'; action = 'init'; render(); });
+  render();
+})();
+
+/* 3. Tab 3: Rehash Before/After Visualizer */
+(function () {
+  const btns = document.querySelectorAll('.rh-mode');
+  const oldEl = document.getElementById('rh-old');
+  const newEl = document.getElementById('rh-new');
+  const expEl = document.getElementById('rh-explain');
+  const items = [10, 17, 5, 12, 20];
+  let mode = 'wrong';
+
+  function buildTable(m) {
+    const arr = new Array(m).fill(null);
+    items.forEach(function (k) {
+      let p = k % m;
+      while (arr[p] !== null) p = (p + 1) % m;
+      arr[p] = k;
+    });
+    return arr;
+  }
+
+  function render() {
+    btns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.rh === mode); });
+    const oldT = buildTable(7);
+    let oldHtml = '';
+    for (let i = 0; i < 7; i++) {
+      const cls = 'slot-cell' + (oldT[i] === 10 ? ' probe' : (oldT[i] !== null ? ' filled' : ''));
+      oldHtml += '<div class="' + cls + '"><span class="slot-idx">槽 ' + i + '</span><span class="slot-val">' + (oldT[i] !== null ? oldT[i] : '·') + '</span><span class="slot-tag">' + (oldT[i] === 10 ? '10%7=3' : '') + '</span></div>';
+    }
+    oldEl.innerHTML = oldHtml;
+
+    let newT;
+    if (mode === 'wrong') {
+      newT = new Array(14).fill(null);
+      for (let i = 0; i < 7; i++) newT[i] = oldT[i];
+    } else {
+      newT = buildTable(14);
+    }
+
+    let newHtml = '';
+    for (let i = 0; i < 14; i++) {
+      let cls = 'slot-cell' + (newT[i] !== null ? ' filled' : ''), tag = '';
+      if (mode === 'wrong') {
+        if (i === 3) { cls = 'slot-cell probe'; tag = '10躲在这!'; }
+        if (i === 10) { cls = 'slot-cell broken'; tag = '查槽10→空✗'; }
+      } else {
+        if (i === 10) { cls = 'slot-cell landed'; tag = '10%14=10 ✓'; }
+      }
+      newHtml += '<div class="' + cls + '"><span class="slot-idx">槽 ' + i + '</span><span class="slot-val">' + (newT[i] !== null ? newT[i] : '·') + '</span><span class="slot-tag">' + tag + '</span></div>';
+    }
+    newEl.innerHTML = newHtml;
+
+    expEl.innerHTML = mode === 'wrong'
+      ? '<strong style="color:#dc2626;">❌ 偷懒直接拷贝彻底失联！</strong>新表长度变成了 <code>14</code>，所以查找 <code>10</code> 时会去算 <code>10 mod 14 = 10</code>，直奔<strong>槽 10</strong>——结果槽 10 是空的！而 <code>10</code> 还傻傻躲在旧下标槽 3 里！'
+      : '<strong style="color:#059669;">✅ Rehash 后全部准确归位且碰撞大幅减少！</strong>每个元素都按新表长重算 <code>k mod 14</code>：<code>10→槽10</code>、<code>17→槽3</code>、<code>5→槽5</code>、<code>12→槽12</code>、<code>20→槽6</code>，负载因子从 <code>0.71</code> 降到 <code>0.36</code>，零碰撞！';
+  }
+
+  btns.forEach(function (b) { b.addEventListener('click', function () { mode = b.dataset.rh; render(); }); });
+  document.getElementById('rh-reset').addEventListener('click', function () { mode = 'wrong'; render(); });
+  render();
+})();
+
+/* 4. Tab 4: 6-Question Timed HKU Drill (Answers: D / B / E / A / C / D) */
+(function () {
+  const questions = [
+    {
+      tag: 'Linear Probing · HKU 2026.11.22 Exact Prototype',
+      stem: 'A hash table of size 11 uses h(k) = k mod 11 with linear probing. Keys 14, 25, and 36 are inserted in that exact order into an empty table. At which index is key 36 stored?',
+      options: [
+        'Index 2',
+        'Index 3',
+        'Index 4',
+        'Index 5',
+        'Index 6'
+      ],
+      answer: 3, // D
+      explanation: '14 mod 11 = 3（放槽 3）；25 mod 11 = 3（槽 3 满 → 放槽 4）；36 mod 11 = 3（槽 3、4 均满 → 放槽 5）！'
+    },
+    {
+      tag: 'Tombstone Deletion · HKU 2026.11.15 Prototype',
+      stem: 'Why must deletion in an open-addressing hash table mark a slot as DELETED (tombstone) instead of resetting it directly to EMPTY?',
+      options: [
+        'Resetting to empty causes integer overflow',
+        'Resetting to empty breaks probe sequences',
+        'Tombstones reduce the load factor to zero',
+        'Tombstones prevent all future hash collisions',
+        'Empty slots cannot be reused by insertions'
+      ],
+      answer: 1, // B
+      explanation: '直接置空（EMPTY）会截断线性探测链（breaks probe sequences），导致原本因冲突被顺延到后面的键在查找时提前撞空返回“不存在”！'
+    },
+    {
+      tag: 'Rehashing · HKU 2026.11.23 Prototype',
+      stem: 'When a hash table doubles its capacity from m to 2m after exceeding the load factor threshold, why must all existing keys be rehashed?',
+      options: [
+        'Because old keys become negative integers',
+        'Because tombstone markers prevent resizing',
+        'Because linked lists require sorted buckets',
+        'Because linear probing only supports odd sizes',
+        'Because bucket indices depend on capacity m'
+      ],
+      answer: 4, // E
+      explanation: '每个键的落槽下标 hash(key) mod m 直接依赖当前表长 m；容量翻倍为 2m 后，取模结果改变，必须全部 Rehash 重新映射才能正确查到！'
+    },
+    {
+      tag: 'Linear Probing Transfer · Wrap-Around Check',
+      stem: 'A hash table of size 7 uses h(k) = k mod 7 with linear probing. Keys 6, 13, and 20 are inserted in order. Where does key 20 land?',
+      options: [
+        'Index 1',
+        'Index 0',
+        'Index 2',
+        'Index 5',
+        'Index 6'
+      ],
+      answer: 0, // A
+      explanation: '6 mod 7 = 6（槽 6）；13 mod 7 = 6（冲突，环形回绕到槽 0！）；20 mod 7 = 6（槽 6、0 均满 → 落槽 1）！注意线性探测到达数组末尾会 mod m 绕回下标 0！'
+    },
+    {
+      tag: 'Hash Table Complexity · Worst Case',
+      stem: 'What is the worst-case time complexity of searching for a key in a hash table with n keys (using either separate chaining or linear probing)?',
+      options: [
+        'O(1)',
+        'O(log n)',
+        'O(n)',
+        'O(n log n)',
+        'O(n^2)'
+      ],
+      answer: 2, // C
+      explanation: '当全部 n 个键都发生哈希冲突映射到同一条链表或一整段连续聚集区域时，查找需要扫描全部 n 个元素，最坏复杂度退化为 O(n)。'
+    },
+    {
+      tag: 'Spaced Review (L0009) · Algorithm Paradigm',
+      stem: 'Which problem can ALWAYS be solved optimally by a greedy algorithm that chooses items in decreasing order of value-to-weight ratio?',
+      options: [
+        '0-1 Knapsack problem',
+        'Traveling Salesperson problem',
+        'Minimum coin change {25, 10, 1}',
+        'Fractional Knapsack problem',
+        'Longest Common Subsequence'
+      ],
+      answer: 3, // D
+      explanation: '只有 Fractional Knapsack（分数背包，允许把物品切碎填满剩余容量）满足贪心选择性质；0-1 背包和 {25, 10, 1} 找零都会让贪心翻车！'
+    },
+    {
+      tag: '📐 Math Track · Modular Arithmetic Fast Power',
+      stem: 'What is the remainder when 2^100 is divided by 7 (that is, 2^100 mod 7)?',
+      options: [
+        'Remainder 1',
+        'Remainder 2',
+        'Remainder 3',
+        'Remainder 4',
+        'Remainder 6'
+      ],
+      answer: 1, // B
+      explanation: '找余数 1 的小周期：2³ = 8 ≡ 1 (mod 7)。因为 100 = 3×33 + 1，所以 2^100 ≡ (2³)^33 · 2¹ ≡ 1^33 · 2 = 2 (mod 7)！'
+    },
+    {
+      tag: '📐 Math Track · Infinite Geometric Series',
+      stem: 'What is the exact sum of the infinite geometric series 1 + 1/3 + 1/9 + 1/27 + ...?',
+      options: [
+        '4/3',
+        '5/4',
+        '3/2',
+        '2',
+        '3'
+      ],
+      answer: 2, // C
+      explanation: '首项 a₁ = 1，公比 r = 1/3（满足 |r| < 1），套无穷等比求和公式 S = a₁ / (1 − r) = 1 / (2/3) = 3/2！'
+    }
+  ];
+
+  const listEl = document.getElementById('q10-list');
+  const scoreEl = document.getElementById('q10-score');
+  const timerEl = document.getElementById('q10-timer');
+  const timerBtn = document.getElementById('q10-timer-btn');
+  const sumEl = document.getElementById('q10-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true; timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85 ? '哈希底层全套稳稳拿下（≥85%）！把得分发给我记录，继续进入 Lesson 0011！' : '把错题号发给我，我带你一分钟补清探测/墓碑/Rehash 卡点！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = ''; sumEl.classList.remove('show');
+    answered = {}; remaining = totalSec; stopTimer();
+    timerEl.textContent = fmt(remaining); timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div'); box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div'); opts.className = 'opt-list';
+      const fb = document.createElement('div'); fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(fb); listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q10-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+
+/* 5. Math Dual-Track (Number Theory: Visual Floor-Tiling Euclidean GCD, Modular Power & Compound Interest) */
+(function () {
+  const aIn = document.getElementById('m10-a');
+  const bIn = document.getElementById('m10-b');
+  const gcdVal = document.getElementById('m10-gcd-val');
+  const lcmVal = document.getElementById('m10-lcm-val');
+  const stepsEl = document.getElementById('m10-gcd-steps');
+  const pillsEl = document.getElementById('m10-gcd-pills');
+  const svgEl = document.getElementById('m10-gcd-svg');
+  const svgTitle = document.getElementById('m10-svg-title');
+  const varsEl = document.getElementById('m10-gcd-vars');
+  const expEl = document.getElementById('m10-gcd-explain');
+  const traceEl = document.getElementById('m10-gcd-trace');
+  const nextBtn = document.getElementById('m10-gcd-next');
+  const prevBtn = document.getElementById('m10-gcd-prev');
+  const tileToggleBtn = document.getElementById('m10-gcd-tile-toggle');
+
+  let state = { origA: 252, origB: 105, steps: [], g: 21, lcm: 1260, curStep: 1, showTiles: false };
+
+  function buildState(rawA, rawB) {
+    const origA = Math.max(1, Math.min(9999, parseInt(rawA, 10) || 252));
+    const origB = Math.max(1, Math.min(9999, parseInt(rawB, 10) || 105));
+    aIn.value = String(origA);
+    bIn.value = String(origB);
+
+    const steps = [];
+    let a = origA, b = origB;
+    const roomW = Math.max(origA, origB);
+    const roomH = Math.min(origA, origB);
+    let bx = 0, by = 0, bw = roomW, bh = roomH;
+
+    while (b !== 0) {
+      const q = Math.floor(a / b);
+      const r = a % b;
+      const isSwap = a < b;
+      const boxBefore = { x: bx, y: by, w: bw, h: bh };
+      let squares = [];
+      let horizontal = bw >= bh;
+
+      if (!isSwap) {
+        if (horizontal) {
+          if (q <= 10) {
+            for (let i = 0; i < q; i++) squares.push({ x: bx + i * b, y: by, w: b, h: b, grouped: false });
+          } else {
+            squares.push({ x: bx, y: by, w: q * b, h: b, grouped: true, count: q, side: b });
+          }
+          bx = bx + q * b;
+          bw = r;
+        } else {
+          if (q <= 10) {
+            for (let i = 0; i < q; i++) squares.push({ x: bx, y: by + i * b, w: b, h: b, grouped: false });
+          } else {
+            squares.push({ x: bx, y: by, w: b, h: q * b, grouped: true, count: q, side: b });
+          }
+          by = by + q * b;
+          bh = r;
+        }
+      }
+
+      const boxAfter = { x: bx, y: by, w: bw, h: bh };
+      steps.push({ a: a, b: b, q: q, r: r, isSwap: isSwap, horizontal: horizontal, boxBefore: boxBefore, squares: squares, boxAfter: boxAfter });
+      a = b;
+      b = r;
+    }
+
+    const g = a;
+    const lcm = Math.round((origA * origB) / g);
+    state = { origA: origA, origB: origB, roomW: roomW, roomH: roomH, steps: steps, g: g, lcm: lcm, curStep: 1, showTiles: false };
+    renderGcd();
+  }
+
+  function setActiveCodeLine(idx) {
+    for (let i = 0; i <= 3; i++) {
+      const el = document.getElementById('gcd-cl-' + i);
+      if (el) el.classList.toggle('active-line', i === idx);
+    }
+  }
+
+  function renderSvg() {
+    const W = 560, H = 270;
+    const padL = 42, padR = 20, padT = 34, padB = 34;
+    const maxW = W - padL - padR;
+    const maxH = H - padT - padB;
+    const rw = state.roomW, rh = state.roomH;
+    const rawRatio = rw / rh;
+
+    // True-to-scale unless extreme ratio (> 4.5)
+    let drawW, drawH;
+    const cappedRatio = Math.min(rawRatio, 4.5);
+    if (maxW / maxH > cappedRatio) {
+      drawH = maxH;
+      drawW = drawH * cappedRatio;
+    } else {
+      drawW = maxW;
+      drawH = drawW / cappedRatio;
+    }
+    const sx = drawW / rw;
+    const sy = drawH / rh;
+    const ox = padL + (maxW - drawW) / 2;
+    const oy = padT + (maxH - drawH) / 2;
+
+    const X = function (v) { return ox + v * sx; };
+    const Y = function (v) { return oy + v * sy; };
+    const SW = function (v) { return v * sx; };
+    const SH = function (v) { return v * sy; };
+
+    let parts = [];
+    // Room background
+    parts.push('<rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + drawW.toFixed(1) + '" height="' + drawH.toFixed(1) + '" fill="#ffffff" stroke="#334155" stroke-width="2" rx="3"/>');
+
+    // Outer dimension labels
+    parts.push('<text x="' + (ox + drawW / 2).toFixed(1) + '" y="' + (oy - 10).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">客厅长 = ' + rw + '</text>');
+    parts.push('<text x="' + (ox - 12).toFixed(1) + '" y="' + (oy + drawH / 2 + 4).toFixed(1) + '" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">' + rh + '</text>');
+
+    const cur = state.curStep;
+    const stepColors = [
+      { fill: '#bae6fd', stroke: '#0284c7', text: '#0369a1' },
+      { fill: '#99f6e4', stroke: '#0f766e', text: '#115e59' },
+      { fill: '#ddd6fe', stroke: '#7c3aed', text: '#5b21b6' },
+      { fill: '#fbcfe8', stroke: '#db2777', text: '#9d174d' }
+    ];
+
+    if (cur === 0) {
+      parts.push('<text x="' + (ox + drawW / 2).toFixed(1) + '" y="' + (oy + drawH / 2 + 5).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="600" fill="#475569">空客厅 ' + rw + ' × ' + rh + '：点「下一步」切出第一批大正方形！</text>');
+    } else {
+      for (let i = 0; i < cur; i++) {
+        const st = state.steps[i];
+        if (st.isSwap) continue;
+        const isCurrent = (i === cur - 1);
+        const isFinalExact = (st.r === 0);
+        let fill, stroke, txtColor;
+        if (isFinalExact) {
+          fill = '#d1fae5'; stroke = '#059669'; txtColor = '#065f46';
+        } else if (isCurrent) {
+          const c = stepColors[i % stepColors.length];
+          fill = c.fill; stroke = c.stroke; txtColor = c.text;
+        } else {
+          fill = '#e2e8f0'; stroke = '#94a3b8'; txtColor = '#64748b';
+        }
+
+        st.squares.forEach(function (sq) {
+          const rx = X(sq.x), ry = Y(sq.y), w = Math.max(2, SW(sq.w)), h = Math.max(2, SH(sq.h));
+          parts.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isCurrent ? '2.2' : '1.3') + '"/>');
+          if (w >= 30 && h >= 22) {
+            const label = sq.grouped ? (sq.count + ' 块 ' + sq.side + '×' + sq.side) : (st.b + '×' + st.b);
+            const fsize = (w >= 58 && h >= 42) ? 13 : 10;
+            parts.push('<text x="' + (rx + w / 2).toFixed(1) + '" y="' + (ry + h / 2 + 4).toFixed(1) + '" text-anchor="middle" font-size="' + fsize + '" font-weight="700" fill="' + txtColor + '">' + label + '</text>');
+          }
+        });
+      }
+
+      // Highlight remaining strip after curStep (if remainder > 0)
+      const activeSt = state.steps[cur - 1];
+      if (!activeSt.isSwap && activeSt.r > 0) {
+        const rem = activeSt.boxAfter;
+        const rx = X(rem.x), ry = Y(rem.y), w = Math.max(6, SW(rem.w)), h = Math.max(6, SH(rem.h));
+        parts.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,4"/>');
+        if (w >= 34 && h >= 26) {
+          parts.push('<text x="' + (rx + w / 2).toFixed(1) + '" y="' + (ry + h / 2 - 2).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">剩边角料</text>');
+          parts.push('<text x="' + (rx + w / 2).toFixed(1) + '" y="' + (ry + h / 2 + 13).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">' + rem.w + '×' + rem.h + '</text>');
+        } else {
+          parts.push('<text x="' + (ox + drawW).toFixed(1) + '" y="' + (oy + drawH + 22).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="700" fill="#b45309">↘ 右下剩余细长边角料：' + rem.w + ' × ' + rem.h + '</text>');
+        }
+      }
+    }
+
+    // Optional verification overlay: tile entire room with g × g squares!
+    if (state.showTiles) {
+      const cols = rw / state.g;
+      const rows = rh / state.g;
+      if (cols <= 28 && rows <= 20) {
+        for (let c = 1; c < cols; c++) {
+          const lx = X(c * state.g);
+          parts.push('<line x1="' + lx.toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + (oy + drawH).toFixed(1) + '" stroke="#059669" stroke-width="1" stroke-dasharray="3,2" opacity="0.85"/>');
+        }
+        for (let r = 1; r < rows; r++) {
+          const ly = Y(r * state.g);
+          parts.push('<line x1="' + ox.toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + (ox + drawW).toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="#059669" stroke-width="1" stroke-dasharray="3,2" opacity="0.85"/>');
+        }
+        const tw = SW(state.g), th = SH(state.g);
+        parts.push('<rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="' + th.toFixed(1) + '" fill="rgba(16,185,129,0.35)" stroke="#047857" stroke-width="2.2"/>');
+      }
+      parts.push('<text x="' + (ox + drawW / 2).toFixed(1) + '" y="' + (oy + drawH + 22).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">✓ 验证成功：整间 ' + rw + '×' + rh + ' 客厅正好铺满 ' + cols + ' × ' + rows + ' = ' + (cols * rows) + ' 块 ' + state.g + '×' + state.g + ' 正方形地砖！</text>');
+    } else if (cur === state.steps.length) {
+      parts.push('<text x="' + (ox + drawW / 2).toFixed(1) + '" y="' + (oy + drawH + 22).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">🎉 严丝合缝！绿色块边长 ' + state.g + ' 就是能无缝铺满整间客厅的最大地砖！</text>');
+    }
+
+    svgEl.innerHTML = parts.join('');
+  }
+
+  function renderGcd() {
+    gcdVal.textContent = String(state.g);
+    lcmVal.textContent = String(state.lcm);
+    stepsEl.textContent = state.steps.length + ' 刀';
+    tileToggleBtn.classList.toggle('active-mode', state.showTiles);
+    tileToggleBtn.textContent = state.showTiles ? '✓ 正在显示：' + state.g + '×' + state.g + ' 全屋地砖验证网格' : '🔍 验证：用 ' + state.g + '×' + state.g + ' 地砖铺满整间房';
+
+    // Step pills
+    pillsEl.innerHTML = '';
+    for (let i = 0; i <= state.steps.length; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'step-dot' + (i === state.curStep ? ' active' : '');
+      if (i === 0) {
+        btn.textContent = '0. 原始房间';
+      } else {
+        const st = state.steps[i - 1];
+        btn.textContent = st.isSwap
+          ? (i + '. 交换大小边')
+          : (st.r === 0 ? (i + '. 切 ' + st.q + ' 块 ' + st.b + '×' + st.b + ' ✓铺满!') : (i + '. 切 ' + st.q + ' 块 ' + st.b + '×' + st.b + ' (剩' + st.r + ')'));
+      }
+      btn.addEventListener('click', function () { state.curStep = i; renderGcd(); });
+      pillsEl.appendChild(btn);
+    }
+
+    nextBtn.textContent = state.curStep < state.steps.length ? '下一步：再切一刀 →' : '回到第 0 步重看 ↺';
+
+    // Code line highlight, variables & plain-Chinese explanation
+    if (state.curStep === 0) {
+      setActiveCodeLine(0);
+      svgTitle.textContent = '第 0 步：原始客厅（' + state.origA + ' × ' + state.origB + '），还没开始切';
+      varsEl.innerHTML = '<span class="gcd-var-chip">a = ' + state.origA + '</span><span class="gcd-var-chip">b = ' + state.origB + '</span><span class="gcd-var-chip">目标：找最大正方形地砖边长</span>';
+      expEl.innerHTML = '<strong>准备开工：</strong>我们要找一块最大的正方形地砖，既能刚好量完长 <code>' + state.origA + '</code>，也能刚好量完宽 <code>' + state.origB + '</code>。点上方<strong>「下一步」</strong>看第一刀怎么把大问题变小！';
+    } else {
+      const st = state.steps[state.curStep - 1];
+      if (st.isSwap) {
+        setActiveCodeLine(2);
+        svgTitle.textContent = '第 ' + state.curStep + ' 步：发现 a < b，自动把大边换到前面！';
+        varsEl.innerHTML = '<span class="gcd-var-chip">当前 a = ' + st.a + ', b = ' + st.b + '</span><span class="gcd-var-chip">a % b = ' + st.r + '</span><span class="gcd-var-chip">下一轮 → a=' + st.b + ', b=' + st.r + '</span>';
+        expEl.innerHTML = '<strong>小彩蛋：</strong>输入的 <code>a=' + st.a + '</code> 比 <code>b=' + st.b + '</code> 小，算 <code>' + st.a + ' % ' + st.b + ' = ' + st.r + '</code> 后，<code>a, b = b, a % b</code> 自动帮你把大数换到了前面，变成 <code>(' + st.b + ', ' + st.r + ')</code>，完全不用自己先比大小！';
+      } else if (st.r > 0) {
+        setActiveCodeLine(2);
+        svgTitle.textContent = '第 ' + state.curStep + ' 刀：切掉 ' + st.q + ' 块 ' + st.b + '×' + st.b + ' 大正方形 → 剩 ' + st.b + '×' + st.r + ' 边角料';
+        varsEl.innerHTML = '<span class="gcd-var-chip">当前 a = ' + st.a + ', b = ' + st.b + '</span><span class="gcd-var-chip">切 ' + st.q + ' 块，余料 a%b = ' + st.r + '</span><span class="gcd-var-chip">下一轮 → a=' + st.b + ', b=' + st.r + '</span>';
+        expEl.innerHTML = '<strong>为什么可以直接扔掉左边这 ' + st.q + ' 块 <code>' + st.b + '×' + st.b + '</code>？</strong><br>' +
+          '因为能严丝合缝铺满短边 <code>' + st.b + '</code> 的地砖，<strong>100% 也能严丝合缝铺满 <code>' + st.b + '×' + st.b + '</code> 的大正方形</strong>！<br>' +
+          '所以整个 <code>' + st.a + '×' + st.b + '</code> 客厅能不能铺满，<strong>完全只取决于黄色虚线框里剩下的 <code>' + st.b + '×' + st.r + '</code> 边角料</strong>！这就是 <code>gcd(' + st.a + ', ' + st.b + ') = gcd(' + st.b + ', ' + st.r + ')</code> 的人话本质！';
+      } else {
+        setActiveCodeLine(3);
+        svgTitle.textContent = '第 ' + state.curStep + ' 刀（收工！）：' + st.q + ' 块 ' + st.b + '×' + st.b + ' 严丝合缝铺满，余料 = 0！';
+        varsEl.innerHTML = '<span class="gcd-var-chip">a = ' + st.a + ', b = ' + st.b + '</span><span class="gcd-var-chip" style="color:#6ee7b7;">余料 a%b = 0（停！）</span><span class="gcd-var-chip" style="color:#6ee7b7;">return a = ' + state.g + '</span>';
+        expEl.innerHTML = '<strong style="color:#059669;">🎉 刚好严丝合缝，一块边角料都没剩！</strong><br>' +
+          '最后一步里 <code>' + st.a + '</code> 正好能放进 <code>' + st.q + '</code> 块 <code>' + st.b + '×' + st.b + '</code> 正方形（余数 = 0）。<br>' +
+          '反推回去，边长 <strong><code>' + state.g + '</code></strong> 既能铺满每一步的小余料，也能铺满前面切掉的每一块大正方形——点击上方<strong>「🔍 验证」</strong>按钮亲眼看它铺满整间客厅！';
+      }
+    }
+
+    // Synchronized plain-Chinese + equation + code table
+    let rowsHtml = '';
+    state.steps.forEach(function (st, idx) {
+      const stepNum = idx + 1;
+      const cls = (stepNum === state.curStep) ? (st.r === 0 ? 'done-row' : 'cur-row') : '';
+      const plain = st.isSwap
+        ? 'a < b，交换大边到前面'
+        : (st.r === 0
+          ? '切出 ' + st.q + ' 块 ' + st.b + '×' + st.b + '，<strong>刚好铺满无余料！</strong>'
+          : '切掉 ' + st.q + ' 块 ' + st.b + '×' + st.b + '，只剩 <strong>' + st.r + '</strong> 宽的边角料');
+      const formula = '<code>' + st.a + ' ÷ ' + st.b + ' = ' + st.q + ' 余 <strong>' + st.r + '</strong></code>';
+      const nextPair = st.r === 0
+        ? '<strong style="color:#059669;">余数为 0 → 答案 = ' + st.b + '！</strong>'
+        : '<code>(' + st.b + ', ' + st.r + ')</code>（旧短边变长边，余数变短边）';
+      rowsHtml += '<tr class="' + cls + '"><td>第 ' + stepNum + ' 刀</td><td>' + plain + '</td><td>' + formula + '</td><td>' + nextPair + '</td></tr>';
+    });
+
+    traceEl.innerHTML = '<strong>人话动作 ↔ 除法余数 ↔ 下一轮数字（一目了然对照表）：</strong>' +
+      '<table class="gcd-table"><thead><tr><th>步数</th><th>铺地砖动作（人话）</th><th>除法取余</th><th>下一轮变成谁</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<div style="margin-top:8px;font-size:0.9rem;">💡 <strong>顺手秒算最小公倍数 LCM：</strong>记住恒等式 <code>gcd × lcm = a × b</code>，所以 <code>lcm(' + state.origA + ', ' + state.origB + ') = ' + state.origA + ' × ' + state.origB + ' ÷ ' + state.g + ' = <strong>' + state.lcm + '</strong></code>（注意：考场先除 <code>' + state.origA + ' ÷ ' + state.g + ' = ' + (state.origA / state.g) + '</code> 再乘 <code>' + state.origB + '</code>，心算不溢出！）</div>';
+
+    renderSvg();
+  }
+
+  document.getElementById('m10-gcd-run').addEventListener('click', function () { buildState(aIn.value, bIn.value); });
+  nextBtn.addEventListener('click', function () {
+    state.curStep = (state.curStep + 1) % (state.steps.length + 1);
+    renderGcd();
+  });
+  prevBtn.addEventListener('click', function () {
+    state.curStep = (state.curStep - 1 + state.steps.length + 1) % (state.steps.length + 1);
+    renderGcd();
+  });
+  tileToggleBtn.addEventListener('click', function () {
+    state.showTiles = !state.showTiles;
+    renderGcd();
+  });
+  document.getElementById('m10-gcd-reset').addEventListener('click', function () { buildState(252, 105); });
+  document.querySelectorAll('.m10-preset').forEach(function (b) {
+    b.addEventListener('click', function () { buildState(b.dataset.a, b.dataset.b); });
+  });
+
+  buildState(252, 105);
+
+  // Series & Compound Interest
+  const serBtns = document.querySelectorAll('.m10-ser');
+  const serF = document.getElementById('m10-ser-formula');
+  const serW = document.getElementById('m10-ser-why');
+  const serCases = {
+    compound: {
+      f: '余额 = (1600 × 1.06¹⁰ − 1000) × 1.06¹⁰ ≈ (2865.36 − 1000) × 1.7908 ≈ 3340.57',
+      w: '<strong>HKU 26fall 原题思路：</strong>复利就像滚雪球，每年乘 <code>(1 + 0.06)</code>。先滚 10 年变成 <code>1600×1.06¹⁰</code>，取出 1000 后剩下部分继续滚 10 年再乘 <code>1.06¹⁰</code>！考场选择题往往直接考表达式 <code>(1600·1.06¹⁰ − 1000)·1.06¹⁰</code>，千万别把 1000 漏乘后面的 1.06¹⁰！'
+    },
+    geom: {
+      f: '1 + 1/2 + 1/4 + 1/8 + ... = a₁ / (1 − r) = 1 / (1 − 1/2) = 2',
+      w: '<strong>算法复杂度高频工具！</strong>只要公比 <code>|r| &lt; 1</code>，无穷项加起来竟然是有限数 <code>a₁ / (1 − r)</code>！比如动态数组扩容翻倍总拷贝次数 <code>n + n/2 + n/4 + ... &lt; 2n = O(n)</code>，用的就是这个公式！'
+    },
+    modpow: {
+      f: '3¹⁰⁰ mod 7：先找周期 3⁶ ≡ 1 (mod 7)，100 = 6×16 + 4 ⇒ 3⁴ mod 7 = 81 mod 7 = 4！',
+      w: '<strong>大指数取模 2 步口诀：</strong>永远不要硬算 3¹⁰⁰！从小幂次试起：<code>3¹=3, 3²=2, 3³=6≡−1, 3⁶=(−1)²≡1 (mod 7)</code>（费马小定理也保证质数 <code>p</code> 时 <code>a^(p−1) ≡ 1 mod p</code>）。然后把指数 100 除以周期 6 取余数 4，瞬间降成 <code>3⁴ = 81 ≡ 4 (mod 7)</code>！'
+    }
+  };
+  let curSer = 'compound';
+  function renderSer() {
+    serBtns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.ser === curSer); });
+    serF.textContent = serCases[curSer].f;
+    serW.innerHTML = serCases[curSer].w;
+  }
+  serBtns.forEach(function (b) { b.addEventListener('click', function () { curSer = b.dataset.ser; renderSer(); }); });
+  document.getElementById('m10-ser-reset').addEventListener('click', function () { curSer = 'compound'; renderSer(); });
+  renderSer();
+})();
+</script>
+</body>
+</html>

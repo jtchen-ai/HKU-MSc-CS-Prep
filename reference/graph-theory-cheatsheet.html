@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graph Theory Quick Reference Cheatsheet — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    @media (max-width: 700px) { .sheet-grid { grid-template-columns: 1fr; } }
+    .sheet-card {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.9rem 1rem;
+      break-inside: avoid;
+    }
+    .sheet-card h3 { margin: 0 0 0.45rem; font-size: 1rem; color: var(--accent); }
+    .sheet-card ul { margin: 0.35rem 0 0; padding-left: 1.15rem; font-size: 0.91rem; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar no-print" aria-label="速查表导航">
+      <span><strong>可打印速查表</strong> · Module 3: Graph Theory</span>
+      <div class="topbar-links">
+        <a href="../lessons/0007-math-review-and-graph-theory.html">← 返回 Lesson 0007</a>
+        <a href="./calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表</a>
+        <button type="button" class="btn secondary" onclick="window.print()">打印 / 存为 PDF</button>
+      </div>
+    </nav>
+
+    <div class="kicker">Printable Reference · HKU MSc(CS) Written Test</div>
+    <h1>Graph Theory High-Frequency Cheatsheet</h1>
+    <p class="subtitle">覆盖 2026.11 港大 CS 笔试全部图论高频考点：握手定理、二分图极值、DFS 四类边判环与 Kahn 拓扑排序。</p>
+
+    <div class="sheet-grid">
+      <div class="sheet-card">
+        <h3>1. 握手定理（Handshake Lemma）</h3>
+        <div class="formula-box" style="margin:0.5rem 0;padding:0.55rem;">
+          <span class="math">∑<sub>v∈V</sub> deg(v) = 2|E| &nbsp;⇒&nbsp; |E| = (1/2)∑deg(v)</span>
+        </div>
+        <ul>
+          <li><strong>奇度顶点推论</strong>：无向图中度数为奇数的顶点必有<strong>偶数个</strong>。</li>
+          <li><strong>有向图对应</strong>：<span class="math">∑ in-deg(v) = ∑ out-deg(v) = |E|</span>。</li>
+          <li><strong>常见坑</strong>：算完度数和忘了除以 2！</li>
+        </ul>
+      </div>
+
+      <div class="sheet-card">
+        <h3>2. 二分图最大边数（Bipartite Max Edges）</h3>
+        <div class="formula-box" style="margin:0.5rem 0;padding:0.55rem;">
+          <span class="math">|E|<sub>max</sub> = |U| × |V| &nbsp;|&nbsp; 固定 n 时 ≤ ⌊n² / 4⌋</span>
+        </div>
+        <ul>
+          <li><strong>组内禁边</strong>：U 内、V 内均无边，满连即完全二分图 <span class="math">K<sub>|U|,|V|</sub></span>。</li>
+          <li><strong>等价判定</strong>：图是二分图 ⟺ 可 2-染色 ⟺ <strong>无奇环</strong>。</li>
+          <li><strong>常见坑</strong>：误用普通完全图 <span class="math">C(n, 2) = n(n−1)/2</span>。</li>
+        </ul>
+      </div>
+
+      <div class="sheet-card">
+        <h3>3. 有向图 DFS 判环（牵绳子三色法 · O(V + E)）</h3>
+        <ul>
+          <li><strong>三色直觉</strong>：<code>WHITE</code>=没来过；<code>GRAY</code>=<strong>正踩在脚下绳子上（递归栈）</strong>；<code>BLACK</code>=彻底探完收工退栈。</li>
+          <li><strong>Back Edge（回边）★</strong>：指向 <code>GRAY</code>（绳子上的自己人） ⟺ <strong>100% 有向环！</strong></li>
+          <li><strong>Tree Edge（树边）</strong>：指向 <code>WHITE</code>（探索新点）。</li>
+          <li><strong>Cross / Forward Edge</strong>：指向 <code>BLACK</code>（已收工的旁支/后代，如菱形图汇合），<strong>绝不是环！</strong></li>
+        </ul>
+      </div>
+
+      <div class="sheet-card">
+        <h3>4. Kahn 拓扑排序（剥洋葱排课表 · O(V + E)）</h3>
+        <ul>
+          <li><strong>核心动作</strong>：<code>入度 = 欠了几门前置课</code>。队列存入所有<strong>入度 = 0</strong>（零门槛）节点 → 弹出加入课表 → 删去其出边，邻居入度 <code>−1</code> → 新归零者入队。</li>
+          <li><strong>判环准则</strong>：队列提前空时，若弹出数 <code>&lt; |V|</code>，说明剩下节点的入度全 ≥ 1（互相卡死）→ <strong>必含有向环！</strong></li>
+          <li><strong>等价链</strong>：能排出拓扑序 ⟺ DAG 无环 ⟺ DFS 无 Back Edge ⟺ Kahn 弹出全部 <code>|V|</code> 点。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <strong class="label">10 秒考场识别口诀</strong>
+      给度数问边数 → <strong>求和除以 2</strong>；给二分图 <code>|U|, |V|</code> 问最大边 → <strong>直接相乘</strong>；问有向图 DFS 判环边 → <strong>Back Edge（撞 GRAY）</strong>；问“反复删入度 0 顶点” → <strong>Kahn's Algorithm</strong>。
+    </div>
+  </main>
+</body>
+</html>

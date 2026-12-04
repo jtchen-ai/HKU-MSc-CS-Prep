@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 0001: Conditional Probability &amp; Bayes' Theorem — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <span><strong>HKU MSc(CS) 笔试备考</strong> · Lesson 0001</span>
+      <div class="topbar-links">
+        <a href="../reference/probability-cheatsheet.html">Probability 速查表</a>
+        <a href="./0002-expectation-variance-and-bounds.html">Lesson 0002 →</a>
+        <a href="#drill">直达 5 题实战</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Module 1 · Probability &amp; Combinatorics · Lesson 0001</div>
+    <h1>Conditional Probability &amp; Bayes' Theorem<br><span style="font-size:1.35rem;color:var(--muted);">港大笔试 90 秒无计算器解法</span></h1>
+    <p class="subtitle">只用一个“样本空间缩容 + 整数分支权重”框架，稳拿港大几乎每场必考的 1–2 道概率题。</p>
+
+    <div class="meta-strip">
+      <span><strong>预计用时：</strong>12–15 分钟</span>
+      <span><strong>对应 Mission：</strong>27fall 45min 25 题（1.8 min/题，无计算器）</span>
+      <span><strong>真题出现频率：</strong>2022 / 2024 / 2026.5 / 2026.11.15 / 11.22 / 11.23 几乎场场必考</span>
+    </div>
+
+    <h2>1. 这节课结束后你能拿到什么</h2>
+    <p>
+      在港大 MSc(CS) 笔试里，<strong>概率与数学板块约占 40%</strong>，而 <strong>Conditional Probability（条件概率）</strong>与
+      <strong>Bayes' Theorem（贝叶斯定理）</strong>是出镜率最高的单点题型——近三场 27fall 真题（11.15 掷双骰、11.22 工厂次品、11.23 公平/偏置硬币）场场都有。
+    </p>
+    <p>
+      这节课只让你掌握一件事：<strong>不背复杂记号、不靠计算器，在 90 秒内用“缩容”和“整数分支权重”零失误解出港大全部条件概率与贝叶斯题。</strong>
+    </p>
+
+    <h2>2. 核心知识（只学解题必需的两件事）</h2>
+
+    <h3>2.1 条件概率的本质：样本空间缩容（Sample-Space Shrinking）</h3>
+    <p>
+      条件概率 <span class="math">P(A | B)</span> 并不是新魔法，它只是告诉你：<strong>现在只保留事件 B 发生的世界，把 B 之外的一切都划掉</strong>，再看 A 在这个新世界里占多大比例
+      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 2]</a>：
+    </p>
+
+    <div class="formula-box">
+      <span class="formula-label">Definition of Conditional Probability</span>
+      <span class="math">
+        P(A | B) =
+        <span class="frac"><span class="num">P(A ∩ B)</span><span class="den">P(B)</span></span>
+        &nbsp; = &nbsp;
+        <span class="frac"><span class="num">|A ∩ B|</span><span class="den">|B|</span></span>
+        <span style="font-size:0.84rem;color:var(--muted);">（等可能有限样本空间）</span>
+      </span>
+    </div>
+
+    <div class="callout">
+      <strong class="label">港大真题高频坑：条件是并集 A ∪ B（2024.12.4）</strong>
+      当题目问 <span class="math">P(A | A ∪ B)</span> 时，千万不要懵。代入定义：<br>
+      分子是 <span class="math">P(A ∩ (A ∪ B))</span>——因为 <span class="math">A</span> 完全包含在 <span class="math">A ∪ B</span> 里面，交集就是 <strong><span class="math">P(A)</span></strong> 本身！<br>
+      分母是 <span class="math">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</span>（切记减掉重叠部分，不要直接加）。
+    </div>
+
+    <h3>2.2 贝叶斯定理的 90 秒无计算器套路：整数分支权重法</h3>
+    <p>
+      当你看到题目给你“原因 → 结果”的概率（如：某工厂产次品的概率、患病者检出阳性的概率），却反过来问“<strong>已知结果发生，来自某个原因的概率</strong>”，这就是 <strong>Bayes' Theorem</strong>
+      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 15]</a>。
+    </p>
+    <p>
+      考场没有计算器，最容易出错的地方是<strong>小数乘法和分数通分</strong>。解法极其统一——<strong>三步整数分支权重法</strong>：
+    </p>
+    <ol>
+      <li><strong>画两层树</strong>：第一层标出所有互斥原因（Prior 先验），第二层标出命中“观测事件 E”的概率（Likelihood 似然）。</li>
+      <li><strong>每条命中路径相乘，并同乘一个数变成整数</strong>：只关注通向事件 E 的叶子。因为最后是做比值，给所有命中叶子<strong>同乘 100 / 1000 / 公共分母</strong>，结果完全不变，却能彻底消灭小数与分数！</li>
+      <li><strong>目标叶子 ÷ 所有命中叶子之和</strong>，约分即得最终答案。</li>
+    </ol>
+
+    <figure class="figure">
+      <svg viewBox="0 0 680 235" role="img" aria-label="Bayes tree for Factory A and Factory B defect problem">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b5a52"/>
+          </marker>
+        </defs>
+        <!-- Root -->
+        <rect x="16" y="96" width="94" height="42" rx="4" fill="#f7f6ee" stroke="#1a1a18" stroke-width="1.3"/>
+        <text x="63" y="114" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1a1a18">All Products</text>
+        <text x="63" y="130" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">设 1000 件</text>
+
+        <!-- Branches to A / B -->
+        <line x1="110" y1="108" x2="215" y2="55" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="110" y1="126" x2="215" y2="178" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
+        <text x="152" y="70" font-family="sans-serif" font-size="12" fill="#1a1a18">0.40</text>
+        <text x="152" y="170" font-family="sans-serif" font-size="12" fill="#1a1a18">0.60</text>
+
+        <!-- Factory A -->
+        <rect x="220" y="34" width="110" height="42" rx="4" fill="#f7f6ee" stroke="#1a1a18" stroke-width="1.3"/>
+        <text x="275" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1a1a18">Factory A</text>
+        <text x="275" y="68" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">400 件</text>
+
+        <!-- Factory B -->
+        <rect x="220" y="157" width="110" height="42" rx="4" fill="#f7f6ee" stroke="#8b1e24" stroke-width="1.6"/>
+        <text x="275" y="175" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">Factory B</text>
+        <text x="275" y="191" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">600 件</text>
+
+        <!-- Branches to Defective -->
+        <line x1="330" y1="55" x2="435" y2="55" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
+        <line x1="330" y1="178" x2="435" y2="178" stroke="#8b1e24" stroke-width="1.8" marker-end="url(#arr)"/>
+        <text x="382" y="47" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1a1a18">Defective 2%</text>
+        <text x="382" y="170" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">Defective 3%</text>
+
+        <!-- Leaves -->
+        <rect x="440" y="34" width="222" height="42" rx="4" fill="#ffffff" stroke="#5b5a52" stroke-width="1.2"/>
+        <text x="551" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1a1a18">A 次品权重：400 × 2% = 8</text>
+        <text x="551" y="68" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">（即 0.4 × 0.02 = 0.008）</text>
+
+        <rect x="440" y="157" width="222" height="42" rx="4" fill="#f9ecec" stroke="#8b1e24" stroke-width="1.6"/>
+        <text x="551" y="175" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">B 次品权重：600 × 3% = 18</text>
+        <text x="551" y="191" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#8b1e24">（目标路径！）</text>
+
+        <!-- Final ratio bar -->
+        <rect x="175" y="101" width="487" height="34" rx="4" fill="#eaf6ee" stroke="#1b6b3a" stroke-width="1.2"/>
+        <text x="418" y="122" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#1b6b3a">
+          P(B | Defective) = 18 / (8 + 18) = 18 / 26 = 9 / 13
+        </text>
+      </svg>
+      <figcaption class="figcaption">图 1：用“假想 1000 件产品”把小数直接化整，无需任何小数除法（取材自 HKU 2026.11.22 真题模型）。</figcaption>
+    </figure>
+
+    <h3>2.3 交互直觉器：为什么“99.9% 准确”的检测仍可能大部分是误报？</h3>
+    <p>
+      港大 2022.1.3 与 26fall 都考过经典<strong>罕见病检测贝叶斯题</strong>。拖动下方滑块，观察极低的患病基率（Prior）如何彻底压倒高准确率（True Positive Rate），记住“设总人数 10,000”的整数直觉：
+    </p>
+
+    <div class="sandbox">
+      <div class="sandbox-controls">
+        <div>
+          <label for="sl-prev">患病率 / Bug 基率 P(D)：<strong id="val-prev">1.0%</strong></label>
+          <input id="sl-prev" type="range" min="0.1" max="20" step="0.1" value="1.0">
+        </div>
+        <div>
+          <label for="sl-tp">真阳性率 P(+ | D)：<strong id="val-tp">90%</strong></label>
+          <input id="sl-tp" type="range" min="50" max="100" step="1" value="90">
+        </div>
+        <div>
+          <label for="sl-fp">假阳性率 P(+ | ¬D)：<strong id="val-fp">5.0%</strong></label>
+          <input id="sl-fp" type="range" min="0.1" max="20" step="0.1" value="5.0">
+        </div>
+      </div>
+      <div class="sandbox-output" id="bayes-out"></div>
+    </div>
+
+    <h2>3. 主动提取热身（Active Recall — 先想再点开）</h2>
+    <p>合上上面的公式，在脑中默答下面 2 个考场高频判断，再点击核对（主动提取比重复看笔记留存率高得多）：</p>
+
+    <div class="recall-grid">
+      <div class="recall-card">
+        <div class="recall-prompt">热身 1：遇到“两枚硬币一枚公平 (1/2)、一枚偏置 (3/4)，随机选一枚抛正面”，不用计算器怎么一眼消除所有分数？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          两条正面路径概率分别是 <span class="math">(1/2)(1/2) = 1/4</span> 和 <span class="math">(1/2)(3/4) = 3/8</span>。给它们<strong>同乘公分母 8</strong>，立刻得到整数权重 <strong>2</strong> 和 <strong>3</strong>，后验概率一眼看出是 <span class="math">3 / (2 + 3) = 3/5</span>！
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">热身 2：为什么在“已知两枚骰子之和 ≥ 9，求至少有一枚是 6”里，不能直接把 (3,6) 和 (6,3) 当成同一种情况？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          因为经典等可能样本空间要求<strong>每个样本点概率相等</strong>。两枚骰子的 36 个<strong>有序对 (a, b)</strong> 各占 1/36；如果合并无序对，{3,6} 发生概率是 2/36，而 {5,5} 只有 1/36，不再等可能，直接数个数就会算错分母！
+        </div>
+      </div>
+    </div>
+
+    <h2 id="drill">4. 港大真题节拍实战（5 题 · 限时 9 分钟 · 禁用计算器）</h2>
+    <p>
+      下面 5 道全英文五选一题直接还原港大 27fall 考场节拍（1.8 min/题），覆盖<strong>条件缩容、经典硬币贝叶斯、工厂次品贝叶斯、集合并集条件概率、罕见基率贝叶斯</strong>全部 5 种港大变体。
+      请拿出草稿纸，点“开始限时”独立心算/笔算完成，做完即时核对。
+    </p>
+
+    <div id="hku-quiz-1" class="quiz-shell"></div>
+
+    <footer class="lesson-footer">
+      <h3>推荐一手拓展阅读（Primary Source）</h3>
+      <p>
+        如果你想把“为什么贝叶斯是信息更新的唯一自洽法则”彻底打透，推荐直接看
+        <a href="http://probabilitybook.net/" target="_blank" rel="noopener">Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（Harvard Stat 110）第 2 章：Conditional Probability</a>，
+        或看配套公开课 <a href="https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo" target="_blank" rel="noopener">Stat 110 Lecture 4（Conditional Probability &amp; Bayes' Rule）</a>。
+      </p>
+      <p>
+        <strong>本课关联文档：</strong>
+        <a href="../reference/probability-cheatsheet.html">Probability &amp; Expectation 速查表（可打印）</a> ·
+        <a href="./0002-expectation-variance-and-bounds.html">下一课：Lesson 0002 — Expectation, Variance, Independence &amp; Bounds →</a>
+      </p>
+
+      <div class="agent-reminder">
+        <strong>随时回来问我（你的老师）：</strong>
+        做完 5 题后，直接告诉我你的得分、用时以及哪一题卡住了（哪怕只是某一步约分或英文题干读起来别扭）。我会根据你的实际表现更新学习记录（<code>learning-records/</code>）和术语表（<code>GLOSSARY.md</code>），再为你定制下一课！
+      </div>
+    </footer>
+  </main>
+
+  <script src="../assets/quiz.js"></script>
+  <script>
+    // Interactive Base-Rate Sandbox
+    (function () {
+      const prevEl = document.getElementById('sl-prev');
+      const tpEl = document.getElementById('sl-tp');
+      const fpEl = document.getElementById('sl-fp');
+      const outEl = document.getElementById('bayes-out');
+
+      function update() {
+        const prev = parseFloat(prevEl.value) / 100;
+        const tpRate = parseFloat(tpEl.value) / 100;
+        const fpRate = parseFloat(fpEl.value) / 100;
+
+        document.getElementById('val-prev').textContent = (prev * 100).toFixed(1) + '%';
+        document.getElementById('val-tp').textContent = Math.round(tpRate * 100) + '%';
+        document.getElementById('val-fp').textContent = (fpRate * 100).toFixed(1) + '%';
+
+        const N = 10000;
+        const diseased = N * prev;
+        const healthy = N - diseased;
+        const tp = diseased * tpRate;
+        const fp = healthy * fpRate;
+        const totalPos = tp + fp;
+        const post = totalPos > 0 ? (tp / totalPos) * 100 : 0;
+
+        outEl.innerHTML =
+          '假设总样本 <strong>10,000</strong> 个：真实患病/有 Bug <strong>' + diseased.toFixed(0) + '</strong> 个，健康/正常 <strong>' + healthy.toFixed(0) + '</strong> 个。<br>' +
+          '真阳性（True Positive）：<strong>' + tp.toFixed(1) + '</strong> 个 &nbsp;|&nbsp; 假阳性（False Positive）：<strong>' + fp.toFixed(1) + '</strong> 个<br>' +
+          '→ <strong>后验概率 P(D | +) = ' + tp.toFixed(1) + ' / (' + tp.toFixed(1) + ' + ' + fp.toFixed(1) + ') = <span style="color:#8b1e24;font-size:1.08em;">' + post.toFixed(1) + '%</span></strong>';
+      }
+
+      [prevEl, tpEl, fpEl].forEach(function (el) { el.addEventListener('input', update); });
+      update();
+    })();
+
+    // HKU Timed 5-Question Drill (strictly equal option lengths per question, varied positions D/B/E/A/C)
+    window.initHKUQuiz('hku-quiz-1', {
+      secondsPerQuestion: 108,
+      questions: [
+        {
+          tag: 'Sample-Space Shrinking · HKU 2026.11.15',
+          stem: 'Two fair six-sided dice are rolled. Given that the sum of the two dice is at least 9, what is the probability that at least one die shows a 6?',
+          options: ['0.40', '0.50', '0.60', '0.70', '0.80'],
+          answer: 3, // D
+          explanation: '列举有序对 (a, b) 使 a + b ≥ 9：和为 9 有 (3,6),(4,5),(5,4),(6,3) 共 4 个；和为 10 有 (4,6),(5,5),(6,4) 共 3 个；和为 11 有 (5,6),(6,5) 共 2 个；和为 12 有 (6,6) 共 1 个。缩容后的分母 |B| = 10，其中至少含一个 6 的有序对共 7 个，故 P = 7/10 = 0.70。',
+          citation: { label: 'Stat 110 Ch. 2', url: 'http://probabilitybook.net/' }
+        },
+        {
+          tag: 'Bayes Coin Model · HKU 2026.11.23',
+          stem: 'A drawer contains two coins: one fair coin with P(Heads) = 1/2 and one biased coin with P(Heads) = 3/4. One coin is chosen uniformly at random and flipped once, landing Heads. What is the probability that the biased coin was chosen?',
+          options: ['1/2', '3/5', '2/3', '3/4', '4/5'],
+          answer: 1, // B
+          explanation: '两条命中 Heads 的分支权重：Fair → (1/2)(1/2) = 1/4 = 2/8；Biased → (1/2)(3/4) = 3/8。同乘 8 化整得权重 2 与 3，因此 P(Biased | Heads) = 3 / (2 + 3) = 3/5。',
+          citation: { label: 'MIT 6.042J Ch. 15', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Factory Defect Bayes · HKU 2026.11.22',
+          stem: 'Factory A produces 40% of a company\'s microchips with a 2% defect rate, while Factory B produces 60% with a 3% defect rate. A randomly selected microchip turns out to be defective. What is the probability that it came from Factory B?',
+          options: ['4/13', '6/13', '7/13', '8/13', '9/13'],
+          answer: 4, // E
+          explanation: '设总产量 1000 片：Factory A 产生 400 × 2% = 8 片次品，Factory B 产生 600 × 3% = 18 片次品。总次品 8 + 18 = 26 片，故 P(B | Defective) = 18/26 = 9/13。',
+          citation: { label: 'Stat 110 Ch. 2', url: 'http://probabilitybook.net/' }
+        },
+        {
+          tag: 'Set-Union Conditioning · HKU 2024.12.4',
+          stem: 'For two events A and B, suppose P(A) = 0.5, P(B) = 0.3, and P(A ∩ B) = 0.1. What is P(A | A ∪ B)?',
+          options: ['5/7', '4/7', '5/8', '3/5', '1/3'],
+          answer: 0, // A
+          explanation: '因为 A ⊆ A ∪ B，所以 A ∩ (A ∪ B) = A，分子 P = 0.5。分母由容斥公式得 P(A ∪ B) = 0.5 + 0.3 − 0.1 = 0.7。故 P(A | A ∪ B) = 0.5 / 0.7 = 5/7。（选 5/8 是漏减了 0.1；选 1/3 是算成了 P(A | B)。）',
+          citation: { label: 'MIT 6.042J Ch. 15', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Base-Rate Trap · HKU 2022/26fall Style',
+          stem: 'A rare bug occurs in 1% of deployed builds. An automated detector catches 90% of buggy builds (true positive) and falsely flags 5% of clean builds (false positive). If the detector flags a build, what is the exact probability that the build actually contains the bug?',
+          options: ['2/11', '3/13', '2/13', '9/14', '9/10'],
+          answer: 2, // C
+          explanation: '设总共有 10,000 次部署：有 Bug 的 100 次中被捕获 100 × 90% = 90 次（真阳性）；正常的 9,900 次中被误报 9,900 × 5% = 495 次（假阳性）。总告警 90 + 495 = 585 次，约去公因数 45 得 90/585 = 2/13（约 15.4%）。选 9/10 是落入了基率忽略陷阱！',
+          citation: { label: 'Stat 110 Ch. 2', url: 'http://probabilitybook.net/' }
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

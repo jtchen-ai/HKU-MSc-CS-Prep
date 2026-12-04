@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0013: 复杂度进阶（主定理 / Anagram / Huffman）× 求导进阶（拐点 / 闭区间最值 / 二阶导） — HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.52rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong.card-title { display: block; color: var(--primary); margin-bottom: 5px; font-size: 0.95rem; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+pre.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.58;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+pre.code-block .kw { color: #38bdf8; }
+pre.code-block .cm { color: #94a3b8; }
+pre.code-block .hi { color: #fbbf24; font-weight: 700; }
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+select {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.slider-group {
+  flex: 1 1 170px;
+  min-width: 150px;
+}
+.slider-group label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 4px;
+}
+.slider-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.btn {
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+.svg-wrap, .canvas-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+svg { width: 100%; height: auto; display: block; }
+canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+.stat-bar.cols-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) {
+  .stat-bar, .stat-bar.cols-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .stat-bar, .stat-bar.cols-3 { grid-template-columns: 1fr; }
+}
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 2px; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 0.98rem; font-weight: 700; color: #0f172a; }
+
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.92rem;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 6px 0 2px 0;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+table.data-table th { background: #f1f5f9; color: #0f172a; }
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · CS 复杂度进阶 (Q19) + 数学求导进阶 (Q9)</span>
+    <span class="badge badge-tip">Lesson 0013 · 港大高频原题直击</span>
+    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+  </div>
+  <h1>复杂度进阶（主定理 / Anagram / Huffman）× 求导进阶（拐点 / 四次最值 / 二阶导）</h1>
+  <p class="subtitle">一边用「递归树拔河直觉」3 秒秒杀主定理与经典算法复杂度，一边把拐点变号陷阱、闭区间四次最值和商法则二阶导彻底拿下！</p>
+  <div class="top-links">
+    <a href="./0011-memory-gc-and-oop.html">← Lesson 0011: 内存/GC/OOP + 概率分布</a>
+    <a href="../reference/calculus-linalg-cheatsheet.html">微积分与线代速查表</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="t1">1. 主定理 Master Theorem</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. Anagram / Huffman / DP vs 分治</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 📐 数学双轨：求导进阶（拐点/最值/二阶导）</button>
+  <button type="button" class="tab-btn" data-tab="t4">4. 闪卡 &amp; 8 题混合限时实战</button>
+</nav>
+
+<!-- ==================== TAB 1: MASTER THEOREM ==================== -->
+<section id="t1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 主定理 Master Theorem：递归树「叶子 vs 树根」拔河 3 秒秒杀！</h2>
+    <p>遇到分治递归式 <code>T(n) = a·T(n/b) + f(n)</code>（其中 <code>a ≥ 1, b &gt; 1</code>），完全不用死记硬背希腊字母！把它想成一棵<strong>不断分叉的递归树</strong>：</p>
+    <div class="formula-box">
+      核心比拼：<strong>最底层叶子总人数 n<sup>log<sub>b</sub>a</sup></strong> &nbsp;&nbsp;VS&nbsp;&nbsp; <strong>树根这一层干的活 f(n)</strong>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-muted);">为什么最底层有 <code>n<sup>log<sub>b</sub>a</sup></code> 片叶子？因为每次把问题规模除以 <code>b</code>，一共砍 <code>log<sub>b</sub>n</code> 层就到底；每层分支数乘 <code>a</code>，底层叶子数 = <code>a<sup>log<sub>b</sub>n</sup> = n<sup>log<sub>b</sub>a</sup></code>！</p>
+
+    <div class="grid-3">
+      <div class="mini-card" style="border-top:3px solid var(--accent);">
+        <strong class="card-title" style="color:var(--accent);">Case 1 · 叶子碾压（Leaves Win）</strong>
+        <code>f(n)</code> 比 <code>n<sup>log<sub>b</sub>a</sup></code> 多项式级更小（如 <code>d &lt; log<sub>b</sub>a</code>）<br>
+        → <strong>听叶子的：<code>Θ(n<sup>log<sub>b</sub>a</sup>)</code></strong><br>
+        <span style="display:inline-block;margin-top:6px;background:var(--danger-light);color:#991b1b;padding:2px 6px;border-radius:4px;font-size:0.82rem;font-weight:700;">HKU 11.29 沪原题</span><br>
+        <code>T(n) = 4T(n/2) + n</code>：叶子 <code>n<sup>log₂4</sup> = n²</code> 碾压树根 <code>n</code> → <strong><code>Θ(n²)</code></strong>！
+      </div>
+      <div class="mini-card" style="border-top:3px solid var(--primary);">
+        <strong class="card-title">Case 2 · 旗鼓相当（Tie）</strong>
+        <code>f(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</code>（即 <code>d = log<sub>b</sub>a</code>）<br>
+        → 每层工作量一样大，乘上树高 <code>log n</code>：<br>
+        <strong><code>Θ(n<sup>log<sub>b</sub>a</sup> · log n)</code></strong><br>
+        • Merge Sort：<code>2T(n/2)+n → Θ(n log n)</code><br>
+        • Binary Search：<code>T(n/2)+1 → Θ(log n)</code>
+      </div>
+      <div class="mini-card" style="border-top:3px solid var(--warning);">
+        <strong class="card-title" style="color:var(--warning);">Case 3 · 树根碾压（Root Wins）</strong>
+        <code>f(n)</code> 比 <code>n<sup>log<sub>b</sub>a</sup></code> 多项式级更大（即 <code>d &gt; log<sub>b</sub>a</code>，且满足正则条件 <code>a·f(n/b) ≤ c·f(n)</code>）<br>
+        → <strong>听树根的：<code>Θ(f(n))</code></strong><br>
+        • 例如 <code>2T(n/2) + n²</code>：树根 <code>n²</code> 碾压叶子 <code>n</code> → <strong><code>Θ(n²)</code></strong>！
+      </div>
+    </div>
+
+    <div class="alert-box">
+      <strong>⚠️ 考场 1 秒排雷：</strong>千万别一看见 <code>T(n/2) + n</code> 就条件反射选 <code>Θ(n log n)</code>！HKU 2026.11.29 沪原题是 <code><strong>4</strong>T(n/2) + n</code>（前面系数是 <strong>4</strong> 不是 2），所以 <code>log₂4 = 2</code>，叶子是 <code>n²</code>，直接把树根 <code>n</code> 碾压成 <strong><code>Θ(n²)</code></strong>！
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验：Master Theorem 拔河计算器 &amp; 递归树分层工作量图</h2>
+    <p>点选一键真题预设，或亲手拖动 <code>a</code>（子问题数）、<code>b</code>（缩小倍率）和 <code>f(n) = n<sup>d</sup></code> 的指数 <code>d</code>，看递归树每一层工作量如何向底部膨胀（叶子赢）、持平（打平）或收缩（树根赢）！</p>
+
+    <div class="controls-row">
+      <span style="font-size:0.84rem;font-weight:700;color:#334155;">一键真题预设：</span>
+      <button type="button" class="btn secondary mt-preset active-mode" data-a="4" data-b="2" data-d="1" aria-label="预设 HKU 11.29 原题 4T(n/2)+n">HKU 11.29: 4T(n/2)+n</button>
+      <button type="button" class="btn secondary mt-preset" data-a="2" data-b="2" data-d="1" aria-label="预设 Merge Sort 2T(n/2)+n">Merge Sort: 2T(n/2)+n</button>
+      <button type="button" class="btn secondary mt-preset" data-a="1" data-b="2" data-d="0" aria-label="预设 Binary Search T(n/2)+1">Binary Search: T(n/2)+1</button>
+      <button type="button" class="btn secondary mt-preset" data-a="3" data-b="2" data-d="1" aria-label="预设 Karatsuba 3T(n/2)+n">Karatsuba: 3T(n/2)+n</button>
+      <button type="button" class="btn secondary mt-preset" data-a="2" data-b="2" data-d="2" aria-label="预设 Root Wins 2T(n/2)+n平方">Root Wins: 2T(n/2)+n²</button>
+      <button type="button" class="btn neutral" id="mt-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="controls-row">
+      <div class="slider-group">
+        <label for="mt-a">分叉数 a = <strong id="mt-a-val">4</strong>（范围 1..8）</label>
+        <input id="mt-a" type="range" min="1" max="8" step="1" value="4" aria-label="调整子问题个数 a">
+      </div>
+      <div class="slider-group">
+        <label for="mt-b">规模缩小倍率 b = <strong id="mt-b-val">2</strong>（范围 2..4）</label>
+        <input id="mt-b" type="range" min="2" max="4" step="1" value="2" aria-label="调整规模缩小倍率 b">
+      </div>
+      <div class="slider-group">
+        <label for="mt-d">合并工作量 f(n) = n<sup>d</sup></label>
+        <select id="mt-d" aria-label="选择合并工作量指数 d" style="width:100%;">
+          <option value="0">d = 0 → f(n) = 1 (常数)</option>
+          <option value="1" selected>d = 1 → f(n) = n (线性)</option>
+          <option value="2">d = 2 → f(n) = n² (平方)</option>
+          <option value="3">d = 3 → f(n) = n³ (立方)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">当前递归式</span><span class="val" id="mt-rec">T(n) = 4T(n/2) + n</span></div>
+      <div class="stat-pill"><span class="lbl">叶子指数 log<sub>b</sub>a</span><span class="val" id="mt-logba" style="color:var(--accent);">log₂4 = 2</span></div>
+      <div class="stat-pill"><span class="lbl">拔河胜者（Case）</span><span class="val" id="mt-winner">Case 1 · 叶子赢</span></div>
+      <div class="stat-pill"><span class="lbl">紧确复杂度 Θ(…)</span><span class="val" id="mt-bound" style="color:var(--primary);">Θ(n²)</span></div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="mt-svg" viewBox="0 0 680 235" role="img" aria-label="递归树分层工作量与叶子树根拔河对比图"></svg>
+    </div>
+
+    <div class="step-box" id="mt-explain"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 2: ANAGRAM / HUFFMAN / DP vs D&C / CLASSIC ==================== -->
+<section id="t2" class="tab-panel">
+  <div class="card">
+    <h2>2. 港大 Q19 四大真题核心解剖（11.28 / 11.29 沪 &amp; 25.11 高频原题）</h2>
+    <p>除了主定理，港大最爱考这 4 个「看似简单、一不留神就掉坑」的算法与复杂度题！点击下方 4 个真题场景切换解剖：</p>
+
+    <div class="controls-row">
+      <button type="button" class="btn secondary c2-btn active-mode" data-case="anagram" aria-label="查看 26 字母数组判 Anagram 剖析">1. 26 数组判 Anagram (11.29 沪)</button>
+      <button type="button" class="btn secondary c2-btn" data-case="huffman" aria-label="查看 Huffman 编码范式剖析">2. Huffman 编码 (11.29 沪)</button>
+      <button type="button" class="btn secondary c2-btn" data-case="dpdc" aria-label="查看 DP 与分治对比剖析">3. DP vs 分治 (11.28 沪)</button>
+      <button type="button" class="btn secondary c2-btn" data-case="classic" aria-label="查看插入排序与 DFS 复杂度剖析">4. 插入排序 &amp; DFS (25.11)</button>
+      <button type="button" class="btn neutral" id="c2-reset">重置 (Reset)</button>
+    </div>
+
+    <div id="c2-header" class="formula-box"></div>
+
+    <div class="svg-wrap">
+      <svg id="c2-svg" viewBox="0 0 680 230" role="img" aria-label="经典算法原理与复杂度图解"></svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="step-box" id="c2-left"></div>
+      <div class="step-box" id="c2-right"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Q19 考场 1 秒速查对照表（刷题前必扫一遍）</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>高频考点（真题场次）</th>
+          <th>核心机制 / 所属范式</th>
+          <th>时间复杂度</th>
+          <th>额外空间复杂度</th>
+          <th>港大常见陷阱</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>26 数组判 Anagram</strong><br><small>HKU 11.29 沪</small></td>
+          <td>固定 <code>cnt[26]</code> 计数：串 1 加、串 2 减，查全零</td>
+          <td><strong><code>O(k)</code></strong></td>
+          <td><strong><code>O(1)</code></strong>（固定 26 槽！）</td>
+          <td>误以为要存字符就选 <code>O(k)</code> 空间</td>
+        </tr>
+        <tr>
+          <td><strong>Huffman Coding</strong><br><small>HKU 11.29 沪</small></td>
+          <td><strong>Greedy（贪心）</strong>：每次合并最小两频率</td>
+          <td><code>O(n log n)</code>（最小堆）</td>
+          <td><code>O(n)</code></td>
+          <td>误选成动态规划（DP）或分治</td>
+        </tr>
+        <tr>
+          <td><strong>DP vs 分治</strong><br><small>HKU 11.28 沪</small></td>
+          <td><strong>共性：</strong>拆成更小子问题并合并解<br><strong>差异：</strong>DP 有重叠子问题 + 查表</td>
+          <td>视递推状态而定</td>
+          <td>DP 需存表（Memo / Table）</td>
+          <td>混淆两者共同点与唯一差异点</td>
+        </tr>
+        <tr>
+          <td><strong>Insertion Sort</strong><br><small>HKU 25.11</small></td>
+          <td>像抓扑克牌逐个插进前面有序区</td>
+          <td>最坏 <strong><code>O(n²)</code></strong> / 最好 <strong><code>O(n)</code></strong></td>
+          <td><code>O(1)</code>（原地、稳定）</td>
+          <td>把最好情况 <code>O(n)</code> 与最坏 <code>O(n²)</code> 记反</td>
+        </tr>
+        <tr>
+          <td><strong>DFS（邻接表）</strong><br><small>HKU 25.11</small></td>
+          <td>栈/递归一路走到黑再回溯</td>
+          <td><strong><code>O(V + E)</code></strong></td>
+          <td><code>O(V)</code>（访问数组 + 栈）</td>
+          <td>误写成 <code>O(V × E)</code> 或 <code>O(V²)</code>（邻接矩阵才 <code>V²</code>）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: MATH DUAL-TRACK (DERIVATIVES) ==================== -->
+<section id="t3" class="tab-panel">
+  <div class="card">
+    <h2>📐 3. 数学双轨（Q9 求导进阶）：拐点、闭区间四次最值、商法则二阶导</h2>
+    <p>一阶导看「上坡还是下坡」，二阶导看「往上弯还是往下弯」。记住下面 3 张卡片 + 2 条红线，Q9 求导进阶直接稳拿满分：</p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong class="card-title">1. 拐点 Inflection Point</strong>
+        <strong>定义：</strong>曲线凹凸性真正翻转的点，即<strong>二阶导 <code>f″(x)</code> 在左右两侧变号</strong>（<code>− → +</code> 或 <code>+ → −</code>）！<br>
+        • <code>f″ &gt; 0</code>：凹向上（笑脸 ∪，像碗）<br>
+        • <code>f″ &lt; 0</code>：凹向下（哭脸 ∩，像伞）
+      </div>
+      <div class="mini-card">
+        <strong class="card-title" style="color:var(--accent);">2. 闭区间最值铁律 [a, b]</strong>
+        连续函数在闭区间 <code>[a, b]</code> 求绝对最大/最小值只需 3 步：<br>
+        ① 解 <code>f′(x) = 0</code> 找<strong>落入区间内</strong>的驻点；<br>
+        ② 算<strong>所有驻点 + 左右端点 a, b</strong> 的原函数值；<br>
+        ③ 直接比大小定冠军/垫底！
+      </div>
+      <div class="mini-card">
+        <strong class="card-title" style="color:var(--warning);">3. 商法则求二阶导</strong>
+        对分数 <code>u / v</code> 求导：<br>
+        <code>(u / v)′ = (u′v − uv′) / v²</code><br>
+        记忆口诀：<strong>「上导下不导，减下导上不导，除以分母平方」</strong>！千万别把分子里的减号写成加号！
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="danger-box" style="margin:0;">
+        <strong>🚨 拐点最大陷阱（HKU 11.28 沪）：<code>f″(c) = 0</code> 绝不等于一定是拐点！</strong><br>
+        反例：<code>f(x) = x⁴</code> 在 <code>x = 0</code> 处 <code>f″(0) = 12·0² = 0</code>，但左右两侧 <code>f″(x) = 12x² ≥ 0</code> <strong>始终凹向上、没有变号</strong>！因此 <code>(0, 0)</code> 是极小值点，<strong>不是拐点</strong>！
+      </div>
+      <div class="alert-box" style="margin:0;">
+        <strong>📌 连续性 vs 可导性（必考概念题）：</strong><br>
+        <strong>可导 ⇒ 必连续</strong>（光滑曲线绝不会断开）；<br>
+        <strong>连续 ⇏ 可导</strong>（连着但可以有尖角！经典反例：<strong><code>f(x) = |x|</code> 在 <code>x = 0</code> 处连续</strong>，左导数 <code>−1</code> ≠ 右导数 <code>+1</code>，故<strong>不可导</strong>！）。
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互 Canvas 函数与拐点实验室：亲手拖动切点，看清凹凸翻转与端点最值！</h2>
+    <div class="controls-row">
+      <button type="button" class="btn secondary fn-btn active-mode" data-fn="cubic" aria-label="切换到拐点真题 f(x) = x³ - 3x">1. 拐点真题 (11.28 沪): x³ − 3x</button>
+      <button type="button" class="btn secondary fn-btn" data-fn="quartic" aria-label="切换到闭区间四次最值真题 g(x) = x⁴ - 8x² + C">2. 闭区间最值 (11.15 京): x⁴ − 8x² + C</button>
+      <button type="button" class="btn secondary fn-btn" data-fn="logfn" aria-label="切换到商法则二阶导真题 y = ln(x²+1)">3. 商法则二阶导 (01.18 深): ln(x² + 1)</button>
+      <button type="button" class="btn neutral" id="fn-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="controls-row">
+      <div class="slider-group" style="flex:2 1 260px;">
+        <label for="fn-x">拖动探测点 x₀ = <strong id="fn-x-val">0.00</strong>（观察实时切线与凹凸色块！）</label>
+        <input id="fn-x" type="range" min="-2.2" max="2.2" step="0.05" value="0" aria-label="拖动探测点横坐标 x0">
+      </div>
+      <div class="slider-group" id="fn-c-wrap" style="display:none;">
+        <label for="fn-c">常数项 C = <strong id="fn-c-val">10</strong>（试着上下平移曲线！）</label>
+        <input id="fn-c" type="range" min="-10" max="20" step="2" value="10" aria-label="调整四次函数常数项 C">
+      </div>
+      <div id="fn-trap-wrap" style="display:flex;align-items:center;gap:6px;">
+        <input id="fn-trap" type="checkbox" aria-label="叠加非拐点反例 y = x⁴ 进行对比" style="width:16px;height:16px;accent-color:var(--danger);cursor:pointer;">
+        <label for="fn-trap" style="font-size:0.86rem;font-weight:600;color:#991b1b;cursor:pointer;">叠加反例 y = x⁴（f″(0)=0 但非拐点！）</label>
+      </div>
+    </div>
+
+    <div class="legend-row">
+      <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span>凹向上 Concave Up (f″ &gt; 0)</span>
+      <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>凹向下 Concave Down (f″ &lt; 0)</span>
+      <span class="legend-item"><span class="swatch" style="background:#0284c7;"></span>当前切线 Tangent Line</span>
+      <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span>关键点（拐点 / 最值点 / 反例）</span>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="fn-canvas" width="680" height="310" aria-label="函数图像、切线、凹凸性与拐点交互画布"></canvas>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">函数值 f(x₀)</span><span class="val" id="fn-val-y">0.00</span></div>
+      <div class="stat-pill"><span class="lbl">一阶导（切线斜率）f′(x₀)</span><span class="val" id="fn-val-dy" style="color:var(--primary);">-3.00</span></div>
+      <div class="stat-pill"><span class="lbl">二阶导（弯曲度）f″(x₀)</span><span class="val" id="fn-val-d2y">0.00</span></div>
+      <div class="stat-pill"><span class="lbl">当前弯曲状态</span><span class="val" id="fn-val-conc">拐点！凹凸翻转</span></div>
+    </div>
+
+    <div class="step-box" id="fn-explain"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: FLASHCARDS & 8-QUESTION DRILL ==================== -->
+<section id="t4" class="tab-panel">
+  <div class="card">
+    <h2>4. 费曼闪卡快检（CS + 数学双轨，先在脑中回想再翻牌！）</h2>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（主定理秒杀）：用「叶子 vs 树根拔河」一句话说明为什么 <code>T(n) = 4T(n/2) + n</code> 的结果是 <code>Θ(n²)</code> 而不是 <code>Θ(n log n)</code>？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">这里 <code>a = 4, b = 2</code>，所以最底层叶子总量是 <code>n<sup>log₂4</sup> = n²</code>，而树根合并工作量只有 <code>f(n) = n</code>。叶子 <code>n²</code> 多项式级别碾压树根 <code>n</code>（Case 1），谁赢听谁的 → <strong><code>Θ(n²)</code></strong>！（只有 <code>2T(n/2) + n</code> 才是叶子 <code>n</code> 打平树根 <code>n</code> 得到 <code>Θ(n log n)</code>！）</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（Anagram 空间 &amp; Huffman 范式）：用 26 个元素的数组判断两个长度为 <code>k</code> 的小写字符串是否为 Anagram，空间复杂度为什么是 <code>O(1)</code>？Huffman 编码属于什么算法范式？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① 数组长度永远固定为 <strong>26</strong>（常数），不随输入长度 <code>k</code> 膨胀，因此额外空间是 <strong><code>O(1)</code></strong>，时间是 <strong><code>O(k)</code></strong>！② Huffman 每次都贪心合并频率最小的两个节点，属于 <strong>Greedy（贪心算法）</strong>！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（DP vs 分治）：动态规划（DP）和分治（Divide &amp; Conquer）有什么共同点？最本质的区别在哪里？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a"><strong>共同点：</strong>都把原问题拆解成更小的子问题，再将子问题的解合并为原问题解。<strong>本质区别：</strong>分治的子问题<strong>彼此独立、互不重叠</strong>；DP 存在大量<strong>重叠子问题（Overlapping Subproblems）</strong>，因此用备忘录/查表存结果避免重复算！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 数学双轨 · 拐点与连续可导）：为什么 <code>f(x) = x⁴</code> 在 <code>x = 0</code> 处 <code>f″(0) = 0</code> 却不是拐点？「可导」和「连续」的推导箭头朝哪边？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① 拐点要求 <strong><code>f″(x)</code> 在左右两侧真正改变正负号（凹凸翻转）</strong>；<code>x⁴</code> 的 <code>f″(x) = 12x²</code> 在 0 左右均为正，始终凹向上，没有变号，所以不是拐点！② <strong>可导 ⇒ 必连续</strong>，但 <strong>连续 ⇏ 可导</strong>（反例 <code>|x|</code> 在 <code>x = 0</code> 处尖角不可导）！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. 港大真题节拍混合限时实战（8 题：6 道 CS + 2 道求导进阶 · 限时 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q13-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q13-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q13-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q13-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q13-list"></div>
+    <div class="quiz-summary" id="q13-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener">MIT 6.006: Recurrences, Master Theorem &amp; Greedy/DP</a> ·
+  <a href="https://tutorial.math.lamar.edu/Classes/CalcI/ShapeofGraphPtII.aspx" target="_blank" rel="noopener">Paul's Online Math Notes: Concavity, Inflection Points &amp; Absolute Extrema</a><br>
+  <strong>刷完把 8 题得分和错题号发给我！</strong>记住：闭区间最值永远别忘代端点，主定理先算 <code>log<sub>b</sub>a</code> 再比拔河！
+</footer>
+
+<script>
+/* 0. Tabs & Flip Cards */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      const target = document.getElementById(btn.dataset.tab);
+      if (target) target.classList.add('active');
+      if (btn.dataset.tab === 't3' && typeof window.__renderFnCanvas === 'function') {
+        window.__renderFnCanvas();
+      }
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Tab 1: Interactive Master Theorem Calculator & Recursion Tree Tug-of-War */
+(function () {
+  const aEl = document.getElementById('mt-a');
+  const bEl = document.getElementById('mt-b');
+  const dEl = document.getElementById('mt-d');
+  const aVal = document.getElementById('mt-a-val');
+  const bVal = document.getElementById('mt-b-val');
+  const recEl = document.getElementById('mt-rec');
+  const logEl = document.getElementById('mt-logba');
+  const winEl = document.getElementById('mt-winner');
+  const bndEl = document.getElementById('mt-bound');
+  const svg = document.getElementById('mt-svg');
+  const expEl = document.getElementById('mt-explain');
+  const presetBtns = document.querySelectorAll('.mt-preset');
+
+  const subDigits = { 2: '₂', 3: '₃', 4: '₄' };
+  const fnNames = { 0: '1', 1: 'n', 2: 'n²', 3: 'n³' };
+
+  function describeLogBA(a, b) {
+    const val = Math.log(a) / Math.log(b);
+    const sb = subDigits[b] || ('_' + b);
+    if (a === 1) return { val: 0, label: 'log' + sb + '1 = 0', leaf: '1', shortExp: '0' };
+    if (a === b) return { val: 1, label: 'log' + sb + a + ' = 1', leaf: 'n', shortExp: '1' };
+    if (a === b * b) return { val: 2, label: 'log' + sb + a + ' = 2', leaf: 'n²', shortExp: '2' };
+    if (a === b * b * b) return { val: 3, label: 'log' + sb + a + ' = 3', leaf: 'n³', shortExp: '3' };
+    if (b === 4 && a === 2) return { val: 0.5, label: 'log₄2 = 0.5', leaf: '√n', shortExp: '0.5' };
+    if (b === 4 && a === 8) return { val: 1.5, label: 'log₄8 = 1.5', leaf: 'n^1.5', shortExp: '1.5' };
+    return {
+      val: val,
+      label: 'log' + sb + a + ' ≈ ' + val.toFixed(2),
+      leaf: 'n^(' + val.toFixed(2) + ')',
+      shortExp: val.toFixed(2)
+    };
+  }
+
+  function syncPresetHighlight(a, b, d) {
+    presetBtns.forEach(function (btn) {
+      const match = Number(btn.dataset.a) === a && Number(btn.dataset.b) === b && Number(btn.dataset.d) === d;
+      btn.classList.toggle('active-mode', match);
+    });
+  }
+
+  function render() {
+    const a = parseInt(aEl.value, 10);
+    const b = parseInt(bEl.value, 10);
+    const d = parseInt(dEl.value, 10);
+    aVal.textContent = String(a);
+    bVal.textContent = String(b);
+    syncPresetHighlight(a, b, d);
+
+    const aPrefix = a === 1 ? '' : String(a);
+    const fnStr = fnNames[d];
+    recEl.textContent = 'T(n) = ' + aPrefix + 'T(n/' + b + ') + ' + fnStr;
+
+    const info = describeLogBA(a, b);
+    logEl.textContent = info.label;
+
+    const ratio = a / Math.pow(b, d);
+    const eps = 1e-9;
+    let caseNum = 2, winnerTxt = '', boundTxt = '', winColor = '#0284c7', detail = '';
+
+    if (d < info.val - eps) {
+      caseNum = 1;
+      winnerTxt = 'Case 1 · 叶子赢';
+      winColor = '#0f766e';
+      boundTxt = 'Θ(' + info.leaf + ')';
+      detail = '<strong>拔河判定（Case 1 · 叶子碾压）：</strong>每往下一层，工作量乘以公比 <code>r = a / b^d = ' + a + ' / ' + Math.pow(b, d) + ' = ' + ratio.toFixed(2) + ' &gt; 1</code>，越往底层越大！叶子指数 <code>log<sub>' + b + '</sub>' + a + ' = ' + info.shortExp + '</code> 严格大于树根指数 <code>d = ' + d + '</code>，所以整棵树几乎全靠最底层叶子扛大头 → <strong>' + boundTxt + '</strong>！';
+    } else if (Math.abs(d - info.val) <= eps) {
+      caseNum = 2;
+      winnerTxt = 'Case 2 · 打平 ×log n';
+      winColor = '#0284c7';
+      boundTxt = d === 0 ? 'Θ(log n)' : 'Θ(' + fnStr + ' log n)';
+      detail = '<strong>拔河判定（Case 2 · 旗鼓相当）：</strong>每往下一层的公比正好是 <code>r = a / b^d = ' + a + ' / ' + Math.pow(b, d) + ' = 1.00</code>！从树根到叶子，<strong>每一层的总工作量完全相等</strong>（都是 <code>' + fnStr + '</code>），一共有 <code>log<sub>' + b + '</sub>n</code> 层 → 乘起来就是 <strong>' + boundTxt + '</strong>！';
+    } else {
+      caseNum = 3;
+      winnerTxt = 'Case 3 · 树根赢';
+      winColor = '#d97706';
+      boundTxt = 'Θ(' + fnStr + ')';
+      detail = '<strong>拔河判定（Case 3 · 树根碾压）：</strong>每往下一层，工作量乘以公比 <code>r = a / b^d = ' + a + ' / ' + Math.pow(b, d) + ' = ' + ratio.toFixed(2) + ' &lt; 1</code>，越往底层衰减越快！正则条件自动满足（<code>c = ' + ratio.toFixed(2) + ' &lt; 1</code>），整棵树几乎全靠第 0 层树根干活 → <strong>' + boundTxt + '</strong>！';
+    }
+
+    winEl.textContent = winnerTxt;
+    winEl.style.color = winColor;
+    bndEl.textContent = boundTxt;
+    expEl.innerHTML = detail;
+
+    // Render SVG Level-by-Level Work Visualization
+    const rawWeights = [1, ratio, ratio * ratio, ratio * ratio * ratio];
+    const maxW = Math.max.apply(null, rawWeights.concat([1]));
+    const maxBarW = 290;
+    const minBarW = 26;
+
+    const levels = [
+      { lbl: 'Level 0 (树根 Root)', work: fnStr, w: rawWeights[0] },
+      { lbl: 'Level 1 (' + a + ' 个子问题)', work: ratio.toFixed(2) + ' · ' + fnStr, w: rawWeights[1] },
+      { lbl: 'Level 2 (' + (a * a) + ' 个子问题)', work: (ratio * ratio).toFixed(2) + ' · ' + fnStr, w: rawWeights[2] },
+      { lbl: 'Leaves 底层叶子', work: 'Θ(' + info.leaf + ')', w: rawWeights[3], isLeaf: true }
+    ];
+
+    let h = '';
+    h += '<rect x="12" y="10" width="465" height="215" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>';
+    h += '<text x="26" y="32" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">递归树各层工作量比例（层间公比 r = a / b^d = ' + ratio.toFixed(2) + '）</text>';
+
+    levels.forEach(function (lv, i) {
+      const y = 50 + i * 42;
+      const bw = Math.max(minBarW, (lv.w / maxW) * maxBarW);
+      let fill = '#0284c7';
+      if (caseNum === 1) fill = lv.isLeaf ? '#0f766e' : '#7dd3fc';
+      else if (caseNum === 2) fill = '#0284c7';
+      else fill = i === 0 ? '#d97706' : '#fcd34d';
+
+      h += '<text x="26" y="' + (y + 19) + '" font-family="sans-serif" font-size="12" font-weight="600" fill="#334155">' + lv.lbl + '</text>';
+      h += '<rect x="170" y="' + y + '" width="' + bw.toFixed(1) + '" height="26" rx="5" fill="' + fill + '"/>';
+      const txtInside = bw > 95;
+      const tx = txtInside ? (170 + bw - 8) : (170 + bw + 8);
+      const anchor = txtInside ? 'end' : 'start';
+      const tcol = txtInside ? ((caseNum === 3 && i > 0) || (caseNum === 1 && !lv.isLeaf) ? '#0f172a' : '#ffffff') : '#334155';
+      h += '<text x="' + tx.toFixed(1) + '" y="' + (y + 17) + '" text-anchor="' + anchor + '" font-family="monospace" font-size="11.5" font-weight="700" fill="' + tcol + '">' + lv.work + '</text>';
+    });
+
+    // Right verdict panel
+    const boxBg = caseNum === 1 ? '#ccfbf1' : (caseNum === 2 ? '#e0f2fe' : '#fef3c7');
+    h += '<rect x="492" y="10" width="176" height="215" rx="9" fill="' + boxBg + '" stroke="' + winColor + '" stroke-width="2"/>';
+    h += '<text x="580" y="38" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">拔河裁决卡</text>';
+    h += '<text x="580" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#334155">叶子: ' + info.leaf + '</text>';
+    h += '<text x="580" y="90" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#64748b">VS</text>';
+    h += '<text x="580" y="112" text-anchor="middle" font-family="monospace" font-size="12" fill="#334155">树根: ' + fnStr + '</text>';
+    h += '<line x1="514" y1="128" x2="646" y2="128" stroke="' + winColor + '" stroke-width="1.2" stroke-dasharray="4,3"/>';
+    h += '<text x="580" y="156" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="' + winColor + '">' + winnerTxt + '</text>';
+    h += '<text x="580" y="192" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">' + boundTxt + '</text>';
+
+    svg.innerHTML = h;
+  }
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      aEl.value = btn.dataset.a;
+      bEl.value = btn.dataset.b;
+      dEl.value = btn.dataset.d;
+      render();
+    });
+  });
+
+  aEl.addEventListener('input', render);
+  bEl.addEventListener('input', render);
+  dEl.addEventListener('change', render);
+  document.getElementById('mt-reset').addEventListener('click', function () {
+    aEl.value = '4'; bEl.value = '2'; dEl.value = '1';
+    render();
+  });
+  render();
+})();
+
+/* 2. Tab 2: Interactive 4-Case Anatomy Selector */
+(function () {
+  const btns = document.querySelectorAll('.c2-btn');
+  const headEl = document.getElementById('c2-header');
+  const svg = document.getElementById('c2-svg');
+  const leftEl = document.getElementById('c2-left');
+  const rightEl = document.getElementById('c2-right');
+
+  const cases = {
+    anagram: {
+      head: 'HKU 2026.11.29 沪原题：用 26 字母计数数组判断两个长度为 k 的小写字符串是否为 Anagram → Time O(k), Space O(1)',
+      left: '<strong>为什么时间是 O(k)、空间却是 O(1)？</strong><br>① 扫第 1 个串（长 k）对应槽位 <code>+1</code>，扫第 2 个串（长 k）对应槽位 <code>−1</code>，最后扫 26 个槽检查是否全 0 → 总步数 <code>2k + 26 = <strong>O(k)</strong></code>。<br>② 数组永远只开 <strong>26 个整数槽位</strong>（a~z），不管 <code>k = 10</code> 还是 <code>k = 10⁶</code>，内存恒定不变 → 额外空间严格是 <strong><code>O(1)</code></strong>！',
+      right: '<strong>对照写法（别混淆！）：</strong><br>• <strong>排序法</strong>（<code>sort(s1) == sort(s2)</code>）：时间 <code>O(k log k)</code>，慢于计数数组法。<br>• <strong>Unicode 全字符集哈希表</strong>：若字符集大小不固定，最坏空间才是 <code>O(k)</code>；只要题目明确说<strong>小写英文字母 / 26 数组</strong>，空间秒选 <strong><code>O(1)</code></strong>！',
+      draw: function () {
+        let h = '';
+        h += '<rect x="14" y="12" width="652" height="206" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>';
+        h += '<text x="340" y="36" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">例子：s1 = "listen" (+1)  vs  s2 = "silent" (−1) → 固定 26 槽数组 cnt[0..25]</text>';
+        const letters = ['a','b','c','d','e','…','i','…','l','…','n','…','s','t','…','z'];
+        const active = { e: true, i: true, l: true, n: true, s: true, t: true };
+        letters.forEach(function (ch, idx) {
+          const x = 28 + idx * 39;
+          const isAct = !!active[ch];
+          const fill = isAct ? '#d1fae5' : '#ffffff';
+          const stroke = isAct ? '#059669' : '#cbd5e1';
+          h += '<rect x="' + x + '" y="62" width="34" height="58" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.8"/>';
+          h += '<text x="' + (x + 17) + '" y="82" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="700" fill="#0f172a">' + ch + '</text>';
+          h += '<line x1="' + (x + 4) + '" y1="90" x2="' + (x + 30) + '" y2="90" stroke="#e2e8f0" stroke-width="1"/>';
+          h += '<text x="' + (x + 17) + '" y="110" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="' + (isAct ? '#065f46' : '#94a3b8') + '">' + (ch === '…' ? '…' : '0') + '</text>';
+        });
+        h += '<rect x="44" y="142" width="276" height="56" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>';
+        h += '<text x="182" y="166" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0369a1">时间复杂度 = O(k)</text>';
+        h += '<text x="182" y="186" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#1e293b">k 次加 + k 次减 + 26 次判零</text>';
+        h += '<rect x="360" y="142" width="276" height="56" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.6"/>';
+        h += '<text x="498" y="166" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#115e59">额外空间复杂度 = O(1)</text>';
+        h += '<text x="498" y="186" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#1e293b">固定 26 槽，绝不随 k 变大！</text>';
+        return h;
+      }
+    },
+    huffman: {
+      head: 'HKU 2026.11.29 沪原题：Huffman Coding 每次合并频率最小的两个节点 → 属于 Greedy（贪心算法）！',
+      left: '<strong>核心动作（3 句话秒懂）：</strong><br>① 把所有字符按出现频率放进<strong>最小堆（Min-Heap）</strong>；<br>② <strong>贪心选择：</strong>每次弹出频率最小的 2 个节点合并成新父节点（频率相加）再插回堆；<br>③ 重复直到只剩 1 棵树：左分支标 <code>0</code>、右分支标 <code>1</code> → <strong>高频短码、低频长码、无前缀歧义</strong>！',
+      right: '<strong>港大考场避坑点：</strong><br>• 问算法范式：秒选 <strong>Greedy（贪心）</strong>！（绝对不是 DP，也不需要回溯！）<br>• 问建树复杂度：<code>n</code> 个字符用最小堆做 <code>n−1</code> 次合并，每次 <code>O(log n)</code> → <strong><code>O(n log n)</code></strong>。<br>• 所有原始字符都在<strong>叶子节点</strong>上，所以任意字符编码绝不是另一字符的前缀！',
+      draw: function () {
+        let h = '';
+        h += '<rect x="14" y="12" width="652" height="206" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>';
+        h += '<text x="340" y="34" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f172a">Huffman 贪心建树示例：字符频率 a:5, b:9, c:12, d:13（每次合并最小两个！）</text>';
+        // Edges
+        h += '<line x1="270" y1="68" x2="175" y2="122" stroke="#64748b" stroke-width="2.2"/>';
+        h += '<line x1="270" y1="68" x2="365" y2="122" stroke="#64748b" stroke-width="2.2"/>';
+        h += '<line x1="175" y1="122" x2="120" y2="180" stroke="#0f766e" stroke-width="2.2"/>';
+        h += '<line x1="175" y1="122" x2="230" y2="180" stroke="#0f766e" stroke-width="2.2"/>';
+        h += '<line x1="365" y1="122" x2="310" y2="180" stroke="#0284c7" stroke-width="2.2"/>';
+        h += '<line x1="365" y1="122" x2="420" y2="180" stroke="#0284c7" stroke-width="2.2"/>';
+        // Edge bits
+        h += '<text x="212" y="90" font-family="monospace" font-size="12" font-weight="700" fill="#0284c7">0</text>';
+        h += '<text x="322" y="90" font-family="monospace" font-size="12" font-weight="700" fill="#0284c7">1</text>';
+        h += '<text x="136" y="150" font-family="monospace" font-size="12" font-weight="700" fill="#0f766e">0</text>';
+        h += '<text x="208" y="150" font-family="monospace" font-size="12" font-weight="700" fill="#0f766e">1</text>';
+        h += '<text x="326" y="150" font-family="monospace" font-size="12" font-weight="700" fill="#0284c7">0</text>';
+        h += '<text x="398" y="150" font-family="monospace" font-size="12" font-weight="700" fill="#0284c7">1</text>';
+        // Nodes
+        const nodes = [
+          { x: 270, y: 68, t: '39', bg: '#e0f2fe', st: '#0284c7' },
+          { x: 175, y: 122, t: '14', bg: '#ccfbf1', st: '#0f766e' },
+          { x: 365, y: 122, t: '25', bg: '#e0f2fe', st: '#0284c7' },
+          { x: 120, y: 180, t: 'a:5', bg: '#ffffff', st: '#0f766e' },
+          { x: 230, y: 180, t: 'b:9', bg: '#ffffff', st: '#0f766e' },
+          { x: 310, y: 180, t: 'c:12', bg: '#ffffff', st: '#0284c7' },
+          { x: 420, y: 180, t: 'd:13', bg: '#ffffff', st: '#0284c7' }
+        ];
+        nodes.forEach(function (nd) {
+          h += '<circle cx="' + nd.x + '" cy="' + nd.y + '" r="22" fill="' + nd.bg + '" stroke="' + nd.st + '" stroke-width="2.2"/>';
+          h += '<text x="' + nd.x + '" y="' + (nd.y + 4) + '" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">' + nd.t + '</text>';
+        });
+        // Callout card
+        h += '<rect x="468" y="58" width="182" height="142" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>';
+        h += '<text x="559" y="84" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#92400e">贪心合并顺序</text>';
+        h += '<text x="482" y="110" font-family="monospace" font-size="11.5" fill="#1e293b">1. min(5, 9) → 14</text>';
+        h += '<text x="482" y="132" font-family="monospace" font-size="11.5" fill="#1e293b">2. min(12,13) → 25</text>';
+        h += '<text x="482" y="154" font-family="monospace" font-size="11.5" fill="#1e293b">3. min(14,25) → 39</text>';
+        h += '<text x="559" y="184" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0f766e">范式：Greedy ✓</text>';
+        return h;
+      }
+    },
+    dpdc: {
+      head: 'HKU 2026.11.28 沪原题：DP 与 Divide & Conquer 共同点 = 拆分更小子问题并合并解；差异 = 子问题是否重叠！',
+      left: '<strong>两者的共同点（HKU 11.28 沪直接考！）：</strong><br>无论是动态规划（DP）还是分治（Divide &amp; Conquer），第一步都是把大问题<strong>拆分成更小的子问题（break into smaller subproblems）</strong>，再把子问题的解<strong>合并（combine）</strong>得到原问题答案！',
+      right: '<strong>两者的决定性区别：</strong><br>• <strong>分治（D&amp;C）</strong>：子问题<strong>彼此独立、不重叠</strong>（如 Merge Sort 切左半和右半，各算各的绝不重复）。<br>• <strong>动态规划（DP）</strong>：子问题<strong>高度重叠（Overlapping Subproblems）</strong>！不缓存会指数爆炸，必须用<strong>记忆化/填表（Memoization / Tabulation）</strong>存下结果复用！',
+      draw: function () {
+        let h = '';
+        // Left: Divide & Conquer
+        h += '<rect x="14" y="12" width="318" height="206" rx="9" fill="#f8fafc" stroke="#0284c7" stroke-width="1.6"/>';
+        h += '<text x="173" y="35" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0369a1">分治 Divide &amp; Conquer（子问题独立）</text>';
+        h += '<line x1="173" y1="68" x2="100" y2="122" stroke="#0284c7" stroke-width="2"/>';
+        h += '<line x1="173" y1="68" x2="246" y2="122" stroke="#0284c7" stroke-width="2"/>';
+        h += '<rect x="118" y="48" width="110" height="30" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>';
+        h += '<text x="173" y="68" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">Sort[0..7]</text>';
+        h += '<rect x="44" y="114" width="112" height="30" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>';
+        h += '<text x="100" y="134" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">Sort[0..3]</text>';
+        h += '<rect x="190" y="114" width="112" height="30" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>';
+        h += '<text x="246" y="134" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">Sort[4..7]</text>';
+        h += '<text x="173" y="176" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#334155">左右区间毫无交集 → 无需查表！</text>';
+        h += '<text x="173" y="198" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#64748b">例：Merge Sort, Quick Sort, Binary Search</text>';
+
+        // Right: DP
+        h += '<rect x="348" y="12" width="318" height="206" rx="9" fill="#f8fafc" stroke="#0f766e" stroke-width="1.6"/>';
+        h += '<text x="507" y="35" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#115e59">动态规划 DP（子问题大量重叠！）</text>';
+        h += '<line x1="507" y1="68" x2="435" y2="112" stroke="#0f766e" stroke-width="2"/>';
+        h += '<line x1="507" y1="68" x2="579" y2="112" stroke="#0f766e" stroke-width="2"/>';
+        h += '<line x1="435" y1="126" x2="395" y2="162" stroke="#dc2626" stroke-width="2"/>';
+        h += '<line x1="435" y1="126" x2="475" y2="162" stroke="#dc2626" stroke-width="2"/>';
+        h += '<line x1="579" y1="126" x2="545" y2="162" stroke="#dc2626" stroke-width="2"/>';
+        h += '<rect x="477" y="48" width="60" height="26" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>';
+        h += '<text x="507" y="65" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">F(5)</text>';
+        h += '<rect x="405" y="102" width="60" height="26" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>';
+        h += '<text x="435" y="119" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">F(4)</text>';
+        h += '<rect x="549" y="102" width="60" height="26" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>';
+        h += '<text x="579" y="119" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#92400e">F(3)</text>';
+        h += '<rect x="366" y="156" width="58" height="26" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>';
+        h += '<text x="395" y="173" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#92400e">F(3)</text>';
+        h += '<rect x="446" y="156" width="58" height="26" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>';
+        h += '<text x="475" y="173" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#991b1b">F(2)</text>';
+        h += '<rect x="516" y="156" width="58" height="26" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>';
+        h += '<text x="545" y="173" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#991b1b">F(2)</text>';
+        h += '<text x="507" y="204" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#991b1b">F(3)、F(2) 重复算 → 查表缓存！</text>';
+        return h;
+      }
+    },
+    classic: {
+      head: 'HKU 25.11 高频原题：Insertion Sort 最坏 O(n²) / 最好 O(n)；邻接表 DFS 时间复杂度 O(V + E)！',
+      left: '<strong>Insertion Sort（插入排序）：</strong><br>• <strong>最坏情况（完全逆序 <code>[5,4,3,2,1]</code>）</strong>：第 i 个元素要往前挪 i 次，总计 <code>1+2+…+(n−1) = n(n−1)/2 = <strong>O(n²)</strong></code>。<br>• <strong>最好情况（已经有序 <code>[1,2,3,4,5]</code>）</strong>：每个元素只比 1 次就停，共 <code>n−1</code> 次 → <strong><code>O(n)</code></strong>！<br>• 特性：原地 <code>O(1)</code>、稳定排序（Stable）。',
+      right: '<strong>DFS（深度优先搜索 · Adjacency List）：</strong><br>• 每个顶点（Vertex）最多被标记访问 1 次 → <code>O(V)</code>。<br>• 每条边（Edge）在遍历邻接表时最多被扫描 1 次（有向图）或 2 次（无向图）→ <code>O(E)</code>。<br>• 两者相加 → <strong><code>O(V + E)</code></strong>！（注意：是加号不是乘号；只有用邻接矩阵才是 <code>O(V²)</code>！）',
+      draw: function () {
+        let h = '';
+        // Left: Insertion Sort
+        h += '<rect x="14" y="12" width="320" height="206" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>';
+        h += '<text x="174" y="35" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Insertion Sort 最好 vs 最坏对比</text>';
+        h += '<rect x="30" y="52" width="288" height="62" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>';
+        h += '<text x="44" y="74" font-family="sans-serif" font-size="12" font-weight="700" fill="#991b1b">最坏 Worst（逆序 [5,4,3,2,1]）→ O(n²)</text>';
+        h += '<text x="44" y="98" font-family="monospace" font-size="11.5" fill="#1e293b">比较次数: 1 + 2 + 3 + … + (n−1)</text>';
+        h += '<rect x="30" y="130" width="288" height="62" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>';
+        h += '<text x="44" y="152" font-family="sans-serif" font-size="12" font-weight="700" fill="#065f46">最好 Best（有序 [1,2,3,4,5]）→ O(n)</text>';
+        h += '<text x="44" y="176" font-family="monospace" font-size="11.5" fill="#1e293b">比较次数: 1 + 1 + 1 + … + 1 = n−1</text>';
+
+        // Right: DFS O(V+E)
+        h += '<rect x="348" y="12" width="318" height="206" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>';
+        h += '<text x="507" y="35" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">DFS（邻接表）时间 = O(V + E)</text>';
+        // Mini Graph
+        h += '<line x1="420" y1="78" x2="505" y2="78" stroke="#0284c7" stroke-width="2.4"/>';
+        h += '<line x1="420" y1="78" x2="420" y2="148" stroke="#0284c7" stroke-width="2.4"/>';
+        h += '<line x1="505" y1="78" x2="585" y2="112" stroke="#0284c7" stroke-width="2.4"/>';
+        h += '<line x1="420" y1="148" x2="585" y2="112" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>';
+        const gNodes = [
+          { x: 420, y: 78, t: 'v1' },
+          { x: 505, y: 78, t: 'v2' },
+          { x: 420, y: 148, t: 'v3' },
+          { x: 585, y: 112, t: 'v4' }
+        ];
+        gNodes.forEach(function (gn) {
+          h += '<circle cx="' + gn.x + '" cy="' + gn.y + '" r="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>';
+          h += '<text x="' + gn.x + '" y="' + (gn.y + 4) + '" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">' + gn.t + '</text>';
+        });
+        h += '<text x="507" y="186" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0369a1">每个顶点进栈 1 次 (V) + 每条边扫常数次 (E)</text>';
+        h += '<text x="507" y="206" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f766e">总计 O(V + E)（加号，非 V×E！）</text>';
+        return h;
+      }
+    }
+  };
+
+  let cur = 'anagram';
+  function render() {
+    btns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.case === cur); });
+    const c = cases[cur];
+    headEl.textContent = c.head;
+    svg.innerHTML = c.draw();
+    leftEl.innerHTML = c.left;
+    rightEl.innerHTML = c.right;
+  }
+
+  btns.forEach(function (b) { b.addEventListener('click', function () { cur = b.dataset.case; render(); }); });
+  document.getElementById('c2-reset').addEventListener('click', function () { cur = 'anagram'; render(); });
+  render();
+})();
+
+/* 3. Tab 3: Interactive Canvas Function & Inflection Explorer */
+(function () {
+  const canvas = document.getElementById('fn-canvas');
+  const ctx = canvas.getContext('2d');
+  const fnBtns = document.querySelectorAll('.fn-btn');
+  const xEl = document.getElementById('fn-x');
+  const xVal = document.getElementById('fn-x-val');
+  const cWrap = document.getElementById('fn-c-wrap');
+  const cEl = document.getElementById('fn-c');
+  const cVal = document.getElementById('fn-c-val');
+  const trapWrap = document.getElementById('fn-trap-wrap');
+  const trapEl = document.getElementById('fn-trap');
+
+  const yOut = document.getElementById('fn-val-y');
+  const dyOut = document.getElementById('fn-val-dy');
+  const d2yOut = document.getElementById('fn-val-d2y');
+  const concOut = document.getElementById('fn-val-conc');
+  const expEl = document.getElementById('fn-explain');
+
+  const modes = {
+    cubic: {
+      name: 'f(x) = x³ − 3x',
+      xmin: -2.5, xmax: 2.5, ymin: -5, ymax: 5,
+      sliderMin: -2.2, sliderMax: 2.2, sliderStep: 0.05, defaultX: 0,
+      f: function (x) { return x * x * x - 3 * x; },
+      df: function (x) { return 3 * x * x - 3; },
+      d2f: function (x) { return 6 * x; },
+      keyPoints: function () {
+        return [
+          { x: -1, y: 2, lbl: '极大 (-1, 2)', col: '#64748b' },
+          { x: 0, y: 0, lbl: '★ 拐点 (0, 0)', col: '#dc2626' },
+          { x: 1, y: -2, lbl: '极小 (1, -2)', col: '#64748b' }
+        ];
+      },
+      explain: function (x0, showTrap) {
+        let s = '<strong>HKU 2026.11.28 沪拐点原型：</strong><code>f(x) = x³ − 3x</code>，一阶导 <code>f′(x) = 3x² − 3</code>，二阶导 <strong><code>f″(x) = 6x</code></strong>。在 <code>x = 0</code> 左侧 <code>f″ &lt; 0</code>（橙色·凹向下），右侧 <code>f″ &gt; 0</code>（青色·凹向上）→ <strong>二阶导真正变号，(0, 0) 是拐点！</strong>（注意这里 <code>f′(0) = −3 ≠ 0</code>，说明拐点不需要切线水平！）';
+        if (showTrap) {
+          s += '<br><span style="color:#991b1b;font-weight:700;">🔴 虚线反例对比 y = x⁴：</span>虽然在 <code>x = 0</code> 处 <code>f″(0) = 12·0² = 0</code>，但它在 0 两侧全都是微笑凹向上（<code>12x² &gt; 0</code>），根本没有凹凸翻转，所以 <strong>(0, 0) 绝不是拐点</strong>！';
+        }
+        return s;
+      }
+    },
+    quartic: {
+      name: 'g(x) = x⁴ − 8x² + C on [0, 4]',
+      xmin: -0.4, xmax: 4.4, ymin: -35, ymax: 165,
+      sliderMin: 0, sliderMax: 4, sliderStep: 0.05, defaultX: 2,
+      f: function (x, C) { return Math.pow(x, 4) - 8 * x * x + C; },
+      df: function (x) { return 4 * x * x * x - 16 * x; },
+      d2f: function (x) { return 12 * x * x - 16; },
+      keyPoints: function (C) {
+        return [
+          { x: 0, y: C, lbl: '端点 x=0: ' + C, col: '#0284c7' },
+          { x: 2, y: C - 16, lbl: '★ 最小值 x=2: ' + (C - 16), col: '#dc2626' },
+          { x: 4, y: C + 128, lbl: '★ 最大值 x=4: ' + (C + 128), col: '#0f766e' }
+        ];
+      },
+      explain: function (x0, showTrap, C) {
+        return '<strong>HKU 2026.11.15 京 Set B 原题：</strong>在闭区间 <code>[0, 4]</code> 上求 <code>g(x) = x⁴ − 8x² + ' + C + '</code> 的最值。先求导 <code>g′(x) = 4x(x − 2)(x + 2) = 0</code> → 驻点 <code>x = 0, 2, −2</code>（<code>−2</code> 不在区间内舍去！）。代入候选点直接比大小：<br>• 左端点 <code>g(0) = ' + C + '</code> &nbsp;|&nbsp; • 内部驻点 <strong><code>g(2) = ' + (C - 16) + '（绝对最小值！）</code></strong> &nbsp;|&nbsp; • 右端点 <strong><code>g(4) = ' + (C + 128) + '（绝对最大值！）</code></strong>。';
+      }
+    },
+    logfn: {
+      name: 'y = ln(x² + 1)',
+      xmin: -3.4, xmax: 3.4, ymin: -0.4, ymax: 2.8,
+      sliderMin: -3.0, sliderMax: 3.0, sliderStep: 0.05, defaultX: 1,
+      f: function (x) { return Math.log(x * x + 1); },
+      df: function (x) { return (2 * x) / (x * x + 1); },
+      d2f: function (x) {
+        const den = x * x + 1;
+        return (2 * (1 - x * x)) / (den * den);
+      },
+      keyPoints: function () {
+        const ln2 = Math.log(2);
+        return [
+          { x: -1, y: ln2, lbl: '★ 拐点 (-1, ln2)', col: '#dc2626' },
+          { x: 0, y: 0, lbl: '极小 (0, 0)', col: '#0284c7' },
+          { x: 1, y: ln2, lbl: '★ 拐点 (1, ln2)', col: '#dc2626' }
+        ];
+      },
+      explain: function () {
+        return '<strong>HKU 2026.01.18 深原题（商法则求二阶导）：</strong><code>y = ln(x² + 1)</code> → 链式法则得一阶导 <code>y′ = 2x / (x² + 1)</code> → 再套商法则得二阶导：<strong><code>y″ = [2(x²+1) − 2x·2x] / (x²+1)² = 2(1 − x²) / (x² + 1)²</code></strong>！分母恒正，分子 <code>1 − x²</code> 在 <code>(−1, 1)</code> 内为正（青色凹向上）、在 <code>|x| &gt; 1</code> 为负（橙色凹向下）→ <strong>拐点正是 <code>x = ±1</code></strong>！';
+      }
+    }
+  };
+
+  let curKey = 'cubic';
+
+  function loadMode(key) {
+    curKey = key;
+    const m = modes[key];
+    fnBtns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.fn === key); });
+    xEl.min = String(m.sliderMin);
+    xEl.max = String(m.sliderMax);
+    xEl.step = String(m.sliderStep);
+    xEl.value = String(m.defaultX);
+    cWrap.style.display = key === 'quartic' ? 'block' : 'none';
+    trapWrap.style.display = key === 'cubic' ? 'flex' : 'none';
+    renderCanvas();
+  }
+
+  function renderCanvas() {
+    const m = modes[curKey];
+    const x0 = parseFloat(xEl.value);
+    const C = parseFloat(cEl.value);
+    const showTrap = curKey === 'cubic' && trapEl.checked;
+    xVal.textContent = x0.toFixed(2);
+    cVal.textContent = String(C);
+
+    const W = 680, H = 310;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const padL = 52, padR = 26, padT = 24, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const ymin = curKey === 'quartic' ? (C - 32) : m.ymin;
+    const ymax = curKey === 'quartic' ? (C + 148) : m.ymax;
+
+    function toX(x) { return padL + ((x - m.xmin) / (m.xmax - m.xmin)) * plotW; }
+    function toY(y) { return padT + ((ymax - y) / (ymax - ymin)) * plotH; }
+
+    // Background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle grid
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    const xStep = curKey === 'quartic' ? 1 : 1;
+    for (let gx = Math.ceil(m.xmin); gx <= Math.floor(m.xmax); gx += xStep) {
+      const px = toX(gx);
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, H - padB); ctx.stroke();
+    }
+
+    // Closed interval shading for quartic [0, 4]
+    if (curKey === 'quartic') {
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.05)';
+      ctx.fillRect(toX(0), padT, toX(4) - toX(0), plotH);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), H - padB);
+      ctx.moveTo(toX(4), padT); ctx.lineTo(toX(4), H - padB);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    if (ymin <= 0 && ymax >= 0) {
+      const yAxis0 = toY(0);
+      ctx.beginPath(); ctx.moveTo(padL, yAxis0); ctx.lineTo(W - padR, yAxis0); ctx.stroke();
+    }
+    if (m.xmin <= 0 && m.xmax >= 0) {
+      const xAxis0 = toX(0);
+      ctx.beginPath(); ctx.moveTo(xAxis0, padT); ctx.lineTo(xAxis0, H - padB); ctx.stroke();
+    }
+
+    // Axis ticks
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 12px monospace';
+    ctx.textAlign = 'center';
+    for (let tx = Math.ceil(m.xmin); tx <= Math.floor(m.xmax); tx += 1) {
+      ctx.fillText(String(tx), toX(tx), H - 12);
+    }
+    ctx.textAlign = 'right';
+    const yTicks = curKey === 'quartic' ? [C - 16, C, C + 64, C + 128] : (curKey === 'cubic' ? [-4, -2, 0, 2, 4] : [0, 0.7, 1.4, 2.1]);
+    yTicks.forEach(function (ty) {
+      const py = toY(ty);
+      if (py >= padT + 4 && py <= H - padB - 4) {
+        ctx.fillText(curKey === 'logfn' ? ty.toFixed(1) : String(ty), padL - 8, py + 4);
+      }
+    });
+
+    // Optional trap overlay y = x^4 on cubic tab
+    if (showTrap) {
+      ctx.save();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 240; i++) {
+        const x = m.xmin + (i / 240) * (m.xmax - m.xmin);
+        const y = Math.pow(x, 4);
+        if (y > ymax + 2) { started = false; continue; }
+        const px = toX(x), py = toY(y);
+        if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+      }
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#991b1b';
+      ctx.font = '700 12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('反例 y = x⁴（处处凹向上！）', toX(1.22), toY(3.4));
+    }
+
+    // Plot curve colored by concavity (f'' > 0 teal, f'' < 0 amber)
+    const samples = 280;
+    const xStart = curKey === 'quartic' ? 0 : m.xmin;
+    const xEnd = curKey === 'quartic' ? 4 : m.xmax;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < samples; i++) {
+      const x1 = xStart + (i / samples) * (xEnd - xStart);
+      const x2 = xStart + ((i + 1) / samples) * (xEnd - xStart);
+      const y1 = m.f(x1, C);
+      const y2 = m.f(x2, C);
+      if (y1 < ymin - 20 || y1 > ymax + 20 || y2 < ymin - 20 || y2 > ymax + 20) continue;
+      const midD2 = m.d2f((x1 + x2) / 2);
+      ctx.strokeStyle = midD2 >= 0 ? '#0f766e' : '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(toX(x1), toY(y1));
+      ctx.lineTo(toX(x2), toY(y2));
+      ctx.stroke();
+    }
+
+    // Key exam points
+    const kps = m.keyPoints(C);
+    kps.forEach(function (kp) {
+      const px = toX(kp.x), py = toY(kp.y);
+      ctx.fillStyle = kp.col;
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.font = '700 12px sans-serif';
+      const labelRight = px < W - 155;
+      ctx.textAlign = labelRight ? 'left' : 'right';
+      const lx = labelRight ? px + 9 : px - 9;
+      const ly = py < padT + 26 ? py + 18 : py - 10;
+      ctx.fillStyle = kp.col;
+      ctx.fillText(kp.lbl, lx, ly);
+    });
+
+    // Live probe point & tangent line
+    const y0 = m.f(x0, C);
+    const slope = m.df(x0);
+    const d2 = m.d2f(x0);
+    const span = (m.xmax - m.xmin) * 0.17;
+    const tx1 = x0 - span, tx2 = x0 + span;
+    const ty1 = y0 + slope * (tx1 - x0);
+    const ty2 = y0 + slope * (tx2 - x0);
+
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(toX(tx1), toY(ty1));
+    ctx.lineTo(toX(tx2), toY(ty2));
+    ctx.stroke();
+
+    const p0x = toX(x0), p0y = toY(y0);
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath(); ctx.arc(p0x, p0y, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Update live readouts
+    yOut.textContent = y0.toFixed(2);
+    dyOut.textContent = slope.toFixed(2);
+    d2yOut.textContent = d2.toFixed(2);
+    if (Math.abs(d2) < 0.08) {
+      concOut.textContent = '拐点附近（凹凸翻转!）';
+      concOut.style.color = '#dc2626';
+    } else if (d2 > 0) {
+      concOut.textContent = '凹向上 ∪ (Concave Up)';
+      concOut.style.color = '#0f766e';
+    } else {
+      concOut.textContent = '凹向下 ∩ (Concave Down)';
+      concOut.style.color = '#d97706';
+    }
+    expEl.innerHTML = m.explain(x0, showTrap, C);
+  }
+
+  window.__renderFnCanvas = renderCanvas;
+  fnBtns.forEach(function (b) { b.addEventListener('click', function () { loadMode(b.dataset.fn); }); });
+  xEl.addEventListener('input', renderCanvas);
+  cEl.addEventListener('input', renderCanvas);
+  trapEl.addEventListener('change', renderCanvas);
+  document.getElementById('fn-reset').addEventListener('click', function () {
+    trapEl.checked = false;
+    cEl.value = '10';
+    loadMode('cubic');
+  });
+  loadMode('cubic');
+})();
+
+/* 4. Tab 4: 8-Question Timed HKU Mixed Drill (Answers: C / A / E / B / D / A / C / E) */
+(function () {
+  const questions = [
+    {
+      tag: 'Master Theorem · HKU 2026.11.29 Shanghai Exact Prototype',
+      stem: 'Solve the recurrence T(n) = 4T(n/2) + n using the Master Theorem (with T(1) = Theta(1)). What is its tight asymptotic bound?',
+      options: [
+        'Theta(n)',
+        'Theta(n log n)',
+        'Theta(n²)',
+        'Theta(n² log n)',
+        'Theta(n³)'
+      ],
+      answer: 2, // C
+      explanation: '这里 a = 4, b = 2，所以叶子规模为 n^(log₂4) = n²，而树根工作量 f(n) = n。叶子 n² 多项式级碾压树根 n（Master Theorem Case 1），直接取叶子复杂度 Θ(n²)！千万别看成 2T(n/2)+n 误选 Θ(n log n)！'
+    },
+    {
+      tag: 'Anagram 26-Array · HKU 2026.11.29 Shanghai Prototype',
+      stem: 'To check whether two lowercase English strings of length k are anagrams, an algorithm updates a fixed 26-element integer frequency array and verifies all entries equal zero. What are its time and auxiliary space complexities?',
+      options: [
+        'Time O(k), Space O(1)',
+        'Time O(k), Space O(k)',
+        'Time O(k log k), Space O(1)',
+        'Time O(k log k), Space O(k)',
+        'Time O(k²), Space O(1)'
+      ],
+      answer: 0, // A
+      explanation: '遍历两个长度各为 k 的字符串再扫描 26 个槽位，总步数 2k + 26 = O(k)；因为计数数组长度永远固定为常数 26，不随字符串长度 k 增长，所以额外空间严格为 O(1)！'
+    },
+    {
+      tag: 'Huffman Coding · HKU 2026.11.29 Shanghai Prototype',
+      stem: 'Huffman coding builds an optimal prefix-free binary code by repeatedly merging the two symbols with the lowest frequencies. Which algorithmic paradigm does Huffman coding belong to?',
+      options: [
+        'Dynamic Programming',
+        'Divide and Conquer',
+        'Backtracking Search',
+        'Branch and Bound',
+        'Greedy Algorithm'
+      ],
+      answer: 4, // E
+      explanation: 'Huffman 编码每一步只贪心选择当前频率最小的两个节点合并，不需要回溯也不存在重叠子问题填表，属于经典的 Greedy Algorithm（贪心算法）！'
+    },
+    {
+      tag: 'DP vs Divide & Conquer · HKU 2026.11.28 Shanghai Prototype',
+      stem: 'Which property is shared in common by BOTH Dynamic Programming and Divide and Conquer?',
+      options: [
+        'Subproblems are always strictly independent and non-overlapping',
+        'Problems are split into smaller subproblems whose solutions combine',
+        'All intermediate subproblem answers must be cached in a lookup table',
+        'Every valid algorithm runs in guaranteed O(n log n) worst-case time',
+        'Every step commits to one irreversible locally optimal greedy choice'
+      ],
+      answer: 1, // B
+      explanation: '动态规划（DP）和分治（D&C）的核心共同点是：都把原问题拆分成更小的子问题，再将子问题的解合并成原问题的解！A 仅适用于分治，C 仅适用于 DP，E 是贪心算法。'
+    },
+    {
+      tag: 'Insertion Sort & DFS · HKU 25.11 Prototype',
+      stem: 'For an n-element array and a graph with V vertices and E edges stored as an adjacency list, what are the worst-case time complexity of Insertion Sort and the time complexity of DFS?',
+      options: [
+        'Insertion Sort O(n log n); DFS O(V + E)',
+        'Insertion Sort O(n²); DFS O(V × E)',
+        'Insertion Sort O(n); DFS O(V + E)',
+        'Insertion Sort O(n²); DFS O(V + E)',
+        'Insertion Sort O(n²); DFS O(V²)'
+      ],
+      answer: 3, // D
+      explanation: '插入排序最坏情况（完全逆序）需做 n(n−1)/2 次比较 → O(n²)（最好情况已排序才是 O(n)）；基于邻接表的 DFS 访问每个顶点一次、扫每条边常数次 → O(V + E)！'
+    },
+    {
+      tag: 'Spaced Review (L0010) · Open Addressing Load Factor',
+      stem: 'In a hash table using Open Addressing (such as linear probing without resizing), what is the theoretical maximum possible load factor α = n / m?',
+      options: [
+        'At most 1 (α ≤ 1)',
+        'At most 0.5 (α ≤ 0.5)',
+        'At most 2 (α ≤ 2)',
+        'Strictly less than 0.25',
+        'Unbounded (can exceed 1)'
+      ],
+      answer: 0, // A
+      explanation: '开放寻址法（Open Addressing）所有元素都直接存在长度为 m 的数组槽位内，数组最多装 m 个元素，因此装填因子 α = n / m 理论上限恒为 1（只有拉链法 Separate Chaining 才能超过 1）！'
+    },
+    {
+      tag: '📐 Math Track · Quartic Extrema on [0, 4] · HKU 2026.11.15 Beijing Set B',
+      stem: 'Find the absolute MINIMUM value of g(x) = x⁴ − 8x² + 10 on the closed interval [0, 4].',
+      options: [
+        '10 (attained at x = 0)',
+        '−16 (attained at x = 2)',
+        '−6 (attained at x = 2)',
+        '0 (attained at x = 1)',
+        '138 (attained at x = 4)'
+      ],
+      answer: 2, // C
+      explanation: '求导 g′(x) = 4x³ − 16x = 4x(x−2)(x+2) = 0，落入 [0, 4] 的驻点是 x = 0 和 x = 2。代入端点与驻点比大小：g(0) = 10，g(2) = 16 − 32 + 10 = −6（绝对最小值！），g(4) = 256 − 128 + 10 = 138（最大值）。别漏加常数 +10 误选 −16！'
+    },
+    {
+      tag: '📐 Math Track · Inflection Point & x⁴ Trap · HKU 2026.11.28 Shanghai',
+      stem: 'Which statement about an inflection point of a twice-differentiable function f(x) at x = c is ALWAYS TRUE?',
+      options: [
+        'Having f″(c) = 0 guarantees x = c is an inflection point',
+        'An inflection point must always satisfy f′(c) = 0 as well',
+        'For f(x) = x⁴, the origin x = 0 is a valid inflection point',
+        'Every local minimum or maximum is also an inflection point',
+        'The sign of f″(x) changes across c, flipping concavity'
+      ],
+      answer: 4, // E
+      explanation: '拐点的充要本质是二阶导 f″(x) 在 c 左右真正改变正负号（凹凸性翻转）！仅有 f″(c) = 0 不够（反例 f(x) = x⁴ 在 x = 0 处 f″(0)=0 但两侧均凹向上，不是拐点）；且拐点不要求 f′(c) = 0（如 x³−3x 在 x=0 处 f′(0)=−3）。'
+    }
+  ];
+
+  const listEl = document.getElementById('q13-list');
+  const scoreEl = document.getElementById('q13-score');
+  const timerEl = document.getElementById('q13-timer');
+  const timerBtn = document.getElementById('q13-timer-btn');
+  const sumEl = document.getElementById('q13-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true; timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85 ? '漂亮！主定理拔河、经典算法复杂度与求导进阶全部达标（≥85%），快把得分发给我记录掌握进度！' : '把错题号发给我，我带你用直观反例 1 分钟精准补漏！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = ''; sumEl.classList.remove('show');
+    answered = {}; remaining = totalSec; stopTimer();
+    timerEl.textContent = fmt(remaining); timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div'); box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div'); opts.className = 'opt-list';
+      const fb = document.createElement('div'); fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(fb); listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q13-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 0002: Expectation, Variance, Independence &amp; Bounds — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <span><strong>HKU MSc(CS) 笔试备考</strong> · Lesson 0002（Day 2 / 14）</span>
+      <div class="topbar-links">
+        <a href="./0001-bayes-and-conditional-probability.html">← Lesson 0001</a>
+        <a href="../reference/probability-cheatsheet.html">Probability 速查表</a>
+        <a href="./0003-combinatorics-four-models.html">Lesson 0003 →</a>
+        <a href="#drill">直达 5 题实战</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Module 1 · Probability &amp; Combinatorics · Lesson 0002</div>
+    <h1>Expectation, Variance, Independence &amp; Bounds<br><span style="font-size:1.3rem;color:var(--muted);">港大概率高频送分题的 4 条必杀恒等式</span></h1>
+    <p class="subtitle">打通“至少一个失败”、E(X²) 速算、无独立性假设的概率极值界、二项分布与偏态分布判断。</p>
+
+    <div class="meta-strip">
+      <span><strong>预计用时：</strong>12–15 分钟</span>
+      <span><strong>目标进度：</strong>Day 2 / 14（12/09 前学完）</span>
+      <span><strong>真题锚点：</strong>2026.11.23 Q1 &amp; Q3 · 2026.11.22 Q1 · 2025.1.2 Q5 · 2023.10 Q5 · 26fall Q10</span>
+    </div>
+
+    <h2>1. 这节课结束后你能稳拿哪几道题</h2>
+    <p>
+      在 2026.11.23 的 25 题真题卷里，光是<strong>独立对立事件（Q1）</strong>和<strong>期望方差换算（Q3）</strong>就占了整整 2 题；2026.11.22（离散期望）、2025.1.2（<span class="math">P(A ∩ B)</span> 极值界）、26fall（均值与中位数偏态）几乎把这套工具考了个遍。这 4 条恒等式一旦固化，每题都能在 <strong>60 秒内</strong>心算收工。
+    </p>
+
+    <h2>2. 核心知识（4 条无计算器速算武器）</h2>
+
+    <h3>2.1 独立事件 + 对立翻转（Complement Rule for "At Least One"）</h3>
+    <p>
+      题目出现 <em>"independent"</em> 且问 <em>"at least one fails / occurs"</em> 时，直接正面分类会漏项且算量爆炸；永远先取反面（Complement）
+      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 1–2]</a>：
+    </p>
+
+    <div class="formula-box">
+      <span class="formula-label">At-Least-One Rule（独立事件“至少一个发生”）</span>
+      <span class="math">
+        P(at least one of A<sub>1</sub>,…,A<sub>k</sub>) = 1 − P(none occur) = 1 − (1 − p<sub>1</sub>)(1 − p<sub>2</sub>)⋯(1 − p<sub>k</sub>)
+      </span>
+    </div>
+
+    <div class="callout tip">
+      <strong class="label">港大无计算器心算彩蛋：连锁约分（Telescoping）</strong>
+      真题 2026.11.23 Q1 给的故障概率是 <code>1/3, 1/4, 1/5</code>。取补集相乘变成
+      <span class="math">(2/3) × (3/4) × (4/5)</span>——分子分母的 <code>3</code> 和 <code>4</code> 直接斜着消光，一眼剩 <code>2/5</code>，答案就是 <code>1 − 2/5 = 3/5</code>！考场千万别先把分子乘完再约分。
+    </div>
+
+    <h3>2.2 期望线性性 &amp; 方差反推 <span class="math">E[X²]</span></h3>
+    <p>
+      离散随机变量期望定义为加权平均 <span class="math">E[X] = ∑ x<sub>i</sub> · P(X = x<sub>i</sub>)</span>。期望满足<strong>无条件线性性</strong>（不管变量独不独立都成立），而港大 2026.11.23 Q3 考的核心变形是把方差公式移项反求 <span class="math">E[X²]</span>
+      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 4]</a>：
+    </p>
+
+    <div class="formula-box">
+      <span class="formula-label">Variance Identity &amp; Linearity（期望线性性与方差移项）</span>
+      <div class="math" style="margin-bottom:0.55rem;">
+        Var(X) = E[X²] − (E[X])² &nbsp; ⟺ &nbsp; <strong>E[X²] = Var(X) + (E[X])²</strong>
+      </div>
+      <div class="math">
+        E[aX² + bX + c] = a·E[X²] + b·E[X] + c &nbsp;&nbsp;|&nbsp;&nbsp; Var(aX + b) = a²·Var(X)
+      </div>
+    </div>
+
+    <p>
+      <strong>高频避坑</strong>：不要把 <span class="math">E[X²]</span> 误写成 <span class="math">(E[X])²</span>！只要 <span class="math">Var(X) &gt; 0</span>，必有 <span class="math">E[X²] &gt; (E[X])²</span>，差值恰好就是方差。另外给变量加常数 <code>+b</code> 只是平移分布，方差完全不变；乘以常数 <code>a</code>，方差要乘 <code>a²</code>。
+    </p>
+
+    <h3>2.3 无独立性假设时的交集上下界（Fréchet / Boole Bounds）</h3>
+    <p>
+      港大 2025.1.2 Q5 只给了 <span class="math">P(A)</span> 和 <span class="math">P(B)</span>，<strong>故意不告诉你它们是否独立</strong>，问 <span class="math">P(A ∩ B)</span> 最大最小分别是多少
+      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 14]</a>：
+    </p>
+
+    <div class="formula-box">
+      <span class="formula-label">Probability Bounds for Intersection（交集极值界）</span>
+      <span class="math">
+        max(0, P(A) + P(B) − 1) &nbsp; ≤ &nbsp; P(A ∩ B) &nbsp; ≤ &nbsp; min(P(A), P(B))
+      </span>
+    </div>
+
+    <ul>
+      <li><strong>最大值</strong>：把较小的事件完全塞进较大的事件里面（包含关系 <span class="math">B ⊆ A</span>），交集最大为 <span class="math">min(P(A), P(B))</span>。</li>
+      <li><strong>最小值</strong>：把两个事件尽量拉开，但总样本空间概率不能超过 <code>1</code>。由 <span class="math">P(A ∪ B) = P(A) + P(B) − P(A ∩ B) ≤ 1</span>，立刻移项得出 <span class="math">P(A ∩ B) ≥ P(A) + P(B) − 1</span>（且非负）。</li>
+    </ul>
+
+    <div class="sandbox">
+      <div style="font-weight:600;margin-bottom:0.6rem;">交互直觉器：拖动 P(A) 与 P(B)，观察交集上下界如何受总空间 1 挤压</div>
+      <div class="sandbox-controls">
+        <div>
+          <label for="sl-pa">P(A) = <strong id="val-pa">0.67</strong></label>
+          <input id="sl-pa" type="range" min="0.05" max="0.95" step="0.01" value="0.67">
+        </div>
+        <div>
+          <label for="sl-pb">P(B) = <strong id="val-pb">0.50</strong></label>
+          <input id="sl-pb" type="range" min="0.05" max="0.95" step="0.01" value="0.50">
+        </div>
+      </div>
+      <div id="bounds-vis" style="margin-bottom:0.75rem;"></div>
+      <div class="sandbox-output" id="bounds-out"></div>
+    </div>
+
+    <h3>2.4 二项分布 &amp; 偏态分布（Mean vs Median）</h3>
+    <p>
+      <strong>Binomial Distribution</strong>（独立重复 <span class="math">n</span> 次伯努利试验，每次成功概率 <span class="math">p</span>，2023.10 Q5）：
+      <span class="math">P(X = k) = C(n, k) p<sup>k</sup> (1 − p)<sup>n−k</sup></span>，期望 <span class="math">E[X] = np</span>，方差 <span class="math">Var(X) = np(1 − p)</span>。
+    </p>
+    <p>
+      <strong>Skewness 偏态口诀（26fall Q10）</strong>：<strong>“尾巴往哪边拖，就叫哪偏，均值（Mean）就被极端值往哪边拉！”</strong>
+    </p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 680 175" role="img" aria-label="Right-skewed vs Left-skewed distributions showing Mean vs Median">
+        <!-- Left panel: Right-skewed -->
+        <text x="165" y="22" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#8b1e24">Right-Skewed（右偏 / 正偏）</text>
+        <line x1="25" y1="138" x2="310" y2="138" stroke="#1a1a18" stroke-width="1.2"/>
+        <path d="M 35 138 Q 65 134 85 68 Q 105 28 130 62 Q 175 122 295 137" fill="#f9ecec" stroke="#8b1e24" stroke-width="2"/>
+        <!-- Median & Mean lines -->
+        <line x1="126" y1="54" x2="126" y2="138" stroke="#1b6b3a" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <line x1="162" y1="98" x2="162" y2="138" stroke="#8b1e24" stroke-width="1.8"/>
+        <text x="122" y="155" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1b6b3a">Median</text>
+        <text x="168" y="155" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#8b1e24">Mean</text>
+        <text x="242" y="118" font-family="sans-serif" font-size="11" fill="#5b5a52">长右尾拉高均值</text>
+        <text x="165" y="170" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#1a1a18">Mean &gt; Median</text>
+
+        <!-- Divider -->
+        <line x1="340" y1="16" x2="340" y2="168" stroke="#d8d5c5" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- Right panel: Left-skewed -->
+        <text x="515" y="22" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#1a1a18">Left-Skewed（左偏 / 负偏）</text>
+        <line x1="370" y1="138" x2="655" y2="138" stroke="#1a1a18" stroke-width="1.2"/>
+        <path d="M 385 137 Q 505 122 550 62 Q 575 28 595 68 Q 615 134 645 138" fill="#f7f6ee" stroke="#1a1a18" stroke-width="2"/>
+        <line x1="518" y1="98" x2="518" y2="138" stroke="#8b1e24" stroke-width="1.8"/>
+        <line x1="554" y1="54" x2="554" y2="138" stroke="#1b6b3a" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="512" y="155" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#8b1e24">Mean</text>
+        <text x="558" y="155" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1b6b3a">Median</text>
+        <text x="392" y="118" font-family="sans-serif" font-size="11" fill="#5b5a52">长左尾拉低均值</text>
+        <text x="515" y="170" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="600" fill="#1a1a18">Mean &lt; Median</text>
+      </svg>
+      <figcaption class="figcaption">图 1：偏态方向以“长尾所在方向”命名。长尾中的极端值对 Mean 敏感、对 Median 不敏感。</figcaption>
+    </figure>
+
+    <h2>3. 间隔提取热身（含 Lesson 0001 回顾！）</h2>
+    <p>先在脑中默答再点开核对——第 1 题复习昨天的贝叶斯核心，第 2 题检查本课方差移项：</p>
+
+    <div class="recall-grid">
+      <div class="recall-card">
+        <div class="recall-prompt">间隔复习（Lesson 0001）：已知 P(A) = 0.5, P(B) = 0.3, P(A ∩ B) = 0.1，为什么 P(A | A ∪ B) 的分子直接是 P(A) 而不是 P(A ∩ B)？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          按定义分子是 <span class="math">P(A ∩ (A ∪ B))</span>。因为 <span class="math">A</span> 是 <span class="math">A ∪ B</span> 的子集，二者的交集就是 <span class="math">A</span> 本身，所以分子直接等于 <span class="math">P(A) = 0.5</span>，分母是 <span class="math">P(A ∪ B) = 0.5 + 0.3 − 0.1 = 0.7</span>，结果为 <span class="math">5/7</span>。
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">本课检查：如果已知 E[X] = 3 且 Var(X) = 4，那么 E[X²] 和 Var(2X − 5) 分别是多少？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          <span class="math">E[X²] = Var(X) + (E[X])² = 4 + 3² = <strong>13</strong></span>。<br>
+          <span class="math">Var(2X − 5) = 2² · Var(X) = 4 × 4 = <strong>16</strong></span>（减 5 只平移，不影响方差！）。
+        </div>
+      </div>
+    </div>
+
+    <h2 id="drill">4. 港大真题节拍实战（5 题 · 限时 9 分钟 · 禁用计算器）</h2>
+    <p>
+      5 道全英文五选一题严格按照 1.8 min/题节拍设计，直接对应 2026.11.23、2026.11.22、2025.1.2 与 26fall 核心考点。点击“开始限时”独立笔算完成：
+    </p>
+
+    <div id="hku-quiz-2" class="quiz-shell"></div>
+
+    <footer class="lesson-footer">
+      <h3>推荐一手拓展阅读（Primary Source）</h3>
+      <p>
+        推荐查阅 <a href="http://probabilitybook.net/" target="_blank" rel="noopener">Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（Harvard Stat 110）第 4 章：Expectation</a>（重点看 Linearity of Expectation 与 Indicator Random Variables），以及
+        <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">MIT 6.042J 第 18–19 章（Random Variables &amp; Deviation from the Mean）</a>。
+      </p>
+      <p>
+        <strong>本课关联文档：</strong>
+        <a href="./0001-bayes-and-conditional-probability.html">← Lesson 0001: 条件概率与贝叶斯</a> ·
+        <a href="../reference/probability-cheatsheet.html">Probability 速查表（已更新至第 2 课）</a> ·
+        <a href="./0003-combinatorics-four-models.html">下一课：Lesson 0003 — 组合计数四大模型 →</a>
+      </p>
+
+      <div class="agent-reminder">
+        <strong>随时回来找我打卡与追问：</strong>
+        把 Lesson 0001 和 Lesson 0002 的得分、耗时和卡壳题告诉我！确认你真正掌握的概念后，我会把它正式记入 <code>learning-records/</code> 和 <code>GLOSSARY.md</code>，再开启 Day 3 组合计数。
+      </div>
+    </footer>
+  </main>
+
+  <script src="../assets/quiz.js"></script>
+  <script>
+    // Interactive Fréchet Bounds Visualizer
+    (function () {
+      const paEl = document.getElementById('sl-pa');
+      const pbEl = document.getElementById('sl-pb');
+      const visEl = document.getElementById('bounds-vis');
+      const outEl = document.getElementById('bounds-out');
+
+      function update() {
+        const pa = parseFloat(paEl.value);
+        const pb = parseFloat(pbEl.value);
+        document.getElementById('val-pa').textContent = pa.toFixed(2);
+        document.getElementById('val-pb').textContent = pb.toFixed(2);
+
+        const minInter = Math.max(0, pa + pb - 1);
+        const maxInter = Math.min(pa, pb);
+        const indepInter = pa * pb;
+
+        // Render two horizontal unit-interval bars [0, 1] showing min-overlap & max-overlap
+        const wA = (pa * 100).toFixed(1);
+        const wB = (pb * 100).toFixed(1);
+        const leftBMin = ((1 - pb) * 100).toFixed(1);
+
+        visEl.innerHTML =
+          '<div style="font-size:0.8rem;color:#5b5a52;margin-bottom:4px;">总概率空间 [0, 1] — <strong>尽量拉开（最小交集 = ' + minInter.toFixed(2) + '）</strong></div>' +
+          '<div style="position:relative;height:26px;background:#efede0;border:1px solid #d8d5c5;border-radius:3px;margin-bottom:10px;overflow:hidden;">' +
+            '<div style="position:absolute;left:0;top:0;height:100%;width:' + wA + '%;background:rgba(139,30,36,0.45);"></div>' +
+            '<div style="position:absolute;left:' + leftBMin + '%;top:0;height:100%;width:' + wB + '%;background:rgba(27,107,58,0.45);"></div>' +
+          '</div>' +
+          '<div style="font-size:0.8rem;color:#5b5a52;margin-bottom:4px;">总概率空间 [0, 1] — <strong>完全重叠（最大交集 = ' + maxInter.toFixed(2) + '）</strong></div>' +
+          '<div style="position:relative;height:26px;background:#efede0;border:1px solid #d8d5c5;border-radius:3px;overflow:hidden;">' +
+            '<div style="position:absolute;left:0;top:0;height:100%;width:' + wA + '%;background:rgba(139,30,36,0.45);"></div>' +
+            '<div style="position:absolute;left:0;top:0;height:100%;width:' + wB + '%;background:rgba(27,107,58,0.45);"></div>' +
+          '</div>';
+
+        outEl.innerHTML =
+          '<strong>最小交集：</strong>max(0, ' + pa.toFixed(2) + ' + ' + pb.toFixed(2) + ' − 1) = <strong style="color:#8b1e24;">' + minInter.toFixed(2) + '</strong> &nbsp;|&nbsp; ' +
+          '<strong>最大交集：</strong>min(' + pa.toFixed(2) + ', ' + pb.toFixed(2) + ') = <strong style="color:#1b6b3a;">' + maxInter.toFixed(2) + '</strong><br>' +
+          '<span style="color:#5b5a52;font-size:0.86rem;">（对比：若假设独立则 P(A∩B) = P(A)·P(B) = ' + indepInter.toFixed(3) + '，一定落在上下界之间。）</span>';
+      }
+
+      paEl.addEventListener('input', update);
+      pbEl.addEventListener('input', update);
+      update();
+    })();
+
+    // HKU Timed 5-Question Drill (equal option lengths per question, varied positions D/C/A/E/B)
+    window.initHKUQuiz('hku-quiz-2', {
+      secondsPerQuestion: 108,
+      questions: [
+        {
+          tag: 'Independent Complement · HKU 2026.11.23 Q1 Variant',
+          stem: 'Four independent server nodes fail during peak traffic with probabilities 1/2, 1/3, 1/4, and 1/5 respectively. What is the probability that at least one server fails?',
+          options: ['1/5', '2/5', '3/5', '4/5', '5/6'],
+          answer: 3, // D
+          explanation: '用对立事件“全部正常”并连锁约分：P(none fail) = (1−1/2)(1−1/3)(1−1/4)(1−1/5) = (1/2)(2/3)(3/4)(4/5) = 1/5。因此至少一个节点故障的概率为 1 − 1/5 = 4/5。',
+          citation: { label: 'Stat 110 Ch. 2', url: 'http://probabilitybook.net/' }
+        },
+        {
+          tag: 'Expectation & Variance · HKU 2026.11.23 Q3',
+          stem: 'A random variable X has mean E[X] = 2.5 and variance Var(X) = 1.25. What is E[2X² − 3X + 1]?',
+          options: ['6.00', '7.25', '8.50', '9.25', '9.75'],
+          answer: 2, // C
+          explanation: '先由方差公式反推 E[X²] = Var(X) + (E[X])² = 1.25 + 2.5² = 1.25 + 6.25 = 7.5。再由期望线性性：E[2X² − 3X + 1] = 2(7.5) − 3(2.5) + 1 = 15 − 7.5 + 1 = 8.50。（选 6.00 是误把 E[X²] 当成 (E[X])²！）',
+          citation: { label: 'Stat 110 Ch. 4', url: 'http://probabilitybook.net/' }
+        },
+        {
+          tag: 'Probability Bounds · HKU 2025.1.2 Q5',
+          stem: 'Suppose A and B are events with P(A) = 2/3 and P(B) = 1/2. What are the smallest and largest possible values of P(A ∩ B)?',
+          options: ['1/6 & 1/2', '1/6 & 2/3', '1/3 & 1/2', '1/3 & 2/3', '1/6 & 1/3'],
+          answer: 0, // A
+          explanation: '最小交集为 max(0, P(A) + P(B) − 1) = 2/3 + 1/2 − 1 = 7/6 − 1 = 1/6（当 A ∪ B 占满全空间 1 时取到）；最大交集为 min(P(A), P(B)) = min(2/3, 1/2) = 1/2（当 B ⊆ A 时取到）。注意题目没说独立，不能用 1/3！',
+          citation: { label: 'MIT 6.042J Ch. 14', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
+        },
+        {
+          tag: 'Discrete Expectation · HKU 2026.11.22 Q1 Style',
+          stem: 'A discrete random variable X takes values 1, 2, and 4 with probabilities 0.2, 0.5, and 0.3 respectively. What is E[X]?',
+          options: ['1.60', '1.90', '2.15', '2.33', '2.40'],
+          answer: 4, // E
+          explanation: '直接按加权平均计算：E[X] = 1 × 0.2 + 2 × 0.5 + 4 × 0.3 = 0.2 + 1.0 + 1.2 = 2.40。（选 2.33 是错算成了不加权的算术平均 (1+2+4)/3。）',
+          citation: { label: 'Stat 110 Ch. 4', url: 'http://probabilitybook.net/' }
+        },
+        {
+          tag: 'Distribution Skewness · HKU 26fall Q10',
+          stem: 'For a unimodal continuous distribution whose mean is strictly greater than its median (Mean > Median), which description best characterizes its shape?',
+          options: [
+            'Negatively skewed left tail',
+            'Positively skewed right tail',
+            'Perfectly symmetric bell shape',
+            'Completely flat uniform shape',
+            'Balanced symmetric twin peaks'
+          ],
+          answer: 1, // B
+          explanation: '均值大于中位数（Mean > Median）说明右侧存在较大的极端值（长右尾）把均值向右拉高，称为右偏 / 正偏分布（Right-skewed / Positively skewed）。对称或均匀分布的均值等于中位数。',
+          citation: { label: 'Stat 110 Ch. 4', url: 'http://probabilitybook.net/' }
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0008: 二叉树遍历还原 &amp; 时间复杂度速断 — HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.55rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.93rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+pre.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+pre.code-block .kw { color: #38bdf8; }
+pre.code-block .cm { color: #94a3b8; }
+pre.code-block .hi { color: #fbbf24; font-weight: 700; }
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.control-group { flex: 1 1 200px; }
+.control-group label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+select {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+.svg-wrap, .canvas-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+svg { width: 100%; height: auto; display: block; }
+canvas { width: 100%; max-width: 100%; height: auto; display: block; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+@media (max-width: 680px) { .stat-bar { grid-template-columns: 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: #0f172a; }
+
+.stepper-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.step-dot {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+.seq-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+  font-family: var(--font-mono);
+}
+.seq-chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.seq-chip.root { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.seq-chip.left { background: var(--primary-light); border-color: var(--primary); color: #0369a1; }
+.seq-chip.right { background: var(--accent-light); border-color: var(--accent); color: #115e59; }
+.seq-chip.done { background: var(--success-light); border-color: var(--success); color: #065f46; }
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+table.data-table th { background: #f1f5f9; color: #0f172a; }
+
+/* Active Recall Cards */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+/* Quiz */
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · CS 算法 + 数学线代</span>
+    <span class="badge badge-tip">Lesson 0008 · 目标日程 12/03</span>
+    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+  </div>
+  <h1>二叉树遍历 &amp; 复杂度 ＋ 线代上（矩阵乘法与行列式）</h1>
+  <p class="subtitle">CS 与数学双轨并行！一边拿下 BST 遍历、前+中推后序与 6 大复杂度套路，一边打通矩阵乘法与 2×2 / 3×3 行列式速算。</p>
+  <div class="top-links">
+    <a href="./0007-math-review-and-graph-theory.html">← Lesson 0007: 图论核心</a>
+    <a href="./0009-algorithm-paradigms.html">下一课 Lesson 0009: 算法范式 + 线代下 →</a>
+    <a href="../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="t1">1. 二叉树三序 &amp; BST</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. 前+中序推后序</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 时间复杂度 6 套路</button>
+  <button type="button" class="tab-btn" data-tab="t-math">4. 📐 数学双轨：矩阵与行列式</button>
+  <button type="button" class="tab-btn" data-tab="t4">5. 闪卡 &amp; 8 题混合实战</button>
+</nav>
+
+<!-- TAB 1 -->
+<section id="t1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 二叉树（Binary Tree）与三种遍历：只记「根站在哪」</h2>
+    <p><strong>二叉树</strong>就是一棵倒着长的家族树：最顶上的是<strong>根节点（Root）</strong>，每个节点最多有<strong>左孩子（Left）</strong>和<strong>右孩子（Right）</strong>，下面没孩子的叫<strong>叶子（Leaf）</strong>。</p>
+    <p>遍历（Traversal）就是按固定规矩把所有节点挨个点名一遍。<strong>左右永远都是“先左后右”</strong>，三种遍历唯一的区别就是<strong>「自己（根）什么时候报数」</strong>：</p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong>前序 Pre-order（根 → 左 → 右）</strong>
+        一进门就先喊<strong>自己（根）</strong>，再逛左子树，最后逛右子树。<br>
+        → <strong>第一个报数的永远是整棵树的根！</strong>
+      </div>
+      <div class="mini-card">
+        <strong>中序 In-order（左 → 根 → 右）</strong>
+        先把左边全逛完，回来喊<strong>自己（根）</strong>，再去右边。<br>
+        → <strong>根把序列劈成“左子树 | 根 | 右子树”！</strong>
+      </div>
+      <div class="mini-card">
+        <strong>后序 Post-order（左 → 右 → 根）</strong>
+        左右孩子全逛完，最后才喊<strong>自己（根）</strong>。<br>
+        → <strong>最后一个报数的永远是整棵树的根！</strong>
+      </div>
+    </div>
+
+    <div class="success-box">
+      <strong>港大 2026.11.22 送分真题（BST 黄金定理）：</strong>
+      <strong>二叉搜索树（BST, Binary Search Tree）</strong>规定：任意节点的<strong>左子树全比它小，右子树全比它大</strong>。因此按「左 → 根 → 右」的 <strong>中序遍历（In-order Traversal）</strong>，读出来的数字一定是从小到大排好序的（<strong>non-decreasing / sorted order</strong>）！
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互演示：亲手走一遍三种遍历（支持切换 HKU 真题树 / BST）</h2>
+    <div class="controls-row">
+      <label for="tree-preset" style="font-size:0.86rem;font-weight:600;">选择演示树：</label>
+      <select id="tree-preset" aria-label="选择二叉树演示模型">
+        <option value="hku">HKU 2026.11.23 原题树（A, B, C, D, E）</option>
+        <option value="bst">BST 二叉搜索树（8, 3, 10, 1, 6, 14）— 看中序自动排序！</option>
+      </select>
+      <button type="button" class="btn secondary trav-mode active-mode" data-order="pre">前序 Pre-order</button>
+      <button type="button" class="btn secondary trav-mode" data-order="in">中序 In-order</button>
+      <button type="button" class="btn secondary trav-mode" data-order="post">后序 Post-order</button>
+    </div>
+    <div class="controls-row">
+      <button type="button" class="btn neutral" id="t1-prev">← 上一步</button>
+      <button type="button" class="btn" id="t1-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="t1-reset">重置 (Reset)</button>
+      <span id="t1-step-tag" style="font-size:0.86rem;color:var(--text-muted);font-weight:600;"></span>
+    </div>
+    <div class="svg-wrap">
+      <svg id="t1-svg" viewBox="0 0 680 230" role="img" aria-label="二叉树前中后序遍历动态图"></svg>
+    </div>
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">当前遍历模式</span><span class="val" id="t1-mode-lbl">Pre-order (根→左→右)</span></div>
+      <div class="stat-pill"><span class="lbl">当前访问节点</span><span class="val" id="t1-cur-lbl">—</span></div>
+      <div class="stat-pill"><span class="lbl">已输出遍历序列</span><span class="val" id="t1-out-lbl" style="color:var(--primary);">—</span></div>
+    </div>
+    <div class="step-box" id="t1-explain"></div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section id="t2" class="tab-panel">
+  <div class="card">
+    <h2>2. 前序 + 中序 → 秒推后序（HKU 2026.11.23 原题拆解）</h2>
+    <p>题目给你两条序列：<strong>前序 Pre-order = <code>A, B, D, E, C</code></strong>，<strong>中序 In-order = <code>D, B, E, A, C</code></strong>，问<strong>后序 Post-order</strong> 是什么？</p>
+    <div class="formula-box">
+      <strong>万能三步法（闭眼套用不翻车）：</strong><br>
+      ① 看<strong>前序第一个</strong> → 找到当前子树的<strong>根</strong>；<br>
+      ② 去<strong>中序里找到这个根</strong> → 一刀劈开，<strong>左边是左子树，右边是右子树</strong>；<br>
+      ③ 对左右两半重复 ①② 画出整棵树 → 最后按<strong>「左 → 右 → 根」</strong>读出后序！
+    </div>
+
+    <div class="controls-row">
+      <button type="button" class="btn neutral" id="t2-prev">← 上一步</button>
+      <button type="button" class="btn" id="t2-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="t2-reset">重置 (Reset)</button>
+    </div>
+    <div class="stepper-nav" id="t2-pills"></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="step-box" id="t2-seqs" style="margin-bottom:10px;"></div>
+        <div class="step-box" id="t2-explain"></div>
+      </div>
+      <div class="svg-wrap" style="margin:0;">
+        <svg id="t2-svg" viewBox="0 0 420 240" role="img" aria-label="前序加中序逐步还原二叉树动态图"></svg>
+      </div>
+    </div>
+
+    <div class="alert-box">
+      <strong>考场防坑提示：</strong>只有<strong>「前序 + 后序」</strong>能唯一还原二叉树吗？<strong>不能！</strong>（只有单孩子时分不清是左孩子还是右孩子）。必须<strong>带中序</strong>（前+中 或 后+中）才能唯一确定一棵普通二叉树！
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section id="t3" class="tab-panel">
+  <div class="card">
+    <h2>3. 时间复杂度直觉：当输入规模 n 变大时，步数涨多快？</h2>
+    <p><strong>大 O 记号</strong>不关心代码跑几毫秒，只关心<strong>当数据量 <code>n</code> 翻倍时，总操作次数增长的趋势</strong>（丢掉系数和低次项）。拖动滑块感受 5 种常见复杂度的爆炸差距：</p>
+    <div class="controls-row">
+      <div class="control-group">
+        <label for="cx-n">输入规模 n = <strong id="cx-n-val">32</strong>（拖动看不同复杂度步数差距！）</label>
+        <input id="cx-n" type="range" min="4" max="64" step="4" value="32" aria-label="调整算法输入规模 n">
+      </div>
+      <button type="button" class="btn secondary" id="cx-reset">重置 n = 32</button>
+    </div>
+    <div class="grid-2">
+      <div class="canvas-wrap" style="margin:0;">
+        <canvas id="cx-canvas" width="480" height="240" aria-label="常见时间复杂度增长曲线图"></canvas>
+      </div>
+      <div>
+        <table class="data-table" style="margin:0;">
+          <thead>
+            <tr><th>复杂度等级</th><th>典型代码特征</th><th>当 n=<span id="cx-tbl-n">32</span> 约跑几步</th></tr>
+          </thead>
+          <tbody id="cx-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>港大 6 大高频复杂度真题代码解剖器（逐个点开看穿！）</h2>
+    <div class="controls-row">
+      <label for="code-case" style="font-size:0.86rem;font-weight:600;">选择港大真题代码：</label>
+      <select id="code-case" aria-label="选择港大时间复杂度真题代码">
+        <option value="log">真题 1 · 每次乘以 3 的循环（HKU 2026.11.22）→ O(log n)</option>
+        <option value="harmonic">真题 2 · 调和级数双重循环 j += i（HKU 2026.11.23）→ Θ(n log n)</option>
+        <option value="trap">真题 3 · 只在 i==j 累加的双重循环陷阱（HKU 2026.11.23）→ O(n²)</option>
+        <option value="window">真题 4 · 滑动窗口固定长度 k 最大子数组和（HKU 2026.11.22）→ O(n)</option>
+        <option value="hash">真题 5 · 无序数组用 Hash Set 查重（HKU 2026.11.23）→ 平均 O(n)</option>
+        <option value="fib">真题 6 · 朴素递归斐波那契 fib(n-1)+fib(n-2)（HKU 26fall）→ O(2ⁿ)</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div>
+        <pre class="code-block" id="code-pre"></pre>
+      </div>
+      <div>
+        <div class="formula-box" id="code-ans"></div>
+        <div class="step-box" id="code-why"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB MATH (Dual Track: Linear Algebra Part 1) -->
+<section id="t-math" class="tab-panel">
+  <div class="card">
+    <h2>📐 数学双轨（线代上）：矩阵乘法、转置与 2×2 / 3×3 行列式</h2>
+    <p>港大线上 SEB 场与数学综合卷常考基础线代，其实全靠 <strong>3 条铁律</strong> 就能无计算器秒杀：</p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong>1. 矩阵乘法：行 × 列</strong>
+        形状 <code>(m × k)</code> 乘 <code>(k × n)</code> 才能相乘（<strong>中间维度 k 必须相等</strong>！），结果形状是 <code>m × n</code>。<br>
+        ⚠️ <strong>不满足交换律</strong>：一般 <code>AB ≠ BA</code>！
+      </div>
+      <div class="mini-card">
+        <strong>2. 转置（Transpose）</strong>
+        把矩阵的行和列互换（记作 <code>Aᵀ</code>）。考场必考反序律：<br>
+        <strong><code>(A · B)ᵀ = Bᵀ · Aᵀ</code></strong>（穿鞋脱鞋顺序相反！）。
+      </div>
+      <div class="mini-card">
+        <strong>3. 行列式 det(A) 的核心意义</strong>
+        2×2：<strong>主对角线 − 副对角线</strong> <code>ad − bc</code>。<br>
+        核心结论：<strong><code>det(A) ≠ 0 ⟺ A 可逆</code></strong>；若某行全为 0 或两行成比例，立刻 <code>det = 0</code>！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验 A：2×2 矩阵乘法点积透视器（点击结果格子看「哪行 × 哪列」！）</h2>
+    <p>点下面结果矩阵 <strong>C = A × B</strong> 的任意一个格子，立刻用颜色框出 <code>A</code> 的对应行和 <code>B</code> 的对应列，一步步看清怎么算出来的！</p>
+    <div class="controls-row">
+      <button type="button" class="btn secondary m8-cell active-mode" data-r="0" data-c="0">算 C₁₁（第1行×第1列）</button>
+      <button type="button" class="btn secondary m8-cell" data-r="0" data-c="1">算 C₁₂（第1行×第2列）</button>
+      <button type="button" class="btn secondary m8-cell" data-r="1" data-c="0">算 C₂₁（第2行×第1列）</button>
+      <button type="button" class="btn secondary m8-cell" data-r="1" data-c="1">算 C₂₂（第2行×第2列）</button>
+      <button type="button" class="btn neutral" id="m8-swap">切换顺序算 B × A（看 AB ≠ BA！）</button>
+      <button type="button" class="btn secondary" id="m8-reset">重置 (Reset)</button>
+    </div>
+    <div id="m8-mat-view" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;padding:10px 0;"></div>
+    <div class="formula-box" id="m8-dot-step"></div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验 B：2×2 &amp; 3×3 行列式速算器（找 0 最多的行展开！）</h2>
+    <div class="controls-row">
+      <label for="m8-det-case" style="font-size:0.86rem;font-weight:600;">选择港大常见矩阵：</label>
+      <select id="m8-det-case" aria-label="选择行列式计算案例">
+        <option value="d2">案例 1 · 标准 2×2 矩阵（ad − bc）</option>
+        <option value="d3_tri">案例 2 · 上三角 3×3 矩阵（1 秒秒杀：主对角线连乘！）</option>
+        <option value="d3_zero">案例 3 · 含零多的 3×3 矩阵（按含 0 最多的行展开！）</option>
+        <option value="d3_sing">案例 4 · 两行成比例的 3×3 矩阵（一眼判 det = 0 不可逆！）</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="step-box" id="m8-det-mat" style="background:#ffffff;text-align:center;"></div>
+      <div>
+        <div class="formula-box" id="m8-det-ans"></div>
+        <div class="step-box" id="m8-det-why"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 4 -->
+<section id="t4" class="tab-panel">
+  <div class="card">
+    <h2>5. 费曼闪卡快检（CS + 数学双轨检验，先回想再翻牌！）</h2>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（BST 与中序）：为什么对一棵二叉搜索树（BST）做中序遍历，结果一定是有序的？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">因为 BST 保证「左子树全部 ≤ 根 ≤ 右子树」，而中序遍历正好按「先左、再根、后右」输出，所以每个节点都在比它小的全部输出完、比它大的还没输出时被读出，天然从小到大排好序！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（调和级数直觉）：双重循环 <code>for i=1..n</code> 里层 <code>j=i; while j&lt;=n: j+=i</code>，明明是两层循环，为什么不是 O(n²) 而是 Θ(n log n)？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">内层步长是 <code>i</code>！当 <code>i=1</code> 跑 <code>n</code> 次，<code>i=2</code> 跑 <code>n/2</code> 次，<code>i=3</code> 跑 <code>n/3</code> 次……总次数 = <code>n(1 + 1/2 + 1/3 + ... + 1/n)</code>，括号里是调和级数 ≈ <code>ln n</code>，所以总步数是 <strong>Θ(n log n)</strong>！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（考场高频陷阱）：双重循环 <code>for i=1..n: for j=1..n: if i==j: ans+=i</code>，<code>ans += i</code> 只执行了 n 次，为什么时间复杂度依然是 O(n²)？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">虽然加法只做了 <code>n</code> 次（返回值是 <code>n(n+1)/2</code>），但 <strong><code>if (i == j)</code> 这个判断语句本身被执行了整整 <code>n × n = n²</code> 次</strong>！时间复杂度数的是总操作次数，不是只数 <code>if</code> 成立的次数！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 数学双轨 · 线代上）：如果 A 是 3×2 矩阵、B 是 2×4 矩阵，A·B 的尺寸是多少？B·A 能相乘吗？若方阵 M 有两行完全成比例，M 可逆吗？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a"><code>A·B</code> 中间维度都是 2，可以相乘，结果为 <strong>3×4</strong>；<code>B·A</code> 中间维度是 4 和 3 不等，<strong>不能相乘</strong>！若方阵 M 有两行成比例，则 <code>det(M) = 0</code>，所以 <strong>不可逆（Singular）</strong>！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>6. 港大真题节拍混合实战（8 题：6 道 CS + 2 道线代 · 限时 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q8-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q8-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q8-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q8-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q8-list"></div>
+    <div class="quiz-summary" id="q8-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Jeff Erickson — Algorithms</a> ·
+  <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener">MIT 6.006 Introduction to Algorithms</a><br>
+  <strong>刷完 6 题把得分和错题号发给我！</strong>有任何一步没看懂直接问，验收通过后继续解锁 <a href="./0009-algorithm-paradigms.html">Lesson 0009（算法范式辨析）</a>！
+</footer>
+
+<script>
+/* 0. Tab Switching & Recall Flip */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Tab 1: Interactive Tree Traversal Animator */
+(function () {
+  const presetEl = document.getElementById('tree-preset');
+  const modeBtns = document.querySelectorAll('.trav-mode');
+  const svg = document.getElementById('t1-svg');
+  const modeLbl = document.getElementById('t1-mode-lbl');
+  const curLbl = document.getElementById('t1-cur-lbl');
+  const outLbl = document.getElementById('t1-out-lbl');
+  const stepTag = document.getElementById('t1-step-tag');
+  const expEl = document.getElementById('t1-explain');
+
+  const trees = {
+    hku: {
+      nodes: {
+        A: { x: 340, y: 42, lbl: 'A' },
+        B: { x: 210, y: 118, lbl: 'B' },
+        C: { x: 470, y: 118, lbl: 'C' },
+        D: { x: 140, y: 192, lbl: 'D' },
+        E: { x: 280, y: 192, lbl: 'E' }
+      },
+      edges: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E']],
+      orders: {
+        pre:  ['A', 'B', 'D', 'E', 'C'],
+        in:   ['D', 'B', 'E', 'A', 'C'],
+        post: ['D', 'E', 'B', 'C', 'A']
+      },
+      notes: {
+        pre:  '前序（根→左→右）：先喊总根 A，再钻进左子树先喊 B、再 D、再 E，最后去右子树喊 C。',
+        in:   '中序（左→根→右）：先钻到最左下角 D，回来喊 B，再去右孩子 E；整个左子树逛完才喊总根 A，最后喊右子树 C。',
+        post: '后序（左→右→根）：左右孩子全报完才轮到爹！先 D、E 再 B，接着右子树 C，最后总根 A 压轴出场！'
+      }
+    },
+    bst: {
+      nodes: {
+        N8:  { x: 340, y: 42,  lbl: '8' },
+        N3:  { x: 210, y: 118, lbl: '3' },
+        N10: { x: 470, y: 118, lbl: '10' },
+        N1:  { x: 140, y: 192, lbl: '1' },
+        N6:  { x: 280, y: 192, lbl: '6' },
+        N14: { x: 540, y: 192, lbl: '14' }
+      },
+      edges: [['N8', 'N3'], ['N8', 'N10'], ['N3', 'N1'], ['N3', 'N6'], ['N10', 'N14']],
+      orders: {
+        pre:  ['N8', 'N3', 'N1', 'N6', 'N10', 'N14'],
+        in:   ['N1', 'N3', 'N6', 'N8', 'N10', 'N14'],
+        post: ['N1', 'N6', 'N3', 'N14', 'N10', 'N8']
+      },
+      notes: {
+        pre:  'BST 前序：8, 3, 1, 6, 10, 14（不是升序，因为根 8 最先出来）。',
+        in:   'BST 中序（港大真题！）：1, 3, 6, 8, 10, 14 —— 严格从小到大排好序（non-decreasing）！',
+        post: 'BST 后序：1, 6, 3, 14, 10, 8（根 8 最后一个出来，不是升序）。'
+      }
+    }
+  };
+
+  const modeNames = {
+    pre:  'Pre-order (根→左→右)',
+    in:   'In-order (左→根→右)',
+    post: 'Post-order (左→右→根)'
+  };
+
+  let curTree = 'hku', curOrder = 'pre', stepIdx = 0;
+
+  function render() {
+    const tr = trees[curTree];
+    const seq = tr.orders[curOrder];
+    const visited = seq.slice(0, stepIdx);
+    const active = stepIdx > 0 ? seq[stepIdx - 1] : null;
+
+    let html = '';
+    tr.edges.forEach(function (e) {
+      const a = tr.nodes[e[0]], b = tr.nodes[e[1]];
+      html += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#94a3b8" stroke-width="2.4"/>';
+    });
+    Object.keys(tr.nodes).forEach(function (k) {
+      const n = tr.nodes[k];
+      const idx = visited.indexOf(k);
+      let fill = '#ffffff', stroke = '#64748b', textCol = '#0f172a';
+      if (k === active) { fill = '#0284c7'; stroke = '#0369a1'; textCol = '#ffffff'; }
+      else if (idx !== -1) { fill = '#d1fae5'; stroke = '#059669'; textCol = '#065f46'; }
+      html += '<circle cx="' + n.x + '" cy="' + n.y + '" r="22" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.6"/>';
+      html += '<text x="' + n.x + '" y="' + (n.y + 6) + '" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="' + textCol + '">' + n.lbl + '</text>';
+      if (idx !== -1) {
+        html += '<circle cx="' + (n.x + 20) + '" cy="' + (n.y - 18) + '" r="10" fill="#0f766e"/>';
+        html += '<text x="' + (n.x + 20) + '" y="' + (n.y - 14) + '" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff">' + (idx + 1) + '</text>';
+      }
+    });
+    svg.innerHTML = html;
+
+    modeLbl.textContent = modeNames[curOrder];
+    curLbl.textContent = active ? tr.nodes[active].lbl + '（第 ' + stepIdx + ' 步）' : '尚未开始（点下一步）';
+    outLbl.textContent = visited.length ? visited.map(function (k) { return tr.nodes[k].lbl; }).join(' → ') : '（空）';
+    stepTag.textContent = '进度：' + stepIdx + ' / ' + seq.length;
+    expEl.innerHTML = '<strong>本模式口诀：</strong>' + tr.notes[curOrder];
+  }
+
+  presetEl.addEventListener('change', function () { curTree = presetEl.value; stepIdx = 0; render(); });
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      modeBtns.forEach(function (x) { x.classList.remove('active-mode'); });
+      b.classList.add('active-mode');
+      curOrder = b.dataset.order;
+      stepIdx = 0;
+      render();
+    });
+  });
+  document.getElementById('t1-next').addEventListener('click', function () {
+    const max = trees[curTree].orders[curOrder].length;
+    stepIdx = stepIdx < max ? stepIdx + 1 : 0;
+    render();
+  });
+  document.getElementById('t1-prev').addEventListener('click', function () {
+    const max = trees[curTree].orders[curOrder].length;
+    stepIdx = stepIdx > 0 ? stepIdx - 1 : max;
+    render();
+  });
+  document.getElementById('t1-reset').addEventListener('click', function () { stepIdx = 0; render(); });
+  render();
+})();
+
+/* 2. Tab 2: Pre + In -> Post Reconstruction Stepper */
+(function () {
+  const pillsEl = document.getElementById('t2-pills');
+  const seqsEl = document.getElementById('t2-seqs');
+  const expEl = document.getElementById('t2-explain');
+  const svg = document.getElementById('t2-svg');
+
+  const steps = [
+    {
+      t: '1. 前序定总根 A',
+      showNodes: ['A'], showEdges: [],
+      seqs:
+        '<div><strong>前序 Pre：</strong><div class="seq-strip"><span class="seq-chip root">A (总根!)</span><span class="seq-chip">B</span><span class="seq-chip">D</span><span class="seq-chip">E</span><span class="seq-chip">C</span></div></div>' +
+        '<div><strong>中序 In：</strong><div class="seq-strip"><span class="seq-chip left">D</span><span class="seq-chip left">B</span><span class="seq-chip left">E</span><span class="seq-chip root">A</span><span class="seq-chip right">C</span></div></div>',
+      exp: '<strong>第 1 步：</strong>前序第一个是 <code>A</code>，所以 <strong><code>A</code> 必是整棵树的根</strong>！去中序里找到 <code>A</code> 一刀劈开：<span style="color:#0369a1;font-weight:700;">左边 {D, B, E}</span> 是左子树，<span style="color:#115e59;font-weight:700;">右边 {C}</span> 是右子树！'
+    },
+    {
+      t: '2. 确定右子树 C',
+      showNodes: ['A', 'C'], showEdges: [['A', 'C']],
+      seqs:
+        '<div><strong>前序分段：</strong><div class="seq-strip"><span class="seq-chip root">A</span><span class="seq-chip left">B, D, E</span><span class="seq-chip right">C</span></div></div>' +
+        '<div><strong>中序分段：</strong><div class="seq-strip"><span class="seq-chip left">D, B, E</span><span class="seq-chip root">A</span><span class="seq-chip right">C</span></div></div>',
+      exp: '<strong>第 2 步：</strong>右子树只剩 1 个点 <code>C</code>，直接挂到 <code>A</code> 的右边！接下来专心拆左子树（前序 <code>B, D, E</code>，中序 <code>D, B, E</code>）。'
+    },
+    {
+      t: '3. 左子树定根 B',
+      showNodes: ['A', 'B', 'C'], showEdges: [['A', 'B'], ['A', 'C']],
+      seqs:
+        '<div><strong>左子树前序：</strong><div class="seq-strip"><span class="seq-chip root">B (左根!)</span><span class="seq-chip">D</span><span class="seq-chip">E</span></div></div>' +
+        '<div><strong>左子树中序：</strong><div class="seq-strip"><span class="seq-chip left">D</span><span class="seq-chip root">B</span><span class="seq-chip right">E</span></div></div>',
+      exp: '<strong>第 3 步：</strong>左子树的前序 <code>B, D, E</code> 第一个是 <code>B</code> → <strong><code>B</code> 是左子树的根</strong>！再去左子树中序 <code>D, B, E</code> 里一刀劈开：<code>B</code> 左边是 <code>D</code>，右边是 <code>E</code>！'
+    },
+    {
+      t: '4. 挂上叶子 D、E',
+      showNodes: ['A', 'B', 'C', 'D', 'E'], showEdges: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E']],
+      seqs:
+        '<div><strong>整棵树已完全还原！</strong></div>' +
+        '<div class="seq-strip"><span class="seq-chip done">A 为总根</span><span class="seq-chip done">B 的左=D, 右=E</span><span class="seq-chip done">A 的右=C</span></div>',
+      exp: '<strong>第 4 步：</strong>把 <code>D</code> 挂在 <code>B</code> 左边，<code>E</code> 挂在 <code>B</code> 右边——5 个节点全部还原完毕，一棵唯一的二叉树就画出来了！'
+    },
+    {
+      t: '5. 按「左→右→根」读出后序！',
+      showNodes: ['A', 'B', 'C', 'D', 'E'], showEdges: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['B', 'E']],
+      postBadge: { D: 1, E: 2, B: 3, C: 4, A: 5 },
+      seqs:
+        '<div><strong>最终后序 Post-order（左 → 右 → 根）：</strong></div>' +
+        '<div class="seq-strip"><span class="seq-chip done">1. D</span><span class="seq-chip done">2. E</span><span class="seq-chip done">3. B</span><span class="seq-chip done">4. C</span><span class="seq-chip root">5. A (压轴!)</span></div>',
+      exp: '<strong>第 5 步（收尾秒杀）：</strong>对画好的树读「左→右→根」：先读左子树 <code>D, E, B</code>，再读右子树 <code>C</code>，最后总根 <code>A</code> 压轴 → <strong><code>D, E, B, C, A</code></strong>（HKU 2026.11.23 原题满分答案）！'
+    }
+  ];
+
+  const pos = {
+    A: { x: 210, y: 44 },
+    B: { x: 125, y: 122 },
+    C: { x: 295, y: 122 },
+    D: { x: 75,  y: 196 },
+    E: { x: 175, y: 196 }
+  };
+
+  let idx = 0;
+
+  function render() {
+    const st = steps[idx];
+    pillsEl.innerHTML = '';
+    steps.forEach(function (s, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === idx ? ' active' : '');
+      b.textContent = s.t;
+      b.addEventListener('click', function () { idx = i; render(); });
+      pillsEl.appendChild(b);
+    });
+    seqsEl.innerHTML = st.seqs;
+    expEl.innerHTML = st.exp;
+
+    let html = '';
+    st.showEdges.forEach(function (e) {
+      const a = pos[e[0]], b = pos[e[1]];
+      html += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#64748b" stroke-width="2.5"/>';
+    });
+    st.showNodes.forEach(function (k) {
+      const p = pos[k];
+      const isRoot = (idx === 0 && k === 'A') || (idx === 2 && k === 'B');
+      const fill = isRoot ? '#fee2e2' : '#e0f2fe';
+      const stroke = isRoot ? '#dc2626' : '#0284c7';
+      html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="22" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.6"/>';
+      html += '<text x="' + p.x + '" y="' + (p.y + 6) + '" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#0f172a">' + k + '</text>';
+      if (st.postBadge && st.postBadge[k]) {
+        html += '<circle cx="' + (p.x + 20) + '" cy="' + (p.y - 18) + '" r="10" fill="#059669"/>';
+        html += '<text x="' + (p.x + 20) + '" y="' + (p.y - 14) + '" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff">' + st.postBadge[k] + '</text>';
+      }
+    });
+    svg.innerHTML = html;
+  }
+
+  document.getElementById('t2-next').addEventListener('click', function () { idx = (idx + 1) % steps.length; render(); });
+  document.getElementById('t2-prev').addEventListener('click', function () { idx = (idx - 1 + steps.length) % steps.length; render(); });
+  document.getElementById('t2-reset').addEventListener('click', function () { idx = 0; render(); });
+  render();
+})();
+
+/* 3. Tab 3: Complexity Growth Canvas + 6 HKU Code Anatomy */
+(function () {
+  const nEl = document.getElementById('cx-n');
+  const nVal = document.getElementById('cx-n-val');
+  const tblN = document.getElementById('cx-tbl-n');
+  const tbody = document.getElementById('cx-tbody');
+  const canvas = document.getElementById('cx-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function drawChart() {
+    const N = parseInt(nEl.value, 10);
+    nVal.textContent = String(N);
+    tblN.textContent = String(N);
+
+    const logVal = Math.max(1, Math.round(Math.log2(N)));
+    const nlogVal = Math.round(N * Math.log2(N));
+    const n2Val = N * N;
+    const expStr = N <= 20 ? String(Math.pow(2, N)) : '≈ 2^' + N + '（天文数字！）';
+
+    tbody.innerHTML =
+      '<tr><td><strong style="color:#059669;">O(log n)</strong></td><td>每次乘/除常数（如 <code>k *= 3</code>、二分）</td><td><strong>' + logVal + '</strong></td></tr>' +
+      '<tr><td><strong style="color:#0284c7;">O(n)</strong></td><td>单层扫描、滑动窗口、Hash 查重</td><td><strong>' + N + '</strong></td></tr>' +
+      '<tr><td><strong style="color:#0f766e;">Θ(n log n)</strong></td><td>归并排序、调和级数 <code>j += i</code></td><td><strong>' + nlogVal + '</strong></td></tr>' +
+      '<tr><td><strong style="color:#d97706;">O(n²)</strong></td><td>常规双层嵌套循环（含 <code>if i==j</code> 陷阱）</td><td><strong>' + n2Val + '</strong></td></tr>' +
+      '<tr><td><strong style="color:#dc2626;">O(2ⁿ)</strong></td><td>朴素递归斐波那契 <code>fib(n-1)+fib(n-2)</code></td><td><strong style="color:#dc2626;">' + expStr + '</strong></td></tr>';
+
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 42, padR = 16, padT = 18, padB = 30;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const maxY = Math.max(200, N * N);
+
+    // Axes
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
+    ctx.stroke();
+
+    function plot(fn, color, label) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let lastX = padL, lastY = H - padB;
+      for (let x = 1; x <= N; x++) {
+        const yVal = Math.min(maxY, fn(x));
+        const px = padL + ((x - 1) / Math.max(1, N - 1)) * pw;
+        const py = (H - padB) - (yVal / maxY) * ph;
+        if (x === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        lastX = px; lastY = py;
+      }
+      ctx.stroke();
+      ctx.fillStyle = color; ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(label, Math.min(W - 62, lastX - 38), Math.max(padT + 12, lastY - 6));
+    }
+
+    plot(function (x) { return Math.log2(x); }, '#059669', 'O(log n)');
+    plot(function (x) { return x; }, '#0284c7', 'O(n)');
+    plot(function (x) { return x * Math.log2(x); }, '#0f766e', 'O(n log n)');
+    plot(function (x) { return x * x; }, '#d97706', 'O(n²)');
+    plot(function (x) { return Math.pow(2, x); }, '#dc2626', 'O(2ⁿ)');
+
+    ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+    ctx.fillText('输入规模 n (1 → ' + N + ')', W / 2 - 48, H - 8);
+  }
+
+  nEl.addEventListener('input', drawChart);
+  document.getElementById('cx-reset').addEventListener('click', function () { nEl.value = '32'; drawChart(); });
+  drawChart();
+
+  const codeCases = {
+    log: {
+      code: '<span class="kw">k</span> = 1\n<span class="kw">while</span> k &lt; n:\n    <span class="hi">k = k * 3</span>   <span class="cm"># 每次翻 3 倍！</span>',
+      ans: '答案：O(log n)（精确步数 ⌈log₃ n⌉）',
+      why: '设循环跑了 <code>t</code> 次，那么 <code>3^t ≥ n ⇒ t = log₃ n</code>。在大 O 里，对数的底数（2、3、10）只差常数倍，全部统一写成 <strong>O(log n)</strong>！'
+    },
+    harmonic: {
+      code: '<span class="kw">for</span> i <span class="kw">in</span> range(1, n + 1):\n    j = i\n    <span class="kw">while</span> j &lt;= n:\n        <span class="hi">j += i</span>  <span class="cm"># 步长是 i，不是 1！</span>',
+      ans: '答案：Θ(n log n)（调和级数模型）',
+      why: '千万别看到双循环就闭眼选 O(n²)！内层每次跳 <code>i</code> 格，所以分别执行 <code>n/1, n/2, n/3, ..., n/n</code> 次。求和 <code>n(1 + 1/2 + ... + 1/n) ≈ n ln n</code> → <strong>Θ(n log n)</strong>！'
+    },
+    trap: {
+      code: 'ans = 0\n<span class="kw">for</span> i <span class="kw">in</span> range(1, n + 1):\n    <span class="kw">for</span> j <span class="kw">in</span> range(1, n + 1):\n        <span class="hi">if i == j:</span>\n            ans += i',
+      ans: '答案：返回值 = n(n+1)/2，但时间复杂度 = O(n²)！',
+      why: '港大 2026.11.23 经典陷阱！虽然 <code>ans += i</code> 只触发了 <code>n</code> 次，但外层 <code>n</code> 次 × 内层 <code>n</code> 次，<code>if i == j</code> 这句判断实打实跑了 <strong>n²</strong> 次！'
+    },
+    window: {
+      code: 'win = sum(arr[:k])\nbest = win\n<span class="kw">for</span> i <span class="kw">in</span> range(k, n):\n    <span class="hi">win += arr[i] - arr[i - k]</span>  <span class="cm"># 进一个、出一个！</span>\n    best = max(best, win)',
+      ans: '答案：O(n)（滑动窗口单次扫描）',
+      why: '暴力枚举每个窗口要算 <code>k</code> 次加法（O(nk)）；滑动窗口每次只做 <strong>1 次加法 + 1 次减法</strong>，每个元素进窗口 1 次、出窗口 1 次 → 严格 <strong>O(n)</strong>！'
+    },
+    hash: {
+      code: 'seen = set()\n<span class="kw">for</span> x <span class="kw">in</span> arr:\n    <span class="hi">if x in seen:</span>  <span class="cm"># Hash Set 平均 O(1)</span>\n        <span class="kw">return</span> True\n    seen.add(x)',
+      ans: '答案：平均时间复杂度 O(n)（空间 O(n)）',
+      why: '无序数组查重：两两比较是 O(n²)，先排序再查是 O(n log n)，用 <strong>Hash Set</strong> 每次查找/插入平均 O(1)，扫完 n 个元素总计平均 <strong>O(n)</strong>！'
+    },
+    fib: {
+      code: '<span class="kw">def</span> fib(n):\n    <span class="kw">if</span> n &lt;= 1: <span class="kw">return</span> n\n    <span class="hi">return fib(n - 1) + fib(n - 2)</span>  <span class="cm"># 1 变 2 指数爆炸！</span>',
+      ans: '答案：O(2ⁿ)（精确为 Θ(φⁿ), φ≈1.618）',
+      why: '每次调用分裂成 2 个子调用，画出来的递归树深度约 <code>n</code>、每层节点数翻倍 → 指数级 <strong>O(2ⁿ)</strong>（加记忆化或 DP 后立刻降到 O(n)）！'
+    }
+  };
+
+  const sel = document.getElementById('code-case');
+  const pre = document.getElementById('code-pre');
+  const ans = document.getElementById('code-ans');
+  const why = document.getElementById('code-why');
+
+  function showCode() {
+    const c = codeCases[sel.value];
+    pre.innerHTML = c.code;
+    ans.textContent = c.ans;
+    why.innerHTML = c.why;
+  }
+  sel.addEventListener('change', showCode);
+  showCode();
+})();
+
+/* 4. Tab 4: 6-Question Timed HKU Drill (Answers: B / D / A / E / C / B) */
+(function () {
+  const questions = [
+    {
+      tag: 'BST Traversal · HKU 2026.11.22 Prototype',
+      stem: 'Which traversal of a Binary Search Tree (BST) always visits the keys in non-decreasing (sorted) order?',
+      options: [
+        'Pre-order traversal',
+        'In-order traversal',
+        'Post-order traversal',
+        'Level-order traversal',
+        'Reverse pre-order traversal'
+      ],
+      answer: 1, // B
+      explanation: 'BST 满足「左 ≤ 根 ≤ 右」，因此「左 → 根 → 右」的中序遍历（In-order traversal）必然输出非递减有序序列！'
+    },
+    {
+      tag: 'Tree Reconstruction · HKU 2026.11.23 Transfer',
+      stem: 'A binary tree has Pre-order traversal [P, Q, S, T, R] and In-order traversal [S, Q, T, P, R]. What is its Post-order traversal?',
+      options: [
+        'S, Q, T, R, P',
+        'Q, S, T, R, P',
+        'S, T, R, Q, P',
+        'S, T, Q, R, P',
+        'R, S, T, Q, P'
+      ],
+      answer: 3, // D
+      explanation: '前序首元素 P 是总根；中序 [S, Q, T | P | R] 表明左子树为 {S,Q,T}、右子树为 {R}；左子树前序 [Q, S, T] 首元素 Q 为根，左 S 右 T。按「左→右→根」读出后序：S, T, Q, R, P！'
+    },
+    {
+      tag: 'Loop Complexity · HKU 2026.11.22 Prototype',
+      stem: 'What is the tightest time complexity of the loop: k = 1; while (k < n) { k = k * 3; }?',
+      options: [
+        'O(log n)',
+        'O(sqrt n)',
+        'O(n / 3)',
+        'O(n log n)',
+        'O(3^n)'
+      ],
+      answer: 0, // A
+      explanation: '循环变量 k 每次乘以 3（呈指数增长），经过 t 轮后 3^t ≥ n，即 t = ⌈log₃ n⌉ = O(log n)。'
+    },
+    {
+      tag: 'Harmonic Series · HKU 2026.11.23 Prototype',
+      stem: 'Consider the nested loop: for (i = 1; i <= n; i++) for (j = i; j <= n; j += i) count++; What is its tight time complexity?',
+      options: [
+        'Theta(n)',
+        'Theta(n sqrt n)',
+        'Theta(n^2)',
+        'Theta(log n)',
+        'Theta(n log n)'
+      ],
+      answer: 4, // E
+      explanation: '内层步长是 i，第 i 轮执行 ⌊n/i⌋ 次，总次数 = n(1 + 1/2 + 1/3 + ... + 1/n) ≈ n ln n = Θ(n log n)（调和级数模型）！'
+    },
+    {
+      tag: 'Complexity Trap · HKU 2026.11.23 Prototype',
+      stem: 'Consider: for (i = 1; i <= n; i++) for (j = 1; j <= n; j++) if (i == j) ans += i; What is the time complexity of this code?',
+      options: [
+        'O(1)',
+        'O(n)',
+        'O(n^2)',
+        'O(n log n)',
+        'O(2^n)'
+      ],
+      answer: 2, // C
+      explanation: '虽然 ans += i 只执行了 n 次，但内层的 if (i == j) 判断被执行了 n × n = n² 次，所以时间复杂度依然是 O(n²)！'
+    },
+    {
+      tag: 'Spaced Review (L0007) · Directed Graph Cycle',
+      stem: 'In Kahn\'s algorithm for topological sort on a directed graph with |V| vertices, how do you know the graph contains a directed cycle?',
+      options: [
+        'A vertex starts with in-degree 0',
+        'Fewer than |V| vertices are popped',
+        'More than |V| edges are visited',
+        'Every vertex has even total degree',
+        'A cross edge points to a black node'
+      ],
+      answer: 1, // B
+      explanation: 'Kahn 算法反复剥离入度为 0 的点；若队列提前变空且弹出的顶点数小于 |V|，说明剩下的点入度全 ≥ 1 互相卡死，必含有向环！'
+    },
+    {
+      tag: '📐 Math Track · Matrix Multiplication Dimensions',
+      stem: 'Let A be a 3×2 matrix and B be a 2×5 matrix. Which statement about matrix products AB and BA is TRUE?',
+      options: [
+        'AB is 2×2 and BA is 3×5',
+        'AB is 5×3 and BA is 2×2',
+        'Both AB and BA are 3×5',
+        'AB is 3×5 and BA is undefined',
+        'Neither AB nor BA is defined'
+      ],
+      answer: 3, // D
+      explanation: '矩阵相乘要求“前一个的列数 = 后一个的行数”：A(3×2)·B(2×5) 中间维度都是 2，结果为 3×5；但 B(2×5)·A(3×2) 中间 5 ≠ 3，无法相乘！'
+    },
+    {
+      tag: '📐 Math Track · 3×3 Triangular Determinant',
+      stem: 'What is the determinant of the 3×3 upper-triangular matrix [[2, 5, 9], [0, -3, 7], [0, 0, 4]]?',
+      options: [
+        '-24',
+        '24',
+        '-12',
+        '14',
+        '0'
+      ],
+      answer: 0, // A
+      explanation: '上三角（或下三角）矩阵的行列式等于主对角线元素直接相乘：2 × (−3) × 4 = −24！（因为 det ≠ 0，该矩阵也是可逆矩阵。）'
+    }
+  ];
+
+  const listEl = document.getElementById('q8-list');
+  const scoreEl = document.getElementById('q8-score');
+  const timerEl = document.getElementById('q8-timer');
+  const timerBtn = document.getElementById('q8-timer-btn');
+  const sumEl = document.getElementById('q8-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true; timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85 ? '太棒了！已达到港大笔试目标线（≥85%），把得分发给我记录进度并进入 Lesson 0009！' : '基础已入门，把错题号发给我，我带你逐个拆解！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = ''; sumEl.classList.remove('show');
+    answered = {}; remaining = totalSec; stopTimer();
+    timerEl.textContent = fmt(remaining); timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div'); box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div'); opts.className = 'opt-list';
+      const fb = document.createElement('div'); fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(fb); listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q8-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+
+/* 5. Math Dual-Track (Linear Algebra Part 1: Matrix Mult & Determinants) */
+(function () {
+  const A0 = [[1, 2], [3, 4]];
+  const B0 = [[2, 0], [1, 5]];
+  let swapped = false, selR = 0, selC = 0;
+
+  const cellBtns = document.querySelectorAll('.m8-cell');
+  const matView = document.getElementById('m8-mat-view');
+  const dotStep = document.getElementById('m8-dot-step');
+  const swapBtn = document.getElementById('m8-swap');
+
+  function boxMat(name, M, hiRow, hiCol, hiCell) {
+    let h = '<div style="text-align:center;"><div style="font-size:0.82rem;font-weight:700;color:#475569;margin-bottom:4px;">' + name + '</div>';
+    h += '<div style="display:inline-grid;grid-template-columns:repeat(' + M[0].length + ',44px);gap:4px;padding:6px;border-left:3px solid #0f172a;border-right:3px solid #0f172a;border-radius:6px;background:#f8fafc;">';
+    for (let r = 0; r < M.length; r++) {
+      for (let c = 0; c < M[0].length; c++) {
+        let bg = '#ffffff', bd = '#cbd5e1', col = '#0f172a';
+        if (hiRow === r) { bg = '#e0f2fe'; bd = '#0284c7'; col = '#0369a1'; }
+        if (hiCol === c) { bg = '#ccfbf1'; bd = '#0f766e'; col = '#115e59'; }
+        if (hiCell && hiCell[0] === r && hiCell[1] === c) { bg = '#d1fae5'; bd = '#059669'; col = '#065f46'; }
+        h += '<div style="height:36px;display:flex;align-items:center;justify-content:center;font-family:monospace;font-weight:700;border-radius:5px;border:1.8px solid ' + bd + ';background:' + bg + ';color:' + col + ';">' + M[r][c] + '</div>';
+      }
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  function renderMult() {
+    cellBtns.forEach(function (b) {
+      b.classList.toggle('active-mode', parseInt(b.dataset.r, 10) === selR && parseInt(b.dataset.c, 10) === selC);
+    });
+    const L = swapped ? B0 : A0;
+    const R = swapped ? A0 : B0;
+    const C = [
+      [L[0][0]*R[0][0] + L[0][1]*R[1][0], L[0][0]*R[0][1] + L[0][1]*R[1][1]],
+      [L[1][0]*R[0][0] + L[1][1]*R[1][0], L[1][0]*R[0][1] + L[1][1]*R[1][1]]
+    ];
+    swapBtn.textContent = swapped ? '切回算 A × B（对比差异！）' : '切换顺序算 B × A（看 AB ≠ BA！）';
+    matView.innerHTML =
+      boxMat(swapped ? 'B' : 'A', L, selR, -1, null) +
+      '<strong style="font-size:1.2rem;">×</strong>' +
+      boxMat(swapped ? 'A' : 'B', R, -1, selC, null) +
+      '<strong style="font-size:1.2rem;">=</strong>' +
+      boxMat(swapped ? 'B × A' : 'A × B', C, -1, -1, [selR, selC]);
+
+    const t1 = L[selR][0] + '×' + R[0][selC];
+    const t2 = L[selR][1] + '×' + R[1][selC];
+    const val = C[selR][selC];
+    dotStep.innerHTML = '<strong>正在计算 C<sub>' + (selR + 1) + (selC + 1) + '</sub>：</strong>左矩阵第 ' + (selR + 1) + ' 行 [' + L[selR].join(', ') + '] · 右矩阵第 ' + (selC + 1) + ' 列 [' + R[0][selC] + ', ' + R[1][selC] + '] = (' + t1 + ') + (' + t2 + ') = <strong>' + val + '</strong>' +
+      (swapped ? ' &nbsp;（注意结果完全不同于 A×B，证明矩阵乘法<strong>不满足交换律</strong>！）' : '');
+  }
+
+  cellBtns.forEach(function (b) {
+    b.addEventListener('click', function () { selR = parseInt(b.dataset.r, 10); selC = parseInt(b.dataset.c, 10); renderMult(); });
+  });
+  swapBtn.addEventListener('click', function () { swapped = !swapped; renderMult(); });
+  document.getElementById('m8-reset').addEventListener('click', function () { swapped = false; selR = 0; selC = 0; renderMult(); });
+  renderMult();
+
+  // Determinants
+  const detSel = document.getElementById('m8-det-case');
+  const detMat = document.getElementById('m8-det-mat');
+  const detAns = document.getElementById('m8-det-ans');
+  const detWhy = document.getElementById('m8-det-why');
+  const detData = {
+    d2: {
+      M: [[3, 2], [1, 4]],
+      ans: 'det(A) = 3×4 − 2×1 = 10 ≠ 0（可逆 ✓）',
+      why: '2×2 行列式直接套口诀<strong>「主对角线相乘 − 副对角线相乘」</strong>：<code>ad − bc = 12 − 2 = 10</code>。因为结果不等于 0，矩阵可逆！'
+    },
+    d3_tri: {
+      M: [[2, 5, 9], [0, -3, 7], [0, 0, 4]],
+      ans: 'det(A) = 2 × (−3) × 4 = −24 ≠ 0（可逆 ✓）',
+      why: '<strong>考场 1 秒秒杀技：</strong>只要是上三角或下三角矩阵（对角线一侧全为 0），行列式直接等于<strong>主对角线所有数连乘</strong>！'
+    },
+    d3_zero: {
+      M: [[1, 2, 3], [0, 4, 0], [5, 6, 7]],
+      ans: 'det(A) = +4 × (1×7 − 3×5) = 4 × (−8) = −32',
+      why: '<strong>找 0 最多的行展开！</strong>第 2 行是 <code>[0, 4, 0]</code>，只有正中间的 <code>4</code>（位置 (2,2)，符号 <code>(−1)^(2+2) = +1</code>）非零！划掉第 2 行和第 2 列，剩下 2×2 矩阵 <code>[[1,3],[5,7]]</code>，瞬间算出 <code>4 × (7 − 15) = −32</code>！'
+    },
+    d3_sing: {
+      M: [[1, 2, 3], [2, 4, 6], [7, 8, 9]],
+      ans: 'det(A) = 0（奇异矩阵，不可逆 ✗）',
+      why: '<strong>一眼秒杀：</strong>第 2 行 <code>[2, 4, 6]</code> 正好是第 1 行 <code>[1, 2, 3]</code> 的 2 倍！两行成比例时消元必出全零行，所以 <strong>det 必然为 0</strong>，绝对不可逆！'
+    }
+  };
+  function renderDet() {
+    const d = detData[detSel.value];
+    detMat.innerHTML = boxMat('矩阵 A', d.M, -1, -1, null);
+    detAns.textContent = d.ans;
+    detWhy.innerHTML = d.why;
+  }
+  detSel.addEventListener('change', renderDet);
+  renderDet();
+})();
+</script>
+</body>
+</html>

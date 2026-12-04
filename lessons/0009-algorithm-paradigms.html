@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0009: 算法范式精准辨析（贪心反例、分支限界、分治与 DP）— HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.55rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 860px) {
+  .grid-2, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.89rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.control-group { flex: 1 1 220px; }
+.control-group label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+.svg-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+svg { width: 100%; height: auto; display: block; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+@media (max-width: 680px) { .stat-bar { grid-template-columns: 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: #0f172a; }
+
+.stepper-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.step-dot {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+.coin-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.coin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 2px solid;
+}
+.coin-25 { background: #fef3c7; border-color: #d97706; color: #92400e; }
+.coin-10 { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+.coin-1  { background: #f1f5f9; border-color: #64748b; color: #334155; }
+
+.bar-track {
+  width: 100%;
+  height: 28px;
+  background: #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  margin: 8px 0;
+}
+.bar-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+table.data-table th { background: #f1f5f9; color: #0f172a; }
+
+.merge-level {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0;
+}
+.arr-box {
+  display: inline-flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: #f8fafc;
+}
+.arr-box.hi { border-color: var(--primary); background: var(--primary-light); }
+.arr-box.done { border-color: var(--success); background: var(--success-light); }
+.arr-cell {
+  min-width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · CS 算法 + 数学线代</span>
+    <span class="badge badge-tip">Lesson 0009 · 目标日程 12/04</span>
+    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+  </div>
+  <h1>算法范式辨析 ＋ 线代下（秩、方程组与特征值）</h1>
+  <p class="subtitle">一边看穿贪心反例、分支限界剪枝与归并分治，一边彻底拿下矩阵秩（Rank）、Ax=b 解的 3 种命运与特征值速算！</p>
+  <div class="top-links">
+    <a href="./0008-trees-and-complexity.html">← Lesson 0008: 二叉树 + 线代上</a>
+    <a href="./0010-hashing-and-probing.html">下一课 Lesson 0010: 哈希表 + 数论级数 →</a>
+    <a href="../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="p1">1. 贪心 &amp; 两大反例</button>
+  <button type="button" class="tab-btn" data-tab="p2">2. 分支限界 &amp; 四范式</button>
+  <button type="button" class="tab-btn" data-tab="p3">3. 归并排序分治</button>
+  <button type="button" class="tab-btn" data-tab="p-math">4. 📐 数学双轨：秩、解与特征值</button>
+  <button type="button" class="tab-btn" data-tab="p4">5. 闪卡 &amp; 8 题混合实战</button>
+</nav>
+
+<!-- TAB 1 -->
+<section id="p1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 什么是贪心算法（Greedy）？——「只拿眼前最香的，绝不反悔！」</h2>
+    <p><strong>贪心算法</strong>每一步都只做<strong>当前看起来最划算的选择</strong>，而且选完绝不回头修改。它极快，但只在满足<strong>「局部最优能推导出全局最优（贪心选择性质）」</strong>时才对！</p>
+    <div class="grid-2">
+      <div class="success-box" style="margin:0;">
+        <strong>✅ 贪心管用的例子：</strong><br>
+        ① <strong>分数背包</strong>（物品可以切碎按斤装，谁单价高先装谁）；<br>
+        ② <strong>限时安排最多人交流（HKU 2025.1.6）</strong>：每人耗时不同，总时间有限，按<strong>耗时从小到大</strong>选，一定能塞进最多人！
+      </div>
+      <div class="danger-box" style="margin:0;">
+        <strong>❌ 贪心翻车的两大港大真题：</strong><br>
+        ① <strong>非标准面值凑硬币（HKU 2026.5.3）</strong>：面值 <code>25 / 10 / 1</code> 凑 33 元；<br>
+        ② <strong>0-1 背包（HKU 2026.11.22）</strong>：物品不能切碎，眼前性价比最高的可能把剩余容量卡废！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>实验 A：硬币找零反例器（HKU 2026.5.3 原题 · 面值 {25, 10, 1}）</h2>
+    <div class="controls-row">
+      <div class="control-group">
+        <label for="coin-amt">目标金额 Amount = <strong id="coin-amt-val">33</strong> 元（拖动看哪些金额让贪心翻车！）</label>
+        <input id="coin-amt" type="range" min="10" max="60" step="1" value="33" aria-label="调整硬币找零目标金额">
+      </div>
+      <button type="button" class="btn secondary" id="coin-reset">重置为港大真题 33 元</button>
+    </div>
+    <div class="grid-2">
+      <div class="step-box" id="coin-greedy"></div>
+      <div class="step-box" id="coin-dp"></div>
+    </div>
+    <div class="alert-box" id="coin-verdict" style="margin-bottom:0;"></div>
+  </div>
+
+  <div class="card">
+    <h2>实验 B：0-1 背包 vs 分数背包（HKU 2026.11.22 真题）</h2>
+    <p>背包总容量 <strong>W = 50</strong>。三件物品：<strong>A（重10, 值60, 性价比6）</strong>、<strong>B（重20, 值100, 性价比5）</strong>、<strong>C（重30, 值120, 性价比4）</strong>。</p>
+    <div class="controls-row">
+      <button type="button" class="btn secondary kp-btn active-mode" data-kp="zeroone">0-1 背包（整件装，不能切开）</button>
+      <button type="button" class="btn secondary kp-btn" data-kp="frac">分数背包（可以切碎按比例装）</button>
+      <button type="button" class="btn neutral" id="kp-reset">重置 (Reset)</button>
+    </div>
+    <div id="kp-view"></div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section id="p2" class="tab-panel">
+  <div class="card">
+    <h2>2. 四大算法范式：1 句话分清（考场再也不混英文名！）</h2>
+    <div class="grid-4">
+      <div class="mini-card">
+        <strong>Divide &amp; Conquer<br>分治法</strong>
+        把大问题<strong>劈成互不重叠的小份</strong>，各自算完再合并（如 Merge Sort、Quick Sort、二分查找）。
+      </div>
+      <div class="mini-card">
+        <strong>Dynamic Programming<br>动态规划（DP）</strong>
+        子问题会<strong>反复重叠出现</strong>，拿张表把算过的记下来避免重复算（如 0-1 背包、硬币找零）。
+      </div>
+      <div class="mini-card">
+        <strong>Backtracking<br>回溯法</strong>
+        像走迷宫试探所有可能，撞到<strong>非法约束</strong>就退回换路（如全排列、N 皇后、数独）。
+      </div>
+      <div class="mini-card" style="border-color:var(--primary);background:var(--primary-light);">
+        <strong>Branch and Bound<br>分支限界法 ★</strong>
+        专找<strong>最优解</strong>：搜部分解树时，算出子树<strong>最乐观的界限</strong>，比当前最好成绩差就<strong>一刀剪掉整棵子树</strong>！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互演示：Branch &amp; Bound 怎么“一刀剪掉整棵子树”？（HKU 2026.11.23 真题）</h2>
+    <p>目标：找一条<strong>总花费最小</strong>的方案。每走到一个分支节点，先估一个<strong>乐观下界（Lower Bound，表示“就算后面全走最便宜的路，总花销至少也得这么多”）</strong>。</p>
+    <div class="controls-row">
+      <button type="button" class="btn neutral" id="bb-prev">← 上一步</button>
+      <button type="button" class="btn" id="bb-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="bb-reset">重置 (Reset)</button>
+    </div>
+    <div class="stepper-nav" id="bb-pills"></div>
+    <div class="svg-wrap">
+      <svg id="bb-svg" viewBox="0 0 680 235" role="img" aria-label="分支限界法剪枝搜索树动态图"></svg>
+    </div>
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">当前手里最好成绩 (Best)</span><span class="val" id="bb-best" style="color:var(--success);">∞</span></div>
+      <div class="stat-pill"><span class="lbl">正在检查的分支下界 (Bound)</span><span class="val" id="bb-bound">—</span></div>
+      <div class="stat-pill"><span class="lbl">剪枝决策</span><span class="val" id="bb-act" style="color:var(--primary);">—</span></div>
+    </div>
+    <div class="step-box" id="bb-explain"></div>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section id="p3" class="tab-panel">
+  <div class="card">
+    <h2>3. 归并排序（Merge Sort）分治拆解（HKU 26fall 真题）</h2>
+    <p>归并排序是最标准的<strong>分治法（Divide and Conquer）</strong>：把数组从中间<strong>一劈两半</strong>，分别递归排好序，再用两个指针<strong>线性扫描合并（O(n)）</strong>。</p>
+    <div class="controls-row">
+      <button type="button" class="btn neutral" id="ms-prev">← 上一步</button>
+      <button type="button" class="btn" id="ms-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="ms-reset">重置 (Reset)</button>
+    </div>
+    <div class="stepper-nav" id="ms-pills"></div>
+    <div class="step-box" id="ms-visual" style="background:#ffffff;"></div>
+    <div class="step-box" id="ms-explain" style="margin-top:10px;"></div>
+
+    <h3>考场常考排序对比（3 秒秒选）</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>排序算法</th><th>所属范式</th><th>平均 / 最坏时间</th><th>额外空间</th><th>是否稳定</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Merge Sort（归并）</strong></td><td>分治（先拆后合并）</td><td>O(n log n) / <strong>O(n log n)</strong></td><td>O(n)</td><td><strong>稳定 ✓</strong></td></tr>
+        <tr><td><strong>Quick Sort（快排）</strong></td><td>分治（先按主元分区）</td><td>O(n log n) / <strong>O(n²)</strong></td><td>O(log n) 栈</td><td>不稳定</td></tr>
+        <tr><td><strong>Insertion Sort（插入）</strong></td><td>增量式</td><td>O(n²) / O(n²)（近有序 O(n)）</td><td>O(1)</td><td>稳定 ✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TAB MATH (Dual Track: Linear Algebra Part 2) -->
+<section id="p-math" class="tab-panel">
+  <div class="card">
+    <h2>📐 数学双轨（线代下）：秩（Rank）、方程组解的判定与特征值</h2>
+    <p>把方程组 <code>Ax = b</code> 想成“几条直线的交点”，线代最容易考懵的三大概念瞬间透明：</p>
+    <div class="grid-4">
+      <div class="mini-card">
+        <strong>1. 秩 Rank(A)</strong>
+        高斯消元化简后<strong>剩下的非零行个数</strong> = 真正「互相独立、不废话」的方程个数！
+      </div>
+      <div class="mini-card">
+        <strong>2. 方程组 3 种命运</strong>
+        <code>r(A) &lt; r([A|b])</code> → <strong>无解（矛盾）</strong>；<br>
+        <code>r(A) = r([A|b]) = n</code> → <strong>唯一解</strong>；<br>
+        <code>r(A) = r([A|b]) &lt; n</code> → <strong>无穷多解</strong>！
+      </div>
+      <div class="mini-card">
+        <strong>3. 逆矩阵 2×2 秒算</strong>
+        <code>[[a,b],[c,d]]⁻¹ = (1/det) · [[d, −b], [−c, a]]</code><br>
+        口诀：<strong>主对角互换，副对角变号，除以 det</strong>！
+      </div>
+      <div class="mini-card" style="border-color:var(--primary);background:var(--primary-light);">
+        <strong>4. 特征值速杀 ★</strong>
+        满足 <code>Av = λv</code>（方向不变只拉长 λ 倍）。<br>
+        <strong>λ₁ + λ₂ = 迹 tr(A) = a+d</strong><br>
+        <strong>λ₁ · λ₂ = 行列式 det(A)</strong>！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验 A：线性方程组 Ax = b 三种命运几何透视（高斯消元 + 直线交点）</h2>
+    <div class="controls-row">
+      <button type="button" class="btn secondary m9-sys active-mode" data-sys="unique">命运 1 · 唯一解（两线相交）</button>
+      <button type="button" class="btn secondary m9-sys" data-sys="inf">命运 2 · 无穷多解（两线重合）</button>
+      <button type="button" class="btn secondary m9-sys" data-sys="none">命运 3 · 无解（两线平行矛盾）</button>
+      <button type="button" class="btn neutral" id="m9-sys-reset">重置 (Reset)</button>
+    </div>
+    <div class="grid-2">
+      <div class="svg-wrap" style="margin:0;">
+        <svg id="m9-svg" viewBox="0 0 360 220" role="img" aria-label="二元线性方程组两直线几何关系图"></svg>
+      </div>
+      <div>
+        <div class="formula-box" id="m9-sys-eq" style="margin-top:0;"></div>
+        <div class="step-box" id="m9-sys-why"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验 B：2×2 特征值 5 秒速算器（用 tr 和 det 心算！）</h2>
+    <div class="controls-row">
+      <button type="button" class="btn secondary m9-eig active-mode" data-eig="e1">矩阵 1：[[4, 1], [2, 3]]</button>
+      <button type="button" class="btn secondary m9-eig" data-eig="e2">矩阵 2：[[5, 0], [3, −2]]（下三角秒杀！）</button>
+      <button type="button" class="btn secondary m9-eig" data-eig="e3">矩阵 3：[[2, 2], [2, 2]]（秩=1 必含 λ=0！）</button>
+      <button type="button" class="btn neutral" id="m9-eig-reset">重置 (Reset)</button>
+    </div>
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">迹 tr(A) = λ₁ + λ₂</span><span class="val" id="m9-tr">—</span></div>
+      <div class="stat-pill"><span class="lbl">行列式 det(A) = λ₁ · λ₂</span><span class="val" id="m9-det">—</span></div>
+      <div class="stat-pill"><span class="lbl">秒出特征值 λ₁, λ₂</span><span class="val" id="m9-lam" style="color:var(--success);">—</span></div>
+    </div>
+    <div class="step-box" id="m9-eig-why"></div>
+  </div>
+</section>
+
+<!-- TAB 4 -->
+<section id="p4" class="tab-panel">
+  <div class="card">
+    <h2>5. 费曼闪卡快检（CS + 数学双轨检验，先回想再翻牌！）</h2>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（贪心反例）：用一句话讲清楚——为什么 0-1 背包不能用“按性价比从高到低贪心选”？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">因为 0-1 背包里的物品不能切开，选了眼前性价比最高的一件后，剩下的零碎容量可能装不下其他高价值物品而被白白浪费（没有贪心选择性质）；而分数背包可以把下一件切碎把剩余空间填满，所以分数背包才可以用贪心！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（概念区分）：Branch and Bound（分支限界）和 Backtracking（回溯）最核心的区别是什么？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">回溯法主要靠<strong>可行性约束</strong>剪枝（“走不通/违规了就退回”），常用于找所有可行解；分支限界法专门用于<strong>最优化问题</strong>，它会给每棵子树算一个<strong>乐观上下界（Bound）</strong>，只要“最乐观也赢不了当前最优解”，立刻整棵子树一刀剪掉！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（分治 vs DP）：归并排序（分治）和 0-1 背包（DP）都要把大问题拆小，核心区别是什么？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a"><strong>子问题有没有重叠！</strong>归并排序左右两半完全独立、互不重叠，所以直接分治；DP 的子问题会反复撞车重叠（如算不同路径反复用到同一个容量剩余状态），必须用表格记忆化存下来避免指数级重复计算！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 数学双轨 · 线代下）：考场上不用展开特征多项式，如何 5 秒心算 2×2 矩阵 [[4, 1], [2, 3]] 的两个特征值？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">利用 <strong>两根之和 = 迹 tr = 4 + 3 = 7</strong>、<strong>两根之积 = det = 4×3 − 1×2 = 10</strong>，立刻心算「谁加起来是 7、乘起来是 10？」→ <strong>λ₁ = 5，λ₂ = 2</strong>！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>6. 港大真题节拍混合实战（8 题：6 道 CS + 2 道线代 · 限时 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q9-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q9-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q9-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q9-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q9-list"></div>
+    <div class="quiz-summary" id="q9-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Jeff Erickson — Algorithms (Ch. 1, 3, 4)</a> ·
+  <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener">MIT 6.006 Introduction to Algorithms</a><br>
+  <strong>Module 3（数据结构与算法核心）全部 3 课已集齐！</strong>刷完把得分发给我，下一站进入 Module 4：<strong>Lesson 0010（哈希表线性探测、墓碑惰性删除与扩容 Rehash）</strong>！
+</footer>
+
+<script>
+/* 0. Tabs & Flip */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Tab 1: Coin Change Counterexample + Knapsack Lab */
+(function () {
+  const amtEl = document.getElementById('coin-amt');
+  const amtVal = document.getElementById('coin-amt-val');
+  const gEl = document.getElementById('coin-greedy');
+  const dEl = document.getElementById('coin-dp');
+  const vEl = document.getElementById('coin-verdict');
+  const coins = [25, 10, 1];
+
+  function coinBadges(list) {
+    return '<div class="coin-row">' + list.map(function (c) {
+      return '<span class="coin coin-' + c + '">' + c + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function renderCoins() {
+    const A = parseInt(amtEl.value, 10);
+    amtVal.textContent = String(A);
+
+    // Greedy
+    let rem = A, gList = [];
+    coins.forEach(function (c) { while (rem >= c) { gList.push(c); rem -= c; } });
+
+    // DP
+    const dp = new Array(A + 1).fill(9999);
+    const prev = new Array(A + 1).fill(-1);
+    dp[0] = 0;
+    for (let x = 1; x <= A; x++) {
+      coins.forEach(function (c) {
+        if (x >= c && dp[x - c] + 1 < dp[x]) {
+          dp[x] = dp[x - c] + 1;
+          prev[x] = c;
+        }
+      });
+    }
+    let dList = [], cur = A;
+    while (cur > 0) { dList.push(prev[cur]); cur -= prev[cur]; }
+    dList.sort(function (a, b) { return b - a; });
+
+    const fail = gList.length > dList.length;
+    gEl.innerHTML = '<strong>贪心方案（先拿最大面值）：共 <span style="color:' + (fail ? '#dc2626' : '#059669') + ';">' + gList.length + ' 枚</span></strong>' + coinBadges(gList);
+    dEl.innerHTML = '<strong>DP 全局最优解：共 <span style="color:#059669;">' + dList.length + ' 枚</span></strong>' + coinBadges(dList);
+    if (fail) {
+      vEl.className = 'danger-box';
+      vEl.innerHTML = '<strong>🚨 贪心翻车了！</strong>凑 ' + A + ' 元时，贪心一上来硬拿 25 元反而用了 <strong>' + gList.length + ' 枚</strong>，比 DP 最优解（<strong>' + dList.length + ' 枚</strong>）多浪费了 ' + (gList.length - dList.length) + ' 枚硬币！';
+    } else {
+      vEl.className = 'success-box';
+      vEl.innerHTML = '凑 ' + A + ' 元时贪心碰巧和 DP 一样用了 <strong>' + dList.length + ' 枚</strong>；试试滑到 <strong>30、33、40</strong>，立刻看到贪心翻车！';
+    }
+  }
+  amtEl.addEventListener('input', renderCoins);
+  document.getElementById('coin-reset').addEventListener('click', function () { amtEl.value = '33'; renderCoins(); });
+  renderCoins();
+
+  // Knapsack switcher
+  const kpBtns = document.querySelectorAll('.kp-btn');
+  const kpView = document.getElementById('kp-view');
+  let kpMode = 'zeroone';
+
+  function renderKp() {
+    kpBtns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.kp === kpMode); });
+    if (kpMode === 'zeroone') {
+      kpView.innerHTML =
+        '<div class="grid-2">' +
+          '<div class="step-box">' +
+            '<strong style="color:#dc2626;">❌ 按性价比贪心（选 A + B）：总价值 = 160</strong>' +
+            '<div class="bar-track">' +
+              '<div class="bar-seg" style="width:20%;background:#0284c7;">A (10)</div>' +
+              '<div class="bar-seg" style="width:40%;background:#0f766e;">B (20)</div>' +
+              '<div class="bar-seg" style="width:40%;background:#cbd5e1;color:#475569;">浪费 20！装不下 C(30)</div>' +
+            '</div>' +
+            '<p style="margin:0;font-size:0.88rem;">贪心先抢了性价比最高的 A(6) 和 B(5)，结果剩 20 容量卡死，装不下 C(30)！</p>' +
+          '</div>' +
+          '<div class="step-box">' +
+            '<strong style="color:#059669;">✅ DP 最优解（放弃 A，选 B + C）：总价值 = 220</strong>' +
+            '<div class="bar-track">' +
+              '<div class="bar-seg" style="width:40%;background:#0f766e;">B (20, 值100)</div>' +
+              '<div class="bar-seg" style="width:60%;background:#059669;">C (30, 值120)</div>' +
+            '</div>' +
+            '<p style="margin:0;font-size:0.88rem;">把容量 50 严丝合缝填满，总价值 220 完胜贪心的 160！</p>' +
+          '</div>' +
+        '</div>';
+    } else {
+      kpView.innerHTML =
+        '<div class="step-box">' +
+          '<strong style="color:#059669;">✅ 分数背包：贪心直接拿到理论最高价 = 240！</strong>' +
+          '<div class="bar-track">' +
+            '<div class="bar-seg" style="width:20%;background:#0284c7;">A (10, 值60)</div>' +
+            '<div class="bar-seg" style="width:40%;background:#0f766e;">B (20, 值100)</div>' +
+            '<div class="bar-seg" style="width:40%;background:#d97706;">切 2/3 个 C (20, 值80)</div>' +
+          '</div>' +
+          '<p style="margin:0;font-size:0.88rem;">因为可以把 C 切碎装进剩下的 20 容量（拿走 2/3 × 120 = 80），一丁点空间都不浪费，所以<strong>分数背包一定能用贪心</strong>！</p>' +
+        '</div>';
+    }
+  }
+  kpBtns.forEach(function (b) { b.addEventListener('click', function () { kpMode = b.dataset.kp; renderKp(); }); });
+  document.getElementById('kp-reset').addEventListener('click', function () { kpMode = 'zeroone'; renderKp(); });
+  renderKp();
+})();
+
+/* 2. Tab 2: Branch & Bound Pruning Tree Stepper */
+(function () {
+  const pillsEl = document.getElementById('bb-pills');
+  const svg = document.getElementById('bb-svg');
+  const bestEl = document.getElementById('bb-best');
+  const boundEl = document.getElementById('bb-bound');
+  const actEl = document.getElementById('bb-act');
+  const expEl = document.getElementById('bb-explain');
+
+  const nodes = {
+    R:  { x: 340, y: 38,  lbl: '起点', sub: '下界=12' },
+    L:  { x: 185, y: 112, lbl: '分支 A', sub: '下界=14' },
+    RI: { x: 495, y: 112, lbl: '分支 B', sub: '下界=21' },
+    LL: { x: 110, y: 192, lbl: '解 A1', sub: '实测=18' },
+    LR: { x: 260, y: 192, lbl: '解 A2', sub: '实测=15' },
+    RL: { x: 420, y: 192, lbl: '解 B1', sub: '免算!' },
+    RR: { x: 570, y: 192, lbl: '解 B2', sub: '免算!' }
+  };
+  const edges = [['R', 'L'], ['R', 'RI'], ['L', 'LL'], ['L', 'LR'], ['RI', 'RL'], ['RI', 'RR']];
+
+  const steps = [
+    {
+      t: '1. 起点估算下界',
+      state: { R: 'cur', L: 'idle', RI: 'idle', LL: 'idle', LR: 'idle', RL: 'idle', RR: 'idle' },
+      best: '∞（还没找到解）', bound: '12', act: '展开分支 A 和 B',
+      exp: '<strong>第 1 步：</strong>从根节点开始搜索部分解树，先把问题分成「分支 A（乐观下界 14）」和「分支 B（乐观下界 21）」。优先往更便宜的分支 A 走！'
+    },
+    {
+      t: '2. 搜分支 A 找到解 18',
+      state: { R: 'done', L: 'done', RI: 'idle', LL: 'cur', LR: 'idle', RL: 'idle', RR: 'idle' },
+      best: '18', bound: '14 ≤ ∞', act: '记录当前最优 = 18',
+      exp: '<strong>第 2 步：</strong>走进分支 A，算完叶子解 A1 得到真实花费 <strong>18</strong>，立刻把全局最优成绩更新为 <strong>Best = 18</strong>。'
+    },
+    {
+      t: '3. 继续找更优解 15',
+      state: { R: 'done', L: 'done', RI: 'idle', LL: 'done', LR: 'best', RL: 'idle', RR: 'idle' },
+      best: '15 ★', bound: '15 < 18', act: '刷新最优解 = 15！',
+      exp: '<strong>第 3 步：</strong>再看同分支下的解 A2，真实花费只要 <strong>15</strong>（比 18 更便宜！）→ 刷新全局最好成绩 <strong>Best = 15</strong>！'
+    },
+    {
+      t: '4. 一刀剪掉整棵分支 B！',
+      state: { R: 'done', L: 'done', RI: 'pruned', LL: 'done', LR: 'best', RL: 'pruned', RR: 'pruned' },
+      best: '15 ★', bound: '21 ≥ 15', act: '✂️ 剪枝整棵子树！',
+      exp: '<strong>第 4 步（核心精髓！）：</strong>轮到检查分支 B，发现它的<strong>乐观下界就已经高达 21</strong>——就算 B 底下藏着几万个叶子，<strong>最便宜也绝不可能低于 21</strong>，根本赢不了手里的 15！于是<strong>直接一刀剪掉 B 以及它下面的 B1、B2 整棵子树</strong>，看都不看！'
+    }
+  ];
+
+  let idx = 0;
+
+  function render() {
+    const st = steps[idx];
+    pillsEl.innerHTML = '';
+    steps.forEach(function (s, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === idx ? ' active' : '');
+      b.textContent = s.t;
+      b.addEventListener('click', function () { idx = i; render(); });
+      pillsEl.appendChild(b);
+    });
+
+    let html = '';
+    edges.forEach(function (e) {
+      const a = nodes[e[0]], b = nodes[e[1]];
+      const isPruned = st.state[e[1]] === 'pruned';
+      html += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + (isPruned ? '#fca5a5' : '#94a3b8') + '" stroke-width="2.4" ' + (isPruned ? 'stroke-dasharray="5,4"' : '') + '/>';
+    });
+    if (st.state.RI === 'pruned') {
+      html += '<line x1="395" y1="62" x2="455" y2="92" stroke="#dc2626" stroke-width="3.5"/>';
+      html += '<line x1="455" y1="62" x2="395" y2="92" stroke="#dc2626" stroke-width="3.5"/>';
+      html += '<rect x="440" y="138" width="110" height="24" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>';
+      html += '<text x="495" y="154" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#991b1b">整棵子树已剪枝!</text>';
+    }
+    Object.keys(nodes).forEach(function (k) {
+      const n = nodes[k], s = st.state[k];
+      let fill = '#ffffff', stroke = '#64748b', textCol = '#0f172a', op = '1';
+      if (s === 'cur') { fill = '#e0f2fe'; stroke = '#0284c7'; }
+      else if (s === 'best') { fill = '#d1fae5'; stroke = '#059669'; textCol = '#065f46'; }
+      else if (s === 'done') { fill = '#f1f5f9'; stroke = '#94a3b8'; }
+      else if (s === 'pruned') { fill = '#fee2e2'; stroke = '#dc2626'; textCol = '#991b1b'; op = '0.72'; }
+      html += '<g opacity="' + op + '">';
+      html += '<rect x="' + (n.x - 42) + '" y="' + (n.y - 22) + '" width="84" height="44" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>';
+      html += '<text x="' + n.x + '" y="' + (n.y - 2) + '" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="' + textCol + '">' + n.lbl + '</text>';
+      html += '<text x="' + n.x + '" y="' + (n.y + 14) + '" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">' + n.sub + '</text>';
+      html += '</g>';
+    });
+    svg.innerHTML = html;
+
+    bestEl.textContent = st.best;
+    boundEl.textContent = st.bound;
+    actEl.textContent = st.act;
+    expEl.innerHTML = st.exp;
+  }
+
+  document.getElementById('bb-next').addEventListener('click', function () { idx = (idx + 1) % steps.length; render(); });
+  document.getElementById('bb-prev').addEventListener('click', function () { idx = (idx - 1 + steps.length) % steps.length; render(); });
+  document.getElementById('bb-reset').addEventListener('click', function () { idx = 0; render(); });
+  render();
+})();
+
+/* 3. Tab 3: Merge Sort Stepper */
+(function () {
+  const pillsEl = document.getElementById('ms-pills');
+  const visEl = document.getElementById('ms-visual');
+  const expEl = document.getElementById('ms-explain');
+
+  function makeBox(arr, cls) {
+    return '<div class="arr-box ' + (cls || '') + '">' + arr.map(function (v) { return '<span class="arr-cell">' + v + '</span>'; }).join('') + '</div>';
+  }
+
+  const steps = [
+    {
+      t: '1. 原始未排序数组',
+      html: '<div class="merge-level">' + makeBox([38, 27, 43, 3, 9, 82], 'hi') + '</div>',
+      exp: '<strong>第 1 步（Divide 拆半）：</strong>拿到 6 个无序数字，准备从正中间劈成左右两半！'
+    },
+    {
+      t: '2. 递归劈成单元素',
+      html:
+        '<div class="merge-level">' + makeBox([38, 27, 43], '') + makeBox([3, 9, 82], '') + '</div>' +
+        '<div class="merge-level">' + makeBox([38], 'hi') + makeBox([27], 'hi') + makeBox([43], 'hi') + makeBox([3], 'hi') + makeBox([9], 'hi') + makeBox([82], 'hi') + '</div>',
+      exp: '<strong>第 2 步（拆分到底）：</strong>不断对半劈开，一共只需要劈 <strong>⌈log₂ n⌉ 层</strong>，直到每个小盒子里只剩 1 个数（1 个数天然有序！）。'
+    },
+    {
+      t: '3. 两两有序合并（Merge）',
+      html:
+        '<div class="merge-level">' + makeBox([27, 38, 43], 'done') + makeBox([3, 9, 82], 'done') + '</div>',
+      exp: '<strong>第 3 步（局部合并）：</strong>把左边合并成有序的 <code>[27, 38, 43]</code>，右边合并成有序的 <code>[3, 9, 82]</code>。这一层每个数只被扫一遍，耗时 <strong>O(n)</strong>！'
+    },
+    {
+      t: '4. 双指针最终合体 → O(n log n)',
+      html:
+        '<div class="merge-level">' + makeBox([3, 9, 27, 38, 43, 82], 'done') + '</div>',
+      exp: '<strong>第 4 步（完美收官）：</strong>左右各放一个指针，每次挑小的抄进新数组 → 得到 <code>[3, 9, 27, 38, 43, 82]</code>！总层数 <code>log n</code> 层 × 每层扫描 <code>n</code> 次 = <strong>最坏也稳稳 O(n log n)</strong>！'
+    }
+  ];
+
+  let idx = 0;
+  function render() {
+    const st = steps[idx];
+    pillsEl.innerHTML = '';
+    steps.forEach(function (s, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === idx ? ' active' : '');
+      b.textContent = s.t;
+      b.addEventListener('click', function () { idx = i; render(); });
+      pillsEl.appendChild(b);
+    });
+    visEl.innerHTML = st.html;
+    expEl.innerHTML = st.exp;
+  }
+  document.getElementById('ms-next').addEventListener('click', function () { idx = (idx + 1) % steps.length; render(); });
+  document.getElementById('ms-prev').addEventListener('click', function () { idx = (idx - 1 + steps.length) % steps.length; render(); });
+  document.getElementById('ms-reset').addEventListener('click', function () { idx = 0; render(); });
+  render();
+})();
+
+/* 4. Tab 4: 6-Question Timed HKU Drill (Answers: C / A / E / B / D / A) */
+(function () {
+  const questions = [
+    {
+      tag: 'Branch & Bound · HKU 2026.11.23 Prototype',
+      stem: 'Which algorithm paradigm searches a tree of partial solutions and uses lower/upper bounds to prune entire subtrees that cannot improve the best known solution?',
+      options: [
+        'Dynamic programming',
+        'Greedy algorithm',
+        'Branch and bound',
+        'Divide and conquer',
+        'Breadth-first search'
+      ],
+      answer: 2, // C
+      explanation: '在部分解搜索树中用上下界（bounds）剪掉不可能更优的整棵子树（prune entire subtrees），正是 Branch and Bound（分支限界法）的定义！'
+    },
+    {
+      tag: '0-1 Knapsack · HKU 2026.11.22 Prototype',
+      stem: 'Why does picking items in decreasing order of value-to-weight ratio fail to solve the 0-1 Knapsack problem optimally?',
+      options: [
+        'Unused leftover capacity may waste value',
+        'Sorting ratios takes exponential time',
+        'Items must always have equal weights',
+        'Dynamic programming cannot handle integers',
+        'Fractional items are required to be negative'
+      ],
+      answer: 0, // A
+      explanation: '0-1 背包物品不可切分，局部最高性价比的物品可能把剩余容量卡废，导致总价值低于最优组合（缺乏贪心选择性质）；只有分数背包才可用性价比贪心！'
+    },
+    {
+      tag: 'Greedy Counterexample · HKU 2026.5.3 Prototype',
+      stem: 'With coin denominations {25, 10, 1}, how many fewer coins does the optimal solution use compared to the greedy algorithm when making 33 cents?',
+      options: [
+        '0 fewer coins',
+        '1 fewer coin',
+        '2 fewer coins',
+        '4 fewer coins',
+        '3 fewer coins'
+      ],
+      answer: 4, // E
+      explanation: '贪心选 25 + 1×8 = 9 枚；最优解选 10×3 + 1×3 = 6 枚，最优解少用 9 − 6 = 3 枚！'
+    },
+    {
+      tag: 'Divide & Conquer · HKU 26fall Prototype',
+      stem: 'Which sorting algorithm divides an array into two halves, recursively sorts each half, and merges them in O(n) time for a guaranteed O(n log n) worst-case bound?',
+      options: [
+        'Quick sort',
+        'Merge sort',
+        'Bubble sort',
+        'Selection sort',
+        'Insertion sort'
+      ],
+      answer: 1, // B
+      explanation: '拆两半 + 线性合并且最坏情况依然保证 O(n log n) 的正是 Merge sort（归并排序）！Quick sort 最坏会退化到 O(n²)。'
+    },
+    {
+      tag: 'Paradigm Match · HKU 2025.1.6 Prototype',
+      stem: 'You have T minutes to chat with as many guests as possible, where guest i requires t_i minutes. Which strategy guarantees the maximum number of guests?',
+      options: [
+        'Choose longest duration first',
+        'Choose guests in arrival order',
+        'Use branch and bound pruning',
+        'Choose shortest duration first',
+        'Run depth-first search on guests'
+      ],
+      answer: 3, // D
+      explanation: '这是贪心成立的经典场景！每个人都贡献 +1 人次，当然优先挑耗时最短（shortest duration first）的人，才能在总时间 T 内塞进最多人数！'
+    },
+    {
+      tag: 'Spaced Review (L0008) · Complexity Check',
+      stem: 'What is the time complexity of finding duplicates in an unsorted array of n elements using a Hash Set (assuming O(1) average lookup)?',
+      options: [
+        'O(n) average time',
+        'O(log n) average time',
+        'O(n log n) average time',
+        'O(n^2) average time',
+        'O(2^n) average time'
+      ],
+      answer: 0, // A
+      explanation: '遍历数组 n 个元素，每个元素查 Hash Set 并插入平均 O(1)，总平均时间复杂度为 O(n)！'
+    },
+    {
+      tag: '📐 Math Track · 2×2 Eigenvalues (tr & det)',
+      stem: 'Consider the 2×2 matrix A = [[4, 1], [2, 3]]. What are the two eigenvalues of A?',
+      options: [
+        '1 and 6',
+        '2 and 5',
+        '3 and 4',
+        '-2 and 5',
+        '0 and 7'
+      ],
+      answer: 1, // B
+      explanation: '利用迹与行列式 5 秒心算：λ₁ + λ₂ = tr(A) = 4 + 3 = 7，λ₁ · λ₂ = det(A) = 4×3 − 1×2 = 10 → 两根为 2 和 5！'
+    },
+    {
+      tag: '📐 Math Track · Rank & Linear System Solutions',
+      stem: 'For a 3-variable linear system Ax = b, suppose rank(A) = 2 and rank([A | b]) = 3. How many solutions does Ax = b have?',
+      options: [
+        'Exactly one unique solution',
+        'Exactly two distinct solutions',
+        'Exactly three basic solutions',
+        'Infinitely many real solutions',
+        'No solution (inconsistent system)'
+      ],
+      answer: 4, // E
+      explanation: '增广矩阵的秩 rank([A|b]) 大于系数矩阵的秩 rank(A)，说明消元后出现了类似 0 = 非零常数 的矛盾行，因此方程组无解（inconsistent）！'
+    }
+  ];
+
+  const listEl = document.getElementById('q9-list');
+  const scoreEl = document.getElementById('q9-score');
+  const timerEl = document.getElementById('q9-timer');
+  const timerBtn = document.getElementById('q9-timer-btn');
+  const sumEl = document.getElementById('q9-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true; timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85 ? '漂亮！Module 3 算法范式已达标（≥85%），把得分发给我记录并解锁 Module 4（哈希表）！' : '把错题号发给我，我带你快速把易混范式彻底理顺！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = ''; sumEl.classList.remove('show');
+    answered = {}; remaining = totalSec; stopTimer();
+    timerEl.textContent = fmt(remaining); timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div'); box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div'); opts.className = 'opt-list';
+      const fb = document.createElement('div'); fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(fb); listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q9-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+
+/* 5. Math Dual-Track (Linear Algebra Part 2: Rank, Systems & Eigenvalues) */
+(function () {
+  const sysBtns = document.querySelectorAll('.m9-sys');
+  const svg = document.getElementById('m9-svg');
+  const eqEl = document.getElementById('m9-sys-eq');
+  const whyEl = document.getElementById('m9-sys-why');
+
+  const sysCases = {
+    unique: {
+      eq: 'x + y = 5\nx − y = 1  ⇒  rank(A) = rank([A|b]) = 2（唯一解 x=3, y=2）',
+      why: '两条直线斜率不同，<strong>恰好交于唯一一点 (3, 2)</strong>！系数矩阵 <code>det = −2 ≠ 0</code>，两个方程互相独立，有且仅有 1 个解！',
+      draw: '<line x1="40" y1="180" x2="310" y2="35" stroke="#0284c7" stroke-width="3"/><line x1="40" y1="45" x2="310" y2="180" stroke="#0f766e" stroke-width="3"/><circle cx="177" cy="108" r="7" fill="#059669"/><text x="190" y="102" font-family="sans-serif" font-size="12" font-weight="700" fill="#065f46">唯一交点 (3, 2)</text>'
+    },
+    inf: {
+      eq: 'x + y = 5\n2x + 2y = 10  ⇒  消元后第2行变 0 = 0，rank(A)=rank([A|b])=1 < 2',
+      why: '第 2 个方程只是第 1 个乘以 2（说了句废话！），几何上是<strong>两条完全重合的直线</strong>，整条线上每一点都是解 → <strong>无穷多解</strong>！',
+      draw: '<line x1="45" y1="175" x2="315" y2="45" stroke="#0284c7" stroke-width="7" opacity="0.35"/><line x1="45" y1="175" x2="315" y2="45" stroke="#0f766e" stroke-width="2.6" stroke-dasharray="7,4"/><text x="180" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0369a1">两线重合 = 无穷多解!</text>'
+    },
+    none: {
+      eq: 'x + y = 5\n2x + 2y = 12  ⇒  消元后第2行变 0 = 2（矛盾！），rank(A)=1 < rank([A|b])=2',
+      why: '左边成比例但右边不成比例，消元直接爆出荒谬式子 <code>0 = 2</code>！几何上是<strong>两条永不相交的平行线</strong> → <strong>无解（Inconsistent）</strong>！',
+      draw: '<line x1="45" y1="155" x2="300" y2="35" stroke="#0284c7" stroke-width="3"/><line x1="65" y1="195" x2="320" y2="75" stroke="#dc2626" stroke-width="3"/><text x="185" y="135" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#dc2626">平行永不相交 = 无解!</text>'
+    }
+  };
+
+  let curSys = 'unique';
+  function renderSys() {
+    sysBtns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.sys === curSys); });
+    const c = sysCases[curSys];
+    svg.innerHTML =
+      '<line x1="30" y1="195" x2="335" y2="195" stroke="#cbd5e1" stroke-width="1.5"/>' +
+      '<line x1="30" y1="195" x2="30" y2="20" stroke="#cbd5e1" stroke-width="1.5"/>' + c.draw;
+    eqEl.innerHTML = c.eq.replace(/\n/g, '<br>');
+    whyEl.innerHTML = c.why;
+  }
+  sysBtns.forEach(function (b) { b.addEventListener('click', function () { curSys = b.dataset.sys; renderSys(); }); });
+  document.getElementById('m9-sys-reset').addEventListener('click', function () { curSys = 'unique'; renderSys(); });
+  renderSys();
+
+  // Eigenvalues
+  const eigBtns = document.querySelectorAll('.m9-eig');
+  const trEl = document.getElementById('m9-tr');
+  const detEl = document.getElementById('m9-det');
+  const lamEl = document.getElementById('m9-lam');
+  const eigWhy = document.getElementById('m9-eig-why');
+  const eigCases = {
+    e1: {
+      tr: '4 + 3 = 7', det: '4×3 − 1×2 = 10', lam: 'λ₁ = 5, λ₂ = 2',
+      why: '解方程 <code>λ² − 7λ + 10 = (λ−5)(λ−2) = 0</code>，5 秒心算：谁相加为 7、相乘为 10？就是 <strong>5 和 2</strong>！'
+    },
+    e2: {
+      tr: '5 + (−2) = 3', det: '5 × (−2) = −10', lam: 'λ₁ = 5, λ₂ = −2',
+      why: '<strong>三角/对角矩阵 1 秒秒杀技：</strong>上三角或下三角矩阵的特征值，直接就是<strong>主对角线上的数字本身（5 和 −2）</strong>，连算都不用算！'
+    },
+    e3: {
+      tr: '2 + 2 = 4', det: '2×2 − 2×2 = 0', lam: 'λ₁ = 4, λ₂ = 0',
+      why: '两行一模一样说明 <strong>det(A) = 0（不可逆）</strong>，而 <code>det = 特征值乘积</code>，所以<strong>不可逆矩阵必定有一个特征值等于 0</strong>！另一个直接用 <code>tr = 4</code> 秒出 <code>λ₁ = 4</code>！'
+    }
+  };
+  let curEig = 'e1';
+  function renderEig() {
+    eigBtns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.eig === curEig); });
+    const c = eigCases[curEig];
+    trEl.textContent = c.tr; detEl.textContent = c.det; lamEl.textContent = c.lam; eigWhy.innerHTML = c.why;
+  }
+  eigBtns.forEach(function (b) { b.addEventListener('click', function () { curEig = b.dataset.eig; renderEig(); }); });
+  document.getElementById('m9-eig-reset').addEventListener('click', function () { curEig = 'e1'; renderEig(); });
+  renderEig();
+})();
+</script>
+</body>
+</html>

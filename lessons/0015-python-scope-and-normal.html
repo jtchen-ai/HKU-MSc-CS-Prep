@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0015: Python 默认参数、作用域与异常（Q21）× 连续随机变量 PDF/CDF 与正态分布 — HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.52rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.91rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+pre.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.62;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+pre.code-block .kw { color: #38bdf8; }
+pre.code-block .cm { color: #94a3b8; }
+pre.code-block .hi { color: #fbbf24; font-weight: 700; }
+pre.code-block .err { color: #fca5a5; font-weight: 700; }
+pre.code-block .ok { color: #6ee7b7; font-weight: 700; }
+pre.code-block .code-line {
+  display: block;
+  padding: 1px 6px;
+  margin: 0 -6px;
+  border-radius: 4px;
+}
+pre.code-block .code-line.active-line {
+  background: rgba(56, 189, 248, 0.22);
+  border-left: 3px solid #38bdf8;
+  padding-left: 8px;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+select {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+.svg-wrap, .canvas-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+svg { width: 100%; height: auto; display: block; }
+canvas { width: 100%; height: auto; display: block; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+.stat-bar-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+@media (max-width: 720px) { .stat-bar, .stat-bar-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .stat-bar, .stat-bar-4 { grid-template-columns: 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 0.98rem; font-weight: 700; color: #0f172a; }
+
+.stepper-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.step-dot {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+table.data-table th { background: #f1f5f9; color: #0f172a; }
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · Python/C 真题陷阱 (Q21) + 连续分布/正态</span>
+    <span class="badge badge-tip">Lesson 0015 · HKU MSc(CS)</span>
+    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+  </div>
+  <h1>Python 默认参数 / 作用域 / 异常（Q21）＋ 连续随机变量 PDF/CDF 与正态分布</h1>
+  <p class="subtitle">一次打穿港大 11.15 / 11.23 / 11.29 代码必考坑（可变默认参数、LEGB、IndexError、C 指针传参），同步打通微积分到连续概率 PDF/CDF 与正态 68-95-99.7 法则！</p>
+  <div class="top-links">
+    <a href="./0011-memory-gc-and-oop.html">← 回顾 Lesson 0011: 内存管理 / GC / OOP + 离散分布</a>
+    <a href="../reference/probability-cheatsheet.html">概率速查表 (Probability Cheatsheet)</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="t1">1. 可变默认参数陷阱 (Q21)</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. LEGB / 异常 / C 传参</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 📐 数学双轨：PDF/CDF 与正态分布</button>
+  <button type="button" class="tab-btn" data-tab="t4">4. 闪卡 &amp; 8 题混合实战</button>
+</nav>
+
+<!-- ==================== TAB 1 ==================== -->
+<section id="t1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 一句话破案：为什么 <code>target=[]</code> 会「闹鬼」？（HKU 2026.11.15 京 Set B 原题！）</h2>
+    <p>90% 的初学者看到 <code>def solve(val, target=[]):</code> 都会下意识以为：每次调用不传 <code>target</code> 时，Python 都会新建一个空列表 <code>[]</code>。<strong>大错特错！</strong></p>
+
+    <div class="alert-box">
+      <strong>★ 考场金律（背死这一句）：</strong><br>
+      Python 函数签名里的默认参数表达式（如 <code>target=[]</code>）<strong>只在执行 <code>def</code> 定义函数那一瞬间求值一次（ONCE at <code>def</code> time）</strong>，而不是每次调用时重新创建！<br>
+      这个列表对象会被长期存放在函数对象的 <code>solve.__defaults__</code> 属性里（堆内存中同一块地址）。以后只要调用者省略 <code>target</code>，Python 就把<strong>同一个旧列表</strong>递给它——改一次，所有漏传参数的调用全跟着变！
+    </div>
+
+    <div class="grid-2">
+      <div class="danger-box" style="margin:0;">
+        <strong>❌ 坑王写法（Mutable Default Argument）</strong>
+        <pre class="code-block"><span class="kw">def</span> solve(val, <span class="err">target=[]</span>):
+    target.append(val)
+    <span class="kw">return</span> target</pre>
+        每次省略第二个参数都会复用堆上同一个 <code>default_list</code>，导致 <code>a</code> 和 <code>c</code> 指向同一块内存（<strong><code>a is c</code> 为 <code>True</code></strong>）！
+      </div>
+      <div class="success-box" style="margin:0;">
+        <strong>✅ Pythonic 标准修复（用不可变 <code>None</code> 占位）</strong>
+        <pre class="code-block"><span class="kw">def</span> solve(val, <span class="ok">target=None</span>):
+    <span class="kw">if</span> target <span class="kw">is None</span>:
+        target = []   <span class="cm"># 每次调用现造新列表!</span>
+    target.append(val)
+    <span class="kw">return</span> target</pre>
+        用不可变哨兵 <code>None</code> 当默认值，把 <code>[]</code> 挪进函数体，每次调用都拿到全新独立列表！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互 4 步执行追踪器：逐行透视 HKU 11.15 原题内存变化！</h2>
+    <p>点击「下一步」亲眼盯紧堆内存里的 <code>0xA01 (default_list)</code>：为什么执行完 <code>c = solve(3)</code> 后，连早已算完的 <strong><code>a</code></strong> 也跟着变成了 <code>[1, 3]</code>！还可以切换「修复版 <code>target=None</code>」直接对比！</p>
+    <div class="controls-row">
+      <label for="t1-mode" style="font-size:0.86rem;font-weight:600;">代码版本：</label>
+      <select id="t1-mode" aria-label="选择默认参数代码版本">
+        <option value="bug">原题陷阱版：target=[]（HKU 11.15 京 Set B）</option>
+        <option value="fix">Pythonic 修复版：target=None（正确防坑写法）</option>
+      </select>
+      <button type="button" class="btn neutral" id="t1-prev">← 上一步</button>
+      <button type="button" class="btn" id="t1-next">下一步 (Next) →</button>
+      <button type="button" class="btn secondary" id="t1-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="stepper-nav" id="t1-pills"></div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div>
+        <pre class="code-block" id="t1-code"></pre>
+        <div class="stat-bar" style="margin-top:10px;">
+          <div class="stat-pill"><span class="lbl">变量 a</span><span class="val" id="t1-a">—</span></div>
+          <div class="stat-pill"><span class="lbl">变量 b</span><span class="val" id="t1-b">—</span></div>
+          <div class="stat-pill"><span class="lbl">变量 c</span><span class="val" id="t1-c">—</span></div>
+        </div>
+        <div class="formula-box" id="t1-verdict"></div>
+      </div>
+      <div class="svg-wrap" style="margin:8px 0 0 0;">
+        <svg id="t1-svg" viewBox="0 0 560 250" role="img" aria-label="Python 默认列表堆内存引用追踪图"></svg>
+      </div>
+    </div>
+
+    <div class="step-box" id="t1-explain" style="margin-top:12px;"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 2 ==================== -->
+<section id="t2" class="tab-panel">
+  <div class="card">
+    <h2>2. Python LEGB 作用域规则 &amp; 「重绑定 vs 原地修改」核心心法</h2>
+    <p>Python 查找一个变量名时，严格按 <strong>L → E → G → B</strong> 由内向外逐层寻找：</p>
+    <div class="grid-4">
+      <div class="mini-card">
+        <strong>L · Local（局部）</strong>
+        当前函数内部赋值的变量。只要函数体里出现 <code>x = ...</code>，Python 就把 <code>x</code> 视作局部变量！
+      </div>
+      <div class="mini-card">
+        <strong>E · Enclosing（嵌套外层）</strong>
+        外层函数（闭包）里的变量。内层函数只能读；若要重新赋值，必须先声明 <code>nonlocal x</code>！
+      </div>
+      <div class="mini-card">
+        <strong>G · Global（全局/模块）</strong>
+        文件顶层定义的变量。函数内只读没问题；若要重新赋值，必须先声明 <code>global x</code>！
+      </div>
+      <div class="mini-card">
+        <strong>B · Built-in（内置）</strong>
+        Python 解释器自带的名字，如 <code>len</code>、<code>print</code>、<code>int</code>、<code>IndexError</code>。
+      </div>
+    </div>
+
+    <div class="alert-box">
+      <strong>★ 考场秒杀分界线（HKU 11.23 深）：</strong><br>
+      ① <strong>重新绑定变量名（<code>count = 20</code>）</strong>：只是在局部贴了一张新标签，<strong>完全不影响</strong>外面的全局变量 <code>count = 10</code>！<br>
+      ② <strong>原地修改可变对象（<code>arr[0] = 20</code> / <code>arr.append(...)</code>）</strong>：没换标签，而是顺着引用摸进堆里的同一个列表改内容，<strong>会直接改变</strong>外面的 <code>nums</code>！
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互 4 场景解剖台：一键切透 HKU 11.22 / 11.23 / 11.29 &amp; C 传参原题！</h2>
+    <div class="controls-row">
+      <button type="button" class="btn secondary scope-btn active-mode" data-case="c1">1. Local/Global + 列表原地改 (11.23 深)</button>
+      <button type="button" class="btn secondary scope-btn" data-case="c2">2. global &amp; nonlocal 闭包 (11.29 沪)</button>
+      <button type="button" class="btn secondary scope-btn" data-case="c3">3. 常见异常 1 秒认清 (11.29 沪)</button>
+      <button type="button" class="btn secondary scope-btn" data-case="c4">4. C 值传递 vs 指针传递 (25 题库)</button>
+      <button type="button" class="btn neutral" id="t2-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div>
+        <pre class="code-block" id="t2-code"></pre>
+        <div class="formula-box" id="t2-output"></div>
+      </div>
+      <div class="svg-wrap" style="margin:8px 0 0 0;">
+        <svg id="t2-svg" viewBox="0 0 560 245" role="img" aria-label="作用域、异常与C语言传参内存对比图"></svg>
+      </div>
+    </div>
+
+    <div class="step-box" id="t2-explain" style="margin-top:10px;"></div>
+
+    <h3>考场速查表：4 大高频异常 &amp; Python/C 传参一句话对比</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>高频考点</th><th>典型触发代码</th><th>背后核心机制（考场 1 秒判断）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>IndexError</code></td><td><code>arr = [1,2,3]; arr[3]</code></td><td>序列（list / tuple / str）下标越界（合法范围 <code>0 ~ len-1</code>）</td></tr>
+        <tr><td><code>KeyError</code></td><td><code>d = {'a': 1}; d['z']</code></td><td>字典（dict）里根本没有这个键（用 <code>d.get('z')</code> 才不报错）</td></tr>
+        <tr><td><code>TypeError</code></td><td><code>t = (1,2); t[0] = 9</code> / <code>'1' + 2</code></td><td>类型不兼容，或试图修改不可变对象（tuple / str）的元素</td></tr>
+        <tr><td><code>RecursionError</code></td><td><code>def f(n): return f(n-1)</code></td><td>递归缺少正确基例，调用栈深度超过 Python 默认上限（~1000）</td></tr>
+        <tr><td><code>UnboundLocalError</code></td><td>函数内无 <code>global</code> 直接 <code>x += 1</code></td><td>函数内有赋值语句使 <code>x</code> 变局部，但读取先于局部赋值</td></tr>
+        <tr><td><strong>C 值传递 vs 指针传递</strong></td><td><code>swap(int a, int b)</code> vs <code>swap(int *a, int *b)</code></td><td>C 默认全按值拷贝副本；只有传地址 <code>&amp;x</code> + 解引用 <code>*a</code> 才能改调用方变量！</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== TAB 3 ==================== -->
+<section id="t3" class="tab-panel">
+  <div class="card">
+    <h2>📐 3. 数学双轨：把微积分连上连续随机变量（PDF / CDF &amp; 正态分布）</h2>
+    <p>Lesson 0011 我们学了离散分布（把一根根柱子高度加起来 <code>∑ P(X=k) = 1</code>）。当随机变量是身高、分数、时间等<strong>连续实数</strong>时，柱子无限变细变成光滑曲线——求和 <code>∑</code> 升级成<strong>定积分 <code>∫</code></strong>！</p>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <strong>① PDF 概率密度函数 f(x)（曲线下面积 = 概率）</strong>
+        <ul style="margin:6px 0 0 18px;">
+          <li>非负性：<code>f(x) ≥ 0</code>；总面积归一化：<code>∫<sub>−∞</sub><sup>+∞</sup> f(x) dx = 1</code></li>
+          <li>区间概率：<code>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx</code></li>
+          <li><strong style="display:inline;color:#dc2626;">★ 必考铁律：单点概率恒为 0！</strong><code>P(X = c) = ∫<sub>c</sub><sup>c</sup> f(x) dx = 0</code>（一条线没宽度，面积为 0！）因此 <code>P(a &lt; X &lt; b) = P(a ≤ X ≤ b)</code>！</li>
+          <li>连续期望：<code>E[X] = ∫<sub>−∞</sub><sup>+∞</sup> x · f(x) dx</code></li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <strong>② CDF 累积分布函数 F(x) = P(X ≤ x)（左侧总面积）</strong>
+        <ul style="margin:6px 0 0 18px;">
+          <li>定义：<code>F(x) = P(X ≤ x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</code></li>
+          <li>单调不减，左端 <code>F(−∞) = 0</code>，右端 <code>F(+∞) = 1</code></li>
+          <li><strong>求导回 PDF</strong>（微积分基本定理）：<code>F'(x) = f(x)</code></li>
+          <li><strong>区间速算公式</strong>：<code>P(a &lt; X ≤ b) = F(b) − F(a)</code>（右减左直接秒！）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="success-box">
+      <strong>✍️ 手算真题原型（必背 30 秒搞定）：已知 <code>f(x) = 2x</code>（在 <code>[0, 1]</code> 上，其余为 0）</strong><br>
+      ① 验总面积：<code>∫<sub>0</sub><sup>1</sup> 2x dx = [x²]<sub>0</sub><sup>1</sup> = 1² − 0 = 1</code> ✓（合法 PDF！）<br>
+      ② 算 <code>P(X ≤ 0.5)</code>：<code>∫<sub>0</sub><sup>0.5</sup> 2x dx = [x²]<sub>0</sub><sup>0.5</sup> = (0.5)² = <strong>0.25</strong></code>（几何验算：底 0.5 × 高 1 ÷ 2 = 0.25！）<br>
+      ③ 算期望 <code>E[X]</code>：<code>∫<sub>0</sub><sup>1</sup> x · (2x) dx = ∫<sub>0</sub><sup>1</sup> 2x² dx = [(2/3)x³]<sub>0</sub><sup>1</sup> = <strong>2/3 ≈ 0.667</strong></code>！（因为密度在右边更高，重心偏向 1！）<br>
+      ④ 算单点 <code>P(X = 0.5)</code>：<strong><code>0</code></strong>！（千万别代成 <code>f(0.5) = 1</code>！<code>f(x)</code> 是高度不是概率！）
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验台：正态分布 <code>Normal(μ, σ²)</code> 钟形曲线与 68-95-99.7 法则</h2>
+    <p>拖动均值 <strong>μ</strong>（左右平移中心）、标准差 <strong>σ</strong>（拉高变窄 vs 压扁变宽，总面积永远等于 1！）和查询分数 <strong>x</strong>，实时观察 <strong>68% / 95% / 99.7%</strong> 色带与标准化 <strong>Z 分数</strong>！</p>
+
+    <div class="controls-row">
+      <div style="flex:1 1 175px;">
+        <label for="norm-mu" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">均值 μ = <strong id="norm-mu-val">70</strong></label>
+        <input id="norm-mu" type="range" min="50" max="100" step="1" value="70" style="width:100%;accent-color:var(--primary);" aria-label="调整正态分布均值 mu">
+      </div>
+      <div style="flex:1 1 175px;">
+        <label for="norm-sigma" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">标准差 σ = <strong id="norm-sigma-val">10</strong></label>
+        <input id="norm-sigma" type="range" min="5" max="20" step="1" value="10" style="width:100%;accent-color:var(--accent);" aria-label="调整正态分布标准差 sigma">
+      </div>
+      <div style="flex:1 1 175px;">
+        <label for="norm-x" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">查询分数 x = <strong id="norm-x-val">85</strong></label>
+        <input id="norm-x" type="range" min="20" max="130" step="1" value="85" style="width:100%;accent-color:var(--danger);" aria-label="调整查询分数 x">
+      </div>
+    </div>
+
+    <div class="controls-row" style="padding:8px 12px;margin-top:-4px;">
+      <span style="font-size:0.84rem;font-weight:600;color:var(--text-muted);">快捷定位：</span>
+      <button type="button" class="btn neutral" id="norm-p1">x = μ + 1σ</button>
+      <button type="button" class="btn neutral" id="norm-p2">x = μ + 2σ</button>
+      <button type="button" class="btn neutral" id="norm-m2">x = μ − 2σ</button>
+      <button type="button" class="btn secondary" id="t3-reset">重置 (Reset: μ=70, σ=10, x=85)</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="norm-canvas" width="680" height="285" role="img" aria-label="正态分布钟形曲线与 68-95-99.7 经验法则动态图"></canvas>
+    </div>
+
+    <div class="stat-bar-4">
+      <div class="stat-pill"><span class="lbl">Z = (x − μ) / σ</span><span class="val" id="norm-z" style="color:var(--danger);">+1.50</span></div>
+      <div class="stat-pill"><span class="lbl">左侧面积 P(X ≤ x)</span><span class="val" id="norm-cdf" style="color:var(--primary);">93.3%</span></div>
+      <div class="stat-pill"><span class="lbl">68% 区间 (μ ± 1σ)</span><span class="val" id="norm-b1" style="color:var(--accent);">[60, 80]</span></div>
+      <div class="stat-pill"><span class="lbl">95% 区间 (μ ± 2σ)</span><span class="val" id="norm-b2">[50, 90]</span></div>
+    </div>
+
+    <div class="step-box" id="norm-explain"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4 ==================== -->
+<section id="t4" class="tab-panel">
+  <div class="card">
+    <h2>4. 费曼闪卡快检（4 张核心卡片，先在脑中复述再翻牌！）</h2>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（Python Q21）：为什么 <code>def solve(val, target=[]):</code> 漏传第二个参数时会「互相污染」？怎么用 2 行代码彻底修好？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a"><strong>原因：</strong>默认参数 <code>[]</code> 只在执行 <code>def</code> 定义函数时求值一次，后续所有不传 <code>target</code> 的调用都共享堆里的同一个列表对象（甚至 <code>a is c</code> 为 <code>True</code>）。<br><strong>标准修复：</strong>写成 <code>def solve(val, target=None):</code>，函数体内写 <code>if target is None: target = []</code>！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（LEGB 作用域）：在函数里写 <code>count = 20</code> 和写 <code>arr[0] = 20</code>，为什么前者改不了外部全局变量，后者却改掉了外部列表？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a"><code>count = 20</code> 是<strong>重新绑定名字</strong>，没写 <code>global</code> 时只会在当前 Local 栈帧新建一个同名局部变量，外部全局 <code>count</code> 纹丝不动；而 <code>arr[0] = 20</code> 是通过引用<strong>原地修改堆上的同一个可变列表</strong>，所以外部 <code>nums</code> 会同步变化！若要修改外层闭包变量则用 <code>nonlocal</code>。</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（异常 &amp; C 传参）：<code>IndexError</code>、<code>KeyError</code>、<code>TypeError</code> 怎么 1 秒区分？C 语言为什么 <code>void swap(int a, int b)</code> 换不了主函数的变量？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① 列表/序列下标越界 → <code>IndexError</code>；字典查无此键 → <code>KeyError</code>；类型不匹配或改 tuple 元素 → <code>TypeError</code>。<br>② C 语言默认<strong>按值传递（Pass by Value）</strong>，<code>a, b</code> 只是调用方变量的拷贝；必须传入地址 <code>&amp;x, &amp;y</code> 并通过指针解引用 <code>*a, *b</code> 才能修改调用方的原变量！</div>
+    </div>
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 数学双轨 · PDF/CDF &amp; 正态）：为什么连续随机变量 <code>P(X = c)</code> 永远等于 0？正态分布 68-95-99.7 对应几个标准差？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">① 连续分布的概率等于 PDF 曲线下的<strong>面积</strong>，单点 <code>x = c</code> 是一条宽度为 0 的竖线，定积分 <code>∫<sub>c</sub><sup>c</sup> f(x) dx = 0</code>！<br>② 正态分布 <code>N(μ, σ²)</code>：<strong><code>μ ± 1σ ≈ 68%</code></strong>、<strong><code>μ ± 2σ ≈ 95%</code></strong>、<strong><code>μ ± 3σ ≈ 99.7%</code></strong>，标准化公式 <code>Z = (x − μ) / σ</code>！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. 港大真题节拍 8 题混合限时实战（5 道 Python/C + 3 道连续分布/正态 · 限时 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q15-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q15-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q15-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q15-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q15-list"></div>
+    <div class="quiz-summary" id="q15-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="https://docs.python.org/3/tutorial/controlflow.html#default-argument-values" target="_blank" rel="noopener">Python Official Docs: Default Argument Values</a> ·
+  <a href="https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces" target="_blank" rel="noopener">Python Scopes &amp; LEGB</a> ·
+  <a href="https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/" target="_blank" rel="noopener">MIT 18.05 Continuous PDF/CDF &amp; Normal Distribution</a><br>
+  <strong>刷完 8 题把得分和错题号发给我！</strong>也可以随时点顶部回到 <a href="./0011-memory-gc-and-oop.html">Lesson 0011</a> 或查阅 <a href="../reference/probability-cheatsheet.html">概率速查表</a>！
+</footer>
+
+<script>
+/* 0. Tabs & Flip Cards */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 't3' && typeof window.__renderNormal === 'function') {
+        window.__renderNormal();
+      }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Tab 1: Interactive 4-Step Mutable Default Tracer (HKU 11.15 Set B) */
+(function () {
+  const modeEl = document.getElementById('t1-mode');
+  const pillsEl = document.getElementById('t1-pills');
+  const codeEl = document.getElementById('t1-code');
+  const svg = document.getElementById('t1-svg');
+  const aEl = document.getElementById('t1-a');
+  const bEl = document.getElementById('t1-b');
+  const cEl = document.getElementById('t1-c');
+  const verEl = document.getElementById('t1-verdict');
+  const expEl = document.getElementById('t1-explain');
+
+  const bugLines = [
+    '<span class="kw">def</span> solve(val, <span class="err">target=[]</span>):',
+    '    target.append(val)',
+    '    <span class="kw">return</span> target',
+    '',
+    'a = solve(1)',
+    'b = solve(2, [])',
+    'c = solve(3)',
+    'print(a, b, c)'
+  ];
+
+  const fixLines = [
+    '<span class="kw">def</span> solve(val, <span class="ok">target=None</span>):',
+    '    <span class="kw">if</span> target <span class="kw">is None</span>: target = []',
+    '    target.append(val); <span class="kw">return</span> target',
+    '',
+    'a = solve(1)',
+    'b = solve(2, [])',
+    'c = solve(3)',
+    'print(a, b, c)'
+  ];
+
+  const data = {
+    bug: [
+      {
+        pill: '1. def + a = solve(1)',
+        active: [0, 4],
+        a: '[1]', b: '—', c: '—',
+        hA: '[1]', hB: null, hC: null,
+        ptrs: { def: 'A', a: 'A', b: null, c: null },
+        verdict: '当前堆状态：0xA01 (default_list) = [1]  |  a 指向 0xA01',
+        exp: '<strong>第 1 步（<code>def</code> 定义 + <code>a = solve(1)</code>）：</strong>执行 <code>def</code> 时，Python 在堆内存 <code>0xA01</code> 创建了唯一的默认列表 <code>[]</code> 并挂到 <code>solve.__defaults__</code>。接着调用 <code>solve(1)</code> 没传第二个参数，于是往 <code>0xA01</code> 追加 <code>1</code>，<code>a</code> 指向 <code>0xA01</code> → 此时 <code>a == [1]</code>。'
+      },
+      {
+        pill: '2. b = solve(2, [])',
+        active: [5],
+        a: '[1]', b: '[2]', c: '—',
+        hA: '[1]', hB: '[2]', hC: null,
+        ptrs: { def: 'A', a: 'A', b: 'B', c: null },
+        verdict: '当前堆状态：0xA01 = [1] 未动  |  b 指向新列表 0xB02 = [2]',
+        exp: '<strong>第 2 步（<code>b = solve(2, [])</code>）：</strong>这一次调用者<strong>显式传入了一个全新空列表 <code>[]</code>（堆地址 <code>0xB02</code>）</strong>！函数把 <code>2</code> 追加到 <code>0xB02</code>，<strong>完全没有碰默认列表 <code>0xA01</code></strong>。所以 <code>b == [2]</code>，而 <code>a</code> 还是 <code>[1]</code>！'
+      },
+      {
+        pill: '3. c = solve(3) 💥',
+        active: [6],
+        a: '[1, 3]', b: '[2]', c: '[1, 3]',
+        hA: '[1, 3]', hB: '[2]', hC: null,
+        ptrs: { def: 'A', a: 'A', b: 'B', c: 'A' },
+        verdict: '💥 警报：a is c 为 True！两者共享同一个堆对象 0xA01 = [1, 3]！',
+        exp: '<strong style="color:#dc2626;">第 3 步（<code>c = solve(3)</code> · 陷阱引爆！）：</strong>又省略了第二个参数！Python 再次取出 <code>solve.__defaults__</code> 里存的<strong>同一个旧列表 <code>0xA01</code></strong>（里面早就有 <code>[1]</code>），原地 <code>append(3)</code> 变成 <strong><code>[1, 3]</code></strong>！现在 <code>c</code> 和 <code>a</code> <strong>同时指向 <code>0xA01</code></strong>（<code>a is c</code> 为 <code>True</code>），所以 <code>a</code> 也跟着变成了 <code>[1, 3]</code>！'
+      },
+      {
+        pill: '4. print(a, b, c) ✓',
+        active: [7],
+        a: '[1, 3]', b: '[2]', c: '[1, 3]',
+        hA: '[1, 3]', hB: '[2]', hC: null,
+        ptrs: { def: 'A', a: 'A', b: 'B', c: 'A' },
+        verdict: '最终打印输出：[1, 3] [2] [1, 3]（HKU 2026.11.15 京 Set B 原题正解！）',
+        exp: '<strong>第 4 步（最终输出）：</strong>控制台打印 <strong><code>[1, 3] [2] [1, 3]</code></strong>！最大迷惑项是 <code>[1] [2] [1, 3]</code>——忘了 <code>a</code> 和 <code>c</code> 是同一个列表对象的两个名字就会踩坑！现在切到下拉框里的「Pythonic 修复版」看对比！'
+      }
+    ],
+    fix: [
+      {
+        pill: '1. def + a = solve(1)',
+        active: [0, 1, 4],
+        a: '[1]', b: '—', c: '—',
+        hA: '[1]', hB: null, hC: null,
+        ptrs: { def: 'NONE', a: 'A', b: null, c: null },
+        verdict: 'solve.__defaults__ 存的是不可变 None  |  a 独享新列表 0xA01 = [1]',
+        exp: '<strong>第 1 步（修复版 <code>target=None</code>）：</strong><code>def</code> 只存了不可变的 <code>None</code>。调用 <code>solve(1)</code> 进入函数体发现 <code>target is None</code>，于是现场新建独立列表 <code>0xA01</code>，追加 <code>1</code> 返回给 <code>a</code>。'
+      },
+      {
+        pill: '2. b = solve(2, [])',
+        active: [5],
+        a: '[1]', b: '[2]', c: '—',
+        hA: '[1]', hB: '[2]', hC: null,
+        ptrs: { def: 'NONE', a: 'A', b: 'B', c: null },
+        verdict: 'b 使用显式传入的新列表 0xB02 = [2]，与 a 完全隔离',
+        exp: '<strong>第 2 步（<code>b = solve(2, [])</code>）：</strong>显式传入了新列表 <code>0xB02</code>，<code>target is None</code> 为假，直接往 <code>0xB02</code> 追加 <code>2</code>，得到 <code>b == [2]</code>。'
+      },
+      {
+        pill: '3. c = solve(3) ✓',
+        active: [1, 6],
+        a: '[1]', b: '[2]', c: '[3]',
+        hA: '[1]', hB: '[2]', hC: '[3]',
+        ptrs: { def: 'NONE', a: 'A', b: 'B', c: 'C' },
+        verdict: '✅ 安全：a is c 为 False！c 拿到了全新独立的堆对象 0xC03 = [3]！',
+        exp: '<strong style="color:#059669;">第 3 步（<code>c = solve(3)</code> · 彻底免疫！）：</strong>因为默认参数是 <code>None</code>，函数体内再次现场创建一块全新堆内存 <code>0xC03 = []</code>，追加 <code>3</code> 返回给 <code>c</code>。<code>a</code> 的 <code>0xA01 = [1]</code> 丝毫不受干扰！'
+      },
+      {
+        pill: '4. print(a, b, c) ✓',
+        active: [7],
+        a: '[1]', b: '[2]', c: '[3]',
+        hA: '[1]', hB: '[2]', hC: '[3]',
+        ptrs: { def: 'NONE', a: 'A', b: 'B', c: 'C' },
+        verdict: '修复版输出：[1] [2] [3]（三份独立列表，绝不互相污染！）',
+        exp: '<strong>第 4 步（修复版结论）：</strong>输出干干净净的 <strong><code>[1] [2] [3]</code></strong>！记住：Python 中永远不要把可变对象（<code>[]</code>、<code>{}</code>、<code>set()</code>）直接写成默认参数值，统一用 <code>None</code> 占位！'
+      }
+    ]
+  };
+
+  let curMode = 'bug', idx = 0;
+
+  function render() {
+    const steps = data[curMode];
+    const st = steps[idx];
+    const lines = curMode === 'bug' ? bugLines : fixLines;
+
+    pillsEl.innerHTML = '';
+    steps.forEach(function (s, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (i === idx ? ' active' : '');
+      b.textContent = s.pill;
+      b.addEventListener('click', function () { idx = i; render(); });
+      pillsEl.appendChild(b);
+    });
+
+    codeEl.innerHTML = lines.map(function (ln, li) {
+      const cls = st.active.indexOf(li) !== -1 ? 'code-line active-line' : 'code-line';
+      return '<span class="' + cls + '">' + (ln || ' ') + '</span>';
+    }).join('');
+
+    aEl.textContent = st.a;
+    bEl.textContent = st.b;
+    cEl.textContent = st.c;
+    aEl.style.color = (curMode === 'bug' && idx >= 2) ? '#dc2626' : '#0f172a';
+    cEl.style.color = (curMode === 'bug' && idx >= 2) ? '#dc2626' : '#059669';
+    verEl.textContent = st.verdict;
+    expEl.innerHTML = st.exp;
+
+    // Render SVG Memory Map
+    const heapY = { A: 58, B: 126, C: 194 };
+    const sharedAC = st.ptrs.a === 'A' && st.ptrs.c === 'A';
+
+    let h = '<defs>';
+    h += '<marker id="t1-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#0284c7"/></marker>';
+    h += '<marker id="t1-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#dc2626"/></marker>';
+    h += '<marker id="t1-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#059669"/></marker>';
+    h += '</defs>';
+
+    // Containers
+    h += '<rect x="10" y="10" width="205" height="230" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>';
+    h += '<text x="112" y="30" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#334155">名字空间 / 变量标签</text>';
+
+    h += '<rect x="295" y="10" width="255" height="230" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>';
+    h += '<text x="422" y="30" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#334155">Heap 堆内存对象（真实列表）</text>';
+
+    // Left variable slots
+    const slots = [
+      { id: 'def', label: 'solve.__defaults__', y: 58, col: curMode === 'bug' ? '#dc2626' : '#0f766e' },
+      { id: 'a', label: '变量 a', y: 108, col: sharedAC ? '#dc2626' : '#0284c7' },
+      { id: 'b', label: '变量 b', y: 158, col: '#059669' },
+      { id: 'c', label: '变量 c', y: 208, col: sharedAC ? '#dc2626' : '#0284c7' }
+    ];
+    slots.forEach(function (sl) {
+      const hasPtr = st.ptrs[sl.id] !== null;
+      const boxStroke = hasPtr ? sl.col : '#cbd5e1';
+      h += '<rect x="26" y="' + (sl.y - 18) + '" width="172" height="34" rx="7" fill="#ffffff" stroke="' + boxStroke + '" stroke-width="1.8"/>';
+      h += '<text x="112" y="' + (sl.y + 4) + '" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="' + (hasPtr ? '#0f172a' : '#94a3b8') + '">' + sl.label + '</text>';
+    });
+
+    // Heap Objects
+    if (st.hA) {
+      const fill = sharedAC ? '#fee2e2' : '#e0f2fe';
+      const stroke = sharedAC ? '#dc2626' : '#0284c7';
+      const title = curMode === 'bug' ? '0xA01 (default_list!)' : '0xA01 (独立新列表)';
+      h += '<rect x="318" y="' + (heapY.A - 22) + '" width="212" height="48" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.2"/>';
+      h += '<text x="424" y="' + (heapY.A - 3) + '" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="' + stroke + '">' + title + '</text>';
+      h += '<text x="424" y="' + (heapY.A + 16) + '" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">' + st.hA + '</text>';
+    }
+    if (st.hB) {
+      h += '<rect x="318" y="' + (heapY.B - 22) + '" width="212" height="48" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>';
+      h += '<text x="424" y="' + (heapY.B - 3) + '" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#065f46">0xB02 (显式传入的新 [])</text>';
+      h += '<text x="424" y="' + (heapY.B + 16) + '" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">' + st.hB + '</text>';
+    }
+    if (st.hC) {
+      h += '<rect x="318" y="' + (heapY.C - 22) + '" width="212" height="48" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2"/>';
+      h += '<text x="424" y="' + (heapY.C - 3) + '" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#115e59">0xC03 (第3次独立新 [])</text>';
+      h += '<text x="424" y="' + (heapY.C + 16) + '" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">' + st.hC + '</text>';
+    }
+
+    // Arrows
+    if (st.ptrs.def === 'A') {
+      h += '<path d="M 198 58 L 310 58" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#t1-arr-r)"/>';
+    } else if (st.ptrs.def === 'NONE') {
+      h += '<rect x="220" y="46" width="60" height="22" rx="5" fill="#ccfbf1" stroke="#0f766e"/>';
+      h += '<text x="250" y="61" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#115e59">None</text>';
+    }
+    if (st.ptrs.a === 'A') {
+      const col = sharedAC ? '#dc2626' : '#0284c7';
+      const mk = sharedAC ? 'url(#t1-arr-r)' : 'url(#t1-arr-b)';
+      h += '<path d="M 198 108 C 250 108, 255 68, 310 68" fill="none" stroke="' + col + '" stroke-width="2.5" marker-end="' + mk + '"/>';
+    }
+    if (st.ptrs.b === 'B') {
+      h += '<path d="M 198 158 C 245 158, 260 130, 310 130" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#t1-arr-g)"/>';
+    }
+    if (st.ptrs.c === 'A') {
+      h += '<path d="M 198 208 C 272 208, 272 78, 310 78" fill="none" stroke="#dc2626" stroke-width="2.8" marker-end="url(#t1-arr-r)"/>';
+      h += '<rect x="210" y="170" width="84" height="22" rx="5" fill="#fee2e2" stroke="#dc2626"/>';
+      h += '<text x="252" y="185" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#991b1b">a is c == True!</text>';
+    } else if (st.ptrs.c === 'C') {
+      h += '<path d="M 198 208 C 250 208, 260 194, 310 194" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#t1-arr-b)"/>';
+    }
+
+    svg.innerHTML = h;
+  }
+
+  modeEl.addEventListener('change', function () { curMode = modeEl.value; idx = 0; render(); });
+  document.getElementById('t1-next').addEventListener('click', function () { idx = (idx + 1) % data[curMode].length; render(); });
+  document.getElementById('t1-prev').addEventListener('click', function () { const n = data[curMode].length; idx = (idx - 1 + n) % n; render(); });
+  document.getElementById('t1-reset').addEventListener('click', function () { curMode = 'bug'; modeEl.value = 'bug'; idx = 0; render(); });
+  render();
+})();
+
+/* 2. Tab 2: Interactive 4-Case Scope, Exceptions & C Parameter Passing */
+(function () {
+  const btns = document.querySelectorAll('.scope-btn');
+  const codeEl = document.getElementById('t2-code');
+  const outEl = document.getElementById('t2-output');
+  const svg = document.getElementById('t2-svg');
+  const expEl = document.getElementById('t2-explain');
+
+  const cases = {
+    c1: {
+      code:
+        'count = 10\n' +
+        '<span class="kw">def</span> step(arr):\n' +
+        '    <span class="hi">count = 20</span>       <span class="cm"># 新建局部 count，不改全局!</span>\n' +
+        '    <span class="ok">arr[0] = count</span>   <span class="cm"># 原地改堆上的同一个列表!</span>\n\n' +
+        'nums = [1, 2]\n' +
+        'step(nums)\n' +
+        'print(count, nums)',
+      out: '输出结果：10 [20, 2]（HKU 2026.11.23 深原题！）',
+      exp: '<strong>为什么是 <code>10 [20, 2]</code> 而不是 <code>20 [20, 2]</code>？</strong><br>① <code>step</code> 里没写 <code>global count</code>，所以 <code>count = 20</code> 只在局部栈帧里建了个临时 <code>count</code>，函数一结束就销毁，全局 <code>count</code> 依然是 <strong><code>10</code></strong>！<br>② <code>arr</code> 和外部 <code>nums</code> 指向堆里<strong>同一个列表对象</strong>，<code>arr[0] = 20</code> 原地改了元素，所以 <code>nums</code> 永久变成 <strong><code>[20, 2]</code></strong>！',
+      svg: function () {
+        return '' +
+          '<defs><marker id="s-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#0284c7"/></marker>' +
+          '<marker id="s-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#059669"/></marker></defs>' +
+          '<rect x="14" y="14" width="230" height="100" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>' +
+          '<text x="129" y="34" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#0369a1">Global 全局帧（一直存活）</text>' +
+          '<rect x="30" y="44" width="198" height="26" rx="5" fill="#fff" stroke="#0284c7"/><text x="129" y="61" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0f172a">count = 10 (未受影响!)</text>' +
+          '<rect x="30" y="78" width="198" height="26" rx="5" fill="#fff" stroke="#059669"/><text x="129" y="95" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#065f46">nums ──▶ 堆列表</text>' +
+          '<rect x="14" y="130" width="230" height="100" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5,3"/>' +
+          '<text x="129" y="150" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#92400e">Local step() 栈帧（返回即销毁）</text>' +
+          '<rect x="30" y="160" width="198" height="26" rx="5" fill="#fff" stroke="#d97706"/><text x="129" y="177" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#92400e">count = 20 (局部变量!)</text>' +
+          '<rect x="30" y="194" width="198" height="26" rx="5" fill="#fff" stroke="#059669"/><text x="129" y="211" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#065f46">arr ──▶ 同一个堆列表</text>' +
+          '<rect x="328" y="84" width="214" height="96" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>' +
+          '<text x="435" y="108" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#065f46">Heap 共享列表对象</text>' +
+          '<text x="435" y="138" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#0f172a">[20, 2]</text>' +
+          '<text x="435" y="164" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#065f46">原 [1, 2] 被 arr[0]=20 原地改写!</text>' +
+          '<path d="M 228 91 C 276 91, 282 118, 320 118" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#s-arr-g)"/>' +
+          '<path d="M 228 207 C 278 207, 282 148, 320 148" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#s-arr-g)"/>';
+      }
+    },
+    c2: {
+      code:
+        'g = 1\n' +
+        '<span class="kw">def</span> bad(): g += 1   <span class="err"># UnboundLocalError!</span>\n\n' +
+        '<span class="kw">def</span> outer():\n' +
+        '    y = 10\n' +
+        '    <span class="kw">def</span> inner():\n' +
+        '        <span class="kw">global</span> g; g += 1       <span class="ok"># 改模块全局 g → 2</span>\n' +
+        '        <span class="hi">nonlocal</span> y; y += 5     <span class="ok"># 改外层闭包 y → 15</span>\n' +
+        '    inner(); <span class="kw">return</span> y',
+      out: '无声明直接 g += 1 → UnboundLocalError  |  global 改全局 g，nonlocal 改外层 y！',
+      exp: '<strong>HKU 11.29 沪考点拆解：</strong><br>① <code>bad()</code> 里写了 <code>g += 1</code>（等价 <code>g = g + 1</code>），Python 编译阶段一看到赋值号就把 <code>g</code> 标成局部变量，运行时先读右边的局部 <code>g</code> 却还没赋值 → 直接炸 <strong><code>UnboundLocalError</code></strong>！<br>② 改模块顶层变量用 <strong><code>global</code></strong>；在嵌套函数里改<strong>紧邻外层函数</strong>的闭包变量必须用 <strong><code>nonlocal</code></strong>！',
+      svg: function () {
+        return '' +
+          '<defs><marker id="lg-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#0284c7"/></marker>' +
+          '<marker id="lg-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#0f766e"/></marker></defs>' +
+          '<rect x="16" y="14" width="528" height="218" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>' +
+          '<text x="32" y="36" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0369a1">G · Global 全局作用域：g = 1 → 2</text>' +
+          '<rect x="46" y="50" width="468" height="166" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>' +
+          '<text x="64" y="72" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#115e59">E · Enclosing 外层函数 outer()：y = 10 → 15</text>' +
+          '<rect x="86" y="88" width="388" height="110" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>' +
+          '<text x="104" y="110" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">L · Local 内层函数 inner()</text>' +
+          '<rect x="108" y="124" width="158" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7"/>' +
+          '<text x="187" y="145" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#0369a1">global g; g += 1</text>' +
+          '<rect x="290" y="124" width="166" height="32" rx="6" fill="#ccfbf1" stroke="#0f766e"/>' +
+          '<text x="373" y="145" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#115e59">nonlocal y; y += 5</text>' +
+          '<text x="280" y="182" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#dc2626" font-weight="700">若不写声明直接赋值修改外层变量 → UnboundLocalError!</text>' +
+          '<path d="M 187 124 L 187 40" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="4,3" marker-end="url(#lg-a)"/>' +
+          '<path d="M 373 124 L 373 78" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="4,3" marker-end="url(#lg-t)"/>';
+      }
+    },
+    c3: {
+      code:
+        'arr = [10, 20, 30, 40, 50]\n' +
+        'arr[5]                <span class="err"># → IndexError (下标 0~4!)</span>\n\n' +
+        'd = {"id": 1}\n' +
+        'd["score"]            <span class="err"># → KeyError (字典无此键)</span>\n\n' +
+        't = (1, 2); t[0] = 9  <span class="err"># → TypeError (tuple 不可改)</span>\n' +
+        '<span class="kw">def</span> f(n): <span class="kw">return</span> f(n) <span class="err"># → RecursionError (无限递归)</span>',
+      out: '4 大港大常考异常：IndexError / KeyError / TypeError / RecursionError',
+      exp: '<strong>1 秒对号入座（HKU 11.29 沪原题）：</strong><br>列表有 5 个元素时合法下标是 <code>0, 1, 2, 3, 4</code>，访问 <code>arr[5]</code> 必抛 <strong><code>IndexError</code></strong>！千万别和字典缺键的 <code>KeyError</code>、或者修改不可变元组 <code>tuple</code> 触发的 <code>TypeError</code> 混在一起！',
+      svg: function () {
+        const items = [
+          { x: 18, y: 20, name: 'IndexError', desc: '列表/元组/字符串下标越界', ex: 'len=5 时访问 arr[5]', bg: '#fee2e2', bd: '#dc2626', tc: '#991b1b' },
+          { x: 292, y: 20, name: 'KeyError', desc: '字典 dict 找不到指定的键', ex: 'd["missing_key"]', bg: '#fef3c7', bd: '#d97706', tc: '#92400e' },
+          { x: 18, y: 132, name: 'TypeError', desc: '类型不匹配 / 给 tuple 赋值', ex: '"5" + 3 或 t[0] = 9', bg: '#e0f2fe', bd: '#0284c7', tc: '#0369a1' },
+          { x: 292, y: 132, name: 'RecursionError', desc: '递归无终止基例爆栈', ex: '超过最大递归深度 ~1000', bg: '#ccfbf1', bd: '#0f766e', tc: '#115e59' }
+        ];
+        return items.map(function (it) {
+          return '<rect x="' + it.x + '" y="' + it.y + '" width="250" height="94" rx="10" fill="' + it.bg + '" stroke="' + it.bd + '" stroke-width="2"/>' +
+            '<text x="' + (it.x + 125) + '" y="' + (it.y + 28) + '" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="' + it.tc + '">' + it.name + '</text>' +
+            '<text x="' + (it.x + 125) + '" y="' + (it.y + 52) + '" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">' + it.desc + '</text>' +
+            '<rect x="' + (it.x + 22) + '" y="' + (it.y + 62) + '" width="206" height="22" rx="5" fill="#ffffff"/>' +
+            '<text x="' + (it.x + 125) + '" y="' + (it.y + 77) + '" text-anchor="middle" font-family="monospace" font-size="11" fill="#334155">' + it.ex + '</text>';
+        }).join('');
+      }
+    },
+    c4: {
+      code:
+        '<span class="cm">// ❌ 值传递：只交换局部副本，外部纹丝不动!</span>\n' +
+        '<span class="kw">void</span> swap_val(<span class="err">int a, int b</span>) {\n' +
+        '    int t = a; a = b; b = t;\n' +
+        '}\n' +
+        '<span class="cm">// ✅ 指针传递：按地址解引用，直接改外部原变量!</span>\n' +
+        '<span class="kw">void</span> swap_ptr(<span class="ok">int *a, int *b</span>) {\n' +
+        '    int t = *a; *a = *b; *b = t;\n' +
+        '}\n' +
+        '<span class="cm">// main: int x=3, y=7; swap_val(x,y) → 3,7; swap_ptr(&amp;x,&amp;y) → 7,3</span>',
+      out: 'swap_val(x, y) 后 x=3, y=7（没变！）  |  swap_ptr(&x, &y) 后 x=7, y=3（成功交换！）',
+      exp: '<strong>HKU 25 题库 C 语言必考核心：</strong><br>C 语言函数参数<strong>全部按值传递（Pass by Value）</strong>！调用 <code>swap_val(x, y)</code> 时，函数栈帧只拿到 <code>3</code> 和 <code>7</code> 的复印件，怎么改都碰不到 <code>main()</code> 里的原件。<br>想要改调用方变量，必须把<strong>内存地址（<code>&amp;x, &amp;y</code>）</strong>传进去，再用解引用运算符 <code>*a, *b</code> 顺着地址回去改原件！',
+      svg: function () {
+        return '' +
+          '<defs><marker id="c-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#059669"/></marker></defs>' +
+          '<rect x="14" y="14" width="254" height="216" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>' +
+          '<text x="141" y="36" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#991b1b">❌ 值传递 swap_val(x, y)</text>' +
+          '<rect x="34" y="48" width="214" height="58" rx="7" fill="#fff" stroke="#cbd5e1"/>' +
+          '<text x="141" y="68" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#334155">main() 栈帧（原件不变）</text>' +
+          '<text x="141" y="92" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#0f172a">x = 3   |   y = 7</text>' +
+          '<text x="141" y="128" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#dc2626">↓ 仅拷贝数值副本（无指针回连）</text>' +
+          '<rect x="34" y="140" width="214" height="72" rx="7" fill="#fff" stroke="#dc2626" stroke-dasharray="4,3"/>' +
+          '<text x="141" y="162" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#991b1b">swap_val() 栈帧</text>' +
+          '<text x="141" y="185" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#991b1b">a: 3→7  |  b: 7→3</text>' +
+          '<text x="141" y="203" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#64748b">函数返回后副本销毁，main 无感知</text>' +
+          '<rect x="292" y="14" width="254" height="216" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>' +
+          '<text x="419" y="36" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#065f46">✅ 指针传递 swap_ptr(&amp;x, &amp;y)</text>' +
+          '<rect x="312" y="48" width="214" height="62" rx="7" fill="#fff" stroke="#059669"/>' +
+          '<text x="419" y="68" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#065f46">main() 栈帧（原件被改写!）</text>' +
+          '<text x="419" y="92" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="700" fill="#059669">x(0x10)=7 | y(0x14)=3</text>' +
+          '<rect x="312" y="144" width="214" height="68" rx="7" fill="#fff" stroke="#059669"/>' +
+          '<text x="419" y="166" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#065f46">swap_ptr() 栈帧</text>' +
+          '<text x="419" y="189" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="700" fill="#0f172a">a=0x10  |  b=0x14</text>' +
+          '<text x="419" y="205" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#065f46">*a, *b 直接顺着地址修改 main!</text>' +
+          '<path d="M 366 144 L 366 116" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#c-arr)"/>' +
+          '<path d="M 472 144 L 472 116" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#c-arr)"/>';
+      }
+    }
+  };
+
+  let cur = 'c1';
+  function render() {
+    btns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.case === cur); });
+    const c = cases[cur];
+    codeEl.innerHTML = c.code;
+    outEl.textContent = c.out;
+    svg.innerHTML = c.svg();
+    expEl.innerHTML = c.exp;
+  }
+
+  btns.forEach(function (b) { b.addEventListener('click', function () { cur = b.dataset.case; render(); }); });
+  document.getElementById('t2-reset').addEventListener('click', function () { cur = 'c1'; render(); });
+  render();
+})();
+
+/* 3. Tab 3: Interactive Normal Bell-Curve Canvas Explorer */
+(function () {
+  const muEl = document.getElementById('norm-mu');
+  const sigEl = document.getElementById('norm-sigma');
+  const xEl = document.getElementById('norm-x');
+  const muVal = document.getElementById('norm-mu-val');
+  const sigVal = document.getElementById('norm-sigma-val');
+  const xVal = document.getElementById('norm-x-val');
+  const canvas = document.getElementById('norm-canvas');
+  const zEl = document.getElementById('norm-z');
+  const cdfEl = document.getElementById('norm-cdf');
+  const b1El = document.getElementById('norm-b1');
+  const b2El = document.getElementById('norm-b2');
+  const expEl = document.getElementById('norm-explain');
+
+  function erf(x) {
+    const sign = x < 0 ? -1 : 1;
+    const ax = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * ax);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+    return sign * y;
+  }
+
+  function normCDF(z) {
+    return 0.5 * (1 + erf(z / Math.SQRT2));
+  }
+
+  function normPDF(x, mu, sig) {
+    const d = (x - mu) / sig;
+    return Math.exp(-0.5 * d * d) / (sig * Math.sqrt(2 * Math.PI));
+  }
+
+  function renderNormal() {
+    const mu = parseFloat(muEl.value);
+    const sig = parseFloat(sigEl.value);
+    const qx = parseFloat(xEl.value);
+
+    muVal.textContent = String(mu);
+    sigVal.textContent = String(sig);
+    xVal.textContent = String(qx);
+
+    const z = (qx - mu) / sig;
+    const pLeft = normCDF(z);
+
+    zEl.textContent = (z >= 0 ? '+' : '') + z.toFixed(2);
+    cdfEl.textContent = (pLeft * 100).toFixed(1) + '%';
+    b1El.textContent = '[' + (mu - sig) + ', ' + (mu + sig) + ']';
+    b2El.textContent = '[' + (mu - 2 * sig) + ', ' + (mu + 2 * sig) + ']';
+
+    // HiDPI setup
+    const W = 680, H = 285;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 40, padR = 24, padT = 36, padB = 48;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const xMin = 0, xMax = 150;
+    const yMax = 0.085; // Fixed y scale so peak visibly rises/flattens as sigma changes
+
+    function toX(v) { return padL + ((v - xMin) / (xMax - xMin)) * plotW; }
+    function toY(pdf) { return (H - padB) - (pdf / yMax) * plotH; }
+
+    // Background subtle grid
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    for (let gx = 20; gx <= 140; gx += 20) {
+      const px = toX(gx);
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, H - padB); ctx.stroke();
+    }
+
+    // Helper to fill shaded region under bell curve between [lo, hi]
+    function fillBand(lo, hi, color) {
+      const cLo = Math.max(xMin, lo);
+      const cHi = Math.min(xMax, hi);
+      if (cHi <= cLo) return;
+      ctx.beginPath();
+      ctx.moveTo(toX(cLo), H - padB);
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const vx = cLo + (i / steps) * (cHi - cLo);
+        ctx.lineTo(toX(vx), toY(normPDF(vx, mu, sig)));
+      }
+      ctx.lineTo(toX(cHi), H - padB);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    // Layered 99.7% / 95% / 68% bands
+    fillBand(mu - 3 * sig, mu + 3 * sig, 'rgba(2, 132, 199, 0.10)');
+    fillBand(mu - 2 * sig, mu + 2 * sig, 'rgba(2, 132, 199, 0.18)');
+    fillBand(mu - 1 * sig, mu + 1 * sig, 'rgba(15, 118, 110, 0.28)');
+
+    // Bell Curve stroke
+    ctx.beginPath();
+    for (let i = 0; i <= 260; i++) {
+      const vx = xMin + (i / 260) * (xMax - xMin);
+      const px = toX(vx), py = toY(normPDF(vx, mu, sig));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Baseline axis
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(padL, H - padB);
+    ctx.lineTo(W - padR, H - padB);
+    ctx.stroke();
+
+    // Mean vertical dashed line
+    const muPx = toX(mu);
+    const muTopY = toY(normPDF(mu, mu, sig));
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#0f766e';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(muPx, muTopY); ctx.lineTo(muPx, H - padB); ctx.stroke();
+    ctx.restore();
+
+    // Sigma tick marks & labels
+    ctx.textAlign = 'center';
+    [-3, -2, -1, 0, 1, 2, 3].forEach(function (k) {
+      const vx = mu + k * sig;
+      if (vx < xMin + 2 || vx > xMax - 2) return;
+      const px = toX(vx);
+      ctx.strokeStyle = k === 0 ? '#0f766e' : '#64748b';
+      ctx.lineWidth = k === 0 ? 2 : 1.2;
+      ctx.beginPath(); ctx.moveTo(px, H - padB); ctx.lineTo(px, H - padB + 6); ctx.stroke();
+
+      ctx.fillStyle = k === 0 ? '#0f766e' : '#475569';
+      ctx.font = (k === 0 ? 'bold 11.5px' : '10.5px') + ' ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText(String(Math.round(vx)), px, H - padB + 19);
+
+      if (sig >= 7 || k === 0 || Math.abs(k) === 2) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px sans-serif';
+        const tag = k === 0 ? 'μ' : (k > 0 ? '+' + k + 'σ' : k + 'σ');
+        ctx.fillText(tag, px, H - padB + 33);
+      }
+    });
+
+    // Query x marker line + dot + callout
+    const qPx = toX(qx);
+    const qPy = toY(normPDF(qx, mu, sig));
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(qPx, padT + 14); ctx.lineTo(qPx, H - padB); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(qPx, qPy, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#dc2626';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Query tag pill (clamped inside canvas bounds)
+    const tagTxt = 'x=' + qx + ' (Z=' + (z >= 0 ? '+' : '') + z.toFixed(2) + ')';
+    ctx.font = 'bold 11.5px ui-monospace, Menlo, Consolas, monospace';
+    const tw = ctx.measureText(tagTxt).width + 16;
+    const tx = Math.max(padL, Math.min(W - padR - tw, qPx - tw / 2));
+    ctx.fillStyle = '#fee2e2';
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(tx, 6, tw, 22, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#991b1b';
+    ctx.textAlign = 'center';
+    ctx.fillText(tagTxt, tx + tw / 2, 21);
+
+    // Legend top-left
+    const legends = [
+      { col: 'rgba(15, 118, 110, 0.45)', txt: '68% (μ±1σ)' },
+      { col: 'rgba(2, 132, 199, 0.34)', txt: '95% (μ±2σ)' },
+      { col: 'rgba(2, 132, 199, 0.14)', txt: '99.7% (μ±3σ)' }
+    ];
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 11px sans-serif';
+    legends.forEach(function (lg, i) {
+      const ly = padT + 4 + i * 18;
+      ctx.fillStyle = lg.col;
+      ctx.fillRect(padL + 6, ly, 12, 12);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(padL + 6, ly, 12, 12);
+      ctx.fillStyle = '#334155';
+      ctx.fillText(lg.txt, padL + 23, ly + 10);
+    });
+
+    // Dynamic plain-Chinese insight
+    const az = Math.abs(z);
+    let bandNote = '落在 99.7% 区间（μ ± 3σ）之外，属于极罕见尾部（双侧共仅约 0.3%）！';
+    if (az <= 1) bandNote = '落在核心 <strong>68% 区间（μ ± 1σ = [' + (mu - sig) + ', ' + (mu + sig) + ']）</strong>内，属于最常见的大众区间！';
+    else if (az <= 2) bandNote = '落在 <strong>95% 区间（μ ± 2σ = [' + (mu - 2 * sig) + ', ' + (mu + 2 * sig) + ']）</strong>内、68% 区间之外！';
+    else if (az <= 3) bandNote = '落在 <strong>99.7% 区间（μ ± 3σ = [' + (mu - 3 * sig) + ', ' + (mu + 3 * sig) + ']）</strong>边缘，已经超过绝大多数样本！';
+
+    expEl.innerHTML =
+      '<strong>实时 Z 分数解读：</strong><code>Z = (' + qx + ' − ' + mu + ') / ' + sig + ' = ' + (z >= 0 ? '+' : '') + z.toFixed(2) + '</code>，说明分数 <code>x = ' + qx + '</code> ' +
+      (z >= 0 ? '高于' : '低于') + '均值 <strong>' + az.toFixed(2) + ' 个标准差</strong>。它' + bandNote +
+      ' 左侧累积概率 <code>F(' + qx + ') = P(X ≤ ' + qx + ') ≈ <strong>' + (pLeft * 100).toFixed(1) + '%</strong></code>（右侧 <code>P(X &gt; ' + qx + ') ≈ ' + ((1 - pLeft) * 100).toFixed(1) + '%</code>）。';
+  }
+
+  window.__renderNormal = renderNormal;
+  muEl.addEventListener('input', renderNormal);
+  sigEl.addEventListener('input', renderNormal);
+  xEl.addEventListener('input', renderNormal);
+  document.getElementById('norm-p1').addEventListener('click', function () {
+    xEl.value = String(Math.min(130, Math.max(20, parseFloat(muEl.value) + parseFloat(sigEl.value))));
+    renderNormal();
+  });
+  document.getElementById('norm-p2').addEventListener('click', function () {
+    xEl.value = String(Math.min(130, Math.max(20, parseFloat(muEl.value) + 2 * parseFloat(sigEl.value))));
+    renderNormal();
+  });
+  document.getElementById('norm-m2').addEventListener('click', function () {
+    xEl.value = String(Math.min(130, Math.max(20, parseFloat(muEl.value) - 2 * parseFloat(sigEl.value))));
+    renderNormal();
+  });
+  document.getElementById('t3-reset').addEventListener('click', function () {
+    muEl.value = '70'; sigEl.value = '10'; xEl.value = '85';
+    renderNormal();
+  });
+  renderNormal();
+})();
+
+/* 4. Tab 4: 8-Question Timed HKU Drill (5 Python/C + 3 Continuous/Normal · Answers: C / D / A / E / B / C / D / A) */
+(function () {
+  const questions = [
+    {
+      tag: 'Python Mutable Default · HKU 2026.11.15 京 Set B Exact Prototype',
+      stem: 'Given <code>def solve(val, target=[]): target.append(val); return target</code>, what is printed by <code>a = solve(1); b = solve(2, []); c = solve(3); print(a, b, c)</code>?',
+      options: [
+        '[1] [2] [3]',
+        '[1] [2] [1, 3]',
+        '[1, 3] [2] [1, 3]',
+        '[1, 2, 3] [2] [3]',
+        '[1, 3] [1, 2] [3]'
+      ],
+      answer: 2, // C
+      explanation: '默认列表 target=[] 只在 def 时创建一次！a = solve(1) 和 c = solve(3) 共享并原地修改同一个默认列表，所以 a is c 为 True，最终两者都是 [1, 3]；b 显式传入了新 [] 保持 [2]，输出 [1, 3] [2] [1, 3]！'
+    },
+    {
+      tag: 'Python Scope & Mutation · HKU 2026.11.23 深 Exact Prototype',
+      stem: 'Consider <code>count = 10; def step(arr): count = 20; arr[0] = count</code>, followed by <code>nums = [1, 2]; step(nums); print(count, nums)</code>. What is printed?',
+      options: [
+        '10 [1, 2]',
+        '20 [1, 2]',
+        '20 [20, 2]',
+        '10 [20, 2]',
+        '10 [10, 2]'
+      ],
+      answer: 3, // D
+      explanation: '函数内没有 global 声明，count = 20 只是新建局部 count，全局 count 保持 10；而 arr[0] = 20 通过引用原地修改了传入列表 nums，因此打印 10 [20, 2]！'
+    },
+    {
+      tag: 'Python Built-in Exceptions · HKU 2026.11.29 沪 Prototype',
+      stem: 'A Python list <code>arr</code> has exactly 5 elements (<code>len(arr) == 5</code>). Which built-in exception is raised when evaluating <code>arr[5]</code>?',
+      options: [
+        'IndexError',
+        'KeyError',
+        'TypeError',
+        'ValueError',
+        'SyntaxError'
+      ],
+      answer: 0, // A
+      explanation: '5 个元素的列表合法下标为 0, 1, 2, 3, 4；访问 arr[5] 触发序列越界异常 IndexError！（KeyError 用于字典缺键，TypeError 用于类型冲突或修改不可变元组。）'
+    },
+    {
+      tag: 'Python Closure Scope · HKU 2026.11.29 沪 Prototype',
+      stem: 'Inside a nested Python function (closure), which keyword is required to rebind a variable defined in the immediately enclosing outer function?',
+      options: [
+        'global',
+        'static',
+        'extern',
+        'return',
+        'nonlocal'
+      ],
+      answer: 4, // E
+      explanation: '在嵌套闭包中，想重新赋值外层函数（Enclosing 作用域）里的变量必须声明 nonlocal；global 只作用于模块顶层全局变量！'
+    },
+    {
+      tag: 'C Parameter Passing · HKU 25 Bank Prototype',
+      stem: 'In C, suppose <code>void inc(int x) { x += 1; }</code> is called from <code>main()</code> via <code>int n = 5; inc(n); printf("%d", n);</code>. What happens to <code>n</code> in <code>main()</code>?',
+      options: [
+        'n becomes 6 because C passes by reference',
+        'n stays 5 because C passes int by value',
+        'n becomes 0 because x is freed on return',
+        'n stays 5 only when declared as constant',
+        'The code fails to compile without pointer'
+      ],
+      answer: 1, // B
+      explanation: 'C 语言基本类型全部按值传递（pass by value），inc(n) 只把 5 的副本赋给局部参数 x，x += 1 不影响主函数里的原变量 n，所以 n 仍然是 5！（要改原变量需传指针 int *p 与 &n。）'
+    },
+    {
+      tag: '📐 Math Track · Continuous PDF Integration',
+      stem: 'A continuous random variable X has probability density function f(x) = 2x for 0 ≤ x ≤ 1 (and 0 elsewhere). What is P(X ≤ 0.5)?',
+      options: [
+        '0.10',
+        '0.20',
+        '0.25',
+        '0.50',
+        '0.75'
+      ],
+      answer: 2, // C
+      explanation: '连续随机变量的区间概率等于 PDF 定积分：P(X ≤ 0.5) = ∫₀^(0.5) 2x dx = [x²]₀^(0.5) = (0.5)² = 0.25！（也可看作底 0.5、高 1 的直角三角形面积 0.5×1/2 = 0.25！）'
+    },
+    {
+      tag: '📐 Math Track · Normal 68-95-99.7 Empirical Rule',
+      stem: 'Test scores follow a Normal distribution with mean μ = 70 and standard deviation σ = 10. Approximately what percentage of scores lie between 50 and 90?',
+      options: [
+        '50%',
+        '68%',
+        '84%',
+        '95%',
+        '99.7%'
+      ],
+      answer: 3, // D
+      explanation: '50 = 70 − 2×10 = μ − 2σ，90 = 70 + 2×10 = μ + 2σ。根据正态分布 68-95-99.7 法则，区间 [μ − 2σ, μ + 2σ] 覆盖约 95% 的概率面积！'
+    },
+    {
+      tag: '📐 Math Track · Continuous Single-Point Probability',
+      stem: 'Let X be ANY continuous random variable with continuous PDF f(x) and CDF F(x). What is the exact value of P(X = 3)?',
+      options: [
+        '0',
+        'f(3)',
+        'F(3)',
+        '1/3',
+        '1'
+      ],
+      answer: 0, // A
+      explanation: '连续随机变量的概率是 PDF 曲线下的面积，单个点 x = 3 的宽度为 0，积分 ∫₃³ f(x) dx 恒等于 0！（注意陷阱：f(3) 是概率密度高度，F(3) 是累积概率 P(X ≤ 3)，都不是 P(X = 3)！）'
+    }
+  ];
+
+  const listEl = document.getElementById('q15-list');
+  const scoreEl = document.getElementById('q15-score');
+  const timerEl = document.getElementById('q15-timer');
+  const timerBtn = document.getElementById('q15-timer-btn');
+  const sumEl = document.getElementById('q15-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true; timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85 ? '漂亮！Python 陷阱、C 传参和连续正态分布全部达标（≥85%），把得分发给我记录掌握状态！' : '把错题号发给我，我用反例帮你 1 分钟彻底拆清！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = ''; sumEl.classList.remove('show');
+    answered = {}; remaining = totalSec; stopTimer();
+    timerEl.textContent = fmt(remaining); timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div'); box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div'); opts.className = 'opt-list';
+      const fb = document.createElement('div'); fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(fb); listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q15-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

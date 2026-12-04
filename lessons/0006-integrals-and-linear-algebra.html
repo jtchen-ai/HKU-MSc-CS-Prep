@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 0006: Integrals &amp; Linear Algebra Safeguard — HKU MSc(CS)</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    .dt-canvas-wrap {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.6rem;
+      margin: 0.75rem 0;
+    }
+    .dt-canvas-wrap canvas { display: block; width: 100%; max-width: 100%; height: auto; }
+    .dt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .dt-stepper-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+    .dt-pill {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .dt-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .dt-stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.65rem;
+    }
+    .dt-stat {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.55rem 0.75rem;
+      font-family: var(--sans);
+      font-size: 0.86rem;
+    }
+    .dt-stat strong { display: block; font-size: 1rem; color: var(--ink); font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar" aria-label="课程导航">
+      <span><strong>HKU MSc(CS) 笔试备考</strong> · Lesson 0006（Day 6 / 15）</span>
+      <div class="topbar-links">
+        <a href="./0005-calculus-limits-and-derivatives.html">← Lesson 0005</a>
+        <a href="../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表</a>
+        <a href="./0007-math-review-and-graph-theory.html">Lesson 0007 →</a>
+        <a href="#drill">直达 5 题实战</a>
+      </div>
+    </nav>
+
+    <div class="kicker">Module 2 · Calculus II &amp; Linear Algebra Safeguard · Lesson 0006</div>
+    <h1>Integrals &amp; Linear Algebra Safeguard<br><span style="font-size:1.3rem;color:var(--muted);">换元/分部积分、面积符号陷阱 + 线上 SEB 场线代保底</span></h1>
+    <p class="subtitle">用可视化直觉打通港大历年高频不定/定积分（附选择题求导反杀技），并补齐线上 SEB 场 2×2 线代核心速算。</p>
+
+    <div class="meta-strip">
+      <span><strong>预计用时：</strong>15–20 分钟</span>
+      <span><strong>目标定位：</strong>数学大块（占 40%）收官课</span>
+      <span><strong>真题锚点：</strong>2026.5.3 Q4 · 26fall Q5 · 2025.1.2 Q4(b) · 2023.10 Q3 · 2025.12 线上 SEB</span>
+    </div>
+
+    <h2>1. 这节课完成后你将拿下哪 3 项考场技能</h2>
+    <p>
+      学完本课即彻底清空占港大笔试约 40% 的数学板块：① 区分<strong>定积分（带正负号）</strong>与<strong>几何面积（下方取绝对值）</strong>；② 用 <strong>u-Substitution</strong> 与 <strong>LIATE 分部积分</strong> 秒杀高频不定积分（并用“求导反验”零失误）；③ 用 <code>det(A) ≠ 0</code> 和 <code>tr/det</code> 口诀 10 秒心算 2×2 方程唯一解与特征值。
+    </p>
+
+    <h2>2. 直觉沙盒：黎曼和如何收敛为定积分，为什么“几何面积”会踩负号坑？</h2>
+    <p>
+      先看机制再背公式：定积分本质是把区间切成 <span class="math">n</span> 条细矩形求和再取极限 <span class="math">n → ∞</span>
+      <a class="cite" href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">[Paul's Notes, Calc I]</a>。
+      拖动下方矩形数量 <span class="math">n</span>，并在「穿越 x 轴」与「HKU 2025.1.2 原题」两个函数间切换，观察红色（负面积）与绿色（正面积）的抵消效应：
+    </p>
+
+    <div class="sandbox">
+      <div class="dt-toolbar">
+        <label for="riemann-mode" style="margin:0;font-weight:600;color:var(--ink);">切换演示函数：</label>
+        <select id="riemann-mode" aria-label="选择定积分演示函数" style="padding:0.35rem 0.6rem;border:1px solid var(--rule);border-radius:4px;font-family:var(--sans);font-size:0.86rem;">
+          <option value="signed">陷阱示范：f(x) = x² − 4 在 [0, 3]（穿过 x 轴，出现负号！）</option>
+          <option value="hku2025">HKU 2025.1.2 原题：f(x) = x² 在 [2, 4]（全程在 x 轴上方）</option>
+        </select>
+        <button type="button" class="btn secondary" id="riemann-reset">重置 (Reset)</button>
+      </div>
+      <div class="sandbox-controls">
+        <div>
+          <label for="riemann-n">分割矩形数 n = <strong id="riemann-n-val">12</strong>（向右拖看黎曼和收敛）</label>
+          <input id="riemann-n" type="range" min="4" max="60" step="2" value="12" aria-label="调整黎曼和矩形数量 n">
+        </div>
+      </div>
+      <div class="dt-canvas-wrap">
+        <canvas id="riemann-canvas" width="720" height="250" aria-label="黎曼和与定积分符号面积交互画布"></canvas>
+      </div>
+      <div class="dt-stat-row" id="riemann-stats"></div>
+    </div>
+
+    <div class="callout">
+      <strong class="label">港大考场面积避坑铁律（HKU 2023.10 Q3 vs 2025.1.2 Q4(b)）</strong>
+      若题目问 <strong>Definite Integral</strong> <span class="math">∫<sub>a</sub><sup>b</sup> f(x) dx</span>，直接套牛顿-莱布尼茨公式 <span class="math">F(b) − F(a)</span>（允许正负抵消）；若题目问 <strong>Area bounded by the curve and x-axis</strong>，必须先找零点拆分区间，对 <span class="math">f(x) &lt; 0</span> 的子区间加负号（取绝对值）再相加！
+    </div>
+
+    <h2>3. 积分两大核心套路（步进推导器 + 求导反杀外挂）</h2>
+    <p>
+      理解了面积直觉后，接下来看港大最常考的两类不定积分计算。先记住 4 个基本原函数：
+      <span class="math">∫ x<sup>n</sup> dx = x<sup>n+1</sup>/(n+1)</span>（<span class="math">n ≠ −1</span>）、
+      <span class="math">∫ (1/x) dx = ln|x|</span>、
+      <span class="math">∫ e<sup>x</sup> dx = e<sup>x</sup></span>、
+      <span class="math">∫ sin x dx = −cos x</span> / <span class="math">∫ cos x dx = sin x</span>。
+      然后点击下方步进器，逐层走通两道港大真题与反验外挂：
+    </p>
+
+    <div class="sandbox">
+      <div class="dt-toolbar">
+        <label for="int-case" style="margin:0;font-weight:600;color:var(--ink);">选择真题拆解：</label>
+        <select id="int-case" aria-label="选择积分真题步进案例" style="padding:0.35rem 0.6rem;border:1px solid var(--rule);border-radius:4px;font-family:var(--sans);font-size:0.86rem;">
+          <option value="usub">套路 1 · 换元法 u-Sub（26fall Q5）：∫ x·sin(x²) dx</option>
+          <option value="ibp">套路 2 · 分部积分 LIATE（2026.5.3 Q4）：∫ x·ln(x) dx</option>
+          <option value="check">考场外挂 · 五选一求导反杀（5 秒锁定正负号与系数）</option>
+        </select>
+        <button type="button" class="btn" id="int-next">下一步 (Next)</button>
+        <button type="button" class="btn secondary" id="int-reset">重置 (Reset)</button>
+      </div>
+      <div class="dt-stepper-pills" id="int-pills" role="tablist" aria-label="积分推导步骤"></div>
+      <div class="sandbox-output" id="int-stage" style="min-height:92px;"></div>
+    </div>
+
+    <div class="callout tip">
+      <strong class="label">LIATE 分部积分选 u 优先级（2026.5.3 必背）</strong>
+      公式 <span class="math">∫ u dv = uv − ∫ v du</span> 中，按 <strong>L</strong>og（<code>ln x</code>）&gt; <strong>I</strong>nverse trig &gt; <strong>A</strong>lgebraic（<code>xⁿ</code>）&gt; <strong>T</strong>rig（<code>sin/cos</code>）&gt; <strong>E</strong>xponential（<code>eˣ</code>）的顺序，<strong>排越靠前的越优先设为 <code>u</code></strong>（因为求导后它会变简单！）。
+    </div>
+
+    <h2>4. 线性代数考场保底速通（3 条铁律 + 2×2 交互诊断器）</h2>
+    <p>
+      针对全网 26fall 线上 SEB 场反馈的新增线性代数考点，只需死守下面 3 条核心铁律
+      <a class="cite" href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" target="_blank" rel="noopener">[MIT 18.06]</a>：
+    </p>
+    <ol>
+      <li><strong>矩阵乘法维度与不可交换</strong>：<span class="math">(m × k)</span> 乘 <span class="math">(k × n)</span> 得 <span class="math">(m × n)</span>（中间维度必须相等）；一般 <span class="math">AB ≠ BA</span>。</li>
+      <li><strong>行列式与方程组唯一解等价链</strong>：对 <span class="math">A = [[a, b], [c, d]]</span>，<span class="math">det(A) = ad − bc</span>。
+        <span class="math">Ax = b</span> 对任意 <span class="math">b</span> 有唯一解 ⟺ <span class="math">A</span> 可逆（满秩）⟺ <strong><span class="math">det(A) ≠ 0</span></strong>。若 <span class="math">det(A) = 0</span>，两行线性相关（成比例），方程组要么无解要么无穷多解，<strong>必无唯一解</strong>。</li>
+      <li><strong>2×2 特征值 10 秒心算口诀</strong>：不用硬展开特征多项式，直接套迹（Trace）与行列式：
+        <div class="formula-box">
+          <span class="formula-label">Eigenvalues Shortcut（和 = 迹，积 = 行列式）</span>
+          <span class="math"><strong>λ₁ + λ₂ = tr(A) = a + d</strong> &nbsp;&nbsp;且&nbsp;&nbsp; <strong>λ₁ · λ₂ = det(A) = ad − bc</strong></span>
+        </div>
+      </li>
+    </ol>
+
+    <div class="sandbox">
+      <div class="dt-toolbar">
+        <strong>交互 2×2 矩阵实验室：</strong>
+        <button type="button" class="btn secondary" id="m-preset-hku">载入特征值例题 (tr=7, det=12)</button>
+        <button type="button" class="btn secondary" id="m-preset-sing">载入奇异矩阵 (det=0)</button>
+        <button type="button" class="btn secondary" id="m-reset">重置 (Reset)</button>
+      </div>
+      <div class="sandbox-controls">
+        <div>
+          <label for="m-a">a（左上）：<strong id="m-a-val">2</strong></label>
+          <input id="m-a" type="range" min="-4" max="8" step="1" value="2" aria-label="调整矩阵元素 a">
+        </div>
+        <div>
+          <label for="m-b">b（右上）：<strong id="m-b-val">1</strong></label>
+          <input id="m-b" type="range" min="-4" max="8" step="1" value="1" aria-label="调整矩阵元素 b">
+        </div>
+        <div>
+          <label for="m-c">c（左下）：<strong id="m-c-val">2</strong></label>
+          <input id="m-c" type="range" min="-4" max="8" step="1" value="2" aria-label="调整矩阵元素 c">
+        </div>
+        <div>
+          <label for="m-d">d（右下）：<strong id="m-d-val">5</strong></label>
+          <input id="m-d" type="range" min="-4" max="8" step="1" value="5" aria-label="调整矩阵元素 d">
+        </div>
+      </div>
+      <div class="sandbox-output" id="m-out"></div>
+    </div>
+
+    <h2>5. 间隔提取与费曼自检（含前课薄弱点回访！）</h2>
+    <p>进入限时实战前，先花 45 秒用主动回忆把新旧考点串联锁死（先在脑中作答，再点击展开）：</p>
+    <div class="recall-grid">
+      <div class="recall-card">
+        <div class="recall-prompt">间隔复习（Lesson 0005）：10 秒口算 lim<sub>x→0</sub> [ (e<sup>5x</sup> − 1) / tan(3x) ] = ?</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          乘除结构直接用等价无穷小：<span class="math">e<sup>5x</sup> − 1 ~ 5x</span>，<span class="math">tan(3x) ~ 3x</span>，约掉 <code>x</code> 得 <span class="math"><strong>5/3</strong></span>。
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">历史易错点快查（Lesson 0003 隔板法）：非负整数解 y₁ + y₂ + y₃ + y₄ = 3（共 4 个变量），要插几块隔板、总数 C(?, ?) 等于多少？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          4 个变量只需 <strong>4 − 1 = 3 块隔板</strong>（绝不是 4 块！），共 <code>3 + 3 = 6</code> 个位置 → <span class="math">C(6, 3) = (6×5×4)/6 = <strong>20</strong></span>。
+        </div>
+      </div>
+      <div class="recall-card">
+        <div class="recall-prompt">费曼概念检（Concept Gate）：用你自己的话说清楚——为什么 2×2 矩阵一旦 det(A) = 0，方程组 Ax = b 就一定不存在唯一解？</div>
+        <button type="button" class="btn secondary" data-recall-toggle>先在脑中回想，再核对 (Reveal)</button>
+        <div class="recall-answer">
+          几何上 <code>det(A)</code> 是矩阵变换把单位正方形缩放后的面积；<code>det(A) = 0</code> 说明二维平面被拍扁成一条直线（两行成比例，独立方程不足 2 个）。如果右端 <code>b</code> 落在这条线上就有<strong>无穷多解</strong>；落在直线外就<strong>无解</strong>——无论哪种情况，都绝不可能有唯一解！
+        </div>
+      </div>
+    </div>
+
+    <h2 id="drill">6. 港大真题节拍实战（5 题 · 限时 9 分钟 · 禁用计算器）</h2>
+    <p>
+      前 3 题取材自港大历年高频积分真题（26fall / 2026.5.3 / 2025.1.2），后 2 题为线上 SEB 场线性代数保底实战。点击“开始限时”拿草稿纸独立笔算：
+    </p>
+
+    <div id="hku-quiz-6" class="quiz-shell"></div>
+
+    <footer class="lesson-footer">
+      <h3>推荐一手拓展阅读（Primary Source）</h3>
+      <p>
+        微积分推荐 <a href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">Paul's Online Math Notes — Calculus I &amp; II</a>；线性代数推荐 <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" target="_blank" rel="noopener">MIT 18.06 Linear Algebra (Gilbert Strang)</a>。
+      </p>
+      <p>
+        <strong>本课关联文档：</strong>
+        <a href="./0005-calculus-limits-and-derivatives.html">← Lesson 0005: 极限、二阶导与单调极值</a> ·
+        <a href="../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表（可打印）</a> ·
+        <a href="./0007-math-review-and-graph-theory.html">Lesson 0007: 数学总复测 + 图论高频 →</a>
+      </p>
+
+      <div class="agent-reminder">
+        <strong>有任一推导步卡壳或对选项有疑问，直接问我！</strong>
+        刷完 5 题把得分和错题号发我——我先帮你修透错因、记入 <code>learning-records/</code> 与 <code>GLOSSARY.md</code>，再无缝进入 <strong>Lesson 0007（数学交叉复测 + 图论高频）</strong>！
+      </div>
+    </footer>
+  </main>
+
+  <script src="../assets/quiz.js"></script>
+  <script>
+    /* 1. Interactive Riemann Sum & Signed Area vs Geometric Area Canvas */
+    (function () {
+      const modeEl = document.getElementById('riemann-mode');
+      const nEl = document.getElementById('riemann-n');
+      const nValEl = document.getElementById('riemann-n-val');
+      const statsEl = document.getElementById('riemann-stats');
+      const canvas = document.getElementById('riemann-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function draw() {
+        const mode = modeEl.value;
+        const n = parseInt(nEl.value, 10);
+        nValEl.textContent = String(n);
+
+        const cfg = mode === 'signed'
+          ? { a: 0, b: 3, xMin: -0.4, xMax: 3.4, yMin: -5, yMax: 6, f: function (x) { return x * x - 4; }, exactSigned: -3, exactArea: 23 / 3, formula: 'f(x) = x² − 4，区间 [0, 3]' }
+          : { a: 2, b: 4, xMin: 0, xMax: 4.5, yMin: -1.5, yMax: 17.5, f: function (x) { return x * x; }, exactSigned: 56 / 3, exactArea: 56 / 3, formula: 'f(x) = x²，区间 [2, 4]（HKU 2025.1.2）' };
+
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const padL = 48, padR = 22, padT = 22, padB = 30;
+        const tx = function (x) { return padL + ((x - cfg.xMin) / (cfg.xMax - cfg.xMin)) * (W - padL - padR); };
+        const ty = function (y) { return H - padB - ((y - cfg.yMin) / (cfg.yMax - cfg.yMin)) * (H - padT - padB); };
+
+        // Riemann midpoint rectangles
+        const dx = (cfg.b - cfg.a) / n;
+        let rSigned = 0, rArea = 0;
+        for (let i = 0; i < n; i++) {
+          const xL = cfg.a + i * dx;
+          const xm = xL + dx / 2;
+          const y = cfg.f(xm);
+          rSigned += y * dx;
+          rArea += Math.abs(y) * dx;
+
+          const px = tx(xL);
+          const pw = Math.max(1, tx(xL + dx) - px);
+          const y0 = ty(0), py = ty(y);
+          ctx.fillStyle = y >= 0 ? 'rgba(27, 107, 58, 0.24)' : 'rgba(156, 31, 36, 0.24)';
+          ctx.strokeStyle = y >= 0 ? '#1b6b3a' : '#9c1f24';
+          ctx.lineWidth = 1;
+          ctx.fillRect(px, Math.min(y0, py), pw, Math.abs(py - y0));
+          ctx.strokeRect(px, Math.min(y0, py), pw, Math.abs(py - y0));
+        }
+
+        // Axes
+        ctx.strokeStyle = '#5b5a52';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, ty(0)); ctx.lineTo(W - padR, ty(0)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tx(0), padT); ctx.lineTo(tx(0), H - padB); ctx.stroke();
+
+        // Curve
+        ctx.strokeStyle = '#1a1a18';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const x = cfg.xMin + (i / 180) * (cfg.xMax - cfg.xMin);
+          const y = cfg.f(x);
+          if (i === 0) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
+        }
+        ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = '#5b5a52';
+        ctx.font = '12px sans-serif';
+        for (let x = Math.ceil(cfg.xMin); x <= Math.floor(cfg.xMax); x++) {
+          ctx.fillText(String(x), tx(x) - 3, H - 10);
+        }
+        ctx.fillStyle = '#1a1a18';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(cfg.formula, padL + 8, 16);
+        ctx.fillStyle = '#1b6b3a'; ctx.fillText('■ x 轴上方 (+)', W - 210, 16);
+        ctx.fillStyle = '#9c1f24'; ctx.fillText('■ x 轴下方 (−)', W - 105, 16);
+
+        const signedExactLabel = mode === 'signed' ? '−3.00（被正负抵消！）' : '56/3 ≈ 18.67';
+        const areaExactLabel = mode === 'signed' ? '23/3 ≈ 7.67（拆段取绝对值）' : '56/3 ≈ 18.67';
+        statsEl.innerHTML =
+          '<div class="dt-stat">黎曼和（n=' + n + ' 带符号）<strong>' + rSigned.toFixed(2) + '</strong></div>' +
+          '<div class="dt-stat">精确积分 ∫ f(x) dx<strong>' + signedExactLabel + '</strong></div>' +
+          '<div class="dt-stat">精确几何面积 ∫ |f(x)| dx<strong style="color:var(--accent);">' + areaExactLabel + '</strong></div>';
+      }
+
+      modeEl.addEventListener('change', draw);
+      nEl.addEventListener('input', draw);
+      document.getElementById('riemann-reset').addEventListener('click', function () {
+        modeEl.value = 'signed';
+        nEl.value = '12';
+        draw();
+      });
+      draw();
+    })();
+
+    /* 2. Integration Stepper (u-Sub / LIATE IBP / Derivative Reverse-Check) */
+    (function () {
+      const cases = {
+        usub: [
+          { t: '1. 识别内外导数', b: '观察 <span class="math">∫ x · sin(x²) dx</span>：内层函数 <span class="math">u = x²</span> 的导数是 <span class="math">2x</span>，和外面的 <code>x</code> 只差一个常数因子 2 → 立刻用<strong>换元法</strong>！' },
+          { t: '2. 换元替换 dx', b: '令 <span class="math">u = x²</span>，两边求微得 <span class="math">du = 2x dx</span> ⇒ <strong><span class="math">x dx = (1/2) du</span></strong>。' },
+          { t: '3. 积分并代回 x', b: '原式 = <span class="math">(1/2) ∫ sin(u) du = −(1/2) cos(u) + C = <strong>−(1/2) cos(x²) + C</strong></span>（切记 <code>∫ sin = −cos</code> 别漏负号！）。' }
+        ],
+        ibp: [
+          { t: '1. 按 LIATE 选 u', b: '观察 <span class="math">∫ x · ln(x) dx</span>：<code>ln(x)</code> 是 <strong>L</strong>（对数），<code>x</code> 是 <strong>A</strong>（代数）。L 排在 A 前面 → 必选 <strong><span class="math">u = ln(x)</span></strong>，剩余 <span class="math">dv = x dx</span>。' },
+          { t: '2. 算出 du 与 v', b: '对 <code>u</code> 求导：<span class="math">du = (1/x) dx</span>；对 <code>dv</code> 积分：<span class="math">v = x²/2</span>。' },
+          { t: '3. 套公式 uv − ∫ v du', b: '<span class="math">uv − ∫ v du = (x²/2) ln(x) − ∫ (x²/2)·(1/x) dx = (x²/2) ln(x) − (1/2) ∫ x dx</span>。' },
+          { t: '4. 收尾化简', b: '算出剩余多项式积分得：<strong><span class="math">(x²/2) ln(x) − x²/4 + C</span></strong>（注意 <code>1/2 × x²/2 = x²/4</code>，别写错成 <code>x²/2</code>！）。' }
+        ],
+        check: [
+          { t: '1. 为什么反验最强？', b: '不定积分选择题 5 个选项里，常在系数（<code>1/2</code> vs <code>1/4</code>）和正负号上设坑。<strong>积分容易漏因子，求导几乎不会错！</strong>' },
+          { t: '2. 5 秒验 26fall Q5', b: '验候选 <code>−0.5 cos(x²) + C</code>：求导得 <span class="math">−0.5 · (−sin(x²)) · 2x = <strong>+x · sin(x²)</strong></span>，系数与符号瞬间 100% 吻合！' },
+          { t: '3. 5 秒验 2026.5.3 Q4', b: '验候选 <code>(x²/2)ln(x) − x²/4 + C</code>：用乘积法则求导得 <span class="math">x·ln(x) + (x²/2)(1/x) − (2x/4) = x·ln(x) + x/2 − x/2 = <strong>x·ln(x)</strong></span>，常数项恰好抵消！' }
+        ]
+      };
+      const selEl = document.getElementById('int-case');
+      const pillsEl = document.getElementById('int-pills');
+      const stageEl = document.getElementById('int-stage');
+      let key = 'usub', idx = 0;
+
+      function render() {
+        const steps = cases[key];
+        pillsEl.innerHTML = '';
+        steps.forEach(function (s, i) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'dt-pill' + (i === idx ? ' active' : '');
+          b.textContent = s.t;
+          b.addEventListener('click', function () { idx = i; render(); });
+          pillsEl.appendChild(b);
+        });
+        stageEl.innerHTML = '<strong>' + steps[idx].t + '（第 ' + (idx + 1) + ' / ' + steps.length + ' 步）</strong><div style="margin-top:0.35rem;">' + steps[idx].b + '</div>';
+      }
+      selEl.addEventListener('change', function () { key = selEl.value; idx = 0; render(); });
+      document.getElementById('int-next').addEventListener('click', function () { idx = (idx + 1) % cases[key].length; render(); });
+      document.getElementById('int-reset').addEventListener('click', function () { idx = 0; render(); });
+      render();
+    })();
+
+    /* 3. Interactive 2x2 Matrix Determinant, Invertibility & Eigenvalues Explorer */
+    (function () {
+      const ids = ['m-a', 'm-b', 'm-c', 'm-d'];
+      const els = ids.map(function (id) { return document.getElementById(id); });
+      const outEl = document.getElementById('m-out');
+
+      function setVals(a, b, c, d) {
+        [a, b, c, d].forEach(function (v, i) { els[i].value = String(v); });
+        update();
+      }
+
+      function update() {
+        const a = parseInt(els[0].value, 10);
+        const b = parseInt(els[1].value, 10);
+        const c = parseInt(els[2].value, 10);
+        const d = parseInt(els[3].value, 10);
+        ['m-a-val', 'm-b-val', 'm-c-val', 'm-d-val'].forEach(function (vid, i) {
+          document.getElementById(vid).textContent = [a, b, c, d][i];
+        });
+
+        const tr = a + d;
+        const det = a * d - b * c;
+        const disc = tr * tr - 4 * det;
+        let eigStr = '';
+        if (disc >= 0) {
+          const s = Math.sqrt(disc);
+          const l1 = ((tr - s) / 2).toFixed(2).replace(/\.00$/, '');
+          const l2 = ((tr + s) / 2).toFixed(2).replace(/\.00$/, '');
+          eigStr = '实特征值：<strong>λ₁ = ' + l1 + ', λ₂ = ' + l2 + '</strong>（验证：和 = ' + tr + '，积 = ' + det + '）';
+        } else {
+          const re = (tr / 2).toFixed(2).replace(/\.00$/, '');
+          const im = (Math.sqrt(-disc) / 2).toFixed(2).replace(/\.00$/, '');
+          eigStr = '共轭复特征值：<strong>' + re + ' ± ' + im + 'i</strong>（验证：和 = ' + tr + '，积 = ' + det + '）';
+        }
+        const invStr = det !== 0
+          ? '<span style="color:#1b6b3a;font-weight:600;">✓ det(A) ≠ 0 → 满秩可逆，Ax = b 必有唯一解</span>'
+          : '<span style="color:#9c1f24;font-weight:600;">✗ det(A) = 0 → 矩阵奇异（两行线性相关），Ax = b 无唯一解</span>';
+
+        outEl.innerHTML =
+          '矩阵 <code>A = [[' + a + ', ' + b + '], [' + c + ', ' + d + ']]</code><br>' +
+          '<strong>tr(A) = ' + a + ' + ' + d + ' = ' + tr + '</strong> &nbsp;|&nbsp; <strong>det(A) = (' + a + ')(' + d + ') − (' + b + ')(' + c + ') = ' + det + '</strong><br>' +
+          invStr + '<br>' + eigStr;
+      }
+
+      els.forEach(function (el) { el.addEventListener('input', update); });
+      document.getElementById('m-preset-hku').addEventListener('click', function () { setVals(3, 0, 0, 4); });
+      document.getElementById('m-preset-sing').addEventListener('click', function () { setVals(2, 6, 3, 9); });
+      document.getElementById('m-reset').addEventListener('click', function () { setVals(2, 1, 2, 5); });
+      update();
+    })();
+
+    /* 4. HKU Timed 5-Question Drill (strict equal-length options, varied answers B/C/D/E/A) */
+    window.initHKUQuiz('hku-quiz-6', {
+      secondsPerQuestion: 108,
+      questions: [
+        {
+          tag: 'u-Substitution · HKU 26fall Q5',
+          stem: 'Evaluate the indefinite integral: ∫ x · sin(x²) dx.',
+          options: [
+            '+0.5 cos(x²) +C',
+            '-0.5 cos(x²) +C',
+            '+0.5 sin(x²) +C',
+            '-0.5 sin(x²) +C',
+            '-2.0 cos(x²) +C'
+          ],
+          answer: 1, // B
+          explanation: '令 u = x²，则 du = 2x dx ⇒ x dx = 0.5 du。原式 = 0.5 ∫ sin(u) du = −0.5 cos(x²) + C。求导反验：(−0.5 cos(x²))\' = +0.5 sin(x²) · 2x = x sin(x²) ✅。',
+          citation: { label: "Paul's Notes Calc I", url: 'https://tutorial.math.lamar.edu/' }
+        },
+        {
+          tag: 'Integration by Parts · HKU 2026.5.3 Q4',
+          stem: 'Evaluate the indefinite integral: ∫ x · ln(x) dx  (for x > 0).',
+          options: [
+            '(x²/2)ln(x) − x²/2 +C',
+            '(x²/2)ln(x) + x²/4 +C',
+            '(x²/2)ln(x) − x²/4 +C',
+            '(x²/4)ln(x) − x²/2 +C',
+            '(x²/4)ln(x) + x²/4 +C'
+          ],
+          answer: 2, // C
+          explanation: '按 LIATE 选 u = ln(x), dv = x dx ⇒ du = (1/x)dx, v = x²/2。分部积分得 (x²/2)ln(x) − ∫ (x/2) dx = (x²/2)ln(x) − x²/4 + C。求导反验得 x·ln(x) + x/2 − x/2 = x·ln(x) ✅。',
+          citation: { label: "Paul's Notes Calc II", url: 'https://tutorial.math.lamar.edu/' }
+        },
+        {
+          tag: 'Definite Integral Area · HKU 2025.1.2 Q4(b)',
+          stem: 'Find the area bounded by the x-axis, the curve y = x², and the vertical lines x = 2 and x = 4.',
+          options: ['32/3', '44/3', '52/3', '56/3', '64/3'],
+          answer: 3, // D
+          explanation: '在 [2, 4] 上 y = x² ≥ 0，直接定积分：∫₂⁴ x² dx = [x³/3]₂⁴ = (64 − 8)/3 = 56/3。（64/3 是忘了减去下限 2³/3 = 8/3！）',
+          citation: { label: "Paul's Notes Calc I", url: 'https://tutorial.math.lamar.edu/' }
+        },
+        {
+          tag: 'Linear System Uniqueness · Online SEB Safeguard',
+          stem: 'For which value of k does the linear system [[2, k], [3, 9]] · [x, y]ᵀ = [1, 5]ᵀ FAIL to have a unique solution?',
+          options: ['2', '3', '4', '5', '6'],
+          answer: 4, // E
+          explanation: 'Ax = b 没有唯一解当且仅当 det(A) = 0。算行列式：2 × 9 − 3k = 18 − 3k = 0 ⇒ k = 6（此时两行成比例）。',
+          citation: { label: 'MIT 18.06', url: 'https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/' }
+        },
+        {
+          tag: '2×2 Eigenvalues Shortcut · Online SEB Safeguard',
+          stem: 'A 2×2 matrix A has trace tr(A) = 7 and determinant det(A) = 12. What are the two eigenvalues of A?',
+          options: ['3 and 4', '2 and 6', '2 and 5', '1 and 6', '4 and 8'],
+          answer: 0, // A
+          explanation: '2×2 矩阵两特征值满足 λ₁ + λ₂ = tr(A) = 7 且 λ₁·λ₂ = det(A) = 12，口算得 3 和 4（3+4=7, 3×4=12）。',
+          citation: { label: 'MIT 18.06', url: 'https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/' }
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

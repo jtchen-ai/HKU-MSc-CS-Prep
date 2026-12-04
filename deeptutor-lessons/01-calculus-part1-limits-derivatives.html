@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HKU MSc(CS) 微积分上：极限、求导与单调极值（零基础起步）</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 14px;
+  margin-bottom: 20px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.55rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; }
+.top-links a { color: var(--primary); text-decoration: none; margin: 0 8px; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.94rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.93rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.93rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.92rem; }
+.math { font-family: var(--font-mono); font-weight: 600; color: #0f172a; }
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.control-group { flex: 1 1 200px; }
+.control-group label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+.btn {
+  padding: 8px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+
+.canvas-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+canvas { display: block; width: 100%; max-width: 100%; height: auto; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 640px) { .stat-bar { grid-template-columns: 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+
+/* Stepper */
+.stepper-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.step-dot {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  min-height: 128px;
+}
+
+/* Sign chart table */
+.sign-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+.sign-table th, .sign-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: center;
+}
+.sign-table th { background: #f1f5f9; }
+.sign-pos { background: var(--success-light); color: #065f46; font-weight: 700; }
+.sign-neg { background: var(--danger-light); color: #991b1b; font-weight: 700; }
+
+/* Quiz */
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #ffffff;
+}
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); color: #064e3b; }
+.feedback.bad { background: var(--danger-light); border-left: 4px solid var(--danger); color: #7f1d1d; }
+
+table.ref-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+table.ref-table th, table.ref-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+table.ref-table th { background: #f1f5f9; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>微积分上：极限、求导、链式二阶导与单调极值</h1>
+  <p class="subtitle">HKU MSc(CS) 入学笔试 · 零基础互动可视化课件（英文考场术语 + 中文直觉拆解 · 100% 离线可用）</p>
+  <div>
+    <span class="badge badge-zero">微积分零起步专场</span>
+    <span class="badge badge-hk">锚定 2023–2026.11 港大真题</span>
+    <span class="badge badge-tip">禁用计算器速算版</span>
+  </div>
+  <div class="top-links">
+    <a href="./02-calculus-part2-integrals-linalg.html">前往课件下：积分与线代保底 →</a>
+    <a href="../reference/calculus-linalg-cheatsheet.html">打印版公式速查表</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" role="tablist" aria-label="课件模块切换">
+  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="mod1">1. 直觉起步与 0/0 极限</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="mod2">2. 求导武器库与剥洋葱链式法则</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="mod3">3. 导数符号表与极大区间陷阱</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="mod4">4. 港大风格 3 题随堂自测</button>
+</nav>
+
+<!-- ==================== MODULE 1 ==================== -->
+<section id="mod1" class="tab-panel active">
+  <div class="card">
+    <h2>1.1 什么是导数？拖动 Δx 看“割线”变成“切线”</h2>
+    <p>完全不用背 ε-δ 定义！在曲线 <span class="math">f(x) = x²</span> 上，点 <span class="math">P(1, 1)</span> 和邻近点 <span class="math">Q(1 + Δx, (1 + Δx)²)</span> 连成一条<strong>割线（Secant Line）</strong>。把步长 <span class="math">Δx</span> 往 0 拖，割线就收紧成<strong>切线（Tangent Line）</strong>——它的斜率就是导数 <span class="math">f'(1) = 2</span>。</p>
+
+    <div class="controls-row">
+      <div class="control-group">
+        <label for="dx-slider">拖动步长 Δx = <span id="dx-label" class="math">1.20</span>（往左拖趋近 0）</label>
+        <input id="dx-slider" type="range" min="0.02" max="1.60" step="0.02" value="1.20" aria-label="调整割线步长 Δx">
+      </div>
+      <button type="button" class="btn secondary" id="dx-animate">演示 Δx → 0 动画</button>
+      <button type="button" class="btn neutral" id="dx-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="secant-canvas" width="900" height="320" aria-label="割线逼近切线交互画布"></canvas>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill">
+        <span class="lbl">割线斜率 [f(1+Δx) − f(1)] / Δx = 2 + Δx</span>
+        <span class="val" id="stat-secant">3.20</span>
+      </div>
+      <div class="stat-pill">
+        <span class="lbl">真实切线斜率 f'(1) = lim(Δx→0)</span>
+        <span class="val" style="color:var(--accent);">2.00</span>
+      </div>
+      <div class="stat-pill">
+        <span class="lbl">与真实导数的误差 |斜率 − 2|</span>
+        <span class="val" id="stat-err">1.20</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1.2 无计算器秒杀 0/0 型极限的两板斧（HKU 2026.11 真题高频）</h2>
+    <p>考场遇到极限题，第一步永远是<strong>直接代入</strong>。只要代入后出现 <span class="math">0 / 0</span>，立刻二选一：</p>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <strong>板斧 A：多项式分式 → 因式分解约掉零因子</strong>
+        <p style="font-size:0.9rem;">真题锚点：<span class="math">HKU 2026.11.23 Q10</span></p>
+        <div class="formula-box">
+          lim<sub>x→2</sub> (x² − 5x + 6) / (x² − 4)
+        </div>
+        <div id="limA-steps" style="font-size:0.9rem;margin-top:8px;">点击下方按钮逐步拆解因式分解。</div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="limA-next">下一步拆解</button>
+          <button type="button" class="btn neutral" id="limA-reset">重置</button>
+        </div>
+      </div>
+
+      <div class="mini-card">
+        <strong>板斧 B：x → 0 的三角/对数/指数 → 等价无穷小直换</strong>
+        <p style="font-size:0.9rem;">真题锚点：<span class="math">HKU 2026.11.22 Q6</span>（比洛必达快 3 倍！）</p>
+        <table class="ref-table">
+          <thead><tr><th>x → 0 原式</th><th>乘除中直接替换</th></tr></thead>
+          <tbody>
+            <tr><td class="math">sin(ax), tan(ax)</td><td class="math">ax</td></tr>
+            <tr><td class="math">ln(1 + ax), e<sup>ax</sup> − 1</td><td class="math">ax</td></tr>
+            <tr><td class="math">1 − cos(ax)</td><td class="math">(ax)² / 2</td></tr>
+          </tbody>
+        </table>
+        <div class="formula-box" style="margin-top:10px;">
+          例：lim<sub>x→0</sub> [sin(3x)·(e<sup>2x</sup>−1)] / x² = (3x·2x)/x² = <strong>6</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert-box">
+      <strong>避坑提醒（加减不能直接替换！）：</strong>等价无穷小在<strong>整个分子或分母的乘除因子</strong>中可以放心替换；如果是在加减法里（例如 <span class="math">tan x − sin x</span> 相减抵消了主项），就改用一次洛必达法则（L'Hôpital's Rule：分子分母各自求导）或提出公因子。
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 2 ==================== -->
+<section id="mod2" class="tab-panel">
+  <div class="card">
+    <h2>2.1 基础求导武器库（4 组公式必须条件反射）</h2>
+    <div class="grid-4">
+      <div class="mini-card">
+        <strong>① 幂函数与常数</strong>
+        <div class="math">(C)' = 0</div>
+        <div class="math">(x<sup>n</sup>)' = n·x<sup>n−1</sup></div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">根号先改写：<br>√u = u<sup>1/2</sup>，1/x = x<sup>−1</sup></div>
+      </div>
+      <div class="mini-card">
+        <strong>② 指数与对数</strong>
+        <div class="math">(e<sup>x</sup>)' = e<sup>x</sup></div>
+        <div class="math">(ln x)' = 1 / x</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">CS 笔面试最爱考 <span class="math">e<sup>u</sup></span> 与 <span class="math">ln(u)</span></div>
+      </div>
+      <div class="mini-card">
+        <strong>③ 三角函数</strong>
+        <div class="math">(sin x)' = cos x</div>
+        <div class="math">(cos x)' = −sin x</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">记住：带 <strong>c</strong>o 的（cos）求导多一个负号！</div>
+      </div>
+      <div class="mini-card">
+        <strong>④ 乘积与链式法则</strong>
+        <div class="math">(u·v)' = u'v + uv'</div>
+        <div class="math">[f(g(x))]' = f'(g)·g'</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">口诀：外层求导内不动，再乘内层导数</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2.2 “剥洋葱”分步推导器：专治港大连续四年高频二阶导失分</h2>
+    <p>选择一道港大真题原型，点击步骤药丸或「下一步」，逐层剥开复合函数，盯紧<strong>乘积法则</strong>与<strong>内层负号</strong>：</p>
+
+    <div class="controls-row">
+      <div class="control-group" style="flex:0 1 auto;">
+        <label for="onion-select">选择真题原型：</label>
+        <select id="onion-select" aria-label="选择二阶导真题案例" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border);font-size:0.9rem;">
+          <option value="exp">案例 1（乘积法则）：f(x) = e^(x²) 求二阶导 f''(x)</option>
+          <option value="sqrt">案例 2（连环三负号）：y = 4x + √(1 − x) 求二阶导 y''</option>
+          <option value="trig">案例 3（三层洋葱）：g(x) = sin(cos(5x)) 求一阶导 g'(x)</option>
+        </select>
+      </div>
+      <button type="button" class="btn" id="onion-next">下一步 (Next)</button>
+      <button type="button" class="btn neutral" id="onion-reset">重置 (Reset)</button>
+    </div>
+
+    <div class="stepper-nav" id="onion-dots" aria-label="推导步骤导航"></div>
+    <div class="step-box" id="onion-stage"></div>
+
+    <div class="danger-box">
+      <strong>港大考场二阶导 90% 错因自查：</strong>
+      ① 对 <span class="math">(1 − x)<sup>1/2</sup></span> 求二阶导时，<strong>一阶导乘一次 (−1)，二阶导必须再乘一次 (−1)</strong>，加上指数下拉的 <span class="math">(−1/2)</span>，共 3 个负号，结果仍是负号！
+      ② <span class="math">e<sup>x²</sup></span> 求完一阶导变成 <span class="math">2x · e<sup>x²</sup></span>（两项相乘），求二阶导时千万别忘了用乘积法则 <span class="math">(u·v)' = u'v + uv'</span>！
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 3 ==================== -->
+<section id="mod3" class="tab-panel">
+  <div class="card">
+    <h2>3.1 交互导数符号表：拖动驻点 r₁、r₂ 观察 f(x) 增减与极值</h2>
+    <p>对开口向上的导数 <span class="math">f'(x) = 3(x − r₁)(x − r₂)</span>（对应三次函数 <span class="math">f(x) = x³ − (3/2)(r₁+r₂)x² + 3r₁r₂x</span>）：
+      只要画出 <span class="math">f'(x)</span> 的正负号，就能瞬间看出原函数哪里上升（<span class="math">f' &gt; 0</span>）、哪里下降（<span class="math">f' &lt; 0</span>）。</p>
+
+    <div class="controls-row">
+      <div class="control-group">
+        <label for="r1-slider">左侧驻点 r₁ = <span id="r1-val" class="math">-1</span>（极大值点）</label>
+        <input id="r1-slider" type="range" min="-3" max="1" step="0.5" value="-1" aria-label="调整左侧驻点 r1">
+      </div>
+      <div class="control-group">
+        <label for="r2-slider">右侧驻点 r₂ = <span id="r2-val" class="math">3</span>（极小值点）</label>
+        <input id="r2-slider" type="range" min="0" max="4" step="0.5" value="3" aria-label="调整右侧驻点 r2">
+      </div>
+      <button type="button" class="btn neutral" id="cubic-reset">重置为港大真题 (-1, 3)</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="cubic-canvas" width="900" height="330" aria-label="三次函数与其导数符号变化图"></canvas>
+    </div>
+
+    <table class="sign-table" aria-label="导数正负符号表">
+      <thead>
+        <tr>
+          <th>x 所在区间</th>
+          <th id="th-int1">(−∞, −1)</th>
+          <th id="th-r1">x = −1</th>
+          <th id="th-int2">(−1, 3)</th>
+          <th id="th-r2">x = 3</th>
+          <th id="th-int3">(3, +∞)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>f'(x) 符号</strong></td>
+          <td class="sign-pos">+ (正)</td>
+          <td>0</td>
+          <td class="sign-neg">− (负)</td>
+          <td>0</td>
+          <td class="sign-pos">+ (正)</td>
+        </tr>
+        <tr>
+          <td><strong>f(x) 走势</strong></td>
+          <td>↗ 严格递增</td>
+          <td><strong>局部极大值</strong></td>
+          <td style="font-weight:700;color:#991b1b;">↘ 严格递减（极大区间）</td>
+          <td><strong>局部极小值</strong></td>
+          <td>↗ 严格递增</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="danger-box">
+      <strong>HKU 2026.11.23 Q9 真题暗坑（真子区间干扰项）：</strong>
+      默认参数 <span class="math">r₁ = −1, r₂ = 3</span> 对应的就是 <span class="math">f(x) = x³ − 3x² − 9x + 5</span>（<span class="math">f'(x) = 3(x + 1)(x − 3)</span>）。考场选项同时放了 <code>(−1, 2)</code> 和 <code>(−1, 3)</code>！虽然在 <code>(−1, 2)</code> 上确实也递减，但港大标准答案永远选<strong>完整的极大开区间（maximal open interval）</strong> <code>(−1, 3)</code>！
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 4 ==================== -->
+<section id="mod4" class="tab-panel">
+  <div class="card">
+    <h2>4. 港大风格无计算器随堂自测（3 题 · 全英文 5 选 1）</h2>
+    <p style="margin-bottom:12px;">拿张草稿纸手算，点击选项立即查看中文分步解析。答错不慌，可以随时点右上角重置再刷一遍！</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+      <div id="quiz-score" style="font-weight:700;color:var(--primary);">当前得分：0 / 3</div>
+      <button type="button" class="btn neutral" id="quiz-reset">重置全部题目 (Reset Quiz)</button>
+    </div>
+    <div id="quiz-container"></div>
+  </div>
+</section>
+
+<script>
+(function() {
+  /* ===== 1. Tabs ===== */
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      tabPanels.forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      const panel = document.getElementById(btn.dataset.tab);
+      if (panel) panel.classList.add('active');
+      if (btn.dataset.tab === 'mod1') drawSecant();
+      if (btn.dataset.tab === 'mod3') drawCubic();
+    });
+  });
+
+  /* ===== 2. Module 1: Secant -> Tangent Canvas ===== */
+  const dxSlider = document.getElementById('dx-slider');
+  const dxLabel = document.getElementById('dx-label');
+  const statSecant = document.getElementById('stat-secant');
+  const statErr = document.getElementById('stat-err');
+  const secCanvas = document.getElementById('secant-canvas');
+  const secCtx = secCanvas.getContext('2d');
+  let animTimer = null;
+
+  function drawSecant() {
+    const dx = parseFloat(dxSlider.value);
+    dxLabel.textContent = dx.toFixed(2);
+    const slope = 2 + dx;
+    statSecant.textContent = slope.toFixed(2);
+    statErr.textContent = Math.abs(slope - 2).toFixed(2);
+
+    const W = secCanvas.width, H = secCanvas.height;
+    secCtx.clearRect(0, 0, W, H);
+
+    const padL = 56, padR = 30, padT = 24, padB = 40;
+    const xMin = -0.3, xMax = 3.0, yMin = -0.5, yMax = 8.5;
+    const tx = (x) => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+    const ty = (y) => H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+    // Grid
+    secCtx.strokeStyle = '#e2e8f0';
+    secCtx.lineWidth = 1;
+    for (let x = 0; x <= 3; x += 0.5) {
+      secCtx.beginPath(); secCtx.moveTo(tx(x), padT); secCtx.lineTo(tx(x), H - padB); secCtx.stroke();
+    }
+    for (let y = 0; y <= 8; y += 2) {
+      secCtx.beginPath(); secCtx.moveTo(padL, ty(y)); secCtx.lineTo(W - padR, ty(y)); secCtx.stroke();
+    }
+
+    // Axes
+    secCtx.strokeStyle = '#64748b';
+    secCtx.lineWidth = 1.6;
+    secCtx.beginPath(); secCtx.moveTo(padL, ty(0)); secCtx.lineTo(W - padR, ty(0)); secCtx.stroke();
+    secCtx.beginPath(); secCtx.moveTo(tx(0), padT); secCtx.lineTo(tx(0), H - padB); secCtx.stroke();
+
+    secCtx.fillStyle = '#475569';
+    secCtx.font = '12px sans-serif';
+    for (let x = 0; x <= 3; x++) secCtx.fillText(String(x), tx(x) - 4, ty(0) + 18);
+    for (let y = 2; y <= 8; y += 2) secCtx.fillText(String(y), padL - 26, ty(y) + 4);
+
+    // Curve f(x) = x^2
+    secCtx.strokeStyle = '#0284c7';
+    secCtx.lineWidth = 3;
+    secCtx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const x = xMin + (i / 200) * (xMax - xMin);
+      const y = x * x;
+      if (i === 0) secCtx.moveTo(tx(x), ty(y)); else secCtx.lineTo(tx(x), ty(y));
+    }
+    secCtx.stroke();
+
+    // True tangent at x=1: y = 2(x-1)+1
+    secCtx.save();
+    secCtx.setLineDash([7, 5]);
+    secCtx.strokeStyle = '#0f766e';
+    secCtx.lineWidth = 2.2;
+    secCtx.beginPath();
+    secCtx.moveTo(tx(0), ty(-1));
+    secCtx.lineTo(tx(2.9), ty(2 * 1.9 + 1));
+    secCtx.stroke();
+    secCtx.restore();
+
+    // Secant line through P(1,1) and Q(1+dx, (1+dx)^2)
+    const x1 = 1, y1 = 1;
+    const x2 = 1 + dx, y2 = x2 * x2;
+    secCtx.strokeStyle = '#dc2626';
+    secCtx.lineWidth = 2.4;
+    const sxa = 0.2, sxb = 2.85;
+    secCtx.beginPath();
+    secCtx.moveTo(tx(sxa), ty(y1 + slope * (sxa - x1)));
+    secCtx.lineTo(tx(sxb), ty(y1 + slope * (sxb - x1)));
+    secCtx.stroke();
+
+    // Right triangle showing dx and dy
+    secCtx.strokeStyle = '#d97706';
+    secCtx.lineWidth = 1.6;
+    secCtx.beginPath();
+    secCtx.moveTo(tx(x1), ty(y1));
+    secCtx.lineTo(tx(x2), ty(y1));
+    secCtx.lineTo(tx(x2), ty(y2));
+    secCtx.stroke();
+
+    // Points P and Q
+    [ [x1, y1, '#0f766e', 'P(1, 1)'], [x2, y2, '#dc2626', 'Q(' + x2.toFixed(2) + ', ' + y2.toFixed(2) + ')'] ].forEach(([px, py, col, lbl]) => {
+      secCtx.fillStyle = col;
+      secCtx.beginPath(); secCtx.arc(tx(px), ty(py), 6, 0, Math.PI * 2); secCtx.fill();
+      secCtx.font = 'bold 12px sans-serif';
+      secCtx.fillText(lbl, tx(px) + 8, ty(py) - 8);
+    });
+
+    // Legend
+    secCtx.font = '13px sans-serif';
+    secCtx.fillStyle = '#0284c7'; secCtx.fillText('— 曲线 f(x) = x²', 70, 38);
+    secCtx.fillStyle = '#dc2626'; secCtx.fillText('— 割线斜率 = ' + slope.toFixed(2), 210, 38);
+    secCtx.fillStyle = '#0f766e'; secCtx.fillText('-- 真实切线 f\'(1) = 2', 380, 38);
+  }
+
+  dxSlider.addEventListener('input', drawSecant);
+  document.getElementById('dx-reset').addEventListener('click', () => {
+    if (animTimer) { clearInterval(animTimer); animTimer = null; }
+    dxSlider.value = '1.20';
+    drawSecant();
+  });
+  document.getElementById('dx-animate').addEventListener('click', () => {
+    if (animTimer) clearInterval(animTimer);
+    dxSlider.value = '1.50';
+    drawSecant();
+    animTimer = setInterval(() => {
+      const cur = parseFloat(dxSlider.value);
+      if (cur <= 0.04) { clearInterval(animTimer); animTimer = null; return; }
+      dxSlider.value = Math.max(0.02, cur - 0.04).toFixed(2);
+      drawSecant();
+    }, 55);
+  });
+  drawSecant();
+
+  /* Limit A Stepper */
+  const limASteps = [
+    '<strong>步骤 1（先代入检验）：</strong>把 x = 2 代入，分子 = 4 − 10 + 6 = 0，分母 = 4 − 4 = 0 → 确认是 <strong>0/0 不定型</strong>，必须约掉零因子 (x − 2)！',
+    '<strong>步骤 2（分子分母分别因式分解）：</strong>分子 x² − 5x + 6 = <strong>(x − 2)(x − 3)</strong>；分母 x² − 4 = <strong>(x − 2)(x + 2)</strong>。',
+    '<strong>步骤 3（约分后直接代入 x = 2）：</strong>约去 (x − 2) 得 (x − 3)/(x + 2) → 代入 x = 2 得 (2 − 3)/(2 + 2) = <strong>−1/4</strong>！'
+  ];
+  let limAIdx = -1;
+  const limABox = document.getElementById('limA-steps');
+  document.getElementById('limA-next').addEventListener('click', () => {
+    limAIdx = (limAIdx + 1) % limASteps.length;
+    limABox.innerHTML = limASteps[limAIdx];
+  });
+  document.getElementById('limA-reset').addEventListener('click', () => {
+    limAIdx = -1;
+    limABox.textContent = '点击下方按钮逐步拆解因式分解。';
+  });
+
+  /* ===== 3. Module 2: Onion Chain Rule Stepper ===== */
+  const onionCases = {
+    exp: [
+      { title: '1. 拆洋葱层级', body: '原函数 <span class="math">f(x) = e<sup>x²</sup></span>：外层是 <span class="math">e<sup>u</sup></span>，内层是 <span class="math">u = x²</span>（导数 <span class="math">u\' = 2x</span>）。' },
+      { title: '2. 求一阶导 f\'(x)', body: '外层求导内层不动，再乘内层导数：<br><span class="math">f\'(x) = e<sup>x²</sup> · (x²)\' = <strong>2x · e<sup>x²</sup></strong></span>。' },
+      { title: '3. 警惕！变乘积了', body: '现在 <span class="math">f\'(x) = (2x) · (e<sup>x²</sup>)</span> 是两项相乘！求二阶导必须套<strong>乘积法则 (uv)\' = u\'v + uv\'</strong>。' },
+      { title: '4. 得出二阶导 f\'\'(x)', body: '<span class="math">f\'\'(x) = (2x)\'·e<sup>x²</sup> + (2x)·(e<sup>x²</sup>)\' = 2e<sup>x²</sup> + 2x·(2xe<sup>x²</sup>) = <strong>(2 + 4x²) e<sup>x²</sup></strong></span>。' }
+    ],
+    sqrt: [
+      { title: '1. 根号改写幂函数', body: '原式 <span class="math">y = 4x + √(1 − x) = 4x + (1 − x)<sup>1/2</sup></span>。内层是 <span class="math">u = 1 − x</span>，记住它的导数永远是 <span class="math" style="color:var(--danger);">u\' = −1</span>！' },
+      { title: '2. 求一阶导 y\'', body: '<span class="math">y\' = 4 + (1/2)(1 − x)<sup>−1/2</sup> · (−1) = <strong>4 − (1/2)(1 − x)<sup>−1/2</sup></strong></span>（第 1 个负号出现）。' },
+      { title: '3. 求二阶导 y\'\'（防漏负号！）', body: '常数 4 求导为 0；后项再下拉指数 <span class="math">(−1/2)</span>，并且<strong>必须再乘一次内层导数 (−1)</strong>！' },
+      { title: '4. 合并三个负号', body: '<span class="math">y\'\' = −(1/2) · (−1/2) · (1 − x)<sup>−3/2</sup> · (−1) = <strong>−(1/4)(1 − x)<sup>−3/2</sup></strong></span>（负×负×负 = 负！）。' }
+    ],
+    trig: [
+      { title: '1. 识别三层洋葱', body: '原函数 <span class="math">g(x) = sin( cos( 5x ) )</span>：最外层 <span class="math">sin(·)</span> → 中间层 <span class="math">cos(·)</span> → 最内层 <span class="math">5x</span>。' },
+      { title: '2. 剥第一层 sin', body: '<span class="math">sin</span> 求导得 <span class="math">cos</span>，里面全部照抄：<span class="math">cos(cos(5x)) · [cos(5x)]\'</span>。' },
+      { title: '3. 剥第二层 cos（带负号）', body: '<span class="math">cos</span> 求导得 <span class="math">−sin</span>，最内层 5x 照抄：<span class="math">cos(cos(5x)) · (−sin(5x)) · (5x)\'</span>。' },
+      { title: '4. 剥最内层 5x 合并', body: '<span class="math">(5x)\' = 5</span>，合并常数与负号得：<span class="math"><strong>g\'(x) = −5 · sin(5x) · cos(cos(5x))</strong></span>。' }
+    ]
+  };
+  let onionKey = 'exp', onionStep = 0;
+  const onionSelect = document.getElementById('onion-select');
+  const onionDots = document.getElementById('onion-dots');
+  const onionStage = document.getElementById('onion-stage');
+
+  function renderOnion() {
+    const steps = onionCases[onionKey];
+    onionDots.innerHTML = '';
+    steps.forEach((s, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (idx === onionStep ? ' active' : '');
+      b.textContent = s.title;
+      b.addEventListener('click', () => { onionStep = idx; renderOnion(); });
+      onionDots.appendChild(b);
+    });
+    const cur = steps[onionStep];
+    onionStage.innerHTML = '<div style="font-weight:700;color:var(--accent);margin-bottom:6px;">' + cur.title + '（第 ' + (onionStep + 1) + ' / ' + steps.length + ' 步）</div><div>' + cur.body + '</div>';
+  }
+  onionSelect.addEventListener('change', () => { onionKey = onionSelect.value; onionStep = 0; renderOnion(); });
+  document.getElementById('onion-next').addEventListener('click', () => {
+    onionStep = (onionStep + 1) % onionCases[onionKey].length;
+    renderOnion();
+  });
+  document.getElementById('onion-reset').addEventListener('click', () => { onionStep = 0; renderOnion(); });
+  renderOnion();
+
+  /* ===== 4. Module 3: Cubic & Sign Chart Canvas ===== */
+  const r1Slider = document.getElementById('r1-slider');
+  const r2Slider = document.getElementById('r2-slider');
+  const r1Val = document.getElementById('r1-val');
+  const r2Val = document.getElementById('r2-val');
+  const cubCanvas = document.getElementById('cubic-canvas');
+  const cubCtx = cubCanvas.getContext('2d');
+
+  function drawCubic() {
+    let a = parseFloat(r1Slider.value);
+    let b = parseFloat(r2Slider.value);
+    if (a >= b - 0.5) {
+      b = Math.min(4, a + 1);
+      r2Slider.value = String(b);
+    }
+    r1Val.textContent = a;
+    r2Val.textContent = b;
+    document.getElementById('th-int1').textContent = '(−∞, ' + a + ')';
+    document.getElementById('th-r1').textContent = 'x = ' + a;
+    document.getElementById('th-int2').textContent = '(' + a + ', ' + b + ')';
+    document.getElementById('th-r2').textContent = 'x = ' + b;
+    document.getElementById('th-int3').textContent = '(' + b + ', +∞)';
+
+    const f = (x) => x * x * x - 1.5 * (a + b) * x * x + 3 * a * b * x;
+    const fp = (x) => 3 * (x - a) * (x - b);
+
+    const W = cubCanvas.width, H = cubCanvas.height;
+    cubCtx.clearRect(0, 0, W, H);
+    const padL = 56, padR = 26, padT = 28, padB = 34;
+    const xMin = -4.5, xMax = 5.5;
+
+    // Auto-scale y cleanly for visual readability
+    let maxAbs = 10;
+    for (let x = xMin; x <= xMax; x += 0.25) {
+      maxAbs = Math.max(maxAbs, Math.abs(f(x)), Math.abs(fp(x)));
+    }
+    const yMax = Math.min(45, maxAbs * 1.15);
+    const yMin = -yMax;
+
+    const tx = (x) => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+    const ty = (y) => H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+    // Highlight decreasing maximal open interval (a, b)
+    cubCtx.fillStyle = 'rgba(220, 38, 38, 0.10)';
+    cubCtx.fillRect(tx(a), padT, tx(b) - tx(a), H - padT - padB);
+
+    // Axes
+    cubCtx.strokeStyle = '#94a3b8';
+    cubCtx.lineWidth = 1.4;
+    cubCtx.beginPath(); cubCtx.moveTo(padL, ty(0)); cubCtx.lineTo(W - padR, ty(0)); cubCtx.stroke();
+    cubCtx.beginPath(); cubCtx.moveTo(tx(0), padT); cubCtx.lineTo(tx(0), H - padB); cubCtx.stroke();
+
+    // Vertical dashed guides at r1 and r2
+    cubCtx.save();
+    cubCtx.setLineDash([5, 4]);
+    cubCtx.strokeStyle = '#dc2626';
+    [a, b].forEach((r) => {
+      cubCtx.beginPath(); cubCtx.moveTo(tx(r), padT); cubCtx.lineTo(tx(r), H - padB); cubCtx.stroke();
+    });
+    cubCtx.restore();
+
+    // Plot f'(x) (dashed teal parabola)
+    cubCtx.save();
+    cubCtx.setLineDash([6, 4]);
+    cubCtx.strokeStyle = '#0f766e';
+    cubCtx.lineWidth = 2.2;
+    cubCtx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const x = xMin + (i / 240) * (xMax - xMin);
+      const y = fp(x);
+      if (i === 0) cubCtx.moveTo(tx(x), ty(y)); else cubCtx.lineTo(tx(x), ty(y));
+    }
+    cubCtx.stroke();
+    cubCtx.restore();
+
+    // Plot f(x) (solid blue cubic)
+    cubCtx.strokeStyle = '#0284c7';
+    cubCtx.lineWidth = 3;
+    cubCtx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const x = xMin + (i / 240) * (xMax - xMin);
+      const y = f(x);
+      if (i === 0) cubCtx.moveTo(tx(x), ty(y)); else cubCtx.lineTo(tx(x), ty(y));
+    }
+    cubCtx.stroke();
+
+    // Mark critical points on f(x)
+    [ [a, '极大值 r₁=' + a], [b, '极小值 r₂=' + b] ].forEach(([rx, lbl]) => {
+      const ry = f(rx);
+      cubCtx.fillStyle = '#dc2626';
+      cubCtx.beginPath(); cubCtx.arc(tx(rx), ty(ry), 5.5, 0, Math.PI * 2); cubCtx.fill();
+      cubCtx.font = 'bold 12px sans-serif';
+      cubCtx.fillText(lbl, tx(rx) + 6, ty(ry) + (rx === a ? -10 : 16));
+    });
+
+    // X ticks
+    cubCtx.fillStyle = '#475569';
+    cubCtx.font = '12px sans-serif';
+    for (let x = -4; x <= 5; x++) {
+      cubCtx.fillText(String(x), tx(x) - 4, H - 12);
+    }
+
+    // Legend
+    cubCtx.font = '13px sans-serif';
+    cubCtx.fillStyle = '#0284c7'; cubCtx.fillText('— 原函数 f(x)', 66, 20);
+    cubCtx.fillStyle = '#0f766e'; cubCtx.fillText('-- 一阶导 f\'(x) = 3(x−r₁)(x−r₂)', 175, 20);
+    cubCtx.fillStyle = '#dc2626'; cubCtx.fillText('■ 浅红区域：f\'(x) < 0 极大递减区间 (' + a + ', ' + b + ')', 420, 20);
+  }
+
+  r1Slider.addEventListener('input', drawCubic);
+  r2Slider.addEventListener('input', drawCubic);
+  document.getElementById('cubic-reset').addEventListener('click', () => {
+    r1Slider.value = '-1';
+    r2Slider.value = '3';
+    drawCubic();
+  });
+  drawCubic();
+
+  /* ===== 5. Module 4: HKU 5-Option Interactive Quiz ===== */
+  const quizData = [
+    {
+      meta: 'Q1 · 0/0 Limit (HKU 2026.11.22 Style)',
+      stem: 'Evaluate the limit: lim (x → 0) [ (1 − cos(2x)) / (x · sin(4x)) ].',
+      options: ['A. 1/4', 'B. 1/2', 'C. 1', 'D. 2', 'E. 4'],
+      answer: 1,
+      explain: 'x → 0 时直接用乘除等价无穷小：分子 1 − cos(2x) ~ (2x)² / 2 = 2x²；分母 x · sin(4x) ~ x · 4x = 4x²。约去 x² 得 2 / 4 = 1/2，选 B！'
+    },
+    {
+      meta: 'Q2 · Second Derivative & Inner Minus Sign (HKU 2024–2026 Style)',
+      stem: 'Let y = 3x + (1 − 2x)^(1/2) for x < 1/2. What is the second derivative d²y / dx²?',
+      options: [
+        'A. +(1/2)(1 − 2x)^(−3/2)',
+        'B. −(1/2)(1 − 2x)^(−3/2)',
+        'C. −1 · (1 − 2x)^(−3/2)',
+        'D. +1 · (1 − 2x)^(−3/2)',
+        'E. −2 · (1 − 2x)^(−3/2)'
+      ],
+      answer: 2,
+      explain: '内层 u = 1 − 2x 的导数是 u\' = −2，每次求导都必须乘一次 (−2)！一阶导 y\' = 3 + (1/2)(1−2x)^(−1/2)·(−2) = 3 − (1−2x)^(−1/2)。二阶导 y\'\' = −(−1/2)(1−2x)^(−3/2)·(−2) = −1·(1−2x)^(−3/2)，三个负号相乘得负，选 C！'
+    },
+    {
+      meta: 'Q3 · Maximal Decreasing Interval (HKU 2026.11.23 Q9 Prototype)',
+      stem: 'For f(x) = x³ − 3x² − 9x + 5, what is the maximal open interval on which f(x) is strictly decreasing?',
+      options: [
+        'A. (−∞, −1)',
+        'B. (−1, 2)',
+        'C. (−1, 3)',
+        'D. (0, 3)',
+        'E. (3, +∞)'
+      ],
+      answer: 2,
+      explain: '求导得 f\'(x) = 3x² − 6x − 9 = 3(x + 1)(x − 3)。令 f\'(x) < 0 解得两根之间 −1 < x < 3。注意 B 项 (−1, 2) 只是真子区间，必须选完整的极大开区间 (−1, 3)，选 C！'
+    }
+  ];
+
+  const quizContainer = document.getElementById('quiz-container');
+  const quizScoreEl = document.getElementById('quiz-score');
+  let userAnswers = new Array(quizData.length).fill(null);
+
+  function renderQuiz() {
+    quizContainer.innerHTML = '';
+    quizData.forEach((item, qi) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">' + item.meta + '</div><div class="quiz-q">' + item.stem + '</div>';
+      const list = document.createElement('div');
+      list.className = 'opt-list';
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+
+      item.options.forEach((optText, oi) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = optText;
+        b.addEventListener('click', () => {
+          if (userAnswers[qi] !== null) return;
+          userAnswers[qi] = oi;
+          const allBtns = list.querySelectorAll('.opt-btn');
+          allBtns.forEach((btnEl, idx) => {
+            if (idx === item.answer) btnEl.classList.add('correct');
+            else if (idx === oi) btnEl.classList.add('wrong');
+          });
+          const isOk = oi === item.answer;
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'bad');
+          fb.innerHTML = (isOk ? '<strong>✓ 回答正确！</strong> ' : '<strong>✗ 选错了（正确答案：' + ['A','B','C','D','E'][item.answer] + '）</strong> ') + item.explain;
+          updateScore();
+        });
+        list.appendChild(b);
+      });
+
+      box.appendChild(list);
+      box.appendChild(fb);
+      quizContainer.appendChild(box);
+    });
+    updateScore();
+  }
+
+  function updateScore() {
+    let correct = 0, answered = 0;
+    userAnswers.forEach((ans, idx) => {
+      if (ans !== null) {
+        answered++;
+        if (ans === quizData[idx].answer) correct++;
+      }
+    });
+    quizScoreEl.textContent = '当前得分：' + correct + ' / ' + quizData.length + (answered === quizData.length ? '（已完成全部自测！）' : '');
+  }
+
+  document.getElementById('quiz-reset').addEventListener('click', () => {
+    userAnswers = new Array(quizData.length).fill(null);
+    renderQuiz();
+  });
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

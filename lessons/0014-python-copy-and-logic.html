@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0014: Python 拷贝与可变对象陷阱（Q20）× 英文逻辑四姐妹与薄弱点清零（Q6）— HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.52rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.18rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.9rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+pre.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.62;
+  padding: 12px 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+pre.code-block .kw { color: #38bdf8; }
+pre.code-block .cm { color: #94a3b8; }
+pre.code-block .hi { color: #fbbf24; font-weight: 700; }
+.code-line {
+  display: block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border-left: 3px solid transparent;
+}
+.code-line.active-line {
+  background: rgba(56, 189, 248, 0.2);
+  border-left-color: #38bdf8;
+  color: #ffffff;
+  font-weight: 700;
+}
+.code-line.done-line {
+  color: #cbd5e1;
+}
+.code-line.pending-line {
+  color: #64748b;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+select {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+.btn:hover:not(:disabled) { opacity: 0.9; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+.btn.danger-btn { background: #ffffff; color: var(--danger); border-color: var(--danger); }
+.btn.danger-btn.active-mode { background: var(--danger); color: #ffffff; }
+
+.svg-wrap {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+svg { width: 100%; height: auto; display: block; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+@media (max-width: 680px) { .stat-bar { grid-template-columns: 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 0.98rem; font-weight: 700; color: #0f172a; }
+
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.89rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+table.data-table th { background: #f1f5f9; color: #0f172a; }
+table.truth-table th, table.truth-table td {
+  text-align: center;
+  font-family: var(--font-mono);
+}
+table.truth-table td.col-eq-ok, table.truth-table th.col-eq-ok {
+  background: var(--success-light);
+  color: #065f46;
+  font-weight: 700;
+}
+table.truth-table td.col-eq-warn, table.truth-table th.col-eq-warn {
+  background: var(--warning-light);
+  color: #92400e;
+  font-weight: 700;
+}
+table.truth-table td.col-selected, table.truth-table th.col-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+table.truth-table tr.row-counter td {
+  border-top: 2px solid var(--danger);
+  border-bottom: 2px solid var(--danger);
+}
+.pill-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.pill-ok { background: var(--success-light); color: #065f46; }
+.pill-warn { background: var(--warning-light); color: #92400e; }
+.pill-err { background: var(--danger-light); color: #991b1b; }
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">双轨课 · Python 拷贝陷阱（Q20）+ 逻辑四姐妹（Q6）</span>
+    <span class="badge badge-tip">Lesson 0014 · HKU 真题高命中模块</span>
+    <span class="badge badge-zero">零基础大白话 · 内存箭头可视化</span>
+  </div>
+  <h1>Python 拷贝与可变对象陷阱（Q20）× 英文逻辑四姐妹与薄弱点清零（Q6）</h1>
+  <p class="subtitle">用「便利贴指向堆货箱」彻底打通别名、浅拷贝、深拷贝、<code>+=</code> 原地扩展与元组套列表，同时一次清零英文逻辑四姐妹与 LR-0006 遗留盲区！</p>
+  <div class="top-links">
+    <a href="./0011-memory-gc-and-oop.html">← 回顾 Lesson 0011：堆/栈内存与 OOP</a>
+    <a href="../reference/logic-recurrence-cheatsheet.html">📐 逻辑与递推速查表</a>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="t1">1. Python 引用、浅拷贝 vs 深拷贝</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. a += [x] 原地扩展 &amp; 元组内列表勘误</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 📐 数学双轨：逻辑四姐妹 &amp; LR-0006 清零</button>
+  <button type="button" class="tab-btn" data-tab="t4">4. 闪卡检验 &amp; 8 题混合实战</button>
+</nav>
+
+<!-- ===================== TAB 1 ===================== -->
+<section id="t1" class="tab-panel active">
+  <div class="card">
+    <h2>1. 先建立正确直觉：Python 变量是「便利贴」，不是「盒子」！</h2>
+    <p>很多同学做错 Python 拷贝题，根源只有一个：以为 <code>b = a</code> 是把数据复制一份装进新盒子里。其实在 Python 中，<strong>所有数据对象都住在堆（Heap）仓库里，变量名只是贴在仓库门牌号上的便利贴（Name Tag）！</strong></p>
+
+    <div class="grid-3">
+      <div class="mini-card">
+        <strong>① 别名赋值：b = a</strong>
+        不建任何新货箱！只是多撕一张写着 <code>b</code> 的便利贴，<strong>贴到和 <code>a</code> 完全同一个货箱上</strong>。改 <code>b</code> 等于直接改 <code>a</code>！
+      </div>
+      <div class="mini-card">
+        <strong>② 浅拷贝：a.copy() / a[:]</strong>
+        只把<strong>最外层货箱</strong>复印一个新箱子；如果箱子里还装着子列表/子字典，<strong>指向内层子箱的箭头原封不动抄过来（继续共享！）</strong>。
+      </div>
+      <div class="mini-card">
+        <strong>③ 深拷贝：copy.deepcopy(a)</strong>
+        把外层货箱和里面嵌套的<strong>每一层子货箱全部递归复印一遍</strong>，箭头全部指向全新副本，从此井水不犯河水！
+      </div>
+    </div>
+
+    <div class="alert-box">
+      <strong>💡 一句话破译 HKU 浅拷贝出题套路：</strong><br>
+      • <strong>单层数字列表</strong>（如 <code>[1, 2, 3]</code>）调用 <code>.copy()</code> 后，改 <code>a[0] = 9</code> 或 <code>b.append(4)</code> <strong>互不影响</strong>（因为外层箱子已分开，数字本身不可变）。<br>
+      • <strong>嵌套可变容器</strong>（如 <code>{"a": [2, 3]}</code>）调用 <code>.copy()</code> 后：<strong>加外层新键 <code>B["b"] = 5</code> 互不影响</strong>，但<strong>原地改内层列表 <code>B["a"].append(4)</code> 会瞬间串味影响到 <code>A["a"]</code>！</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互内存箭头追踪台：4 道 HKU 真题逐行解剖（点「下一步」看箭头怎么走！）</h2>
+    <div class="controls-row">
+      <label for="copy-case" style="font-size:0.86rem;font-weight:600;">选择 HKU 真题场景：</label>
+      <select id="copy-case" aria-label="选择 Python 拷贝真题演示场景">
+        <option value="alias">场景 1 · 别名赋值 b = a（HKU 11.14 京）</option>
+        <option value="shallow_flat">场景 2 · 单层 list.copy()（HKU 11.29 沪原题）</option>
+        <option value="shallow_dict" selected>场景 3 · 嵌套字典 dict.copy() 浅拷贝陷阱（HKU 11.22 深原题）</option>
+        <option value="deep">场景 4 · 深拷贝 copy.deepcopy()（彻底隔离对照）</option>
+      </select>
+      <button type="button" class="btn neutral" id="copy-prev" aria-label="上一步">← 上一步</button>
+      <button type="button" class="btn" id="copy-next" aria-label="下一步">下一步 →</button>
+      <button type="button" class="btn secondary" id="copy-reset" aria-label="重置拷贝追踪器">重置 (Reset)</button>
+    </div>
+
+    <div class="grid-2" style="align-items:stretch;">
+      <div>
+        <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">逐行执行代码（高亮行 = 当前正在执行的语句）</div>
+        <pre class="code-block" id="copy-code" style="margin:0;min-height:142px;"></pre>
+      </div>
+      <div class="step-box" id="copy-explain" style="display:flex;flex-direction:column;justify-content:center;"></div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="copy-svg" viewBox="0 0 760 275" role="img" aria-label="Python 便利贴变量与堆内存对象箭头追踪图"></svg>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">当前进度</span><span class="val" id="copy-step-lbl">Step 1 / 5</span></div>
+      <div class="stat-pill"><span class="lbl">外层 / 内层共享状态</span><span class="val" id="copy-share-lbl">-</span></div>
+      <div class="stat-pill"><span class="lbl">最终 print 输出</span><span class="val" id="copy-out-lbl">尚未执行 print</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>考场 10 秒速查表：三种拷贝行为一眼分清</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>写法</th>
+          <th>外层容器是否新建？</th>
+          <th>内层可变列表是否共享？</th>
+          <th><code>B["b"] = 5</code> 影响 A？</th>
+          <th><code>B["a"].append(4)</code> 影响 A？</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>B = A</code>（别名）</td>
+          <td>❌ 否（同一个）</td>
+          <td>⚠️ 是（完全共享）</td>
+          <td><strong>会！</strong> <code>"b" in A</code> 为 <code>True</code></td>
+          <td><strong>会！</strong> <code>A["a"]</code> 同步变长</td>
+        </tr>
+        <tr>
+          <td><code>B = A.copy()</code> / <code>A[:]</code>（浅拷贝）</td>
+          <td>✅ 是（独立外箱）</td>
+          <td>⚠️ <strong>是（共享内层！）</strong></td>
+          <td><strong>不会！</strong> <code>"b" in A</code> 为 <code>False</code></td>
+          <td><strong>会！</strong> <code>A["a"]</code> 同步变长（11.22 真题坑！）</td>
+        </tr>
+        <tr>
+          <td><code>B = copy.deepcopy(A)</code>（深拷贝）</td>
+          <td>✅ 是（独立外箱）</td>
+          <td>✅ 否（递归克隆）</td>
+          <td><strong>不会！</strong> <code>"b" in A</code> 为 <code>False</code></td>
+          <td><strong>不会！</strong> <code>A["a"]</code> 保持原样</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== TAB 2 ===================== -->
+<section id="t2" class="tab-panel">
+  <div class="card">
+    <h2>1. 列表 <code>p += [3]</code> vs <code>p = p + [3]</code>（HKU 11.21 深原题必考！）</h2>
+    <p>别把 Python 列表的 <code>+=</code> 当成 <code>p = p + ...</code> 的简写！对<strong>可变列表（list）</strong>来说，这两种写法在内存里走的是完全不同的两条路：</p>
+
+    <div class="grid-2">
+      <div class="danger-box" style="margin:0;">
+        <strong>🔧 <code>p += [3]</code> = 原地扩展（调用 <code>__iadd__</code> / <code>extend</code>）</strong><br>
+        <strong>不新建箱子！</strong>直接在原地址 <code>@0x10</code> 末尾塞进 <code>3</code>。所以所有贴在这个箱子上的其他别名（如 <code>q</code>）<strong>全都会同步看到新元素！</strong>
+      </div>
+      <div class="success-box" style="margin:0;">
+        <strong>📦 <code>p = p + [4]</code> = 拼接造新箱 + 重新贴标签</strong><br>
+        先在堆里申请一个<strong>全新的列表 <code>@0x20</code></strong>，再把便利贴 <code>p</code> 撕下来改贴到 <code>@0x20</code> 上。旧别名 <code>q</code> 还稳稳贴在 <code>@0x10</code>，<strong>纹丝不动！</strong>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <span style="font-size:0.86rem;font-weight:600;">切换对比模式：</span>
+      <button type="button" class="btn neutral iadd-mode active-mode" data-mode="combo" aria-label="查看 HKU 11.21 二连击真题">HKU 11.21 真题二连击（先 += 再 = +）</button>
+      <button type="button" class="btn neutral iadd-mode" data-mode="iadd" aria-label="仅看原地 += 扩展">纯原地 p += [3]</button>
+      <button type="button" class="btn neutral iadd-mode" data-mode="add" aria-label="仅看新建 p = p + [3]">纯新建 p = p + [3]</button>
+      <button type="button" class="btn neutral" id="iadd-prev" aria-label="上一步">← 上一步</button>
+      <button type="button" class="btn" id="iadd-next" aria-label="下一步">下一步 →</button>
+      <button type="button" class="btn secondary" id="iadd-reset" aria-label="重置 += 对比演示">重置 (Reset)</button>
+    </div>
+
+    <div class="grid-2" style="align-items:stretch;">
+      <pre class="code-block" id="iadd-code" style="margin:0;min-height:132px;"></pre>
+      <div class="step-box" id="iadd-explain" style="display:flex;flex-direction:column;justify-content:center;"></div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="iadd-svg" viewBox="0 0 760 225" role="img" aria-label="Python 列表 += 原地修改与 = + 新建列表内存对比图"></svg>
+    </div>
+
+    <div class="alert-box">
+      <strong>⚠️ 顺手区分不可变类型（int / str / tuple）：</strong>如果 <code>x = 5; y = x; x += 1</code>，因为整数 <code>5</code> 不可变、无法原地改，此时 <code>+=</code> 只能退化为新建对象 <code>6</code> 并改贴 <code>x</code>，<code>y</code> 仍然是 <code>5</code>。只有对<strong>可变对象（如 list）</strong>时，<code>+=</code> 才会原地改！
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 🚨 重大避坑勘误：元组内嵌可变列表（HKU 11.23 深原题！）</h2>
+    <div class="danger-box">
+      <strong>千万别条件反射选「报错 TypeError」！</strong><br>
+      HKU 2026.11.23 深圳场原题：<code>t = ([1, 2], [3, 4]); t[0].append(5); print(len(t), len(t[0]))</code><br>
+      <strong>正确答案：<code>2 3</code>（100% 合法，根本不报错！）</strong>
+    </div>
+    <p><strong>人话秒懂「焊死铁链的保险框」模型：</strong>元组 <code>t</code> 的不可变，锁死的是<strong>「槽位 <code>t[0]</code> 和 <code>t[1]</code> 上焊死的两根铁链（内存地址）」</strong>——你绝不能拆链子换新袋子（<code>t[0] = [9, 9]</code> → 💥 <code>TypeError</code>）；但铁链另一头拴着的 <code>[1, 2]</code> 是一个<strong>开口的帆布袋（可变 list）</strong>，你往袋子里塞个 <code>5</code>（<code>t[0].append(5)</code>），铁链地址根本没变，所以完全合法！</p>
+
+    <div class="controls-row">
+      <span style="font-size:0.86rem;font-weight:600;">动手点击测试操作（观察铁链是否被破坏）：</span>
+      <button type="button" class="btn neutral tup-op" data-op="append" aria-label="执行 t[0].append(5)">① t[0].append(5)（11.23 原题）</button>
+      <button type="button" class="btn neutral tup-op" data-op="setitem" aria-label="执行 t[1][0] = 99">② t[1][0] = 99</button>
+      <button type="button" class="btn danger-btn tup-op" data-op="rebind" aria-label="执行 t[0] = [9, 9]">③ t[0] = [9, 9]（换铁链！）</button>
+      <button type="button" class="btn danger-btn tup-op" data-op="iadd_trap" aria-label="执行 t[0] += [5]">④ 隐藏彩蛋：t[0] += [5]</button>
+      <button type="button" class="btn secondary" id="tup-reset" aria-label="重置元组模拟器">重置 (Reset)</button>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="tup-svg" viewBox="0 0 760 220" role="img" aria-label="元组焊死槽位指向可变列表结构图"></svg>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">运行结果</span><span class="val" id="tup-status">初始状态（合法）</span></div>
+      <div class="stat-pill"><span class="lbl">len(t) , len(t[0])</span><span class="val" id="tup-lens">2 , 2</span></div>
+      <div class="stat-pill"><span class="lbl">当前 t 的值</span><span class="val" id="tup-val">([1, 2], [3, 4])</span></div>
+    </div>
+    <div class="step-box" id="tup-explain"></div>
+  </div>
+</section>
+
+<!-- ===================== TAB 3 ===================== -->
+<section id="t3" class="tab-panel">
+  <div class="card">
+    <h2>1. 英文逻辑四姐妹探索器（HKU 2026.11.29 沪原题必考！）</h2>
+    <p>港大笔试是<strong>全英文题干</strong>，考场最容易栽的坑不是不会推真值表，而是把 <strong>Inverse（否命题）</strong> 和 <strong>Converse（逆命题）</strong> 名字背反！用生活例子一次焊死：设 <code>p</code> = <strong>下雨（It rains）</strong>，<code>q</code> = <strong>地湿（The ground is wet）</strong>。</p>
+
+    <div class="formula-box">
+      <strong>考场英文秒记口诀：</strong><br>
+      • <strong>Original（原命题）</strong>：<code>p → q</code><br>
+      • <strong><u>In</u>verse（否命题）</strong> = <strong><u>In</u>vert both</strong>（原地两边加非号）：<code>¬p → ¬q</code> ⚠️ <em>与原命题不等价！</em><br>
+      • <strong><u>Con</u>verse（逆命题）</strong> = <strong>Swap</strong>（前后调换位置）：<code>q → p</code> ⚠️ <em>与原命题不等价！</em><br>
+      • <strong><u>Contra</u>positive（逆否命题）</strong> = <strong>Swap + Invert</strong>（调换再取反）：<code>¬q → ¬p</code> ✅ <strong>与原命题 100% 逻辑等价！</strong>
+    </div>
+
+    <div class="controls-row">
+      <span style="font-size:0.86rem;font-weight:600;">点击切换四姐妹（同步点亮等价列）：</span>
+      <button type="button" class="btn neutral sis-btn active-mode" data-sis="orig" aria-label="查看原命题 Original">Original (p → q)</button>
+      <button type="button" class="btn neutral sis-btn" data-sis="inv" aria-label="查看否命题 Inverse">Inverse (¬p → ¬q)</button>
+      <button type="button" class="btn neutral sis-btn" data-sis="conv" aria-label="查看逆命题 Converse">Converse (q → p)</button>
+      <button type="button" class="btn neutral sis-btn" data-sis="contra" aria-label="查看逆否命题 Contrapositive">Contrapositive (¬q → ¬p)</button>
+      <button type="button" class="btn secondary" id="sis-reset" aria-label="重置四姐妹探索器">重置 (Reset)</button>
+    </div>
+
+    <div class="step-box" id="sis-detail" style="margin-bottom:12px;"></div>
+
+    <table class="data-table truth-table" id="sis-table" aria-label="逻辑四姐妹真值对照表">
+      <thead>
+        <tr>
+          <th>p（下雨）</th>
+          <th>q（地湿）</th>
+          <th data-col="orig">Original<br>p → q</th>
+          <th data-col="inv">Inverse<br>¬p → ¬q</th>
+          <th data-col="conv">Converse<br>q → p</th>
+          <th data-col="contra">Contrapositive<br>¬q → ¬p</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>T</td><td>T</td>
+          <td data-col="orig">T</td><td data-col="inv">T</td><td data-col="conv">T</td><td data-col="contra">T</td>
+        </tr>
+        <tr>
+          <td>T</td><td>F</td>
+          <td data-col="orig">F</td><td data-col="inv">T</td><td data-col="conv">T</td><td data-col="contra">F</td>
+        </tr>
+        <tr class="row-counter">
+          <td>F（没下雨）</td><td>T（洒水车湿了地）</td>
+          <td data-col="orig">T</td><td data-col="inv">F</td><td data-col="conv">F</td><td data-col="contra">T</td>
+        </tr>
+        <tr>
+          <td>F</td><td>F</td>
+          <td data-col="orig">T</td><td data-col="inv">T</td><td data-col="conv">T</td><td data-col="contra">T</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="success-box">
+      <strong>✅ 盯住真值表那两对一模一样的列（由上到下读 T/F）：</strong><br>
+      • <strong>Original ≡ Contrapositive</strong>：都是 <code>T, F, T, T</code>！<br>
+      • <strong>Inverse ≡ Converse</strong>：都是 <code>T, T, F, T</code>！（因为 Converse 就是 Inverse 的逆否命题，所以它俩互相等价，但都和原命题在红框行 <code>p=F, q=T</code> 处背道而驰！）
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 🎯 LR-0006 遗留薄弱点终极复查框（两条历史错题今天彻底清零！）</h2>
+    <p>根据 <code>LR-0006</code> 诊断记录，之前唯一留下的两颗钉子就是<strong>① Modus Tollens vs 否定前件谬误</strong> 和 <strong>② 隔板法 <code>k − 1</code> 块隔板差 1 错</strong>。考前最后一次拆透，马上进 Tab 4 的 Q7、Q8 独立盲测验收！</p>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <strong>钉子 #1：Modus Tollens 永真式 vs 否定前件谬误</strong>
+        <p style="margin:6px 0;">✅ <strong>Modus Tollens（拒取式，永真）</strong>：<br><code>((P → Q) ∧ ¬Q) → ¬P</code><br>翻译：下雨必地湿，<strong>地没湿（¬Q）</strong> → 必然<strong>没下雨（¬P）</strong>！（本质 = Contrapositive 逆否命题！）</p>
+        <p style="margin:6px 0;">❌ <strong>否定前件谬误（不是永真！）</strong>：<br><code>((P → Q) ∧ ¬P) → ¬Q</code><br>反例：<strong>P = F（没下雨）, Q = T（洒水车淋湿了地）</strong> → 前提 <code>(F→T)∧T = T</code>，结论 <code>¬Q = F</code>，整条变成 <code>T → F = False</code>！</p>
+
+        <div class="controls-row" style="margin:8px 0 6px 0;padding:8px;">
+          <span style="font-size:0.8rem;font-weight:700;">点选真值代入验伤：</span>
+          <button type="button" class="btn neutral mt-btn" data-p="1" data-q="1" aria-label="代入 P真 Q真">P=T, Q=T</button>
+          <button type="button" class="btn neutral mt-btn" data-p="1" data-q="0" aria-label="代入 P真 Q假">P=T, Q=F</button>
+          <button type="button" class="btn neutral mt-btn active-mode" data-p="0" data-q="1" aria-label="代入反例 P假 Q真">P=F, Q=T (反例!)</button>
+          <button type="button" class="btn neutral mt-btn" data-p="0" data-q="0" aria-label="代入 P假 Q假">P=F, Q=F</button>
+          <button type="button" class="btn secondary" id="mt-reset" aria-label="重置真值检验">重置 (Reset)</button>
+        </div>
+        <div class="step-box" id="mt-result" style="font-size:0.86rem;padding:10px 12px;"></div>
+      </div>
+
+      <div class="mini-card">
+        <strong>钉子 #2：隔板法下界平移 &amp; <code>k − 1</code> 块隔板铁律</strong>
+        <p style="margin:6px 0;">把 <code>S</code> 个相同球分进 <code>k</code> 个允许为空的盒子里，公式永远是：</p>
+        <div class="formula-box" style="margin:6px 0;padding:8px 12px;">
+          方法数 = <strong>C(S + k − 1, k − 1)</strong>
+        </div>
+        <p style="margin:6px 0;"><strong>为什么是 <code>k − 1</code> 不是 <code>k</code>？</strong><br>把一根甘蔗切成 <strong>4</strong> 份，只需要切 <strong>3 刀（4 − 1 块隔板）</strong>！所以球和隔板排成一排，总空位永远是 <code>S + (k − 1)</code>！</p>
+        <p style="margin:6px 0;"><strong>两步平移零失误法：</strong><br>
+        1️⃣ 先把每个变量的<strong>最小整数下界</strong>写清（警惕严格大于：<code>x &gt; 1</code> 是 <strong>x ≥ 2</strong>，<code>x &gt; 0</code> 是 <strong>x ≥ 1</strong>！）。<br>
+        2️⃣ 提前把所有最小下界加总从右边总数扣掉，得到余球 <code>S</code>，再代入 <code>C(S + k − 1, k − 1)</code>！</p>
+        <div class="alert-box" style="margin:8px 0 0 0;padding:8px 12px;font-size:0.85rem;">
+          <strong>热身示例（异数练习）：</strong><code>y₁ + y₂ + y₃ = 10</code>，要求 <code>y₁ ≥ 2, y₂ &gt; 1, y₃ ≥ 0</code>。<br>
+          下界和 = <code>2 + 2 + 0 = 4</code> → 余球 <code>S = 10 − 4 = 6</code>；分 <code>k = 3</code> 组插 <code>3 − 1 = 2</code> 块板 → <code>C(6 + 2, 2) = C(8, 2) = 28</code>！
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 4 ===================== -->
+<section id="t4" class="tab-panel">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+      <h2 style="margin:0;">1. 费曼主动回忆闪卡（先自己口述答案，再点开对照！）</h2>
+      <button type="button" class="btn secondary" id="fc-reset" aria-label="收起全部闪卡">全部收起 (Reset)</button>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（浅拷贝本质）：为什么 <code>B = A.copy()</code> 后执行 <code>B["a"].append(4)</code> 会让 <code>A["a"]</code> 变长，但执行 <code>B["b"] = 5</code> 却不会让 <code>"b" in A</code> 变成 True？</div>
+      <button type="button" class="btn neutral fc-toggle" aria-label="展开或收起闪卡 1">点击查看解析</button>
+      <div class="recall-a">
+        <strong>费曼自查要点：</strong><code>A.copy()</code> 只复制了<strong>最外层字典</strong>（所以 <code>A</code> 和 <code>B</code> 是两个独立外箱，给 <code>B</code> 加新键 <code>"b"</code> 不会出现在 <code>A</code> 里）；但内层值 <code>[2, 3]</code> 是可变列表，浅拷贝只抄了它的<strong>内存地址箭头</strong>，两字典的 <code>"a"</code> 指向同一个列表，因此 <code>append(4)</code> 原地修改后 <code>A["a"]</code> 同步变长！
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（<code>+=</code> 与元组边界）：列表 <code>p += [3]</code> 和 <code>p = p + [3]</code> 有什么本质区别？为什么 <code>t = ([1, 2], [3, 4]); t[0].append(5)</code> 合法不报 TypeError？</div>
+      <button type="button" class="btn neutral fc-toggle" aria-label="展开或收起闪卡 2">点击查看解析</button>
+      <div class="recall-a">
+        <strong>费曼自查要点：</strong>① 列表的 <code>p += [3]</code> 调用原地 <code>extend</code>，直接改原内存对象，旧别名跟着变；<code>p = p + [3]</code> 会新建一个列表并把便利贴 <code>p</code> 改贴到新对象，旧别名不受影响。② 元组不可变锁死的是<strong>槽位里保存的引用地址</strong>（禁止 <code>t[0] = 新对象</code>），但不禁止原地修改槽位指向的那个<strong>可变列表</strong>内部元素！
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（英文逻辑四姐妹）：不看表一口气说出 <code>p → q</code> 的 Inverse、Converse、Contrapositive 各自公式，以及哪两对彼此逻辑等价？</div>
+      <button type="button" class="btn neutral fc-toggle" aria-label="展开或收起闪卡 3">点击查看解析</button>
+      <div class="recall-a">
+        <strong>费曼自查要点：</strong>Inverse（否命题）= <code>¬p → ¬q</code>；Converse（逆命题）= <code>q → p</code>；Contrapositive（逆否命题）= <code>¬q → ¬p</code>。等价分组：<strong>Original ≡ Contrapositive</strong>；<strong>Inverse ≡ Converse</strong>（但这两者都不等价于原命题！）。
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（LR-0006 清零锚点）：给出一组令否定前件 <code>((P → Q) ∧ ¬P) → ¬Q</code> 为假的真值；以及隔板法把 <code>S</code> 个球分 <code>k</code> 组时为什么总数是 <code>S + k − 1</code>？</div>
+      <button type="button" class="btn neutral fc-toggle" aria-label="展开或收起闪卡 4">点击查看解析</button>
+      <div class="recall-a">
+        <strong>费曼自查要点：</strong>① 反例是 <strong>P = False（没下雨），Q = True（地湿了）</strong>：此时 <code>P → Q</code> 为真且 <code>¬P</code> 为真，但结论 <code>¬Q</code> 为假，整句为假！② 分成 <code>k</code> 组只需要插 <strong><code>k − 1</code> 块隔板</strong>（分 4 组切 3 刀），所以球与隔板总空位 = <code>S + k − 1</code>，方法数 = <code>C(S + k − 1, k − 1)</code>！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 8 题混合限时实战（5 道 Python 真题 + 3 道逻辑/隔板终极验收 · 14 分钟）</h2>
+    <p>全英文题干 + 5 选 1，严格对标 HKU 笔试节奏（每题约 1.75 分钟，禁止使用计算器）。完成后点击核对得分！</p>
+
+    <div class="quiz-topbar">
+      <div>得分：<strong id="q14-score">0 / 8</strong></div>
+      <div>倒计时：<span class="quiz-timer" id="q14-timer">14:00</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="q14-timer-btn" aria-label="开始或暂停倒计时">开始限时</button>
+        <button type="button" class="btn secondary" id="q14-reset" aria-label="重置 8 道实战测验">重置本组 (Reset)</button>
+      </div>
+    </div>
+
+    <div id="q14-list"></div>
+    <div id="q14-summary" class="quiz-summary"></div>
+  </div>
+</section>
+
+<footer>
+  <strong>📚 延伸复查与巩固建议：</strong>若对堆栈内存模型或逻辑真值/隔板法有任何卡壳，随时回顾
+  <a href="./0011-memory-gc-and-oop.html">Lesson 0011（内存管理与 OOP）</a> 与
+  <a href="../reference/logic-recurrence-cheatsheet.html">逻辑与递推速查表</a>，或直接把错题号和你的推导发给老师，逐行拆解到 100% 通透！
+</footer>
+
+<script>
+/* 0. Tab Switcher */
+(function () {
+  const btns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = btn.dataset.tab;
+      btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+      panels.forEach(function (p) { p.classList.toggle('active', p.id === target); });
+    });
+  });
+})();
+
+/* 1. Tab 1: Interactive Memory-Arrow SVG Tracer (4 HKU Real Exam Cases) */
+(function () {
+  const selectEl = document.getElementById('copy-case');
+  const codeEl = document.getElementById('copy-code');
+  const explainEl = document.getElementById('copy-explain');
+  const svgEl = document.getElementById('copy-svg');
+  const stepLbl = document.getElementById('copy-step-lbl');
+  const shareLbl = document.getElementById('copy-share-lbl');
+  const outLbl = document.getElementById('copy-out-lbl');
+  const prevBtn = document.getElementById('copy-prev');
+  const nextBtn = document.getElementById('copy-next');
+  const resetBtn = document.getElementById('copy-reset');
+
+  const cases = {
+    alias: {
+      lines: [
+        'a = [1, 2]',
+        'b = a',
+        'b.append(3)',
+        'print(a, b)'
+      ],
+      steps: [
+        {
+          line: 0,
+          share: '仅 1 个对象 (@0x10)',
+          out: '尚未执行 print',
+          explain: '<strong>第 1 步：</strong>在堆里创建列表对象 <code>@0x10: [1, 2]</code>，然后把便利贴 <code>a</code> 贴过去指向它。',
+          tags: [{ name: 'a', y: 95, target: 'o1', color: '#0284c7' }],
+          outers: [{ id: 'o1', addr: '@0x10', title: 'list', body: '[1, 2]', y: 70, accent: '#0284c7', bg: '#f0f9ff' }],
+          inners: [],
+          innerLinks: []
+        },
+        {
+          line: 1,
+          share: '⚠️ 外层完全共享 (@0x10)',
+          out: '尚未执行 print',
+          explain: '<strong>第 2 步（核心！）：</strong><code>b = a</code> <strong>绝不复制列表！</strong>只是多贴了一张便利贴 <code>b</code>，和 <code>a</code> 一起指向同一个 <code>@0x10</code>！',
+          tags: [
+            { name: 'a', y: 72, target: 'o1', color: '#0284c7' },
+            { name: 'b', y: 150, target: 'o1', color: '#d97706' }
+          ],
+          outers: [{ id: 'o1', addr: '@0x10', title: 'list (共享!)', body: '[1, 2]', y: 92, accent: '#d97706', bg: '#fffbeb' }],
+          inners: [],
+          innerLinks: []
+        },
+        {
+          line: 2,
+          share: '⚠️ 同箱原地改动！',
+          out: '尚未执行 print',
+          explain: '<strong>第 3 步：</strong><code>b.append(3)</code> 顺着箭头找到 <code>@0x10</code> 原地塞入 <code>3</code>。因为 <code>a</code> 也指着 <code>@0x10</code>，所以 <code>a</code> 立刻同步变成 <code>[1, 2, 3]</code>！',
+          tags: [
+            { name: 'a', y: 72, target: 'o1', color: '#0284c7' },
+            { name: 'b', y: 150, target: 'o1', color: '#dc2626' }
+          ],
+          outers: [{ id: 'o1', addr: '@0x10', title: 'list (已原地修改!)', body: '[1, 2, 3]', y: 92, accent: '#dc2626', bg: '#fef2f2' }],
+          inners: [],
+          innerLinks: []
+        },
+        {
+          line: 3,
+          share: 'a is b → True',
+          out: '[1, 2, 3] [1, 2, 3]',
+          explain: '<strong>第 4 步（HKU 11.14 京结论）：</strong><code>a</code> 和 <code>b</code> 从头到尾都是同一个对象，打印出 <code>[1, 2, 3] [1, 2, 3]</code>！',
+          tags: [
+            { name: 'a', y: 72, target: 'o1', color: '#0284c7' },
+            { name: 'b', y: 150, target: 'o1', color: '#0f766e' }
+          ],
+          outers: [{ id: 'o1', addr: '@0x10', title: 'list (a is b == True)', body: '[1, 2, 3]', y: 92, accent: '#059669', bg: '#ecfdf5' }],
+          inners: [],
+          innerLinks: []
+        }
+      ]
+    },
+
+    shallow_flat: {
+      lines: [
+        'a = [1, 2, 3]',
+        'b = a.copy()',
+        'b.append(4)',
+        'a[0] = 9',
+        'print(a[0], len(b))'
+      ],
+      steps: [
+        {
+          line: 0,
+          share: '仅 1 个列表 (@0x10)',
+          out: '尚未执行 print',
+          explain: '<strong>第 1 步：</strong>创建单层整数列表 <code>@0x10: [1, 2, 3]</code>，便利贴 <code>a</code> 指向它。',
+          tags: [{ name: 'a', y: 78, target: 'o1', color: '#0284c7' }],
+          outers: [{ id: 'o1', addr: '@0x10', title: 'list (外箱 A)', body: '[1, 2, 3]', y: 55, accent: '#0284c7', bg: '#f0f9ff' }],
+          inners: [],
+          innerLinks: []
+        },
+        {
+          line: 1,
+          share: '✅ 外层已独立（2 个列表）',
+          out: '尚未执行 print',
+          explain: '<strong>第 2 步：</strong><code>a.copy()</code> 在堆里新造了一个独立外箱 <code>@0x20: [1, 2, 3]</code>，让 <code>b</code> 指向它。因为元素都是不可变整数，此时两个列表彻底互不干扰！',
+          tags: [
+            { name: 'a', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'b', y: 185, target: 'o2', color: '#0f766e' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'list (外箱 A)', body: '[1, 2, 3]', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'list (新建外箱 B)', body: '[1, 2, 3]', y: 162, accent: '#0f766e', bg: '#f0fdfa' }
+          ],
+          inners: [],
+          innerLinks: []
+        },
+        {
+          line: 2,
+          share: '✅ 外层独立，仅 B 变长',
+          out: '尚未执行 print',
+          explain: '<strong>第 3 步：</strong><code>b.append(4)</code> 只把 <code>@0x20</code> 改成 <code>[1, 2, 3, 4]</code>（长度变成 4），<code>a</code> 指向的 <code>@0x10</code> 毫发无损！',
+          tags: [
+            { name: 'a', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'b', y: 185, target: 'o2', color: '#0f766e' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'list (未受影响)', body: '[1, 2, 3]', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'list (已 append 4)', body: '[1, 2, 3, 4]', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          inners: [],
+          innerLinks: []
+        },
+        {
+          line: 3,
+          share: '✅ 外层独立，仅 A 改首项',
+          out: '尚未执行 print',
+          explain: '<strong>第 4 步：</strong><code>a[0] = 9</code> 只把 <code>@0x10</code> 的 0 号格改成 <code>9</code>，<code>b</code> 仍然是 <code>[1, 2, 3, 4]</code>！',
+          tags: [
+            { name: 'a', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'b', y: 185, target: 'o2', color: '#0f766e' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'list (已改 a[0]=9)', body: '[9, 2, 3]', y: 55, accent: '#d97706', bg: '#fffbeb' },
+            { id: 'o2', addr: '@0x20', title: 'list (len == 4)', body: '[1, 2, 3, 4]', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          inners: [],
+          innerLinks: []
+        },
+        {
+          line: 4,
+          share: 'a is b → False',
+          out: '9 4',
+          explain: '<strong>第 5 步（HKU 11.29 沪原题正解）：</strong><code>a[0] = 9</code>，<code>len(b) = 4</code> → 输出 <strong><code>9 4</code></strong>！',
+          tags: [
+            { name: 'a', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'b', y: 185, target: 'o2', color: '#0f766e' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'list → a[0] = 9', body: '[9, 2, 3]', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'list → len(b) = 4', body: '[1, 2, 3, 4]', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          inners: [],
+          innerLinks: []
+        }
+      ]
+    },
+
+    shallow_dict: {
+      lines: [
+        'A = {"a": [2, 3]}',
+        'B = A.copy()',
+        'B["a"].append(4)',
+        'B["b"] = 5',
+        'print(len(A["a"]), "b" in A)'
+      ],
+      steps: [
+        {
+          line: 0,
+          share: '外字典 @0x10 → 内列表 @0x99',
+          out: '尚未执行 print',
+          explain: '<strong>第 1 步：</strong>外层字典 <code>@0x10</code> 里存着键 <code>"a"</code>，它的值并不是直接把数字塞进字典，而是存了一根指向内层列表 <code>@0x99: [2, 3]</code> 的箭头！',
+          tags: [{ name: 'A', y: 78, target: 'o1', color: '#0284c7' }],
+          outers: [{ id: 'o1', addr: '@0x10', title: 'dict A', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' }],
+          inners: [{ id: 'i1', addr: '@0x99', title: 'inner list', body: '[2, 3]', y: 108, accent: '#0f766e', bg: '#f0fdfa' }],
+          innerLinks: [{ from: 'o1', to: 'i1', color: '#0284c7', label: '"a"' }]
+        },
+        {
+          line: 1,
+          share: '✅ 外层独立 / ⚠️ 内层共享 @0x99!',
+          out: '尚未执行 print',
+          explain: '<strong>第 2 步（浅拷贝陷阱诞生！）：</strong><code>B = A.copy()</code> 确实新建了外层字典 <code>@0x20</code>，但它只把 <code>"a"</code> 对应的箭头<strong>原样抄了一份</strong>——于是 <code>A["a"]</code> 和 <code>B["a"]</code> 双双指向同一个 <code>@0x99</code>！',
+          tags: [
+            { name: 'A', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'B', y: 185, target: 'o2', color: '#d97706' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'dict A (独立外箱)', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'dict B (新建外箱)', body: '{"a": ──► @0x99}', y: 162, accent: '#d97706', bg: '#fffbeb' }
+          ],
+          inners: [{ id: 'i1', addr: '@0x99', title: 'inner list (被共享!)', body: '[2, 3]', y: 108, accent: '#d97706', bg: '#fffbeb' }],
+          innerLinks: [
+            { from: 'o1', to: 'i1', color: '#0284c7', label: '"a"' },
+            { from: 'o2', to: 'i1', color: '#d97706', label: '"a"' }
+          ]
+        },
+        {
+          line: 2,
+          share: '💥 共享内层 @0x99 原地被改！',
+          out: '尚未执行 print',
+          explain: '<strong>第 3 步（必考高危瞬间！）：</strong><code>B["a"].append(4)</code> 顺着共享箭头冲进 <code>@0x99</code> 原地追加 <code>4</code>！于是 <code>@0x99</code> 变成 <code>[2, 3, 4]</code>，<strong><code>A["a"]</code> 长度瞬间也变成了 3！</strong>',
+          tags: [
+            { name: 'A', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'B', y: 185, target: 'o2', color: '#dc2626' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'dict A', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'dict B', body: '{"a": ──► @0x99}', y: 162, accent: '#d97706', bg: '#fffbeb' }
+          ],
+          inners: [{ id: 'i1', addr: '@0x99', title: '💥 共享列表已被改！', body: '[2, 3, 4]', y: 108, accent: '#dc2626', bg: '#fef2f2' }],
+          innerLinks: [
+            { from: 'o1', to: 'i1', color: '#dc2626', label: '"a"' },
+            { from: 'o2', to: 'i1', color: '#dc2626', label: '"a"' }
+          ]
+        },
+        {
+          line: 3,
+          share: '✅ 外层独立，仅 B 多出键 "b"',
+          out: '尚未执行 print',
+          explain: '<strong>第 4 步：</strong><code>B["b"] = 5</code> 是在<strong>外层字典 <code>@0x20</code></strong> 里新增一个键值对。因为 <code>@0x10</code> 和 <code>@0x20</code> 是两个独立字典，所以 <code>A</code> 里根本没有 <code>"b"</code>！',
+          tags: [
+            { name: 'A', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'B', y: 185, target: 'o2', color: '#0f766e' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'dict A (无 "b" 键!)', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'dict B (新增 "b":5)', body: '{"a": ►@0x99, "b": 5}', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          inners: [{ id: 'i1', addr: '@0x99', title: '共享列表 (len=3)', body: '[2, 3, 4]', y: 108, accent: '#dc2626', bg: '#fef2f2' }],
+          innerLinks: [
+            { from: 'o1', to: 'i1', color: '#dc2626', label: '"a"' },
+            { from: 'o2', to: 'i1', color: '#dc2626', label: '"a"' }
+          ]
+        },
+        {
+          line: 4,
+          share: '外层独立 + 内层共享',
+          out: '3 False',
+          explain: '<strong>第 5 步（HKU 11.22 深原题正解！）：</strong><code>len(A["a"])</code> 读共享的 <code>@0x99</code> 得 <strong><code>3</code></strong>；<code>"b" in A</code> 查独立外箱 <code>@0x10</code> 得 <strong><code>False</code></strong> → 最终输出 <strong><code>3 False</code></strong>！',
+          tags: [
+            { name: 'A', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'B', y: 185, target: 'o2', color: '#0f766e' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'dict A → "b" in A = False', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'dict B', body: '{"a": ►@0x99, "b": 5}', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          inners: [{ id: 'i1', addr: '@0x99', title: 'len(A["a"]) == 3', body: '[2, 3, 4]', y: 108, accent: '#dc2626', bg: '#fef2f2' }],
+          innerLinks: [
+            { from: 'o1', to: 'i1', color: '#dc2626', label: '"a"' },
+            { from: 'o2', to: 'i1', color: '#dc2626', label: '"a"' }
+          ]
+        }
+      ]
+    },
+
+    deep: {
+      lines: [
+        'import copy',
+        'A = {"a": [2, 3]}',
+        'B = copy.deepcopy(A)',
+        'B["a"].append(4); B["b"] = 5',
+        'print(len(A["a"]), "b" in A)'
+      ],
+      steps: [
+        {
+          line: 1,
+          share: '外 @0x10 → 内 @0x99',
+          out: '尚未执行 print',
+          explain: '<strong>第 1 步：</strong>先初始化嵌套字典 <code>A = {"a": [2, 3]}</code>。',
+          tags: [{ name: 'A', y: 78, target: 'o1', color: '#0284c7' }],
+          outers: [{ id: 'o1', addr: '@0x10', title: 'dict A', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' }],
+          inners: [{ id: 'i1', addr: '@0x99', title: 'inner list A', body: '[2, 3]', y: 55, accent: '#0284c7', bg: '#f0f9ff' }],
+          innerLinks: [{ from: 'o1', to: 'i1', color: '#0284c7', label: '"a"' }]
+        },
+        {
+          line: 2,
+          share: '✅ 外层 & 内层全部独立！',
+          out: '尚未执行 print',
+          explain: '<strong>第 2 步（深拷贝威力）：</strong><code>copy.deepcopy(A)</code> 不仅新建外层字典 <code>@0x20</code>，还把内层列表也递归克隆出一个<strong>全新的 <code>@0x88: [2, 3]</code></strong>！零共享箭头！',
+          tags: [
+            { name: 'A', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'B', y: 185, target: 'o2', color: '#059669' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'dict A', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'dict B (深拷贝)', body: '{"a": ──► @0x88}', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          inners: [
+            { id: 'i1', addr: '@0x99', title: 'inner list A', body: '[2, 3]', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'i2', addr: '@0x88', title: 'inner list B (新!)', body: '[2, 3]', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          innerLinks: [
+            { from: 'o1', to: 'i1', color: '#0284c7', label: '"a"' },
+            { from: 'o2', to: 'i2', color: '#059669', label: '"a"' }
+          ]
+        },
+        {
+          line: 3,
+          share: '✅ 完全隔离，A 纹丝不动',
+          out: '尚未执行 print',
+          explain: '<strong>第 3 步：</strong>对 <code>B</code> 加元素、加新键，全部只发生在 <code>@0x20</code> 和 <code>@0x88</code> 上，<code>A</code> 的 <code>@0x10</code> 和 <code>@0x99</code> 完全不受影响！',
+          tags: [
+            { name: 'A', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'B', y: 185, target: 'o2', color: '#059669' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'dict A (未变)', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'dict B (已改)', body: '{"a": ►@0x88, "b": 5}', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          inners: [
+            { id: 'i1', addr: '@0x99', title: 'inner list A (未变)', body: '[2, 3]', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'i2', addr: '@0x88', title: 'inner list B (已改)', body: '[2, 3, 4]', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          innerLinks: [
+            { from: 'o1', to: 'i1', color: '#0284c7', label: '"a"' },
+            { from: 'o2', to: 'i2', color: '#059669', label: '"a"' }
+          ]
+        },
+        {
+          line: 4,
+          share: '深拷贝完全隔离',
+          out: '2 False',
+          explain: '<strong>第 4 步（深拷贝对比结果）：</strong>因为 <code>A["a"]</code> 还是 <code>[2, 3]</code>，所以输出 <strong><code>2 False</code></strong>（对比浅拷贝的 <code>3 False</code>，一眼秒分！）',
+          tags: [
+            { name: 'A', y: 78, target: 'o1', color: '#0284c7' },
+            { name: 'B', y: 185, target: 'o2', color: '#059669' }
+          ],
+          outers: [
+            { id: 'o1', addr: '@0x10', title: 'dict A → "b" in A = False', body: '{"a": ──► @0x99}', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'o2', addr: '@0x20', title: 'dict B', body: '{"a": ►@0x88, "b": 5}', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          inners: [
+            { id: 'i1', addr: '@0x99', title: 'len(A["a"]) == 2', body: '[2, 3]', y: 55, accent: '#0284c7', bg: '#f0f9ff' },
+            { id: 'i2', addr: '@0x88', title: 'inner list B', body: '[2, 3, 4]', y: 162, accent: '#059669', bg: '#ecfdf5' }
+          ],
+          innerLinks: [
+            { from: 'o1', to: 'i1', color: '#0284c7', label: '"a"' },
+            { from: 'o2', to: 'i2', color: '#059669', label: '"a"' }
+          ]
+        }
+      ]
+    }
+  };
+
+  let curCase = selectEl.value;
+  let stepIdx = 0;
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderCopy() {
+    const c = cases[curCase];
+    const st = c.steps[stepIdx];
+
+    codeEl.innerHTML = c.lines.map(function (ln, idx) {
+      const cls = idx === st.line ? 'active-line' : (idx < st.line ? 'done-line' : 'pending-line');
+      const prefix = idx === st.line ? '▶ ' : '  ';
+      return '<span class="code-line ' + cls + '">' + prefix + esc(ln) + '</span>';
+    }).join('');
+
+    explainEl.innerHTML = st.explain;
+    stepLbl.textContent = 'Step ' + (stepIdx + 1) + ' / ' + c.steps.length;
+    shareLbl.textContent = st.share;
+    outLbl.textContent = st.out;
+    prevBtn.disabled = stepIdx === 0;
+    nextBtn.disabled = stepIdx === c.steps.length - 1;
+
+    // Build SVG
+    let html = '<defs>';
+    const colors = { '#0284c7': 'blue', '#0f766e': 'teal', '#d97706': 'amber', '#dc2626': 'red', '#059669': 'green' };
+    Object.keys(colors).forEach(function (hex) {
+      html += '<marker id="ar-' + colors[hex] + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+        '<path d="M 0 1 L 10 5 L 0 9 z" fill="' + hex + '"/></marker>';
+    });
+    html += '</defs>';
+
+    // Zone headers
+    html += '<rect x="10" y="10" width="130" height="254" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>';
+    html += '<text x="75" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">变量便利贴 (Stack)</text>';
+
+    html += '<rect x="165" y="10" width="290" height="254" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>';
+    html += '<text x="310" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">堆内存 · 外层对象 (Heap Outer)</text>';
+
+    html += '<rect x="480" y="10" width="270" height="254" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>';
+    html += '<text x="615" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">堆内存 · 内层子对象 (Heap Inner)</text>';
+
+    const outerMap = {};
+    st.outers.forEach(function (o) {
+      outerMap[o.id] = o;
+      html += '<rect x="200" y="' + o.y + '" width="225" height="74" rx="9" fill="' + o.bg + '" stroke="' + o.accent + '" stroke-width="2"/>';
+      html += '<text x="212" y="' + (o.y + 22) + '" font-size="12" font-weight="700" fill="' + o.accent + '">' + esc(o.addr + ' · ' + o.title) + '</text>';
+      html += '<text x="212" y="' + (o.y + 50) + '" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">' + esc(o.body) + '</text>';
+    });
+
+    const innerMap = {};
+    if (st.inners.length === 0) {
+      html += '<text x="615" y="142" text-anchor="middle" font-size="13" fill="#94a3b8">（本场景无嵌套可变子对象）</text>';
+    } else {
+      st.inners.forEach(function (inn) {
+        innerMap[inn.id] = inn;
+        html += '<rect x="515" y="' + inn.y + '" width="205" height="74" rx="9" fill="' + inn.bg + '" stroke="' + inn.accent + '" stroke-width="2.2"/>';
+        html += '<text x="527" y="' + (inn.y + 22) + '" font-size="12" font-weight="700" fill="' + inn.accent + '">' + esc(inn.addr + ' · ' + inn.title) + '</text>';
+        html += '<text x="527" y="' + (inn.y + 51) + '" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">' + esc(inn.body) + '</text>';
+      });
+    }
+
+    // Tag sticky notes + arrows to outer
+    st.tags.forEach(function (t) {
+      const mId = colors[t.color] || 'blue';
+      html += '<rect x="30" y="' + (t.y - 22) + '" width="88" height="44" rx="8" fill="#ffffff" stroke="' + t.color + '" stroke-width="2.2"/>';
+      html += '<text x="74" y="' + (t.y + 5) + '" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#0f172a">' + esc(t.name) + '</text>';
+      const tgt = outerMap[t.target];
+      if (tgt) {
+        const tx = 198, ty = tgt.y + 37;
+        html += '<path d="M 118 ' + t.y + ' C 155 ' + t.y + ', 158 ' + ty + ', ' + tx + ' ' + ty + '" fill="none" stroke="' + t.color + '" stroke-width="2.4" marker-end="url(#ar-' + mId + ')"/>';
+      }
+    });
+
+    // Outer -> Inner arrows
+    st.innerLinks.forEach(function (lk) {
+      const fr = outerMap[lk.from];
+      const to = innerMap[lk.to];
+      if (!fr || !to) return;
+      const mId = colors[lk.color] || 'blue';
+      const x1 = 425, y1 = fr.y + 37;
+      const x2 = 512, y2 = to.y + 37;
+      html += '<path d="M ' + x1 + ' ' + y1 + ' C 468 ' + y1 + ', 468 ' + y2 + ', ' + x2 + ' ' + y2 + '" fill="none" stroke="' + lk.color + '" stroke-width="2.6" marker-end="url(#ar-' + mId + ')"/>';
+    });
+
+    svgEl.innerHTML = html;
+  }
+
+  selectEl.addEventListener('change', function () {
+    curCase = selectEl.value;
+    stepIdx = 0;
+    renderCopy();
+  });
+  prevBtn.addEventListener('click', function () {
+    if (stepIdx > 0) { stepIdx -= 1; renderCopy(); }
+  });
+  nextBtn.addEventListener('click', function () {
+    if (stepIdx < cases[curCase].steps.length - 1) { stepIdx += 1; renderCopy(); }
+  });
+  resetBtn.addEventListener('click', function () {
+    stepIdx = 0;
+    renderCopy();
+  });
+  renderCopy();
+})();
+
+/* 2A. Tab 2: p += [3] vs p = p + [4] Interactive Comparator */
+(function () {
+  const modeBtns = document.querySelectorAll('.iadd-mode');
+  const codeEl = document.getElementById('iadd-code');
+  const explainEl = document.getElementById('iadd-explain');
+  const svgEl = document.getElementById('iadd-svg');
+  const prevBtn = document.getElementById('iadd-prev');
+  const nextBtn = document.getElementById('iadd-next');
+  const resetBtn = document.getElementById('iadd-reset');
+
+  const modes = {
+    combo: {
+      lines: [
+        'p = [1, 2]; q = p',
+        'p += [3]',
+        'p = p + [4]',
+        'print(p, q)'
+      ],
+      steps: [
+        {
+          line: 0,
+          explain: '<strong>第 1 步：</strong>便利贴 <code>p</code> 和 <code>q</code> 贴在同一个列表 <code>@0x10: [1, 2]</code> 上（<code>p is q</code> 为 <code>True</code>）。',
+          pTarget: 'o1', qTarget: 'o1',
+          boxes: [{ id: 'o1', addr: '@0x10', val: '[1, 2]', y: 70, accent: '#0284c7', bg: '#f0f9ff', note: 'p 和 q 共享' }]
+        },
+        {
+          line: 1,
+          explain: '<strong>第 2 步（+= 原地扩展！）：</strong><code>p += [3]</code> 直接修改 <code>@0x10</code> 变成 <code>[1, 2, 3]</code>！因为没换箱子，<strong><code>q</code> 也跟着变成了 <code>[1, 2, 3]</code>！</strong>',
+          pTarget: 'o1', qTarget: 'o1',
+          boxes: [{ id: 'o1', addr: '@0x10', val: '[1, 2, 3]', y: 70, accent: '#dc2626', bg: '#fef2f2', note: '原地 extend！p 和 q 同步变长' }]
+        },
+        {
+          line: 2,
+          explain: '<strong>第 3 步（= + 新建重绑定！）：</strong><code>p = p + [4]</code> 在堆里造出全新箱子 <code>@0x20: [1, 2, 3, 4]</code>，只把 <code>p</code> 撕下来改贴过去！<code>q</code> 仍稳稳留在 <code>@0x10: [1, 2, 3]</code>！',
+          pTarget: 'o2', qTarget: 'o1',
+          boxes: [
+            { id: 'o1', addr: '@0x10', val: '[1, 2, 3]', y: 28, accent: '#0f766e', bg: '#f0fdfa', note: 'q 仍停在这里！' },
+            { id: 'o2', addr: '@0x20', val: '[1, 2, 3, 4]', y: 126, accent: '#0284c7', bg: '#f0f9ff', note: '新列表！p 改贴这里' }
+          ]
+        },
+        {
+          line: 3,
+          explain: '<strong>第 4 步（HKU 11.21 深真题结论）：</strong><code>p</code> = <code>[1, 2, 3, 4]</code>，而 <code>q</code> = <strong><code>[1, 2, 3]</code></strong>（看到了 <code>+= [3]</code>，没看到 <code>+ [4]</code>）！',
+          pTarget: 'o2', qTarget: 'o1',
+          boxes: [
+            { id: 'o1', addr: '@0x10', val: '[1, 2, 3]', y: 28, accent: '#059669', bg: '#ecfdf5', note: '最终 q == [1, 2, 3]' },
+            { id: 'o2', addr: '@0x20', val: '[1, 2, 3, 4]', y: 126, accent: '#0284c7', bg: '#f0f9ff', note: '最终 p == [1, 2, 3, 4]' }
+          ]
+        }
+      ]
+    },
+    iadd: {
+      lines: [
+        'p = [1, 2]; q = p',
+        'p += [3]',
+        'print(q, p is q)'
+      ],
+      steps: [
+        {
+          line: 0,
+          explain: '<strong>起始状态：</strong><code>p</code> 和 <code>q</code> 共享 <code>@0x10: [1, 2]</code>。',
+          pTarget: 'o1', qTarget: 'o1',
+          boxes: [{ id: 'o1', addr: '@0x10', val: '[1, 2]', y: 70, accent: '#0284c7', bg: '#f0f9ff', note: '初始共享箱' }]
+        },
+        {
+          line: 1,
+          explain: '<strong>原地修改：</strong>列表的 <code>+=</code> 等价于 <code>p.extend([3])</code>，地址 <code>@0x10</code> 丝毫不变！',
+          pTarget: 'o1', qTarget: 'o1',
+          boxes: [{ id: 'o1', addr: '@0x10', val: '[1, 2, 3]', y: 70, accent: '#dc2626', bg: '#fef2f2', note: '原地扩展，地址不变' }]
+        },
+        {
+          line: 2,
+          explain: '<strong>输出：</strong><code>[1, 2, 3] True</code> —— <code>q</code> 被同步改掉，且 <code>p is q</code> 依然为 <code>True</code>！',
+          pTarget: 'o1', qTarget: 'o1',
+          boxes: [{ id: 'o1', addr: '@0x10', val: '[1, 2, 3]', y: 70, accent: '#059669', bg: '#ecfdf5', note: 'p is q == True' }]
+        }
+      ]
+    },
+    add: {
+      lines: [
+        'p = [1, 2]; q = p',
+        'p = p + [3]',
+        'print(q, p is q)'
+      ],
+      steps: [
+        {
+          line: 0,
+          explain: '<strong>起始状态：</strong><code>p</code> 和 <code>q</code> 共享 <code>@0x10: [1, 2]</code>。',
+          pTarget: 'o1', qTarget: 'o1',
+          boxes: [{ id: 'o1', addr: '@0x10', val: '[1, 2]', y: 70, accent: '#0284c7', bg: '#f0f9ff', note: '初始共享箱' }]
+        },
+        {
+          line: 1,
+          explain: '<strong>新建再改贴：</strong><code>p + [3]</code> 生成新对象 <code>@0x20: [1, 2, 3]</code>，随后 <code>p</code> 改指向 <code>@0x20</code>，<code>q</code> 完全不受波及！',
+          pTarget: 'o2', qTarget: 'o1',
+          boxes: [
+            { id: 'o1', addr: '@0x10', val: '[1, 2]', y: 28, accent: '#0f766e', bg: '#f0fdfa', note: 'q 原封不动' },
+            { id: 'o2', addr: '@0x20', val: '[1, 2, 3]', y: 126, accent: '#0284c7', bg: '#f0f9ff', note: '新建对象给 p' }
+          ]
+        },
+        {
+          line: 2,
+          explain: '<strong>输出：</strong><code>[1, 2] False</code> —— <code>q</code> 仍是旧值 <code>[1, 2]</code>，且 <code>p is q</code> 已变成 <code>False</code>！',
+          pTarget: 'o2', qTarget: 'o1',
+          boxes: [
+            { id: 'o1', addr: '@0x10', val: '[1, 2]', y: 28, accent: '#059669', bg: '#ecfdf5', note: 'q == [1, 2]' },
+            { id: 'o2', addr: '@0x20', val: '[1, 2, 3]', y: 126, accent: '#0284c7', bg: '#f0f9ff', note: 'p is q == False' }
+          ]
+        }
+      ]
+    }
+  };
+
+  let curMode = 'combo';
+  let curStep = 0;
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderIadd() {
+    modeBtns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.mode === curMode); });
+    const m = modes[curMode];
+    const st = m.steps[curStep];
+    codeEl.innerHTML = m.lines.map(function (ln, idx) {
+      const cls = idx === st.line ? 'active-line' : (idx < st.line ? 'done-line' : 'pending-line');
+      return '<span class="code-line ' + cls + '">' + (idx === st.line ? '▶ ' : '  ') + esc(ln) + '</span>';
+    }).join('');
+    explainEl.innerHTML = st.explain;
+    prevBtn.disabled = curStep === 0;
+    nextBtn.disabled = curStep === m.steps.length - 1;
+
+    let html = '<defs>' +
+      '<marker id="ia-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/></marker>' +
+      '<marker id="ia-q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/></marker>' +
+      '</defs>';
+
+    html += '<rect x="16" y="12" width="150" height="200" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>';
+    html += '<text x="91" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">变量便利贴</text>';
+    html += '<rect x="200" y="12" width="544" height="200" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>';
+    html += '<text x="472" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">堆内存列表对象（注意地址是否变化）</text>';
+
+    const boxMap = {};
+    st.boxes.forEach(function (b) {
+      boxMap[b.id] = b;
+      html += '<rect x="255" y="' + b.y + '" width="450" height="76" rx="9" fill="' + b.bg + '" stroke="' + b.accent + '" stroke-width="2.2"/>';
+      html += '<text x="272" y="' + (b.y + 24) + '" font-size="12.5" font-weight="700" fill="' + b.accent + '">' + esc(b.addr + ' · ' + b.note) + '</text>';
+      html += '<text x="272" y="' + (b.y + 56) + '" font-family="monospace" font-size="18" font-weight="700" fill="#0f172a">' + esc(b.val) + '</text>';
+    });
+
+    // q sticky note (top), p sticky note (bottom)
+    html += '<rect x="46" y="54" width="90" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>';
+    html += '<text x="91" y="82" text-anchor="middle" font-family="monospace" font-size="17" font-weight="700" fill="#0f766e">q</text>';
+
+    html += '<rect x="46" y="138" width="90" height="44" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/>';
+    html += '<text x="91" y="166" text-anchor="middle" font-family="monospace" font-size="17" font-weight="700" fill="#0284c7">p</text>';
+
+    const qt = boxMap[st.qTarget];
+    const pt = boxMap[st.pTarget];
+    if (qt) {
+      const qy = qt.y + 30;
+      html += '<path d="M 136 76 C 195 76, 195 ' + qy + ', 252 ' + qy + '" fill="none" stroke="#0f766e" stroke-width="2.6" marker-end="url(#ia-q)"/>';
+    }
+    if (pt) {
+      const py = pt.y + 50;
+      html += '<path d="M 136 160 C 195 160, 195 ' + py + ', 252 ' + py + '" fill="none" stroke="#0284c7" stroke-width="2.6" marker-end="url(#ia-p)"/>';
+    }
+
+    svgEl.innerHTML = html;
+  }
+
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      curMode = b.dataset.mode;
+      curStep = 0;
+      renderIadd();
+    });
+  });
+  prevBtn.addEventListener('click', function () { if (curStep > 0) { curStep -= 1; renderIadd(); } });
+  nextBtn.addEventListener('click', function () { if (curStep < modes[curMode].steps.length - 1) { curStep += 1; renderIadd(); } });
+  resetBtn.addEventListener('click', function () { curMode = 'combo'; curStep = 0; renderIadd(); });
+  renderIadd();
+})();
+
+/* 2B. Tab 2: Tuple-with-Mutable-List Simulator (HKU 11.23 Exact Prototype) */
+(function () {
+  const opBtns = document.querySelectorAll('.tup-op');
+  const svgEl = document.getElementById('tup-svg');
+  const statusEl = document.getElementById('tup-status');
+  const lensEl = document.getElementById('tup-lens');
+  const valEl = document.getElementById('tup-val');
+  const explainEl = document.getElementById('tup-explain');
+  const resetBtn = document.getElementById('tup-reset');
+
+  const states = {
+    init: {
+      l0: '[1, 2]', l1: '[3, 4]',
+      l0Color: '#0284c7', l0Bg: '#f0f9ff',
+      l1Color: '#0f766e', l1Bg: '#f0fdfa',
+      chain0Err: false,
+      status: '初始状态（合法）',
+      lens: '2 , 2',
+      val: '([1, 2], [3, 4])',
+      explain: '<strong>初始状态：</strong>元组 <code>t</code> 的两个槽位分别用<strong>焊死的铁链</strong>锁住了地址 <code>@0xA1</code> 和 <code>@0xA2</code>。点击上方任意按钮试试看哪些操作合法、哪些会触发 <code>TypeError</code>！'
+    },
+    append: {
+      l0: '[1, 2, 5]', l1: '[3, 4]',
+      l0Color: '#059669', l0Bg: '#ecfdf5',
+      l1Color: '#0f766e', l1Bg: '#f0fdfa',
+      chain0Err: false,
+      status: '✅ 合法不报错！（11.23 原题）',
+      lens: '2 , 3',
+      val: '([1, 2, 5], [3, 4])',
+      explain: '<strong>✅ <code>t[0].append(5)</code> 完全合法！</strong>元组的 0 号铁链依然指向 <code>@0xA1</code>，地址一毫米都没动！你只是往 <code>@0xA1</code> 这个可变列表袋子里塞了个 <code>5</code> → <code>len(t) = 2</code>，<code>len(t[0]) = 3</code>，打印 <strong><code>2 3</code></strong>！'
+    },
+    setitem: {
+      l0: '[1, 2]', l1: '[99, 4]',
+      l0Color: '#0284c7', l0Bg: '#f0f9ff',
+      l1Color: '#059669', l1Bg: '#ecfdf5',
+      chain0Err: false,
+      status: '✅ 合法不报错！',
+      lens: '2 , 2',
+      val: '([1, 2], [99, 4])',
+      explain: '<strong>✅ <code>t[1][0] = 99</code> 完全合法！</strong>这是修改列表 <code>@0xA2</code> 内部的第 0 格元素，元组槽位 <code>t[1]</code> 的铁链仍拴着 <code>@0xA2</code>，所以不报错！'
+    },
+    rebind: {
+      l0: '[1, 2]', l1: '[3, 4]',
+      l0Color: '#0284c7', l0Bg: '#f0f9ff',
+      l1Color: '#0f766e', l1Bg: '#f0fdfa',
+      chain0Err: true,
+      status: '💥 TypeError 异常！',
+      lens: '2 , 2（未改变）',
+      val: '([1, 2], [3, 4])',
+      explain: '<strong>💥 触发 <code>TypeError: \'tuple\' object does not support item assignment</code>！</strong>因为 <code>t[0] = [9, 9]</code> 企图强行砸断 0 号焊死铁链、把 <code>t[0]</code> 改指一个新列表地址，元组直接拒绝！'
+    },
+    iadd_trap: {
+      l0: '[1, 2, 5]', l1: '[3, 4]',
+      l0Color: '#d97706', l0Bg: '#fffbeb',
+      l1Color: '#0f766e', l1Bg: '#f0fdfa',
+      chain0Err: true,
+      status: '💥 抛 TypeError 但列表已改！',
+      lens: '2 , 3（列表已追加！）',
+      val: '([1, 2, 5], [3, 4])',
+      explain: '<strong>🤯 隐藏彩蛋 <code>t[0] += [5]</code>：</strong>Python 会拆成两步——① 先调用 list 的 <code>__iadd__</code> 原地塞入 <code>5</code>（<strong>成功了！</strong>）；② 再执行 <code>t[0] = 返回值</code> 企图写回元组槽位（<strong>撞上焊死铁链抛 <code>TypeError</code>！</strong>）。所以异常也抛了、列表也被改长了！'
+    }
+  };
+
+  let curOp = 'init';
+
+  function renderTuple() {
+    opBtns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.op === curOp); });
+    const s = states[curOp];
+    statusEl.textContent = s.status;
+    lensEl.textContent = s.lens;
+    valEl.textContent = s.val;
+    explainEl.innerHTML = s.explain;
+
+    let html = '<defs>' +
+      '<marker id="tu-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker>' +
+      '<marker id="tu-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/></marker>' +
+      '</defs>';
+
+    // Tuple welded frame
+    html += '<rect x="24" y="24" width="250" height="172" rx="12" fill="#f1f5f9" stroke="#334155" stroke-width="2.5"/>';
+    html += '<text x="149" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">tuple t @0x50（铁链槽位焊死🔒）</text>';
+
+    html += '<rect x="44" y="64" width="210" height="48" rx="7" fill="' + (s.chain0Err ? '#fee2e2' : '#ffffff') + '" stroke="' + (s.chain0Err ? '#dc2626' : '#64748b') + '" stroke-width="2"/>';
+    html += '<text x="58" y="93" font-family="monospace" font-size="13.5" font-weight="700" fill="#0f172a">t[0] 🔒 → @0xA1</text>';
+
+    html += '<rect x="44" y="128" width="210" height="48" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="2"/>';
+    html += '<text x="58" y="157" font-family="monospace" font-size="13.5" font-weight="700" fill="#0f172a">t[1] 🔒 → @0xA2</text>';
+
+    // Mutable list bags on the right
+    html += '<rect x="430" y="34" width="295" height="72" rx="10" fill="' + s.l0Bg + '" stroke="' + s.l0Color + '" stroke-width="2.3"/>';
+    html += '<text x="446" y="57" font-size="12.5" font-weight="700" fill="' + s.l0Color + '">@0xA1 · 可变列表（帆布袋，可原地增改！）</text>';
+    html += '<text x="446" y="88" font-family="monospace" font-size="18" font-weight="700" fill="#0f172a">' + s.l0 + '</text>';
+
+    html += '<rect x="430" y="124" width="295" height="72" rx="10" fill="' + s.l1Bg + '" stroke="' + s.l1Color + '" stroke-width="2.3"/>';
+    html += '<text x="446" y="147" font-size="12.5" font-weight="700" fill="' + s.l1Color + '">@0xA2 · 可变列表（帆布袋，可原地增改！）</text>';
+    html += '<text x="446" y="178" font-family="monospace" font-size="18" font-weight="700" fill="#0f172a">' + s.l1 + '</text>';
+
+    // Chains
+    const c0Stroke = s.chain0Err ? '#dc2626' : '#475569';
+    const c0Mark = s.chain0Err ? 'tu-err' : 'tu-ok';
+    html += '<path d="M 254 88 C 335 88, 345 70, 426 70" fill="none" stroke="' + c0Stroke + '" stroke-width="3" stroke-dasharray="' + (s.chain0Err ? '6,4' : 'none') + '" marker-end="url(#' + c0Mark + ')"/>';
+    if (s.chain0Err) {
+      html += '<text x="342" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#dc2626">✖ 禁止改槽位引用!</text>';
+    } else {
+      html += '<text x="342" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">地址未变 ✓</text>';
+    }
+    html += '<path d="M 254 152 C 335 152, 345 160, 426 160" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#tu-ok)"/>';
+
+    svgEl.innerHTML = html;
+  }
+
+  opBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      curOp = b.dataset.op;
+      renderTuple();
+    });
+  });
+  resetBtn.addEventListener('click', function () { curOp = 'init'; renderTuple(); });
+  renderTuple();
+})();
+
+/* 3A. Tab 3: Propositional Logic Four-Sisters Explorer */
+(function () {
+  const btns = document.querySelectorAll('.sis-btn');
+  const detailEl = document.getElementById('sis-detail');
+  const tableEl = document.getElementById('sis-table');
+  const resetBtn = document.getElementById('sis-reset');
+
+  const sisters = {
+    orig: {
+      partner: 'contra',
+      equiv: true,
+      html: '<span class="pill-tag pill-ok">基准命题 · 与 Contrapositive 100% 等价</span><br>' +
+        '<strong>Original（原命题）：<code>p → q</code></strong><br>' +
+        '• 英文：If it rains (<code>p</code>), then the ground is wet (<code>q</code>).<br>' +
+        '• 中文：如果下雨，那么地湿。真值列 = <code>[T, F, T, T]</code>，与右端 <strong>Contrapositive (¬q → ¬p)</strong> 完全重合！'
+    },
+    inv: {
+      partner: 'conv',
+      equiv: false,
+      html: '<span class="pill-tag pill-warn">⚠️ 与原命题不等价！但与 Converse 互相等价（HKU 11.29 沪原题！）</span><br>' +
+        '<strong>Inverse（否命题）：<code>¬p → ¬q</code></strong>（两边原位取反，切勿和 Converse 混淆！）<br>' +
+        '• 英文：If it does NOT rain (<code>¬p</code>), then the ground is NOT wet (<code>¬q</code>).<br>' +
+        '• <strong>击穿反例（红框第 3 行）：</strong>没下雨 (<code>p=F</code>) 但洒水车把地淋湿了 (<code>q=T</code>) → 原命题为 <code>T</code>，而 Inverse 为 <code>F</code>！'
+    },
+    conv: {
+      partner: 'inv',
+      equiv: false,
+      html: '<span class="pill-tag pill-warn">⚠️ 与原命题不等价！但与 Inverse 互相等价</span><br>' +
+        '<strong>Converse（逆命题）：<code>q → p</code></strong>（前后条件与结论对调！）<br>' +
+        '• 英文：If the ground is wet (<code>q</code>), then it rained (<code>p</code>).<br>' +
+        '• <strong>击穿反例（红框第 3 行）：</strong>地湿 (<code>q=T</code>) 可能是洒水车冲的，未必下雨 (<code>p=F</code>) → 原命题为 <code>T</code>，而 Converse 为 <code>F</code>！'
+    },
+    contra: {
+      partner: 'orig',
+      equiv: true,
+      html: '<span class="pill-tag pill-ok">✅ 唯一与原命题 100% 逻辑等价的姐妹！</span><br>' +
+        '<strong>Contrapositive（逆否命题）：<code>¬q → ¬p</code></strong>（对调再两边取反！）<br>' +
+        '• 英文：If the ground is NOT wet (<code>¬q</code>), then it did NOT rain (<code>¬p</code>).<br>' +
+        '• 中文：如果地没湿，那就一定没下雨！真值列 = <code>[T, F, T, T]</code>，与 <strong>Original (p → q)</strong> 逐行全等（也是 Modus Tollens 的核心基石）！'
+    }
+  };
+
+  let curSis = 'orig';
+
+  function renderSis() {
+    btns.forEach(function (b) { b.classList.toggle('active-mode', b.dataset.sis === curSis); });
+    const info = sisters[curSis];
+    detailEl.innerHTML = info.html;
+
+    const cells = tableEl.querySelectorAll('[data-col]');
+    cells.forEach(function (cell) {
+      cell.classList.remove('col-eq-ok', 'col-eq-warn', 'col-selected');
+      const col = cell.dataset.col;
+      if (col === curSis || col === info.partner) {
+        cell.classList.add(info.equiv ? 'col-eq-ok' : 'col-eq-warn');
+      }
+      if (col === curSis) {
+        cell.classList.add('col-selected');
+      }
+    });
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { curSis = b.dataset.sis; renderSis(); });
+  });
+  resetBtn.addEventListener('click', function () { curSis = 'orig'; renderSis(); });
+  renderSis();
+})();
+
+/* 3B. Tab 3: LR-0006 Modus Tollens vs Denying the Antecedent Live Tester */
+(function () {
+  const btns = document.querySelectorAll('.mt-btn');
+  const resEl = document.getElementById('mt-result');
+  const resetBtn = document.getElementById('mt-reset');
+
+  function imp(a, b) { return !a || b; }
+  function tf(v) { return v ? 'True' : 'False'; }
+
+  function renderMT(p, q) {
+    btns.forEach(function (b) {
+      b.classList.toggle('active-mode', Number(b.dataset.p) === p && Number(b.dataset.q) === q);
+    });
+    const P = Boolean(p), Q = Boolean(q);
+    const pImpQ = imp(P, Q);
+    const mt = imp(pImpQ && !Q, !P);
+    const da = imp(pImpQ && !P, !Q);
+
+    resEl.innerHTML =
+      '<div>代入 <strong>P = ' + tf(P) + ', Q = ' + tf(Q) + '</strong>（先算 <code>P → Q = ' + tf(pImpQ) + '</code>）：</div>' +
+      '<div style="margin-top:4px;">• Modus Tollens <code>((P→Q) ∧ ¬Q) → ¬P</code> = <span class="pill-tag pill-ok">' + tf(mt) + '</span>（四行全 True = 永真式！）</div>' +
+      '<div style="margin-top:4px;">• 否定前件谬误 <code>((P→Q) ∧ ¬P) → ¬Q</code> = <span class="pill-tag ' + (da ? 'pill-warn' : 'pill-err') + '">' + tf(da) + (da ? '（这行侥幸为真）' : ' 💥 直接击穿！非永真式！') + '</span></div>';
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      renderMT(Number(b.dataset.p), Number(b.dataset.q));
+    });
+  });
+  resetBtn.addEventListener('click', function () { renderMT(0, 1); });
+  renderMT(0, 1);
+})();
+
+/* 4A. Tab 4: Feynman Flashcards */
+(function () {
+  const toggles = document.querySelectorAll('.fc-toggle');
+  const resetBtn = document.getElementById('fc-reset');
+  toggles.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const card = btn.closest('.recall-card');
+      const isOpen = card.classList.toggle('open');
+      btn.textContent = isOpen ? '收起解析' : '点击查看解析';
+    });
+  });
+  resetBtn.addEventListener('click', function () {
+    document.querySelectorAll('.recall-card').forEach(function (card) {
+      card.classList.remove('open');
+      const b = card.querySelector('.fc-toggle');
+      if (b) b.textContent = '点击查看解析';
+    });
+  });
+})();
+
+/* 4B. Tab 4: 8-Question Timed Mixed Drill (Answers: C / B / D / A / E / B / D / C) */
+(function () {
+  const questions = [
+    {
+      tag: 'Python Shallow Copy · HKU 2026.11.22 深原题',
+      stem: 'What is the output of the following Python code?<pre class="code-block">A = {"a": [2, 3]}\nB = A.copy()\nB["a"].append(4)\nB["b"] = 5\nprint(len(A["a"]), "b" in A)</pre>',
+      options: [
+        '2 True',
+        '2 False',
+        '3 False',
+        '3 True',
+        '4 False'
+      ],
+      answer: 2,
+      explanation: '<code>A.copy()</code> 是浅拷贝：外层字典分开（因此 <code>B["b"] = 5</code> 不会出现在 <code>A</code> 中，<code>"b" in A</code> 为 <code>False</code>），但内层列表 <code>[2, 3]</code> 共享同一内存地址，<code>B["a"].append(4)</code> 原地修改后 <code>A["a"]</code> 变为 <code>[2, 3, 4]</code>（长度为 <code>3</code>），故输出 <code>3 False</code>！'
+    },
+    {
+      tag: 'Tuple with Mutable List · HKU 2026.11.23 深原题',
+      stem: 'What happens when the following Python code is executed?<pre class="code-block">t = ([1, 2], [3, 4])\nt[0].append(5)\nprint(len(t), len(t[0]))</pre>',
+      options: [
+        'It prints output: 2 2',
+        'It prints output: 2 3',
+        'It prints output: 3 3',
+        'It raises a TypeError',
+        'It raises a ValueError'
+      ],
+      answer: 1,
+      explanation: '元组不可变锁定的是槽位引用地址（禁止 <code>t[0] = ...</code>），但 <code>t[0]</code> 指向的是一个可变列表，调用 <code>t[0].append(5)</code> 原地修改列表内容完全合法、不报 <code>TypeError</code>！元组仍有 2 个元素，而 <code>t[0]</code> 变为 <code>[1, 2, 5]</code>（长度为 3），输出 <code>2 3</code>！'
+    },
+    {
+      tag: 'In-place += vs Rebinding + · HKU 2026.11.21 深原题',
+      stem: 'What is printed by the following Python snippet?<pre class="code-block">p = [1, 2]\nq = p\np += [3]\np = p + [4]\nprint(q)</pre>',
+      options: [
+        '[1, 2]',
+        '[1, 2, 4]',
+        '[1, 2, 3, 4]',
+        '[1, 2, 3]',
+        '[3, 1, 2]'
+      ],
+      answer: 3,
+      explanation: '<code>q = p</code> 使两者共享同一列表；<code>p += [3]</code> 对列表原地 <code>extend</code>，所以 <code>p</code> 与 <code>q</code> 同步变成 <code>[1, 2, 3]</code>；随后 <code>p = p + [4]</code> 创建新列表 <code>[1, 2, 3, 4]</code> 并仅重新绑定 <code>p</code>，旧别名 <code>q</code> 保持 <code>[1, 2, 3]</code>！'
+    },
+    {
+      tag: 'Flat list.copy() · HKU 2026.11.29 沪原题',
+      stem: 'What does the following Python program print?<pre class="code-block">a = [1, 2, 3]\nb = a.copy()\nb.append(4)\na[0] = 9\nprint(a[0], len(b))</pre>',
+      options: [
+        '9 4',
+        '9 3',
+        '1 4',
+        '1 3',
+        '9 5'
+      ],
+      answer: 0,
+      explanation: '单层整数列表调用 <code>b = a.copy()</code> 后，<code>a</code> 与 <code>b</code> 是两个独立列表对象。<code>b.append(4)</code> 让 <code>len(b)</code> 变成 <code>4</code>；<code>a[0] = 9</code> 只改 <code>a</code> 的首项。两者互不干扰，故输出 <code>9 4</code>！'
+    },
+    {
+      tag: 'Tuple Immutability Boundary · Concept Check',
+      stem: 'Given <code>t = ([1, 2], [3, 4])</code>, which single Python statement raises a <code>TypeError</code>?',
+      options: [
+        't[0].append(9)',
+        't[0].extend([8, 9])',
+        't[1][0] = 99',
+        't[1].pop()',
+        't[0] = [9, 9]'
+      ],
+      answer: 4,
+      explanation: '前四个操作都是原地修改元组内部可变列表的内容，没有替换元组槽位的对象引用，全部合法；只有 <code>t[0] = [9, 9]</code> 试图给元组槽位重新赋值（换铁链），直接触发 <code>TypeError: \'tuple\' object does not support item assignment</code>！'
+    },
+    {
+      tag: '📐 Math · Logic Four Sisters · HKU 2026.11.29 沪原题',
+      stem: 'In propositional logic, what is the <strong>inverse</strong> of the conditional statement <code>p → q</code>?',
+      options: [
+        'q → p',
+        '¬p → ¬q',
+        '¬q → ¬p',
+        'p ∧ ¬q',
+        '¬p ∨ q'
+      ],
+      answer: 1,
+      explanation: '记住英文四姐妹精准对应：Inverse（否命题）= 两边原位取反 <code>¬p → ¬q</code>；Converse（逆命题）= <code>q → p</code>；Contrapositive（逆否命题）= <code>¬q → ¬p</code>；<code>p ∧ ¬q</code> 是原命题的否定（Negation）；<code>¬p ∨ q</code> 是原命题的等价析取式。'
+    },
+    {
+      tag: '📐 Math · LR-0006 Final Gate: Modus Tollens Transfer',
+      stem: 'Which of the following compound propositions is a <strong>tautology</strong> (always True for every truth assignment of <code>A</code> and <code>B</code>)?',
+      options: [
+        '((A → B) ∧ ¬A) → ¬B',
+        '((A → B) ∧ B) → A',
+        '(A → B) → (B → A)',
+        '((A → B) ∧ ¬B) → ¬A',
+        '(A → B) → (¬A → ¬B)'
+      ],
+      answer: 3,
+      explanation: '<code>((A → B) ∧ ¬B) → ¬A</code> 是 <strong>Modus Tollens（拒取式）</strong>，对所有 4 组真值恒为 True（永真式）！其余四项在 <code>A = False, B = True</code>（没下雨但地湿）时都会直接变成 <code>True → False = False</code>（分别对应否定前件谬误、肯定后件谬误、原命题推逆命题、原命题推否命题）！'
+    },
+    {
+      tag: '📐 Math · LR-0006 Final Gate: Stars & Bars Lower-Bound Transfer',
+      stem: 'How many integer solutions satisfy <code>x₁ + x₂ + x₃ + x₄ = 13</code> subject to <code>x₁ &gt; 1, x₂ ≥ 2, x₃ &gt; 0, x₄ ≥ 1</code>?',
+      options: [
+        '84',
+        '165',
+        '120',
+        '220',
+        '330'
+      ],
+      answer: 2,
+      explanation: '两步下界平移：① 写清最小整数下界：<code>x₁ &gt; 1</code> 即 <code>x₁ ≥ 2</code>，<code>x₂ ≥ 2</code>，<code>x₃ &gt; 0</code> 即 <code>x₃ ≥ 1</code>，<code>x₄ ≥ 1</code>，提前预扣总和 = <code>2 + 2 + 1 + 1 = 6</code>，余球 <code>S = 13 − 6 = 7</code>；② 分 <code>k = 4</code> 组只需插 <strong><code>k − 1 = 3</code> 块隔板</strong> → <code>C(7 + 3, 3) = C(10, 3) = (10 × 9 × 8) / 6 = 120</code>！（注意 <code>165 = C(11,3)</code> 是经典的 <code>S+k</code> 差 1 错或漏看 <code>x₁ &gt; 1</code> 的陷阱！）'
+    }
+  ];
+
+  const listEl = document.getElementById('q14-list');
+  const scoreEl = document.getElementById('q14-score');
+  const timerEl = document.getElementById('q14-timer');
+  const timerBtn = document.getElementById('q14-timer-btn');
+  const sumEl = document.getElementById('q14-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true; timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85
+          ? '🎉 太稳了！Python 拷贝/可变对象陷阱 + 逻辑四姐妹 + LR-0006 历史薄弱点全部过关（≥85%），快把得分和 Q7/Q8 结果发给老师登记通关！'
+          : '把做错的题号发给老师，咱们立刻回看对应内存箭头或真值反例，1 分钟彻底清零！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = ''; sumEl.classList.remove('show');
+    answered = {}; remaining = totalSec; stopTimer();
+    timerEl.textContent = fmt(remaining); timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div'); box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div'); opts.className = 'opt-list';
+      const fb = document.createElement('div'); fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(fb); listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q14-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
