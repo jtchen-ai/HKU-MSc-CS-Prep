@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0019: 补漏下 · OOP/内存/SQL 排雷 × 概率悖论/统计变动/微积分收尾 — HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.5rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.top-links { margin-top: 10px; font-size: 0.85rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+.mini-card.highlight {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+.mini-card.warn-card {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+.mini-card.warn-card strong { color: #92400e; }
+.mini-card.danger-card {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+.mini-card.danger-card strong { color: #991b1b; }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+pre.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.58;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+pre.code-block .kw { color: #38bdf8; font-weight: 600; }
+pre.code-block .cm { color: #94a3b8; }
+pre.code-block .hi { color: #fbbf24; font-weight: 700; }
+pre.code-block .ok { color: #34d399; font-weight: 700; }
+pre.code-block .err { color: #f87171; font-weight: 700; }
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+  font-family: var(--font-mono);
+  line-height: 1.15;
+}
+.frac .num {
+  border-bottom: 1.5px solid #0f172a;
+  padding: 0 5px 2px 5px;
+}
+.frac .den {
+  padding: 2px 5px 0 5px;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+select, input[type="number"] {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+.stat-bar.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 720px) { .stat-bar, .stat-bar.four { grid-template-columns: 1fr 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.78rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: #0f172a; }
+
+.step-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 0.93rem;
+}
+
+/* Tables & SQL Sandbox */
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 0.87rem;
+  font-family: var(--font-mono);
+}
+.mini-table th, .mini-table td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: center;
+}
+.mini-table th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+.mini-table tr.row-keep td { background: #f0fdf4; color: #065f46; font-weight: 600; }
+.mini-table tr.row-dup td { background: #fef2f2; color: #991b1b; text-decoration: line-through; opacity: 0.72; }
+.mini-table tr.row-warn td { background: #fffbeb; color: #92400e; }
+.mini-table tr.row-grp-a td { background: #e0f2fe; color: #0c4a6e; }
+.mini-table tr.row-grp-b td { background: #ccfbf1; color: #115e59; }
+.mini-table tr.row-grp-c td { background: #fef3c7; color: #78350f; }
+
+.sql-panel-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.sql-panel-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Memory Segment Sandbox (Tab 2) */
+.mem-region {
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  background: #f8fafc;
+  min-height: 175px;
+}
+.mem-region.stack-reg { border-color: #38bdf8; background: #f0f9ff; }
+.mem-region.static-reg { border-color: #0f766e; background: #f0fdfa; }
+.mem-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mem-slot {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+.mem-slot.fresh { border-color: #0284c7; background: #e0f2fe; }
+.mem-slot.persist { border-color: #0f766e; background: #ccfbf1; }
+.mem-slot.dead { border-style: dashed; opacity: 0.55; background: #f8fafc; }
+.call-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+.call-log-item {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.call-log-item.latest {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: #0c4a6e;
+  font-weight: 700;
+}
+
+/* Bertrand 3-Box Visual (Tab 3) */
+.bertrand-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 12px 0;
+}
+@media (max-width: 720px) { .bertrand-grid { grid-template-columns: 1fr; } }
+.box-card {
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: #f8fafc;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+.box-card.active-hit { border-color: var(--success); background: var(--success-light); transform: translateY(-2px); }
+.box-card.active-miss { border-color: var(--warning); background: var(--warning-light); transform: translateY(-2px); }
+.box-card.active-skip { border-color: #94a3b8; background: #f1f5f9; opacity: 0.72; }
+.box-title { font-weight: 700; font-size: 0.9rem; color: #0f172a; margin-bottom: 8px; }
+.coin-row { display: flex; justify-content: center; gap: 12px; margin: 6px 0; }
+.coin {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.86rem;
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,0.12);
+}
+.coin.gold { background: linear-gradient(135deg, #fde68a, #f59e0b); color: #78350f; border: 2px solid #d97706; }
+.coin.silver { background: linear-gradient(135deg, #f1f5f9, #cbd5e1); color: #334155; border: 2px solid #64748b; }
+.coin.picked { outline: 3px solid var(--danger); outline-offset: 2px; }
+.ratio-track {
+  position: relative;
+  height: 22px;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  overflow: visible;
+  margin: 14px 0 8px 0;
+}
+.ratio-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #0284c7, #0f766e);
+  transition: width 0.25s ease;
+}
+.ratio-mark {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  background: #0f172a;
+}
+.ratio-mark.trap { background: var(--danger); }
+.ratio-mark-lbl {
+  position: absolute;
+  top: -22px;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+/* Array Pills for Mean/Median */
+.arr-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+  align-items: center;
+}
+.arr-pill {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.92rem;
+}
+.arr-pill.is-new { background: var(--warning-light); border-color: var(--warning); color: #92400e; }
+.arr-pill.is-med { background: var(--accent-light); border-color: var(--accent); color: #115e59; }
+
+/* Recall & Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.92rem;
+}
+.recall-card.open .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+
+/* Progressive Reading Mode, Step-Ladders, Lab Guides & Micro-Checks */
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.reading-mode-bar .btn {
+  border-radius: 9999px;
+  padding: 7px 18px;
+  font-size: 0.86rem;
+}
+
+.step-ladder {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 14px 0 18px 0;
+}
+.ladder-intro {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ladder-intro strong { color: #0f172a; }
+.step-item {
+  display: none;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.step-item.revealed,
+body.expand-all-steps .step-item,
+.step-ladder.all-revealed .step-item {
+  display: block;
+  animation: fadeIn 0.22s ease;
+}
+.step-item.step-intuition { border-left-color: var(--primary); }
+.step-item.step-trace { border-left-color: var(--accent); }
+.step-item.step-pitfall { border-left-color: var(--danger); background: #fffafa; }
+.step-item.step-formula { border-left-color: var(--success); background: #f7fefb; }
+.step-item.step-speed { border-left-color: var(--warning); background: #fffdf5; }
+
+.step-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-trace .step-badge { background: var(--accent-light); color: #115e59; }
+.step-pitfall .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-formula .step-badge { background: var(--success-light); color: #065f46; }
+.step-speed .step-badge { background: var(--warning-light); color: #92400e; }
+
+.step-item p:last-child,
+.step-item ul:last-child { margin-bottom: 0; }
+.step-item ul, .step-item ol { padding-left: 20px; margin: 6px 0 10px 0; }
+.step-item li { margin-bottom: 5px; }
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+}
+.ladder-controls .ladder-next:disabled {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  cursor: default;
+  opacity: 1;
+}
+.ladder-progress {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin: 10px 0 12px 0;
+  font-size: 0.9rem;
+  color: #134e4a;
+}
+.lab-guide strong { color: #0f766e; }
+
+.micro-check {
+  background: #f0f9ff;
+  border: 1.5px dashed #38bdf8;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px 0 18px 0;
+}
+.micro-check.mc-solved {
+  background: #f0fdf4;
+  border-color: var(--success);
+}
+.mc-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+.micro-check.mc-solved .mc-title { color: #065f46; }
+.mc-q {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+.mc-opts { display: grid; gap: 8px; }
+.mc-opt {
+  text-align: left;
+  padding: 9px 13px;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mc-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+.mc-opt.mc-correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.mc-opt.mc-wrong { background: var(--warning-light); border-color: var(--warning); color: #92400e; }
+.mc-fb {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.89rem;
+}
+.mc-fb.show { display: block; animation: fadeIn 0.2s ease; }
+.mc-fb.mc-ok { background: var(--success-light); border-left: 4px solid var(--success); color: #065f46; }
+.mc-fb.mc-hint { background: var(--warning-light); border-left: 4px solid var(--warning); color: #78350f; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-hk">补漏下 · 概念直觉类（Q1–Q3 / Q8–Q9 / Q16–Q17）</span>
+    <span class="badge badge-tip">Lesson 0019 · HKU 25/26/27fall 全量盲区收尾</span>
+    <span class="badge badge-zero">晚间轻量通读 · 全故事直觉、零硬算负担</span>
+  </div>
+  <h1>OOP/内存/SQL 排雷 × 概率悖论、统计变动与微积分收尾</h1>
+  <p class="subtitle">专为晚间轻松阅读设计！不拼硬核死算，只用一眼就懂的生活故事把 8 个高频「直觉一错就丢分」的概念盲区一次清零：组合 vs 继承、SQL <code>DISTINCT</code>、<code>static</code> 与 <code>Double Free</code>、Bertrand 三抽屉 <code>1/3</code>、超几何/电梯概率、中位数单调性，以及 1 分钟微积分秒杀卡。</p>
+  <div class="top-links">
+    <a href="#wb-rescue-1212" data-wb-1212-top="1">🔥 12/12晚 T08-Q18/19/20 交互急救台</a>
+    <a href="./0018-twos-complement-structures-and-counting.html">← 上一课：Lesson 0018 补码、数据结构与计数补漏</a>
+    <a href="./0020-q1-q25-slot-map-and-weak-spot-clearance.html">下一课：Lesson 0020 Q1–Q25 槽位地图与薄弱点总清零 →</a>
+    <a href="../comics/lesson19/index.html">🎨 打开本课哆啦A梦漫画</a>
+    <a href="../reference/probability-cheatsheet.html">📐 概率论速查表</a>
+  </div>
+  <div class="reading-mode-bar">
+    <button type="button" class="btn secondary" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="t1">1. OOP 组合 vs 继承 &amp; SQL DISTINCT</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. static 生命周期 &amp; Double Free 排雷</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 📐 概率悖论、中位数与 P1 微积分</button>
+  <button type="button" class="tab-btn" data-tab="t4">4. 费曼闪卡 &amp; 8 题混合限时实战</button>
+</nav>
+
+<!-- ===================== TAB 1 ===================== -->
+<section id="t1" class="tab-panel active">
+  <div class="card">
+    <h2>1. OOP 组合（Composition）vs 继承（Inheritance）— 为什么工程界说「多用组合，少用继承」？</h2>
+    <p><em>真题出处：HKU 2026.11.28 上海张江 Q16（OOP 概念题）。</em>很多同学一想到代码复用就条件反射写 <code>extends</code>（继承），但港大很喜欢考面向对象设计原则里的黄金铁律：<strong>Favor composition over inheritance（优先使用对象组合，而非类继承）</strong>。用「买车换发动机」的故事 1 分钟就能永久记住！</p>
+
+    <div class="grid-2">
+      <div class="mini-card highlight">
+        <strong>🔧 Composition（组合 · "has-a" 关系）</strong>
+        <p style="margin-bottom:6px;">生活类比：<strong>Car has-an Engine</strong>（汽车「拥有一个」发动机）。</p>
+        <p style="margin-bottom:0;">汽车类不需要继承发动机类，只需在肚子里<strong>持有一个 <code>Engine</code> 成员对象</strong>，踩油门时把活儿委托（delegate）给 <code>engine.start()</code> 就行！想把燃油机换成电机？运行时换个零件就行，车身代码一行不用改！</p>
+      </div>
+      <div class="mini-card">
+        <strong>🌳 Inheritance（继承 · "is-a" 关系）</strong>
+        <p style="margin-bottom:6px;">生活类比：<strong>Dog is-an Animal</strong>（狗「是一种」动物）。</p>
+        <p style="margin-bottom:0;">子类在编译期就死死绑在父类上（<code>class Dog extends Animal</code>）。好处是表达真实的分类层级；但一旦滥用，父类的内部改动会像多米诺骨牌一样震碎所有子类！</p>
+      </div>
+    </div>
+
+    <div class="step-ladder" data-ladder="oop-comp">
+      <div class="ladder-intro">
+        <span><strong>🧱 4 步吃透 Composition vs Inheritance</strong>（晚间轻读，一步一个画面）</span>
+      </div>
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 乐高拼装 vs 血缘继承</span>
+        <p>把<strong>继承</strong>想成「亲生血缘」：出生那一刻基因就写死了，这辈子不能换亲爹；把<strong>组合</strong>想成「乐高插槽 / 手机 USB-C 接口」：机身只认接口规范，今天插充电宝，明天插耳机，随时热插拔！</p>
+      </div>
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 看看两段超短代码，一眼看懂耦合区别</span>
+        <div class="grid-2" style="gap:10px;">
+          <pre class="code-block"><span class="cm">// ❌ 滥用继承：强耦合、编译期写死</span>
+<span class="kw">class</span> Car <span class="kw">extends</span> GasEngine {
+    <span class="kw">void</span> drive() {
+        <span class="err">burnFuel();</span> <span class="cm">// 绑死在燃油机上！</span>
+    }
+}</pre>
+          <pre class="code-block"><span class="cm">// ✅ 组合（has-a）：松耦合、运行时可替换</span>
+<span class="kw">class</span> Car {
+    <span class="kw">private</span> Engine engine; <span class="cm">// 持有成员对象</span>
+    <span class="kw">void</span> setEngine(Engine e) { engine = e; }
+    <span class="kw">void</span> drive() { <span class="ok">engine.start();</span> }
+}</pre>
+        </div>
+      </div>
+
+      <div class="step-item step-pitfall">
+        <span class="step-badge">Step 3 · 滥用继承的 3 大翻车点（港大英文选项高频词！）</span>
+        <ul>
+          <li><strong>Tight Coupling（强耦合 / 脆弱基类问题 Fragile Base Class）</strong>：子类依赖父类内部实现细节（白盒复用），父类改一行辅助逻辑，底下十个子类可能一起崩溃。</li>
+          <li><strong>Class Explosion（类爆炸）</strong>：假如汽车分「油/电」×「自动/手动」×「两驱/四驱」，纯靠继承要写 <code>2×2×2 = 8</code> 个死板子类；用组合只要 3 个独立组件插槽！</li>
+          <li><strong>Rigid at Runtime（运行时无法换行为）</strong>：对象 <code>new</code> 出来以后，父类永远改不了；组合却可以在程序运行中途调用 <code>setEngine(new ElectricEngine())</code> 丝滑切换！</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 4 · 考场 3 秒关键词速判卡</span>
+        <ul>
+          <li>看到 <strong><code>has-a</code></strong>、<strong>loose coupling（低耦合）</strong>、<strong>swap behavior at runtime（运行时灵活切换行为）</strong>、<strong>black-box reuse（只依赖公开接口）</strong> → 选 <strong>Composition</strong>！</li>
+          <li>看到 <strong><code>is-a</code></strong>、<strong>code sharing via subclass hierarchy</strong>、<strong>compile-time / tight coupling</strong> → 对应 <strong>Inheritance</strong>！</li>
+          <li>注意：并不是说「永远禁用继承」！只要是真·本质分类（如 <code>Dog is-an Animal</code>）且遵守里氏替换，继承依然合理；只是为了<strong>复用功能</strong>时优先选组合！</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 4)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 4 步</button>
+        <span class="ladder-progress">已解锁 1 / 4 步</span>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 1（零压力，检验 Composition 直觉）</div>
+      <div class="mc-q">一个电商结算类 <code>OrderCheckout</code> 需要在用户结账时<strong>随时切换</strong>「微信支付 / 支付宝 / 信用卡」三种支付方式。按照 OOP 设计原则，最好怎么设计？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="这样会导致类爆炸！如果以后再加 5 种优惠券，继承组合瞬间炸成 3×5=15 个子类，而且下单中途没法动态改支付方式。">A. 让 <code>WeChatOrder</code>、<code>AlipayOrder</code>、<code>CardOrder</code> 分别继承 <code>OrderCheckout</code></button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="完美直觉！OrderCheckout 「拥有一个 (has-a)」PaymentStrategy 成员对象，低耦合、随时热插拔，这正是经典策略模式（Strategy Pattern）背后的「组合优于继承」！">B. 在 <code>OrderCheckout</code> 内部持有一个 <code>PaymentStrategy</code> 成员对象（Composition），运行时按用户选择注入对应实现</button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="继承只能单继承（Java/C#）或造成菱形继承灾难（C++），而且「订单是一种信用卡」完全违背 is-a 语义！">C. 让 <code>OrderCheckout</code> 同时多重继承三种支付类</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. SQL <code>DISTINCT</code> 去重关键字 — 别再和 <code>GROUP BY / HAVING / ORDER BY</code> 混为一谈！</h2>
+    <p><em>真题出处：HKU 2025.11.29 沪/京原题。</em>港大综合概念槽位（Q16–Q17）考过一道极清爽的送分题：<strong>「在 SQL 查询中，哪个关键字用来移除结果集里的重复行（remove duplicate rows）？」</strong> 正确答案只有 1 个——<strong><code>SELECT DISTINCT</code></strong>！</p>
+
+    <table class="mini-table">
+      <thead>
+        <tr>
+          <th>SQL 关键字</th>
+          <th>一句话大白话功能</th>
+          <th>会不会删掉重复行？</th>
+          <th>考场易混陷阱提醒</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>DISTINCT</code></strong></td>
+          <td><strong>结果去重</strong>（紧跟在 <code>SELECT</code> 后面）</td>
+          <td style="color:#059669;font-weight:700;">✅ 专职去重！</td>
+          <td>多列 <code>SELECT DISTINCT a, b</code> 按「组合 <code>(a,b)</code>」去重</td>
+        </tr>
+        <tr>
+          <td><code>GROUP BY</code></td>
+          <td><strong>分组聚合</strong>（配合 <code>COUNT / AVG / SUM</code>）</td>
+          <td>每组汇总成 1 行</td>
+          <td>核心用途是<strong>分类统计</strong>，不是专门用来去重的</td>
+        </tr>
+        <tr>
+          <td><code>HAVING</code></td>
+          <td><strong>分组后筛选</strong>（过滤整组统计结果）</td>
+          <td>❌ 不去重</td>
+          <td>对比 <code>WHERE</code>：<code>WHERE</code> 分组前筛行，<code>HAVING</code> 分组后筛组</td>
+        </tr>
+        <tr>
+          <td><code>ORDER BY</code></td>
+          <td><strong>给输出排序</strong>（<code>ASC</code> 升序 / <code>DESC</code> 降序）</td>
+          <td style="color:#dc2626;font-weight:700;">❌ 绝不去重！</td>
+          <td>6 行排完序还是 6 行，只是重复项挨在一起了</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>交互实验台 #1：6 行员工表 <code>emp</code> 实时 SQL 对比器</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩才能一眼分清 4 个关键字：</strong><br>
+      依次点击下面 5 个按钮，盯住左侧原表哪些行被划掉、右侧结果表剩下几行——尤其是点 <code>ORDER BY</code> 时注意 <strong>6 行一个也没少</strong>，再点 <code>DISTINCT</code> 看重复行瞬间折叠成 3 行！
+    </div>
+    <div class="controls-row">
+      <button type="button" class="btn active-mode" data-sql-mode="all">1. SELECT dept（原样 6 行）</button>
+      <button type="button" class="btn secondary" data-sql-mode="distinct">2. SELECT DISTINCT dept（去重！）</button>
+      <button type="button" class="btn secondary" data-sql-mode="order">3. ORDER BY dept（只排序不去重）</button>
+      <button type="button" class="btn secondary" data-sql-mode="group">4. GROUP BY dept（分组计数）</button>
+      <button type="button" class="btn secondary" data-sql-mode="having">5. GROUP BY + HAVING（筛组）</button>
+    </div>
+
+    <pre class="code-block" id="sql-query-code"></pre>
+
+    <div class="grid-2" style="margin-top:10px;">
+      <div class="sql-panel-box">
+        <div class="sql-panel-title">
+          <span>📋 原始表 <code>emp</code>（6 行员工数据）</span>
+          <span class="badge badge-tip">原表永不改动</span>
+        </div>
+        <table class="mini-table">
+          <thead>
+            <tr><th>id</th><th>name</th><th>dept</th><th>salary</th></tr>
+          </thead>
+          <tbody id="sql-raw-tbody"></tbody>
+        </table>
+      </div>
+      <div class="sql-panel-box">
+        <div class="sql-panel-title">
+          <span>✨ SQL 查询结果集</span>
+          <span class="badge badge-zero" id="sql-row-count">输出 6 行</span>
+        </div>
+        <table class="mini-table">
+          <thead id="sql-res-thead"></thead>
+          <tbody id="sql-res-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="step-box" id="sql-explain" style="margin-top:10px;"></div>
+
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 2（零压力，检验 SQL 关键字精准区分）</div>
+      <div class="mc-q">表 <code>students</code> 有 100 行，其中 <code>city</code> 列只出现过 <code>Hong Kong</code>、<code>Beijing</code>、<code>Shanghai</code> 三座城市。执行 <code>SELECT city FROM students ORDER BY city;</code> 会返回多少行？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="踩中 ORDER BY 错觉啦！ORDER BY 只负责把 100 行按字母排好队（Beijing 排前面、Shanghai 排后面），绝不会删除任何重复行！">A. 3 行（自动合并相同城市并按字母排序）</button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="非常清醒！ORDER BY 只是重新排队，100 行进去还是 100 行出来！想只拿到 3 座不重复的城市，必须写 SELECT DISTINCT city FROM students！">B. 100 行（排序绝不删行；必须加 <code>DISTINCT</code> 才会变成 3 行）</button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="不会报错哦，ORDER BY 可以直接跟在普通 SELECT 后面，不需要 GROUP BY。">C. 语法报错，因为缺少 <code>GROUP BY</code></button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 2 ===================== -->
+<section id="t2" class="tab-panel">
+  <div class="card">
+    <h2>3. <code>static</code> 变量生命周期与共享性（C++ / Java）— 放进「静态储物柜」的变量永不健忘！</h2>
+    <p><em>真题出处：HKU 2025.11.23 深圳场原题。</em>普通局部变量像「便利贴」，函数跑完就被撕掉重画；而贴上 <strong><code>static</code></strong> 标签的变量，会被搬进独立的<strong>静态数据区（Static Data Segment）</strong>——<strong>全程序运行期间只初始化一次，直到程序彻底关门才销毁！</strong></p>
+
+    <div class="grid-2">
+      <div class="mini-card highlight">
+        <strong>🏠 场景 A：函数内部的局部 <code>static</code>（C / C++）</strong>
+        <p style="margin-bottom:6px;">例子：<code>void f() { static int cnt = 0; cnt++; }</code></p>
+        <p style="margin-bottom:0;"><strong>作用域（谁能叫它名字）</strong>：仅限函数 <code>f()</code> 内部可见。<br><strong>生命周期（活多久）</strong>：贯穿整个程序！第 1 次调用时初始化为 <code>0</code>，以后每次再进 <code>f()</code> 都<strong>跳过初始化</strong>，直接接着上次的数值往下算（<code>1 → 2 → 3</code>）！</p>
+      </div>
+      <div class="mini-card">
+        <strong>🏫 场景 B：类里面的 <code>static</code> 成员（C++ / Java）</strong>
+        <p style="margin-bottom:6px;">例子：<code>class Student { static int total = 0; String name; }</code></p>
+        <p style="margin-bottom:0;"><strong>归属</strong>：属于<strong>整个类</strong>，不属于某一个具体对象！不管你 <code>new</code> 出 100 个 <code>Student</code>，每个人有自己的 <code>name</code>，但<strong>全班 100 人共享同一份 <code>total</code></strong>！改了 <code>Student.total</code>，所有实例看到的立刻一起变！</p>
+      </div>
+    </div>
+
+    <h3>交互实验台 #2：栈区（Stack）vs 静态区（Static Data Segment）逐次调用追踪器</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩才能彻底看懂 <code>static</code>：</strong><br>
+      连点 3 次「📞 Call <code>visit()</code>」——盯住左边的 <strong>Stack（栈帧）</strong> 每次调用完都被清空重置为 <code>0 → 1</code>，而右边的 <strong>Static Data Segment（静态区）</strong> 就像打卡机一样稳稳累加 <code>1 → 2 → 3</code>！
+    </div>
+
+    <pre class="code-block"><span class="kw">int</span> visit() {
+    <span class="kw">static int</span> s = 0;   <span class="cm">// 🔒 存入静态区：全程序只执行一次初始化！</span>
+    <span class="kw">int</span> local = 0;      <span class="cm">// 📄 存入栈帧：每次调用都重新新建为 0，返回即销毁！</span>
+    s++;
+    local++;
+    <span class="kw">return</span> s;           <span class="cm">// 依次返回 1, 2, 3, ...（而 local 永远只是 1）</span>
+}</pre>
+
+    <div class="controls-row">
+      <button type="button" class="btn" id="st-call-1">📞 Call visit()（调用 1 次）</button>
+      <button type="button" class="btn secondary" id="st-call-3">⚡ 连续调用 3 次</button>
+      <button type="button" class="btn neutral" id="st-reset">🔄 重启程序 (Reset)</button>
+    </div>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">已调用 visit() 次数</span><span class="val" id="st-calls">0</span></div>
+      <div class="stat-pill"><span class="lbl">静态变量 s（静态区持久）</span><span class="val" id="st-static-val" style="color:#0f766e;">尚未初始化</span></div>
+      <div class="stat-pill"><span class="lbl">普通变量 local（栈区临时）</span><span class="val" id="st-local-val" style="color:#0284c7;">无活跃栈帧</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="mem-region stack-reg">
+        <div class="mem-title">
+          <span>📚 栈区（Stack Frame）</span>
+          <span class="badge badge-tip">用完即焚</span>
+        </div>
+        <div id="st-stack-box"></div>
+      </div>
+      <div class="mem-region static-reg">
+        <div class="mem-title">
+          <span>🔒 静态数据区（Static Data Segment）</span>
+          <span class="badge badge-zero">只初始化一次 · 全程存活</span>
+        </div>
+        <div id="st-static-box"></div>
+      </div>
+    </div>
+
+    <div class="step-box" id="st-explain" style="margin-top:10px;"></div>
+    <div class="call-log-list" id="st-log"></div>
+
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 3（零压力，检验类 <code>static</code> 成员共享性）</div>
+      <div class="mc-q">在 Java 中，<code>class Box { static int shared = 10; int id = 1; }</code>。执行 <code>Box a = new Box(); Box b = new Box(); a.shared = 99; a.id = 2;</code> 后，<code>b.shared</code> 和 <code>b.id</code> 分别是多少？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="注意 shared 带了 static 关键字！它不属于 a 独有，而是整个 Box 类共享同一份内存，改了 a.shared 相当于改了 Box.shared，b 也会看到 99！">A. <code>b.shared = 10</code>，<code>b.id = 1</code></button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="精准命中！static 成员全类只有唯一一份（b.shared 立刻变成 99），而普通实例成员 id 每个对象各占一份互不干扰（b.id 依然是 1）！">B. <code>b.shared = 99</code>，<code>b.id = 1</code></button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="a 和 b 是两次 new 出来的独立对象，普通非 static 字段 id 是各自独立的，所以 b.id 不会变成 2！">C. <code>b.shared = 99</code>，<code>b.id = 2</code></button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. 动态内存三大经典坑 &amp; <code>Double Free</code> 重复释放排雷</h2>
+    <p><em>真题出处：HKU 2025.11.30 北京场（74 赞高赞原帖新扒原题！）。</em>考官给 5 个关于动态内存（Heap）的英文陈述让你选 <strong>FALSE</strong>，其中最狡猾的假话长这样：<strong>「对同一块堆内存连续 <code>delete</code> 两次，能确保清理得更干净！」</strong>——大错特错！用「退酒店房卡」的故事把堆内存三兄弟一次打包分清！</p>
+
+    <div class="grid-3">
+      <div class="mini-card warn-card">
+        <strong>💧 1. Memory Leak（内存泄漏）</strong>
+        <p style="margin-bottom:6px;">代码：<code>int* p = new int(5); p = nullptr;</code>（忘了 <code>delete</code> 就弄丢指针）</p>
+        <p style="margin-bottom:0;"><strong>酒店故事</strong>：你偷偷退房走人却把房卡扔进下水道——前台以为屋里还住着人，这间房永远没法租给下一位客人，直到酒店关门（程序退出）！</p>
+      </div>
+      <div class="mini-card">
+        <strong>👻 2. Dangling Pointer（悬空指针）</strong>
+        <p style="margin-bottom:6px;">代码：<code>delete p; cout &lt;&lt; *p;</code>（释放后继续解引用 Use-After-Free）</p>
+        <p style="margin-bottom:0;"><strong>酒店故事</strong>：房已经退了，但你私配了一张旧房卡，半夜又拿旧卡刷开房门乱翻——屋里早住进别的数据了，直接读出垃圾值或崩掉！</p>
+      </div>
+      <div class="mini-card danger-card">
+        <strong>💣 3. Double Free（重复释放 · 新题重点！）</strong>
+        <p style="margin-bottom:6px;">代码：<code>delete p; delete p;</code>（同一非空地址释放两次）</p>
+        <p style="margin-bottom:0;"><strong>酒店故事</strong>：你把 301 房卡交回前台退房；过两分钟你又冲回前台再退一次 301！前台账本（堆空闲链表）直接写乱——引发 <strong>Undefined Behavior / 堆损坏 / 程序崩溃</strong>！</p>
+      </div>
+    </div>
+
+    <div class="step-ladder" data-ladder="double-free">
+      <div class="ladder-intro">
+        <span><strong>🧱 4 步彻底排掉 Double Free 暗雷</strong></span>
+      </div>
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 为什么 Double Free 绝不是「删得更干净」？</span>
+        <p>在 C/C++ 里，<code>delete p</code> / <code>free(p)</code> 做的事情并不是「拿橡皮擦把字节擦干净」，而是把这块内存的地址<strong>登记回堆管理器的空闲链表（free list）</strong>。同一个地址登记两次，就会让空闲链表出现环或重复节点——下一次别人 <code>new</code> 对象时，两个毫不相干的变量可能分到<strong>同一块内存</strong>，程序瞬间爆炸！</p>
+      </div>
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 一行代码同时防住 Dangling Pointer + Double Free！</span>
+        <pre class="code-block"><span class="kw">int</span>* p = <span class="kw">new int</span>(42);
+<span class="kw">delete</span> p;
+<span class="ok">p = nullptr;</span>   <span class="cm">// ✅ 黄金习惯：释放完立刻置空！</span>
+<span class="kw">delete</span> p;      <span class="cm">// ✅ C++ 标准明文规定：delete nullptr 是完全安全的空操作 (no-op)！</span></pre>
+      </div>
+
+      <div class="step-item step-pitfall">
+        <span class="step-badge">Step 3 · 顺手防住另一个隐藏变体：浅拷贝别名引发的隐形 Double Free</span>
+        <p>如果有两个指针指向同一块堆内存（<code>int* q = p;</code>），你先 <code>delete p;</code>，后面又不知情地 <code>delete q;</code>——哪怕代码里看起来删的是两个不同变量名，本质依然是<strong>对同一个地址 Double Free</strong>！（这也是为什么 C++ 有智能指针 <code>std::unique_ptr</code> / <code>std::shared_ptr</code> 和深拷贝！）</p>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 4 · 考场 3 秒正误判断卡</span>
+        <ul>
+          <li><code>delete</code> 同一非空指针两次 → <strong>❌ FALSE（Double Free = Undefined Behavior / Heap Corruption）</strong></li>
+          <li><code>delete nullptr;</code>（或 C 语言 <code>free(NULL);</code>） → <strong>✅ TRUE（安全空操作，什么都不做）</strong></li>
+          <li>忘了 <code>delete</code> → <strong>Memory Leak</strong>；<code>delete</code> 后还用旧指针读写 → <strong>Dangling Pointer / Use-After-Free</strong>！</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 4)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 4 步</button>
+        <span class="ladder-progress">已解锁 1 / 4 步</span>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 4（零压力，检验动态内存三兄弟诊断）</div>
+      <div class="mc-q">看下面 3 行 C++ 代码，它踩中了哪一种内存错误？怎么加 1 行代码就能让第 3 行变得完全安全？<br><code>int* ptr = new int(7); delete ptr; delete ptr;</code></div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="Memory Leak 是「忘了释放」哦！这里恰恰相反，是把同一块堆地址连续释放了两次！">A. Memory Leak；在末尾再加一次 <code>delete ptr;</code> 即可</button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="100% 精准！对同一个非空堆地址连续 delete 两次就是 Double Free（未定义行为）。只要在第一次 delete ptr; 后立刻写 ptr = nullptr;，第二次 delete nullptr 就是标准保证安全的空操作！">B. Double Free（未定义行为 / 堆损坏）；在两次 <code>delete</code> 之间加上 <code>ptr = nullptr;</code></button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="千万别信「删两次更干净」的鬼话！C++ 不会忽略第二次 delete 非空指针，反而会把堆管理器的空闲链表搞坏！">C. 没有错误，第二次 <code>delete</code> 只是确保内存清零更彻底</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 3 ===================== -->
+<section id="t3" class="tab-panel">
+  <div class="card">
+    <h2>5. 📐 Bertrand 三抽屉悖论（<code>1/3</code>，绝不是 <code>1/2</code>！）</h2>
+    <p><em>真题出处：HKU 2026.01.18 沪/深原题。</em>桌上放着 3 个外观一模一样的盒子：<strong>盒 1 装 <code>(金, 金)</code></strong>、<strong>盒 2 装 <code>(金, 银)</code></strong>、<strong>盒 3 装 <code>(银, 银)</code></strong>。闭眼随机选一个盒子、再随机摸出一枚硬币——睁眼一看是<strong>银币</strong>！问：<strong>同一个盒子里剩下的那枚硬币是金币的概率是多少？</strong></p>
+
+    <div class="danger-box">
+      <strong>🚨 90% 人的第一直觉（致命陷阱！）：</strong>「既然摸出银币，那肯定不是 (金, 金) 盒，只剩 (金, 银) 和 (银, 银) 两个盒子二选一，所以答案是 <code>1/2</code> 吧？」——<strong>错！大错特错！正确答案是 <code>1/3</code>！</strong>
+    </div>
+
+    <div class="step-ladder" data-ladder="bertrand">
+      <div class="ladder-intro">
+        <span><strong>🧱 4 步给 6 枚硬币贴编号，10 秒看破悖论真相</strong></span>
+      </div>
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 错在哪？两个盒子送出「银币」的本事并不一样！</span>
+        <p><code>(银, 银)</code> 盒里有<strong>两枚</strong>银币，<code>(金, 银)</code> 盒里只有<strong>一枚</strong>银币！你随机摸到一枚银币，它来自「双银盒」的可能性本来就是来自「金银盒」的<strong>两倍</strong>——就像你在街上随机撞见一个戴红帽子的人，他更可能来自「全员红帽团」，而不是「只有一半戴红帽的团」！</p>
+      </div>
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 终极秒杀法：给全部 3 枚银币贴上编号 <code>S1, S2, S3</code>！</span>
+        <p>把 3 个盒子里的 6 枚硬币各自刻上名字（每枚硬币一开始被摸到的机会完全相等，都是 <code>1/6</code>）：</p>
+        <ul>
+          <li>盒 1：<code>(G1, G2)</code> — 没有银币，直接淘汰。</li>
+          <li>盒 2：<code>(G3, <strong>S1</strong>)</code> — 摸到 <strong><code>S1</code></strong> 时，盒里另一枚是 <strong>金币 <code>G3</code></strong> ✅</li>
+          <li>盒 3：<code>(<strong>S2</strong>, <strong>S3</strong>)</code> — 摸到 <strong><code>S2</code></strong> 时，另一枚是银币 <code>S3</code> ❌；摸到 <strong><code>S3</code></strong> 时，另一枚是银币 <code>S2</code> ❌</li>
+        </ul>
+        <p>现在已知你手里攥着一枚银币，它只可能是 <strong><code>S1, S2, S3</code></strong> 这 3 个完全等概率的银币之一！数一数：3 种等可能情况里，只有 <strong>1 种（<code>S1</code>）</strong>的搭档是金币 → 概率一眼看出是 <strong><code>1 / 3</code></strong>！</p>
+      </div>
+
+      <div class="step-item step-formula">
+        <span class="step-badge">Step 3 · 贝叶斯公式双重核验（万无一失）</span>
+        <div class="formula-box">
+          P(抽到银币) = (1/3)×0 + (1/3)×(1/2) + (1/3)×1 = 1/2<br>
+          P(选中金银盒 且 抽到银币) = (1/3) × (1/2) = 1/6<br>
+          P(另一枚是金币 | 抽到银币) = (1/6) ÷ (1/2) = <strong>1/3</strong> ✅
+        </div>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 4 · 考场防翻面提醒（问「异色」= 1/3，问「同色」= 2/3！）</span>
+        <p>千万看清题目最后一句问的是「另一枚是<strong>金币（不同色）</strong>」还是「另一枚也是<strong>银币（同色）</strong>」：</p>
+        <ul>
+          <li>摸出银币，问另一枚是<strong>金币（异色）</strong> → 只有 <code>S1</code> 配金币 → <strong><code>1/3</code></strong>！</li>
+          <li>摸出银币，问另一枚也是<strong>银币（同色）</strong> → <code>S2, S3</code> 都配银币 → <strong><code>2/3</code></strong>！</li>
+          <li>（把金银全对调同理：摸出金币，另一枚也是金币 = <strong><code>2/3</code></strong>，另一枚是银币 = <strong><code>1/3</code></strong>！）</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 4)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 4 步</button>
+        <span class="ladder-progress">已解锁 1 / 4 步</span>
+      </div>
+    </div>
+
+    <h3>交互实验台 #3：Bertrand 三抽屉蒙特卡洛模拟器（亲眼看频率稳稳收敛到 <code>33.3% = 1/3</code>！）</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩才能把 <code>1/3</code> 刻进骨子里：</strong><br>
+      先点几次「🪙 只抽银币 1 次」，感受摸到盒 3 的频率明显高于盒 2；然后直接点 <strong>「⚡ 一键模拟 1,000 次实验」</strong>，亲眼看下方蓝色进度条精准停在 <strong><code>33.3% (1/3)</code></strong> 的黑线处，彻底告别 <code>50%</code> 的红线陷阱！
+    </div>
+
+    <div class="controls-row">
+      <button type="button" class="btn secondary" id="bt-draw-1">🎲 随机抽 1 次（可能抽到金）</button>
+      <button type="button" class="btn" id="bt-draw-silver">🪙 条件抽 1 次（保证摸出银币）</button>
+      <button type="button" class="btn active-mode" id="bt-run-1000">⚡ 一键模拟 1,000 次实验</button>
+      <button type="button" class="btn neutral" id="bt-reset">🔄 重置统计</button>
+    </div>
+
+    <div class="bertrand-grid">
+      <div class="box-card" id="bt-box-1">
+        <div class="box-title">盒 1：(G, G)</div>
+        <div class="coin-row">
+          <div class="coin gold" data-coin="G1">G1</div>
+          <div class="coin gold" data-coin="G2">G2</div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-muted);">0 枚银币（摸出银币时淘汰）</div>
+      </div>
+      <div class="box-card" id="bt-box-2">
+        <div class="box-title">盒 2：(G, S) · 唯一配金币！</div>
+        <div class="coin-row">
+          <div class="coin gold" data-coin="G3">G3</div>
+          <div class="coin silver" data-coin="S1">S1</div>
+        </div>
+        <div style="font-size:0.78rem;color:#059669;font-weight:600;">仅 S1 搭档是金币 ✅</div>
+      </div>
+      <div class="box-card" id="bt-box-3">
+        <div class="box-title">盒 3：(S, S) · 占 2/3 银币！</div>
+        <div class="coin-row">
+          <div class="coin silver" data-coin="S2">S2</div>
+          <div class="coin silver" data-coin="S3">S3</div>
+        </div>
+        <div style="font-size:0.78rem;color:#92400e;font-weight:600;">S2 / S3 搭档都是银币 ❌</div>
+      </div>
+    </div>
+
+    <div class="stat-bar four">
+      <div class="stat-pill"><span class="lbl">总摸硬币次数</span><span class="val" id="bt-total">0</span></div>
+      <div class="stat-pill"><span class="lbl">摸到银币次数 (N_S)</span><span class="val" id="bt-silver-cnt">0</span></div>
+      <div class="stat-pill"><span class="lbl">另一枚是金币 (命中 S1)</span><span class="val" id="bt-gold-mate-cnt" style="color:#059669;">0</span></div>
+      <div class="stat-pill"><span class="lbl">实测比例 P(另一枚金 | 银)</span><span class="val" id="bt-ratio" style="color:#0284c7;">--</span></div>
+    </div>
+
+    <div style="padding: 16px 6px 4px 6px;">
+      <div class="ratio-track">
+        <div class="ratio-fill" id="bt-bar-fill" style="width:0%;"></div>
+        <div class="ratio-mark" style="left:33.33%;"><span class="ratio-mark-lbl" style="color:#0f766e;">正解 33.3% (1/3)</span></div>
+        <div class="ratio-mark trap" style="left:50%;"><span class="ratio-mark-lbl" style="color:#dc2626;">直觉陷阱 50% (1/2)</span></div>
+      </div>
+    </div>
+    <div class="step-box" id="bt-explain">点击上方按钮开始抽币，观察摸到 <code>S1</code> 占所有银币 <code>{S1, S2, S3}</code> 的比例！</div>
+  </div>
+
+  <div class="card">
+    <h2>6. 📐 超几何抽样 &amp; 3 人 3 层电梯独立概率（两道 10 秒套模板送分题）</h2>
+    <div class="grid-2">
+      <div class="mini-card highlight">
+        <strong>👥 超几何抽样（不放回抽样 · HKU 2026.01.18）</strong>
+        <p style="margin-bottom:6px;"><strong>原题</strong>：班里有 <strong>18 名男生、12 名女生</strong>（共 30 人），<strong>不放回</strong>随机抽 3 人，恰好抽到 <strong>2 男 1 女</strong>的概率是多少？</p>
+        <div class="formula-box" style="margin:6px 0;">
+          P = <span class="frac"><span class="num">C(18, 2) × C(12, 1)</span><span class="den">C(30, 3)</span></span>
+          = <span class="frac"><span class="num">153 × 12</span><span class="den">4060</span></span>
+          = <span class="frac"><span class="num">459</span><span class="den">1015</span></span> ≈ 45.2%
+        </div>
+        <p style="margin-bottom:0;font-size:0.86rem;"><strong>口诀</strong>：<strong>分子各组分别挑，分母总体一起挑！</strong>（⚠️ 绝不能按二项分布写 <code>C(3,2)×0.6²×0.4</code>，那是「放回抽样」！）</p>
+      </div>
+      <div class="mini-card">
+        <strong>🛗 电梯独立下楼概率（HKU 2022.11.29 PDF Q3）</strong>
+        <p style="margin-bottom:6px;"><strong>原题</strong>：<strong>3 个人</strong>坐电梯，每人独立等概率在 <strong>3 个楼层</strong>中任选一层下楼，求<strong>每层恰好下 1 人</strong>的概率。</p>
+        <div class="formula-box" style="margin:6px 0;">
+          P = <span class="frac"><span class="num">3!</span><span class="den">3³</span></span>
+          = <span class="frac"><span class="num">6</span><span class="den">27</span></span>
+          = <strong>2 / 9</strong>
+        </div>
+        <p style="margin-bottom:0;font-size:0.86rem;"><strong>一步一步懂</strong>：第 1 人随便下（<code>3/3</code>），第 2 人避开第 1 人的楼层（<code>2/3</code>），第 3 人只能去最后一层（<code>1/3</code>），乘起来 <code>1 × 2/3 × 1/3 = 2/9</code>！推广到 <code>n</code> 人 <code>n</code> 层：<strong><code>n! / nⁿ</code></strong>！</p>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 5（零压力，检验不放回超几何抽样防坑）</div>
+      <div class="mc-q">从 18 名男生和 12 名女生中<strong>不放回</strong>随机选 3 名代表，恰好选出 2 男 1 女的概率表达式是哪一个？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="踩中「放回抽样」坑啦！题目是选 3 名不同的代表（不放回），选完第 1 人后总人数变成 29，概率会变，不能直接套二项分布 (18/30)²(12/30)！">A. <code>C(3, 2) × (18/30)² × (12/30)</code></button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="超稳！分子从 18 男挑 2、从 12 女挑 1，分母从 30 人挑 3，结果化简为 459 / 1015！">B. <code>[ C(18, 2) × C(12, 1) ] / C(30, 3)</code></button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="漏掉了 3 个人谁是女生的顺序因子！如果按先后顺序算，应该是 (18/30)×(17/29)×(12/28) 再乘以 3（女生可以排第 1、第 2 或第 3 位）！">C. <code>(18/30) × (17/29) × (12/28)</code></button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>7. 📐 加入一个新元素后，Mean / Median / Mode 怎么变？（零硬算单调性规律）</h2>
+    <p><em>真题出处：HKU 2025.11.29 &amp; 11.30 沪/京连考两场！</em>记住「<strong>拔河绳中点</strong>」画面，不用背任何复杂定理：</p>
+
+    <div class="grid-3">
+      <div class="mini-card highlight">
+        <strong>⚖️ Mean（均值：严格单调！）</strong>
+        <p style="margin-bottom:0;">新加的数 <code>x</code> 比旧均值大 → 新均值<strong>严格增大（↑）</strong>；等于旧均值 → 不变；比旧均值小 → <strong>严格减小（↓）</strong>！（只要有个高个子进班，全班平均身高必定拉高！）</p>
+      </div>
+      <div class="mini-card warn-card">
+        <strong>📍 Median（中位数：增大或不变！）</strong>
+        <p style="margin-bottom:0;">新加的数 <code>x &gt; 旧中位数 M</code> → 它落在队伍右侧，中位数指针往右挪半格：因为队伍从小到大排，新中位数<strong>只可能增大或不变，绝对不会变小！</strong></p>
+      </div>
+      <div class="mini-card">
+        <strong>👑 Mode（众数：看频次）</strong>
+        <p style="margin-bottom:0;">新加一个数最多只让 <code>x</code> 自己的频次 +1，除非 <code>x</code> 原本就只比旧众数少 1 次，否则众数一般不变；<strong>众数大小本身不影响中位数的右移方向！</strong></p>
+      </div>
+    </div>
+
+    <div class="alert-box">
+      <strong>🔥 两道港大原题秒杀示范：</strong><br>
+      ① <strong>2025.11.29 真题</strong>：数组 <code>{60, 62, 68, 70, 75}</code> 加入 <code>72</code>。<br>
+      → 旧 Mean = <code>335/5 = 67</code>，旧 Median = <code>68</code>。加入 <code>72</code> 排序为 <code>{60, 62, 68, 70, 72, 75}</code>：新 Mean = <code>407/6 ≈ 67.83</code>（<strong>↑ 增大</strong>），新 Median = <code>(68+70)/2 = 69</code>（<strong>↑ 增大</strong>）！<br>
+      ② <strong>2025.11.30 京原题</strong>：某组数 <strong>Median = 21，Mode = 19</strong>，加入 <strong><code>24</code></strong>，新中位数怎么变？<br>
+      → <code>24 &gt; 21</code>，所以新中位数<strong>增大或保持不变（绝对不会变小）</strong>！<br>
+      <span style="font-size:0.86rem;color:#78350f;">（秒举两例验证：若是 <code>{19,19,21,22,25}</code> 加 <code>24</code> → 新中位数 <code>21.5</code> <strong>增大</strong>；若是 <code>{19,19,19,21,21,22,25}</code> 加 <code>24</code> → 新中位数 <code>(21+21)/2 = 21</code> <strong>不变</strong>！）</span>
+    </div>
+
+    <h3>迷你互动体验：往 <code>{60, 62, 68, 70, 75}</code> 里塞一个新数 <code>x</code></h3>
+    <div class="controls-row">
+      <label for="mm-add-val" style="font-size:0.86rem;font-weight:600;">加入的新数 x：</label>
+      <input type="number" id="mm-add-val" value="72" style="width:88px;" aria-label="加入的新数值 x">
+      <button type="button" class="btn" id="mm-preset-72">+72（11.29 真题）</button>
+      <button type="button" class="btn secondary" id="mm-preset-68">+68（等于旧中位数）</button>
+      <button type="button" class="btn neutral" id="mm-preset-50">+50（小于均值与中位数）</button>
+    </div>
+    <div class="arr-row" id="mm-sorted-arr"></div>
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">Mean 变化（旧 = 67.00）</span><span class="val" id="mm-mean-cmp">--</span></div>
+      <div class="stat-pill"><span class="lbl">Median 变化（旧 = 68.0）</span><span class="val" id="mm-med-cmp">--</span></div>
+      <div class="stat-pill"><span class="lbl">单调性规律核验</span><span class="val" id="mm-rule-ok" style="color:#059669;">✅ 100% 吻合</span></div>
+    </div>
+    <div class="step-box" id="mm-explain"></div>
+  </div>
+
+  <div class="card">
+    <h2>8. ⏱️ 1 分钟 P1 微积分收尾锦囊（两道旧卷原题 · 防万一秒杀卡）</h2>
+    <p>这两道题出自 2022 PDF 旧卷与 2025.11.30 北京场，每道只要记住<strong>一个省力技巧</strong>，30 秒稳拿满分：</p>
+
+    <div class="grid-2">
+      <div class="mini-card highlight">
+        <strong>① 部分分式积分（Partial Fractions · 2022.01.21 PDF Q3）</strong>
+        <div class="formula-box" style="margin:6px 0;">
+          ∫ <span class="frac"><span class="num">7</span><span class="den">(x − 3)(2x + 1)</span></span> dx
+        </div>
+        <p style="margin-bottom:6px;"><strong>Step 1 拆项（盖住代入法）</strong>：设 <code>A/(x−3) + B/(2x+1)</code>，通分得 <code>7 = A(2x+1) + B(x−3)</code>。<br>
+        • 代 <code>x = 3</code> → <code>7 = 7A</code> → <strong><code>A = 1</code></strong><br>
+        • 代 <code>x = −1/2</code> → <code>7 = (−7/2)B</code> → <strong><code>B = −2</code></strong></p>
+        <p style="margin-bottom:0;"><strong>Step 2 逐项积分（盯紧链式系数 2！）</strong>：<br>
+        <code>∫ [1/(x−3) − 2/(2x+1)] dx = <strong>ln|x − 3| − ln|2x + 1| + C</strong></code><br>
+        <span style="font-size:0.84rem;color:#991b1b;">⚠️ 易错点：令 <code>u = 2x+1</code> 得 <code>du = 2dx</code>，分子的 <code>2</code> 和 <code>du</code> 里的 <code>2</code> 刚好约掉，所以前面系数是 <strong><code>−1</code></strong>，不是 <code>−2</code>！</span></p>
+      </div>
+
+      <div class="mini-card">
+        <strong>② 先化简再求二阶导（2025.11.30 京原题）</strong>
+        <div class="formula-box" style="margin:6px 0;">
+          y = x sin(x) + cos(x) &nbsp;⇒&nbsp; 求 y''
+        </div>
+        <p style="margin-bottom:6px;"><strong>Step 1 求一阶导，立刻消元！</strong><br>
+        <code>y' = (1·sin x + x cos x) + (−sin x)</code><br>
+        头尾 <code>sin x</code> 与 <code>−sin x</code> 瞬间抵消 → <strong><code>y' = x cos x</code></strong>！</p>
+        <p style="margin-bottom:0;"><strong>Step 2 对极简结果求二阶导</strong>：<br>
+        <code>y'' = (1·cos x) + x(−sin x) = <strong>cos(x) − x sin(x)</strong></code> ✅<br>
+        <span style="font-size:0.84rem;color:#115e59;">💡 考场铁律：求二阶导前务必花 2 秒合并同类项！不化简硬求最容易把系数算成 <code>2 cos x − x sin x</code>！</span></p>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 6（零压力，检验部分分式积分的链式法则系数 2）</div>
+      <div class="mc-q">计算不定积分 <code>∫ [ 2 / (2x + 1) ] dx</code> 时，下面哪个结果是完全正确的？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="求个导验算一下：对 2 ln|2x+1| 求导会乘出内层导数 2，变成 4/(2x+1)，多了一倍！">A. <code>2 ln|2x + 1| + C</code></button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="满分防坑！令 u = 2x + 1，则 du = 2 dx，原式正好变成 ∫ (1/u) du = ln|u| + C = ln|2x + 1| + C！求导回验刚好等于 2/(2x+1)！">B. <code>ln|2x + 1| + C</code></button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="少了一倍！对 (1/2) ln|2x+1| 求导得到 1/(2x+1)，而这里分子原本就有一个 2！">C. <code>(1/2) ln|2x + 1| + C</code></button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 4 ===================== -->
+<section id="t4" class="tab-panel">
+  <div class="card">
+    <h2>9. 费曼闪卡快检（4 张 · 先在脑中用大白话讲一遍，再翻牌核对！）</h2>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 1（OOP 组合 vs 继承 &amp; SQL 去重）：用 2 句话说明为什么「优先组合（has-a）而非继承（is-a）」，并说出 SQL 里专职去重的关键字与 <code>ORDER BY / GROUP BY / HAVING</code> 的区别！</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">
+        ① <strong>Composition（<code>has-a</code>）</strong>通过持有成员对象并委托接口实现复用，<strong>耦合更低、可在运行时动态替换行为、避免脆弱基类与类爆炸</strong>；Inheritance（<code>is-a</code>）在编译期强耦合父类实现。<br>
+        ② SQL 移除结果集重复行的专用关键字是 <strong><code>SELECT DISTINCT</code></strong>；<code>GROUP BY</code> 用于分组聚合、<code>HAVING</code> 用于分组后过滤整组、<code>ORDER BY</code> 只排序绝不去重！
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 2（<code>static</code> 变量 &amp; <code>Double Free</code> 排雷）：对比函数内局部 <code>static</code>、类 <code>static</code> 成员与普通局部变量；为什么对同一指针连续 <code>delete</code> 两次绝不是「删得更干净」？怎么 1 行代码防住？</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">
+        ① <code>static</code> 存在静态数据区、<strong>只初始化一次、贯穿整个程序生命周期</strong>：函数内局部 <code>static</code> 会记住上次调用的值（连续调用返回 <code>1, 2, 3</code>）；类 <code>static</code> 成员归类所有，<strong>被全部实例共享</strong>；普通局部变量在栈上，每次调用重建销毁。<br>
+        ② 同一非空堆地址 <code>delete</code> 两次 = <strong>Double Free（未定义行为 / 堆空闲链表损坏 / 崩溃）</strong>。安全铁律：<code>delete p;</code> 后立刻置 <strong><code>p = nullptr;</code></strong>（<code>delete nullptr</code> 是安全空操作）！
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 3（📐 Bertrand 三抽屉 <code>1/3</code> &amp; 电梯/超几何）：怎么用 <code>S1, S2, S3</code> 一秒讲透三抽屉答案是 <code>1/3</code> 而不是 <code>1/2</code>？顺口说出 3 人 3 层每层 1 人的概率与 18 男 12 女不放回抽 2 男 1 女的式子！</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">
+        ① 3 个盒子共有 3 枚等概率银币：<code>S1</code>（在金银盒）、<code>S2, S3</code>（在双银盒）。已知摸出银币，3 枚里只有 <code>S1</code> 的搭档是金币 ⇒ <strong><code>1/3</code></strong>（若问另一枚也是银币则是 <code>2/3</code>）！<br>
+        ② 3 人 3 层每层 1 人 = <code>3! / 3³ = 6/27 = <strong>2/9</strong></code>（一般为 <code>n!/nⁿ</code>）；18 男 12 女不放回抽 3 人恰 2 男 1 女 = <strong><code>C(18,2)·C(12,1) / C(30,3) = 459/1015</code></strong>！
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">闪卡 4（📐 中位数单调性 &amp; P1 微积分收尾）：已知一组数中位数 21、众数 19，加入 24 后中位数怎么变？快速口算 <code>y = x sin x + cos x</code> 的二阶导 <code>y''</code>，以及 <code>∫ 7 / [(x−3)(2x+1)] dx</code>！</div>
+      <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
+      <div class="recall-a">
+        ① 加入 <code>24 &gt; 21</code> 落在中位数右侧，新中位数<strong>只可能增大或保持不变（绝对不会变小）</strong>！<br>
+        ② 先化简：<code>y' = sin x + x cos x − sin x = x cos x</code> ⇒ <strong><code>y'' = cos x − x sin x</code></strong>！<br>
+        ③ 拆部分分式：<code>1/(x−3) − 2/(2x+1)</code> ⇒ 积分得 <strong><code>ln|x − 3| − ln|2x + 1| + C</code></strong>（注意 <code>2</code> 被 <code>d(2x+1)=2dx</code> 约掉了）！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>10. 港大真题节拍 8 题混合限时实战（全英文 ABCDE 五选一 · 14 分钟）</h2>
+    <div class="quiz-topbar">
+      <div><strong>实时得分：</strong><span id="q19-score">0 / 8</span> 正确</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="quiz-timer" id="q19-timer">14:00</span>
+        <button type="button" class="btn secondary" id="q19-timer-btn">开始限时</button>
+        <button type="button" class="btn neutral" id="q19-reset">重做本组 (Reset)</button>
+      </div>
+    </div>
+    <div id="q19-list"></div>
+    <div class="quiz-summary" id="q19-summary"></div>
+  </div>
+</section>
+
+
+<!-- WB-1212-START -->
+<style id="wb-rescue-1212-style">
+.wb-rescue-shell{max-width:1100px;margin:28px auto 24px;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.wb-rescue-card{background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 24px;box-shadow:0 6px 20px rgba(2,132,199,.07);margin-bottom:18px}
+.wb-rescue-card.warn{border-color:#fca5a5;background:linear-gradient(180deg,#fffbfb 0%,#ffffff 100%)}
+.wb-rescue-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+.wb-rescue-head h2{margin:0;font-size:1.18rem;color:#0f172a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-pill{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.wb-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.wb-pill.teal{background:#ccfbf1;color:#0f766e;border-color:#5eead4}
+.wb-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.wb-btn{appearance:none;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;padding:7px 13px;border-radius:9px;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.wb-btn:hover{border-color:#0284c7;color:#0284c7;background:#f0f9ff}
+.wb-btn.active{background:#0284c7;border-color:#0284c7;color:#ffffff}
+.wb-btn.teal.active{background:#0f766e;border-color:#0f766e;color:#ffffff}
+.wb-btn.red.active{background:#dc2626;border-color:#dc2626;color:#ffffff}
+.wb-stage{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:8px}
+.wb-code{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.86rem;line-height:1.55;overflow-x:auto;margin:8px 0;white-space:pre}
+.wb-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wb-box{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:12px 14px}
+.wb-box.ok{border-color:#86efac;background:#f0fdf4}
+.wb-box.err{border-color:#fca5a5;background:#fef2f2}
+.wb-box.info{border-color:#7dd3fc;background:#f0f9ff}
+.wb-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+.wb-table th,.wb-table td{border:1px solid #cbd5e1;padding:7px 10px;text-align:center}
+.wb-table th{background:#f1f5f9;color:#334155;font-weight:700}
+.wb-row-keep{background:#f0fdf4;color:#166534;font-weight:700}
+.wb-row-drop{background:#fef2f2;color:#991b1b;text-decoration:line-through;opacity:.75}
+.wb-bits{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.wb-bit{width:42px;height:44px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Consolas,monospace;cursor:pointer;user-select:none}
+.wb-bit .bval{font-size:1.05rem;font-weight:800;color:#0f172a}
+.wb-bit .bidx{font-size:.66rem;color:#64748b}
+.wb-bit.on{background:#e0f2fe;border-color:#0284c7}
+.wb-bit.on .bval{color:#0369a1}
+.wb-bit.target{box-shadow:0 0 0 2.5px #f59e0b;border-color:#d97706}
+.wb-bit.changed{background:#dcfce7;border-color:#16a34a}
+.wb-dp-grid{display:inline-grid;gap:6px;margin:8px 0}
+.wb-dp-cell{min-width:64px;padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;text-align:center;font-family:Consolas,monospace}
+.wb-dp-cell.base{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+.wb-dp-cell.active{background:#fef3c7;border-color:#f59e0b;font-weight:800}
+.wb-dp-cell.done{background:#f0fdf4;border-color:#86efac;color:#166534;font-weight:700}
+.wb-dp-cell.goal{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:800;box-shadow:0 0 0 2px #86efac}
+.wb-arr{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wb-arr-cell{min-width:48px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;text-align:center;font-family:Consolas,monospace;font-weight:800;font-size:1.05rem}
+.wb-arr-cell.pivot{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.wb-arr-cell.swap{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.wb-arr-cell.suffix{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+.wb-arr-cell.final{background:#dcfce7;border-color:#16a34a;color:#166534}
+.wb-note{font-size:.9rem;line-height:1.65;color:#334155;margin:8px 0 0}
+.wb-note strong{color:#0f172a}
+.wb-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wb-link{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;text-decoration:none;font-size:.84rem;font-weight:700}
+.wb-link:hover{background:#0284c7;color:#fff}
+</style>
+<section id="wb-rescue-1212" class="wb-rescue-shell">
+  <div class="wb-rescue-card warn">
+    <div class="wb-rescue-head">
+      <h2>🚑 12/12 20:58 实时错题定向急救：SQL 多列去重 × 指针置空边界 × C++ 浅拷贝 Double Free <span class="wb-pill red">精准狙击 T08-Q18 / Q19 / Q20</span></h2>
+      <div class="wb-links" style="margin:0;">
+        <a class="wb-link" href="./0011-memory-gc-and-oop.html">🏛️ 联动 L0011 内存/GC</a>
+        <a class="wb-link" href="../question-bank/index.html">📝 返回题库重刷 T08</a>
+      </div>
+    </div>
+
+    <!-- Lab 1: T08-Q18 Multi-Column DISTINCT -->
+    <div class="wb-stage" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 6px;font-size:1.02rem;">1️⃣ T08-Q18 排雷：<code>SELECT DISTINCT dept, role</code> 是按「整行元组」去重，不是只看第一列！</h3>
+      <p class="wb-note">你上次首选了 <strong>B（2 rows）</strong>，是因为只按第一列 <code>dept</code>（CS / Math）去重了！点击下面 3 条 SQL，亲眼看每一行是被保留还是被删掉：</p>
+      <div class="wb-btn-row" id="wb19-sql-btns">
+        <button type="button" class="wb-btn active" data-sql="both">✅ SELECT DISTINCT dept, role（正解：3 行）</button>
+        <button type="button" class="wb-btn" data-sql="dept">⚠️ SELECT DISTINCT dept（只有它才是 2 行）</button>
+        <button type="button" class="wb-btn" data-sql="raw">📋 SELECT dept, role（不去重：5 行）</button>
+      </div>
+      <table class="wb-table" id="wb19-sql-tbl">
+        <thead><tr><th>id</th><th>dept</th><th>role</th><th>去重比对键值</th><th>结果</th></tr></thead>
+        <tbody id="wb19-sql-body"></tbody>
+      </table>
+      <p class="wb-note" id="wb19-sql-msg"></p>
+    </div>
+
+    <!-- Lab 2: T08-Q19 delete p; p = nullptr vs alias q -->
+    <div class="wb-stage" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 6px;font-size:1.02rem;">2️⃣ T08-Q19 排雷：<code>delete p; p = nullptr;</code> 只把 <code>p</code> 自己归零，绝不会通知其他别名指针 <code>q</code>！</h3>
+      <p class="wb-note">你上次首选了 <strong>E（自动把所有指向同一堆地址的其他指针也置空）</strong>——裸指针根本没有广播通知机制！逐行点步进看内存真相：</p>
+      <div class="wb-btn-row" id="wb19-ptr-btns">
+        <button type="button" class="wb-btn active" data-pstep="0">Step 1: p = new int(42); q = p;</button>
+        <button type="button" class="wb-btn" data-pstep="1">Step 2: delete p;</button>
+        <button type="button" class="wb-btn teal" data-pstep="2">Step 3: p = nullptr;</button>
+        <button type="button" class="wb-btn red" data-pstep="3">Step 4: delete p (安全) vs *q (崩溃!)</button>
+      </div>
+      <div class="wb-grid-2" id="wb19-ptr-view"></div>
+      <p class="wb-note" id="wb19-ptr-msg"></p>
+    </div>
+
+    <!-- Lab 3: T08-Q20 Shallow Copy Double Free -->
+    <div class="wb-stage">
+      <h3 style="margin:0 0 6px;font-size:1.02rem;">3️⃣ T08-Q20 排雷：C++ 栈对象离开作用域「必然自动调析构」→ 默认浅拷贝引发 Double Free！</h3>
+      <p class="wb-note">你上次首选了 <strong>D（离开作用域两个析构都不跑）</strong>——记住 C++ 核心铁律：只要是栈上的局部对象 <code>Buffer b1, b2</code>，函数 <code>demo()</code> 返回时<strong>100% 按后进先出自动调用 <code>~Buffer()</code></strong>！</p>
+      <div class="wb-btn-row" id="wb19-df-btns">
+        <button type="button" class="wb-btn active" data-dstep="0">Step 1: Buffer b1;</button>
+        <button type="button" class="wb-btn" data-dstep="1">Step 2: Buffer b2 = b1; (默认浅拷贝)</button>
+        <button type="button" class="wb-btn" data-dstep="2">Step 3: 离开 demo() → 先析构 ~b2()</button>
+        <button type="button" class="wb-btn red" data-dstep="3">Step 4: 再析构 ~b1() → 💥 Double Free!</button>
+      </div>
+      <div class="wb-grid-2" id="wb19-df-view"></div>
+      <p class="wb-note" id="wb19-df-msg"></p>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  const rows = [
+    {id:1, dept:'CS', role:'TA'},
+    {id:2, dept:'CS', role:'TA'},
+    {id:3, dept:'CS', role:'RA'},
+    {id:4, dept:'Math', role:'TA'},
+    {id:5, dept:'Math', role:'TA'}
+  ];
+  function renderSql(mode){
+    const seen = new Set();
+    let kept = 0;
+    const body = document.getElementById('wb19-sql-body');
+    if(!body) return;
+    body.innerHTML = rows.map(r => {
+      const key = mode === 'both' ? `(${r.dept}, ${r.role})` : (mode === 'dept' ? `(${r.dept})` : `不检查`);
+      let keep = true;
+      if(mode !== 'raw'){
+        if(seen.has(key)) keep = false;
+        else seen.add(key);
+      }
+      if(keep) kept++;
+      return `<tr class="${keep ? 'wb-row-keep' : 'wb-row-drop'}"><td>${r.id}</td><td>${r.dept}</td><td>${r.role}</td><td><code>${key}</code></td><td>${keep ? '✅ 保留' : '❌ 重复去除'}</td></tr>`;
+    }).join('');
+    const msg = document.getElementById('wb19-sql-msg');
+    if(mode === 'both') msg.innerHTML = `<strong>返回 ${kept} 行：</strong><code>(CS,TA)</code>、<code>(CS,RA)</code>、<code>(Math,TA)</code>。多列 DISTINCT 盯住<strong>整行组合</strong>，所以 T08-Q18 正解是 <strong>C（3 rows）</strong>！`;
+    else if(mode === 'dept') msg.innerHTML = `<strong>返回 ${kept} 行：</strong>只有查单列 <code>SELECT DISTINCT dept</code> 时才只看 <code>CS / Math</code> 返回 2 行！`;
+    else msg.innerHTML = `<strong>返回 ${kept} 行：</strong>不加 DISTINCT 原样输出全部 5 行。`;
+  }
+  document.querySelectorAll('#wb19-sql-btns .wb-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('#wb19-sql-btns .wb-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      renderSql(b.dataset.sql);
+    });
+  });
+  renderSql('both');
+
+  const pStates = [
+    {
+      cards: [
+        {cls:'info', t:'栈变量 p', b:'<code>p = 0x5000</code>（有效指针）'},
+        {cls:'info', t:'别名栈变量 q = p', b:'<code>q = 0x5000</code>（拷贝了同一地址）'},
+        {cls:'ok', t:'堆内存 0x5000', b:'<code>int(42)</code> · 存活中'}
+      ],
+      msg: '初始化阶段：<code>p</code> 和 <code>q</code> 各自保存着同一份堆地址 <code>0x5000</code>。'
+    },
+    {
+      cards: [
+        {cls:'err', t:'栈变量 p', b:'<code>p = 0x5000</code> ⚠️ <strong>Dangling Pointer!</strong>'},
+        {cls:'err', t:'别名栈变量 q', b:'<code>q = 0x5000</code> ⚠️ <strong>Dangling Pointer!</strong>'},
+        {cls:'err', t:'堆内存 0x5000', b:'🗑️ <strong>已释放归还系统！</strong>'}
+      ],
+      msg: '<code>delete p;</code> 释放了堆块 <code>0x5000</code>，但 <code>p</code> 与 <code>q</code> 里残留着旧地址，此刻两者全变成悬空指针！'
+    },
+    {
+      cards: [
+        {cls:'ok', t:'栈变量 p', b:'<code>p = nullptr</code> ✅ 已安全置空'},
+        {cls:'err', t:'别名栈变量 q', b:'<code>q = 0x5000</code> ⚠️ <strong>丝毫没变，仍然悬空！</strong>'},
+        {cls:'err', t:'堆内存 0x5000', b:'🗑️ 已释放'}
+      ],
+      msg: '<strong>关键排雷：</strong><code>p = nullptr;</code> 只改了 <code>p</code> 自己！它绝对不会自动把 <code>q</code> 置空（排除 E）；若之前忘了 <code>delete p</code> 就直接置空反而会造成 Memory Leak（排除 B）！'
+    },
+    {
+      cards: [
+        {cls:'ok', t:'再次 delete p', b:'<code>delete nullptr</code> → ✅ <strong>C++ 保证安全 no-op</strong>（杜绝 Double Free）'},
+        {cls:'err', t:'误访问 *q 或 delete q', b:'💥 <strong>Undefined Behavior / 崩溃</strong>（q 未被置空）'}
+      ],
+      msg: '<strong>结论（T08-Q19 正解 A）：</strong><code>p = nullptr</code> 的精准作用是：消除 <code>p</code> 的悬空指针状态，并让误触二次 <code>delete p</code> 变成安全的空操作！'
+    }
+  ];
+  function renderPtr(i){
+    const s = pStates[i];
+    document.getElementById('wb19-ptr-view').innerHTML = s.cards.map(c=>`<div class="wb-box ${c.cls}"><strong>${c.t}</strong><div style="margin-top:4px;font-size:.9rem;">${c.b}</div></div>`).join('');
+    document.getElementById('wb19-ptr-msg').innerHTML = s.msg;
+  }
+  document.querySelectorAll('#wb19-ptr-btns .wb-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('#wb19-ptr-btns .wb-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      renderPtr(Number(b.dataset.pstep));
+    });
+  });
+  renderPtr(0);
+
+  const dStates = [
+    {
+      cards: [
+        {cls:'info', t:'栈对象 b1', b:'<code>b1.data = 0x7F00</code>'},
+        {cls:'ok', t:'堆数组 0x7F00', b:'<code>new int[10]</code> · 唯一一块数组'}
+      ],
+      msg: '构造函数 <code>Buffer()</code> 在堆上申请了一块 <code>int[10]</code> 数组（地址 <code>0x7F00</code>）。'
+    },
+    {
+      cards: [
+        {cls:'info', t:'栈对象 b1 & b2', b:'<code>b1.data = 0x7F00</code><br><code>b2.data = 0x7F00</code> ⚠️ <strong>共享同一地址！</strong>'},
+        {cls:'ok', t:'堆数组 0x7F00', b:'仍然只有 1 块数组（默认拷贝构造只做按位浅拷贝，不会新 <code>new</code>）'}
+      ],
+      msg: '没有自定义拷贝构造函数时，编译器生成的默认拷贝构造函数只做<strong>浅拷贝（Shallow Copy）</strong>：把指针地址直接抄一份给 <code>b2.data</code>！'
+    },
+    {
+      cards: [
+        {cls:'err', t:'栈对象 b2 已析构', b:'<code>~Buffer()</code> 自动执行 <code>delete[] 0x7F00</code>！<br>此刻 <code>b1.data</code> 立刻沦为<strong>悬空指针</strong>！'},
+        {cls:'err', t:'堆数组 0x7F00', b:'🗑️ 已被 <code>b2</code> 释放归还系统'}
+      ],
+      msg: '<code>demo()</code> 返回离开作用域时，栈对象按<strong>后进先出（LIFO）</strong>自动调用析构：先析构 <code>b2</code>，把 <code>0x7F00</code> 释放掉！'
+    },
+    {
+      cards: [
+        {cls:'err', t:'栈对象 b1 接着析构', b:'<code>~Buffer()</code> 再次执行 <code>delete[] 0x7F00</code>！'},
+        {cls:'err', t:'运行结果', b:'💥 <strong>Double Free（重复释放同一堆块 → 堆损坏 / 崩溃！）</strong>'}
+      ],
+      msg: '<strong>结论（T08-Q20 正解 E）：</strong>浅拷贝让两个对象指向同一堆块，离开作用域双双析构 → 先变悬空指针、再炸 <strong>Double Free</strong>！正确修法：写深拷贝构造（Rule of Three/Five）或改用 <code>std::vector</code>。'
+    }
+  ];
+  function renderDf(i){
+    const s = dStates[i];
+    document.getElementById('wb19-df-view').innerHTML = s.cards.map(c=>`<div class="wb-box ${c.cls}"><strong>${c.t}</strong><div style="margin-top:4px;font-size:.9rem;">${c.b}</div></div>`).join('');
+    document.getElementById('wb19-df-msg').innerHTML = s.msg;
+  }
+  document.querySelectorAll('#wb19-df-btns .wb-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('#wb19-df-btns .wb-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      renderDf(Number(b.dataset.dstep));
+    });
+  });
+  renderDf(0);
+})();
+</script>
+<!-- WB-1212-END -->
+<footer>
+  <strong>一手参考资料（Primary Sources）：</strong>
+  <a href="https://projects.iq.harvard.edu/stat110" target="_blank" rel="noopener">Harvard Stat 110 (Probability &amp; Bertrand's Box)</a> ·
+  <span>Gamma et al., <em>Design Patterns</em> (Gang of Four) &amp; Joshua Bloch, <em>Effective Java</em> (Item 18: Favor composition over inheritance)</span> ·
+  <a href="https://www.postgresql.org/docs/current/sql-select.html" target="_blank" rel="noopener">PostgreSQL Docs: SELECT DISTINCT</a> ·
+  <a href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">Paul's Online Math Notes (Calculus)</a> ·
+  <a href="../reference/probability-cheatsheet.html">本地概率论速查表</a><br>
+  <strong>完成 8 题后，请把你的得分与错题号（如「7/8，错 Q5」）发给导师 Agent！</strong>我们会把结果记入学习档案，1 分钟内把任何残留漏洞焊死！
+</footer>
+
+<script>
+/* 0. Tabs & Flashcard Flip */
+(function () {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.remove('active'); });
+      panels.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-flip]');
+    if (!b) return;
+    const card = b.closest('.recall-card');
+    const open = card.classList.toggle('open');
+    b.textContent = open ? '收起答案' : '先在脑中回想，再揭晓';
+  });
+})();
+
+/* 1. Sandbox #1 (Tab 1): Mini Live SQL Query Tester */
+(function () {
+  const empData = [
+    { id: 101, name: 'Alice', dept: 'AI', salary: 12000 },
+    { id: 102, name: 'Bob', dept: 'Systems', salary: 11000 },
+    { id: 103, name: 'Carol', dept: 'AI', salary: 13500 },
+    { id: 104, name: 'David', dept: 'Security', salary: 10500 },
+    { id: 105, name: 'Eve', dept: 'AI', salary: 11500 },
+    { id: 106, name: 'Frank', dept: 'Systems', salary: 12500 }
+  ];
+
+  const modeBtns = document.querySelectorAll('[data-sql-mode]');
+  const codeEl = document.getElementById('sql-query-code');
+  const rawBody = document.getElementById('sql-raw-tbody');
+  const resHead = document.getElementById('sql-res-thead');
+  const resBody = document.getElementById('sql-res-tbody');
+  const cntBadge = document.getElementById('sql-row-count');
+  const expEl = document.getElementById('sql-explain');
+
+  const modes = {
+    all: {
+      sql: '<span class="kw">SELECT</span> dept <span class="kw">FROM</span> emp;',
+      explain: '<strong>普通 SELECT（不去重）：</strong>原表有 6 位员工，结果原封不动吐出 6 行！注意 <code>AI</code> 重复了 3 次，<code>Systems</code> 重复了 2 次。',
+      render: function () {
+        rawBody.innerHTML = empData.map(function (r) {
+          const isWarn = r.dept === 'AI' || r.dept === 'Systems';
+          return '<tr class="' + (isWarn ? 'row-warn' : '') + '"><td>' + r.id + '</td><td>' + r.name + '</td><td>' + r.dept + '</td><td>' + r.salary + '</td></tr>';
+        }).join('');
+        resHead.innerHTML = '<tr><th>dept</th></tr>';
+        resBody.innerHTML = empData.map(function (r) {
+          const isWarn = r.dept === 'AI' || r.dept === 'Systems';
+          return '<tr class="' + (isWarn ? 'row-warn' : '') + '"><td>' + r.dept + '</td></tr>';
+        }).join('');
+        cntBadge.textContent = '输出 6 行（含重复）';
+      }
+    },
+    distinct: {
+      sql: '<span class="kw">SELECT</span> <span class="ok">DISTINCT</span> dept <span class="kw">FROM</span> emp;',
+      explain: '<strong>SELECT DISTINCT（港大真题正解！）：</strong>专门移除结果集里的重复行！左侧被划掉的 3 条重复部门瞬间折叠，只保留 <strong>3 个不重复部门</strong>（<code>AI, Systems, Security</code>）！',
+      render: function () {
+        const seen = {};
+        const kept = [];
+        rawBody.innerHTML = empData.map(function (r) {
+          if (!seen[r.dept]) {
+            seen[r.dept] = true;
+            kept.push(r.dept);
+            return '<tr class="row-keep"><td>' + r.id + '</td><td>' + r.name + '</td><td>' + r.dept + ' ✓</td><td>' + r.salary + '</td></tr>';
+          }
+          return '<tr class="row-dup"><td>' + r.id + '</td><td>' + r.name + '</td><td>' + r.dept + ' (重复已去)</td><td>' + r.salary + '</td></tr>';
+        }).join('');
+        resHead.innerHTML = '<tr><th>dept（已去重）</th></tr>';
+        resBody.innerHTML = kept.map(function (d) {
+          return '<tr class="row-keep"><td>' + d + '</td></tr>';
+        }).join('');
+        cntBadge.textContent = '折叠为 3 行！';
+      }
+    },
+    order: {
+      sql: '<span class="kw">SELECT</span> dept <span class="kw">FROM</span> emp <span class="hi">ORDER BY</span> dept <span class="kw">ASC</span>;',
+      explain: '<strong>ORDER BY（只排序，绝不去重！）：</strong>把 <code>AI, AI, AI, Security, Systems, Systems</code> 按字母顺序排整齐了，但<strong>一行都没删</strong>，输出依然是 6 行！考场千万别误选它当去重关键字！',
+      render: function () {
+        const sorted = empData.slice().sort(function (a, b) { return a.dept.localeCompare(b.dept); });
+        rawBody.innerHTML = empData.map(function (r) {
+          return '<tr><td>' + r.id + '</td><td>' + r.name + '</td><td>' + r.dept + '</td><td>' + r.salary + '</td></tr>';
+        }).join('');
+        resHead.innerHTML = '<tr><th>dept（仅排序，仍 6 行）</th></tr>';
+        resBody.innerHTML = sorted.map(function (r) {
+          return '<tr class="row-warn"><td>' + r.dept + '</td></tr>';
+        }).join('');
+        cntBadge.textContent = '仍是 6 行（未去重）';
+      }
+    },
+    group: {
+      sql: '<span class="kw">SELECT</span> dept, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> headcount <span class="kw">FROM</span> emp <span class="hi">GROUP BY</span> dept;',
+      explain: '<strong>GROUP BY（分组统计）：</strong>把原表按颜色划成 3 个桶（蓝桶 <code>AI</code> 3 人、绿桶 <code>Systems</code> 2 人、黄桶 <code>Security</code> 1 人），核心目的是配合 <code>COUNT / AVG / SUM</code> 做<strong>聚合统计</strong>！',
+      render: function () {
+        const clsMap = { AI: 'row-grp-a', Systems: 'row-grp-b', Security: 'row-grp-c' };
+        rawBody.innerHTML = empData.map(function (r) {
+          return '<tr class="' + clsMap[r.dept] + '"><td>' + r.id + '</td><td>' + r.name + '</td><td>' + r.dept + '</td><td>' + r.salary + '</td></tr>';
+        }).join('');
+        resHead.innerHTML = '<tr><th>dept</th><th>headcount</th></tr>';
+        resBody.innerHTML =
+          '<tr class="row-grp-a"><td>AI</td><td>3</td></tr>' +
+          '<tr class="row-grp-b"><td>Systems</td><td>2</td></tr>' +
+          '<tr class="row-grp-c"><td>Security</td><td>1</td></tr>';
+        cntBadge.textContent = '聚合为 3 组';
+      }
+    },
+    having: {
+      sql: '<span class="kw">SELECT</span> dept, <span class="kw">COUNT</span>(*) <span class="kw">FROM</span> emp <span class="kw">GROUP BY</span> dept <span class="hi">HAVING COUNT</span>(*) &gt;= 2;',
+      explain: '<strong>HAVING（分组后的组级过滤器）：</strong>先按 <code>GROUP BY</code> 分成 3 组，再用 <code>HAVING COUNT(*) &gt;= 2</code> 把只有 1 人的 <code>Security</code> 整组筛掉！记住：<code>WHERE</code> 分组前筛行，<code>HAVING</code> 分组后筛组！',
+      render: function () {
+        const clsMap = { AI: 'row-grp-a', Systems: 'row-grp-b', Security: 'row-dup' };
+        rawBody.innerHTML = empData.map(function (r) {
+          return '<tr class="' + clsMap[r.dept] + '"><td>' + r.id + '</td><td>' + r.name + '</td><td>' + r.dept + '</td><td>' + r.salary + '</td></tr>';
+        }).join('');
+        resHead.innerHTML = '<tr><th>dept</th><th>COUNT(*)</th></tr>';
+        resBody.innerHTML =
+          '<tr class="row-grp-a"><td>AI</td><td>3</td></tr>' +
+          '<tr class="row-grp-b"><td>Systems</td><td>2</td></tr>';
+        cntBadge.textContent = '筛剩 2 组';
+      }
+    }
+  };
+
+  function setMode(key) {
+    modeBtns.forEach(function (b) {
+      const active = b.dataset.sqlMode === key;
+      b.classList.toggle('active-mode', active);
+      b.classList.toggle('secondary', !active);
+    });
+    const m = modes[key];
+    codeEl.innerHTML = m.sql;
+    expEl.innerHTML = m.explain;
+    m.render();
+  }
+
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setMode(b.dataset.sqlMode); });
+  });
+  setMode('all');
+})();
+
+/* 2. Sandbox #2 (Tab 2): static vs Normal Local Call-Trace Simulator */
+(function () {
+  const callsEl = document.getElementById('st-calls');
+  const staticValEl = document.getElementById('st-static-val');
+  const localValEl = document.getElementById('st-local-val');
+  const stackBox = document.getElementById('st-stack-box');
+  const staticBox = document.getElementById('st-static-box');
+  const logEl = document.getElementById('st-log');
+  const expEl = document.getElementById('st-explain');
+
+  let callCount = 0;
+  let staticS = null;
+  let history = [];
+
+  function render() {
+    callsEl.textContent = String(callCount);
+    if (callCount === 0) {
+      staticValEl.textContent = '尚未初始化';
+      localValEl.textContent = '无活跃栈帧';
+      stackBox.innerHTML = '<div class="mem-slot dead">（空闲）当前没有调用 visit()，栈区没有任何局部变量。</div>';
+      staticBox.innerHTML = '<div class="mem-slot"><code>static int s</code>：预留槽位，等待第 1 次调用时初始化为 <code>0</code>。</div>';
+      expEl.innerHTML = '<strong>准备就绪：</strong>点击「📞 Call <code>visit()</code>」，亲眼观察栈区 <code>local</code> 和静态区 <code>s</code> 命运的巨大差别！';
+      logEl.innerHTML = '';
+      return;
+    }
+
+    staticValEl.textContent = 's = ' + staticS;
+    localValEl.textContent = 'local = 1 (返回即毁)';
+
+    stackBox.innerHTML =
+      '<div class="mem-slot fresh"><strong>Call #' + callCount + ' 新建栈帧：</strong><br><code>int local = 0;</code> → <code>local++</code> → <strong><code>1</code></strong></div>' +
+      '<div class="mem-slot dead">💨 函数 return 后，本次栈帧立刻弹出销毁！下次调用又会从 0 重新开始！</div>';
+
+    staticBox.innerHTML =
+      '<div class="mem-slot persist"><strong>唯一持久变量（地址恒定不变）：</strong><br><code>static int s</code> = <strong style="font-size:1.15rem;color:#0f766e;">' + staticS + '</strong></div>' +
+      '<div style="font-size:0.84rem;color:#115e59;">' +
+      (callCount === 1
+        ? '✅ 第 1 次调用：执行 <code>s = 0</code> 初始化，再 <code>s++</code> 变为 <strong>1</strong>！'
+        : '🔒 第 ' + callCount + ' 次调用：<strong>跳过</strong> <code>static int s = 0</code>，直接把上次留存的 <code>' + (staticS - 1) + '</code> 加 1 变成 <strong>' + staticS + '</strong>！') +
+      '</div>';
+
+    expEl.innerHTML =
+      '<strong>第 ' + callCount + ' 次调用结果：</strong>函数返回 <code>s = ' + staticS + '</code>；而普通变量 <code>local</code> 无论调用多少次都只会从 <code>0</code> 加到 <code>1</code> 然后被栈区销毁！';
+
+    logEl.innerHTML = history.slice().reverse().map(function (item, i) {
+      return '<div class="call-log-item' + (i === 0 ? ' latest' : '') + '">' +
+        '<span>Call #' + item.n + '：' + (item.n === 1 ? '初始化 s=0 → ' : '沿用旧 s=' + (item.s - 1) + ' → ') + 's++ = ' + item.s + '</span>' +
+        '<span>local: 0 → 1 (销毁) ｜ return <strong>' + item.s + '</strong></span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function invokeOnce() {
+    callCount += 1;
+    if (staticS === null) staticS = 0;
+    staticS += 1;
+    history.push({ n: callCount, s: staticS });
+    render();
+  }
+
+  document.getElementById('st-call-1').addEventListener('click', invokeOnce);
+  document.getElementById('st-call-3').addEventListener('click', function () {
+    invokeOnce(); invokeOnce(); invokeOnce();
+  });
+  document.getElementById('st-reset').addEventListener('click', function () {
+    callCount = 0;
+    staticS = null;
+    history = [];
+    render();
+  });
+  render();
+})();
+
+/* 3. Sandbox #3 (Tab 3): Bertrand 3-Box Paradox Simulator */
+(function () {
+  const boxes = [
+    { id: 1, el: document.getElementById('bt-box-1'), name: '盒 1 (G, G)', coins: [{ lbl: 'G1', type: 'G' }, { lbl: 'G2', type: 'G' }] },
+    { id: 2, el: document.getElementById('bt-box-2'), name: '盒 2 (G, S)', coins: [{ lbl: 'G3', type: 'G' }, { lbl: 'S1', type: 'S' }] },
+    { id: 3, el: document.getElementById('bt-box-3'), name: '盒 3 (S, S)', coins: [{ lbl: 'S2', type: 'S' }, { lbl: 'S3', type: 'S' }] }
+  ];
+
+  const totalEl = document.getElementById('bt-total');
+  const silverEl = document.getElementById('bt-silver-cnt');
+  const goldMateEl = document.getElementById('bt-gold-mate-cnt');
+  const ratioEl = document.getElementById('bt-ratio');
+  const fillEl = document.getElementById('bt-bar-fill');
+  const expEl = document.getElementById('bt-explain');
+
+  let total = 0, silverCnt = 0, goldMateCnt = 0;
+
+  function clearVisual() {
+    boxes.forEach(function (b) {
+      b.el.classList.remove('active-hit', 'active-miss', 'active-skip');
+      b.el.querySelectorAll('.coin').forEach(function (c) { c.classList.remove('picked'); });
+    });
+  }
+
+  function updateStats() {
+    totalEl.textContent = String(total);
+    silverEl.textContent = String(silverCnt);
+    goldMateEl.textContent = String(goldMateCnt);
+    if (silverCnt === 0) {
+      ratioEl.textContent = '--';
+      fillEl.style.width = '0%';
+    } else {
+      const pct = (goldMateCnt / silverCnt) * 100;
+      ratioEl.textContent = pct.toFixed(1) + '%';
+      fillEl.style.width = Math.min(100, pct).toFixed(1) + '%';
+    }
+  }
+
+  function runOne(requireSilver) {
+    let bIdx, cIdx, box, picked, other;
+    while (true) {
+      bIdx = Math.floor(Math.random() * 3);
+      cIdx = Math.floor(Math.random() * 2);
+      box = boxes[bIdx];
+      picked = box.coins[cIdx];
+      other = box.coins[1 - cIdx];
+      total += 1;
+      if (picked.type === 'S') {
+        silverCnt += 1;
+        if (other.type === 'G') goldMateCnt += 1;
+        break;
+      }
+      if (!requireSilver) break;
+    }
+
+    clearVisual();
+    const coinNode = box.el.querySelector('[data-coin="' + picked.lbl + '"]');
+    if (coinNode) coinNode.classList.add('picked');
+
+    if (picked.type === 'G') {
+      box.el.classList.add('active-skip');
+      expEl.innerHTML = '<strong>本次摸到金币 ' + picked.lbl + '（来自 ' + box.name + '）：</strong>不满足「已知摸到银币」的条件，跳过不计入分母！再试一次，或点「只抽银币 1 次」！';
+    } else if (other.type === 'G') {
+      box.el.classList.add('active-hit');
+      expEl.innerHTML = '<strong>✅ 命中唯一配金币的银币 <code>' + picked.lbl + '</code>（来自盒 2）！</strong>盒里另一枚是 <strong>金币 ' + other.lbl + '</strong>！记住：全部 3 枚银币里只有 S1 会出现这种情况！';
+    } else {
+      box.el.classList.add('active-miss');
+      expEl.innerHTML = '<strong>❌ 摸到双银盒里的 <code>' + picked.lbl + '</code>（来自盒 3）！</strong>盒里另一枚还是<strong>银币 ' + other.lbl + '</strong>！盒 3 独占 2/3 的银币（S2 和 S3），所以经常抽到它！';
+    }
+    updateStats();
+  }
+
+  document.getElementById('bt-draw-1').addEventListener('click', function () { runOne(false); });
+  document.getElementById('bt-draw-silver').addEventListener('click', function () { runOne(true); });
+  document.getElementById('bt-run-1000').addEventListener('click', function () {
+    clearVisual();
+    let batchSilver = 0, batchHit = 0;
+    for (let i = 0; i < 1000; i++) {
+      const b = boxes[Math.floor(Math.random() * 3)];
+      const ci = Math.floor(Math.random() * 2);
+      const p = b.coins[ci];
+      const o = b.coins[1 - ci];
+      total += 1;
+      if (p.type === 'S') {
+        silverCnt += 1;
+        batchSilver += 1;
+        if (o.type === 'G') {
+          goldMateCnt += 1;
+          batchHit += 1;
+        }
+      }
+    }
+    boxes[1].el.classList.add('active-hit');
+    boxes[2].el.classList.add('active-miss');
+    updateStats();
+    const pct = silverCnt > 0 ? ((goldMateCnt / silverCnt) * 100).toFixed(1) : '0.0';
+    expEl.innerHTML = '<strong>⚡ 刚追加跑完 1,000 次实验：</strong>本批摸出 ' + batchSilver + ' 次银币，其中仅 ' + batchHit + ' 次另一枚是金币；累计实测比例 <strong>' + pct + '%</strong>，死死咬住理论正解 <strong>33.3% (1/3)</strong>，远低于 50% 直觉陷阱！';
+  });
+  document.getElementById('bt-reset').addEventListener('click', function () {
+    total = 0; silverCnt = 0; goldMateCnt = 0;
+    clearVisual();
+    updateStats();
+    expEl.innerHTML = '已清空统计！点「⚡ 一键模拟 1,000 次实验」立即亲眼见证 <code>1/3</code>！';
+  });
+})();
+
+/* 4. Mini Sandbox #3B (Tab 3): Mean / Median Monotonicity Playground */
+(function () {
+  const baseArr = [60, 62, 68, 70, 75];
+  const oldMean = 67;
+  const oldMed = 68;
+  const inputEl = document.getElementById('mm-add-val');
+  const arrEl = document.getElementById('mm-sorted-arr');
+  const meanEl = document.getElementById('mm-mean-cmp');
+  const medEl = document.getElementById('mm-med-cmp');
+  const expEl = document.getElementById('mm-explain');
+
+  function update() {
+    let x = parseFloat(inputEl.value);
+    if (isNaN(x)) x = 72;
+    const tagged = baseArr.map(function (v) { return { v: v, isNew: false }; });
+    tagged.push({ v: x, isNew: true });
+    tagged.sort(function (a, b) { return a.v - b.v; });
+
+    const newMean = tagged.reduce(function (s, o) { return s + o.v; }, 0) / tagged.length;
+    const newMed = (tagged[2].v + tagged[3].v) / 2;
+
+    arrEl.innerHTML = '<span style="font-size:0.84rem;font-weight:700;color:#64748b;">排序后 6 元数组：</span>' +
+      tagged.map(function (o, idx) {
+        const cls = ['arr-pill'];
+        if (o.isNew) cls.push('is-new');
+        if (idx === 2 || idx === 3) cls.push('is-med');
+        return '<span class="' + cls.join(' ') + '">' + o.v + (o.isNew ? ' (新)' : '') + '</span>';
+      }).join('');
+
+    const meanDir = newMean > oldMean ? '↑ 严格增大' : (newMean < oldMean ? '↓ 严格减小' : '＝ 不变');
+    const medDir = newMed > oldMed ? '↑ 增大' : (newMed < oldMed ? '↓ 减小' : '＝ 不变');
+    meanEl.textContent = newMean.toFixed(2) + ' (' + meanDir + ')';
+    medEl.textContent = newMed.toFixed(1) + ' (' + medDir + ')';
+
+    expEl.innerHTML = '<strong>加入 <code>' + x + '</code> 的直觉解读：</strong>' +
+      '因为 <code>' + x + (x > oldMean ? ' &gt; ' : (x < oldMean ? ' &lt; ' : ' = ')) + '旧均值 67</code>，均值' + meanDir + '；' +
+      '因为 <code>' + x + (x > oldMed ? ' &gt; ' : (x < oldMed ? ' &lt; ' : ' = ')) + '旧中位数 68</code>，中位数取第 3、4 项均值 <code>(' + tagged[2].v + ' + ' + tagged[3].v + ') / 2 = <strong>' + newMed + '</strong></code>（' + medDir + '）！';
+  }
+
+  inputEl.addEventListener('input', update);
+  document.getElementById('mm-preset-72').addEventListener('click', function () { inputEl.value = 72; update(); });
+  document.getElementById('mm-preset-68').addEventListener('click', function () { inputEl.value = 68; update(); });
+  document.getElementById('mm-preset-50').addEventListener('click', function () { inputEl.value = 50; update(); });
+  update();
+})();
+
+/* 5. Tab 4: 8-Question Timed HKU Mixed Drill (Answers: B / D / A / E / B / D / C / A) */
+(function () {
+  const questions = [
+    {
+      tag: 'OOP Design · Composition vs Inheritance (HKU 2026.11.28 沪 Q16)',
+      stem: 'Which statement best explains why object-oriented design favors composition ("has-a") over inheritance ("is-a")?',
+      options: [
+        'Composition eliminates the need for constructors and public method interfaces.',
+        'Composition reduces coupling and lets objects swap behavior flexibly at runtime.',
+        'Composition automatically copies private helper fields directly into the outer class.',
+        'Composition prevents polymorphism by forcing all class behavior into static functions.',
+        'Composition runs faster because the compiler merges composed objects into primitives.'
+      ],
+      answer: 1,
+      explanation: '组合（has-a）通过持有成员对象并调用其公开接口来复用功能：耦合度更低（避免脆弱基类问题），且允许在运行时动态替换内部组件实现（如策略模式）！'
+    },
+    {
+      tag: 'SQL Concept · Deduplication Keyword (HKU 2025.11.29 沪/京 Exact)',
+      stem: 'In SQL, which keyword is specifically used after SELECT to remove duplicate rows from the query result set?',
+      options: [
+        'ORDER BY',
+        'HAVING',
+        'WHERE',
+        'DISTINCT',
+        'GROUP BY'
+      ],
+      answer: 3,
+      explanation: 'SELECT DISTINCT 是 SQL 专职移除结果集重复行的关键字！ORDER BY 只排序绝不去重；WHERE 筛行、GROUP BY 分组聚合、HAVING 筛组，切记别混淆！'
+    },
+    {
+      tag: 'C++ / Java Memory · static Local Variable (HKU 2025.11.23 深)',
+      stem: 'Consider a C++ function containing "static int count = 0; count++; return count;". What values are returned across three consecutive calls to this function?',
+      options: [
+        '1, 2, 3',
+        '1, 1, 1',
+        '0, 1, 2',
+        '0, 0, 0',
+        '1, 2, 0'
+      ],
+      answer: 0,
+      explanation: '局部 static 变量存在静态数据区，只在第 1 次调用时初始化为 0，随后生命周期贯穿整个程序！第 1/2/3 次调用依次执行 count++ 并返回 1, 2, 3！（如果没写 static 才是每次新建返回 1, 1, 1！）'
+    },
+    {
+      tag: 'Dynamic Memory · Double Free Trap (HKU 2025.11.30 京 74 赞原题)',
+      stem: 'Which of the following statements about dynamic heap memory management in C++ is FALSE?',
+      options: [
+        'Forgetting to delete dynamically allocated heap memory causes a gradual memory leak.',
+        'Dereferencing a pointer after its heap memory is freed uses a dangling pointer.',
+        'Setting a pointer to nullptr after delete makes a subsequent delete safely ignored.',
+        'Heap allocations created with new persist across function returns until explicitly deleted.',
+        'Calling delete twice on the same non-null pointer cleans the memory more thoroughly.'
+      ],
+      answer: 4,
+      explanation: 'E 完全错误！对同一个非空堆指针连续 delete 两次属于 Double Free，绝不会「删得更干净」，反而会破坏堆空闲链表导致 Undefined Behavior（未定义行为 / 堆损坏 / 崩溃）！A、B、C、D 全部为 C++ 铁律真命题！'
+    },
+    {
+      tag: '📐 Math Track · Bertrand\'s Box Paradox (HKU 2026.01.18 沪/深 Exact)',
+      stem: 'Three identical boxes contain (Gold, Gold), (Gold, Silver), and (Silver, Silver) coins respectively. You pick one box at random and draw one coin at random, which turns out to be Silver. What is the probability that the OTHER coin in the same box is Gold?',
+      options: [
+        '1/6',
+        '1/3',
+        '1/2',
+        '2/3',
+        '3/4'
+      ],
+      answer: 1,
+      explanation: '给 3 枚银币编号：S1（在金银盒）、S2 和 S3（在双银盒）。摸到这 3 枚银币完全等概率，其中仅 S1 的搭档是金币，因此条件概率 = 1/3（绝非 1/2！若问另一枚也是银币才是 2/3）！'
+    },
+    {
+      tag: '📐 Math Track · Independent Elevator Floors (HKU 2022.11.29 PDF Q3 Exact)',
+      stem: 'Three people enter an elevator and each independently chooses Floor 1, 2, or 3 with equal probability. What is the probability that exactly one person gets off at each floor?',
+      options: [
+        '1/27',
+        '1/9',
+        '1/6',
+        '2/9',
+        '1/3'
+      ],
+      answer: 3,
+      explanation: '总下法 = 3³ = 27 种；每层恰好 1 人即全排列 3! = 6 种（或依次相乘 (3/3)×(2/3)×(1/3)），概率 = 6 / 27 = 2 / 9！'
+    },
+    {
+      tag: '📐 Math Track · Median Monotonicity (HKU 2025.11.30 京 Exact)',
+      stem: 'A dataset of numbers has a median of 21 and a mode of 19. If the single new value 24 is added to this dataset, what must happen to the new median?',
+      options: [
+        'It must strictly increase to a value larger than 21.',
+        'It must remain equal to 21 because only one item changed.',
+        'It either increases or stays unchanged, and can never decrease.',
+        'It must decrease toward 19 because the mode pulls the center.',
+        'It can increase, stay unchanged, or decrease depending on sample size.'
+      ],
+      answer: 2,
+      explanation: '因为新数 24 > 旧中位数 21，插在有序序列右侧，中位数位置向右挪半格：如 {19,19,21,22,25} 加 24 变为 21.5（增大）；如 {19,19,19,21,21,22,25} 加 24 仍为 21（不变），但绝对不可能变小！'
+    },
+    {
+      tag: '📐 Math Track · P1 Simplify-Before-Differentiating (HKU 2025.11.30 京 Exact)',
+      stem: 'Given y = x sin(x) + cos(x), what is the second derivative d²y / dx²?',
+      options: [
+        'cos(x) − x sin(x)',
+        'cos(x) + x sin(x)',
+        '−cos(x) − x sin(x)',
+        '2 cos(x) − x sin(x)',
+        'sin(x) − x cos(x)'
+      ],
+      answer: 0,
+      explanation: '先求一阶导并立刻化简：y\' = (sin x + x cos x) − sin x = x cos x！再对 x cos x 求导：y\'\' = 1·cos x + x(−sin x) = cos(x) − x sin(x)！（D 是忘记把 +cos(x) 求导成 −sin(x) 的经典失误！）'
+    }
+  ];
+
+  const listEl = document.getElementById('q19-list');
+  const scoreEl = document.getElementById('q19-score');
+  const timerEl = document.getElementById('q19-timer');
+  const timerBtn = document.getElementById('q19-timer-btn');
+  const sumEl = document.getElementById('q19-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 840;
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    running = false;
+  }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true;
+    timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      sumEl.innerHTML = '<strong>本组得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' +
+        (pct >= 85
+          ? '太稳了！OOP/SQL/内存与概率悖论/统计/微积分补漏全部达标（≥85%），快把得分发给导师，准备进 Lesson 0020 槽位地图总清零！'
+          : '把错题号发给导师，我们 1 分钟把卡壳的概念或悖论直觉彻底焊死！') + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = '';
+    sumEl.classList.remove('show');
+    answered = {};
+    remaining = totalSec;
+    stopTimer();
+    timerEl.textContent = fmt(remaining);
+    timerBtn.textContent = '开始限时';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div');
+      box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div');
+      opts.className = 'opt-list';
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+
+      box.appendChild(opts);
+      box.appendChild(fb);
+      listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q19-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+
+/* 6. Progressive Step-Ladders, Global Reading-Mode Toggle & Zero-Pressure Micro-Checks */
+(function () {
+  const ladders = Array.from(document.querySelectorAll('.step-ladder'));
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+
+  function syncLadder(ladder) {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const allBtn = ladder.querySelector('.ladder-show-all');
+    const prog = ladder.querySelector('.ladder-progress');
+    const globalExpanded = document.body.classList.contains('expand-all-steps');
+    const localAll = ladder.classList.contains('all-revealed');
+    const revealedCount = (globalExpanded || localAll)
+      ? items.length
+      : items.filter(function (el) { return el.classList.contains('revealed'); }).length;
+
+    if (prog) {
+      prog.textContent = revealedCount >= items.length
+        ? '已全部展开 (' + items.length + ' / ' + items.length + ' 步)'
+        : '已解锁 ' + revealedCount + ' / ' + items.length + ' 步';
+    }
+    if (nextBtn) {
+      if (revealedCount >= items.length) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '✅ 本节 ' + items.length + ' 步已全部展开';
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.textContent = '👉 懂了，看下一步 (' + (revealedCount + 1) + ' / ' + items.length + ')';
+      }
+    }
+    if (allBtn) {
+      if (globalExpanded) {
+        allBtn.disabled = true;
+        allBtn.textContent = '全局复盘模式已展开';
+      } else if (revealedCount >= items.length) {
+        allBtn.disabled = false;
+        allBtn.textContent = '收起为第 1 步（重新步进）';
+      } else {
+        allBtn.disabled = false;
+        allBtn.textContent = '展开本节全部 ' + items.length + ' 步';
+      }
+    }
+  }
+
+  ladders.forEach(function (ladder) {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const allBtn = ladder.querySelector('.ladder-show-all');
+
+    if (items.length > 0 && !items.some(function (el) { return el.classList.contains('revealed'); })) {
+      items[0].classList.add('revealed');
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        const nextHidden = items.find(function (el) { return !el.classList.contains('revealed'); });
+        if (nextHidden) nextHidden.classList.add('revealed');
+        if (items.every(function (el) { return el.classList.contains('revealed'); })) {
+          ladder.classList.add('all-revealed');
+        }
+        syncLadder(ladder);
+      });
+    }
+
+    if (allBtn) {
+      allBtn.addEventListener('click', function () {
+        const allOpen = ladder.classList.contains('all-revealed') || items.every(function (el) { return el.classList.contains('revealed'); });
+        if (allOpen) {
+          ladder.classList.remove('all-revealed');
+          items.forEach(function (el, i) { el.classList.toggle('revealed', i === 0); });
+        } else {
+          ladder.classList.add('all-revealed');
+          items.forEach(function (el) { el.classList.add('revealed'); });
+        }
+        syncLadder(ladder);
+      });
+    }
+
+    syncLadder(ladder);
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      const expanded = document.body.classList.toggle('expand-all-steps');
+      toggleBtn.setAttribute('aria-pressed', String(expanded));
+      toggleBtn.textContent = expanded
+        ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+        : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      toggleBtn.classList.toggle('active-mode', expanded);
+      toggleBtn.classList.toggle('secondary', !expanded);
+      ladders.forEach(syncLadder);
+    });
+  }
+
+  document.querySelectorAll('.micro-check').forEach(function (card) {
+    const opts = Array.from(card.querySelectorAll('.mc-opt'));
+    const fb = card.querySelector('.mc-fb');
+    opts.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const isOk = btn.dataset.ok === 'true';
+        const msg = btn.dataset.fb || '';
+        if (isOk) {
+          btn.classList.add('mc-correct');
+          card.classList.add('mc-solved');
+          if (fb) {
+            fb.className = 'mc-fb show mc-ok';
+            fb.innerHTML = '<strong>🎉 答对啦！</strong>' + msg;
+          }
+        } else {
+          btn.classList.add('mc-wrong');
+          if (fb) {
+            fb.className = 'mc-fb show mc-hint';
+            fb.innerHTML = '<strong>💡 差点就对了，再想想：</strong>' + msg;
+          }
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

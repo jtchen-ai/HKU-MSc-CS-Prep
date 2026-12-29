@@ -1,0 +1,1 @@
+Doraemon uses a Marking Flashlight to trace strings from the desk (Root) to light up toys in the warehouse green. Then a robot sweeper (Sweep phase) cleans up all dark, unlit toys.

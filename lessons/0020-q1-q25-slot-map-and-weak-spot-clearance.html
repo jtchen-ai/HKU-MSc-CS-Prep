@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 0020: 笔试收纳呼吸阀 · Q1–Q25 固定槽位全景图 × 45 分钟配速 × 10 大薄弱点总清零 — HKU MSc(CS)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --primary: #0284c7;
+  --primary-light: #e0f2fe;
+  --accent: #0f766e;
+  --accent-light: #ccfbf1;
+  --border: #e2e8f0;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.65;
+  padding: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+header {
+  text-align: center;
+  padding: 22px 18px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+h1 { font-size: 1.52rem; color: #0f172a; margin-bottom: 6px; }
+.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 10px; max-width: 880px; margin-left: auto; margin-right: auto; }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 2px 4px;
+}
+.badge-hk { background: var(--danger-light); color: #991b1b; }
+.badge-tip { background: var(--primary-light); color: #0369a1; }
+.badge-zero { background: var(--accent-light); color: #115e59; }
+.badge-warn { background: var(--warning-light); color: #92400e; }
+.badge-ok { background: var(--success-light); color: #065f46; }
+.top-links {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.top-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.top-links a:hover { text-decoration: underline; }
+
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.reading-mode-bar .btn {
+  border-radius: 9999px;
+  padding: 7px 18px;
+  font-size: 0.86rem;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+.tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 10px; }
+.card h3 { font-size: 1.02rem; color: #1e293b; margin: 14px 0 8px 0; }
+.card p { margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 820px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.formula-box {
+  background: #f1f5f9;
+  border-left: 4px solid var(--primary);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  margin: 10px 0;
+  font-size: 0.91rem;
+}
+.alert-box {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.success-box {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.danger-box {
+  background: var(--danger-light);
+  border-left: 4px solid var(--danger);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin: 10px 0 14px 0;
+  font-size: 0.9rem;
+  color: #134e4a;
+}
+.lab-guide strong { color: #0f766e; }
+
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+.mini-card strong { display: block; color: var(--primary); margin-bottom: 4px; font-size: 0.94rem; }
+.mini-card.highlight {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 11px 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn:hover { opacity: 0.92; }
+.btn.secondary { background: #ffffff; color: var(--primary); }
+.btn.neutral { background: #f1f5f9; color: var(--text-main); border-color: var(--border); }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+.btn.sm { padding: 5px 11px; font-size: 0.81rem; }
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+@media (max-width: 720px) { .stat-bar { grid-template-columns: 1fr 1fr; } }
+.stat-pill {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.stat-pill .lbl { font-size: 0.77rem; color: var(--text-muted); display: block; }
+.stat-pill .val { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 700; color: #0f172a; }
+
+/* Tab 1: Q1-Q25 Slot Explorer */
+.slot-group {
+  margin-bottom: 16px;
+}
+.slot-group-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.slot-group-hdr.math { background: #e0f2fe; color: #0369a1; }
+.slot-group-hdr.cs { background: #ccfbf1; color: #115e59; }
+.slot-group-hdr.code { background: #fef3c7; color: #92400e; }
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+@media (max-width: 900px) { .slot-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 540px) { .slot-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.slot-tile {
+  position: relative;
+  text-align: left;
+  padding: 10px 10px 9px 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.slot-tile:hover {
+  border-color: var(--primary);
+  background: #f0f9ff;
+  transform: translateY(-1px);
+}
+.slot-tile.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+}
+.slot-tile.dimmed {
+  opacity: 0.28;
+}
+.slot-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.slot-num {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.slot-speed {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+.speed-fast { background: var(--success-light); color: #065f46; }
+.speed-std { background: var(--primary-light); color: #0369a1; }
+.speed-boss { background: var(--warning-light); color: #92400e; }
+
+.slot-title {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.35;
+}
+.slot-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 3px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.caution-dot {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.slot-detail-panel {
+  margin-top: 16px;
+  background: #f8fafc;
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+  padding: 18px;
+  animation: fadeIn 0.18s ease;
+}
+.slot-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #cbd5e1;
+}
+.slot-detail-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.slot-mnemonic {
+  background: #fffdf5;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid var(--warning);
+  border-radius: 0 8px 8px 0;
+  padding: 11px 14px;
+  margin: 10px 0;
+  font-size: 0.94rem;
+  color: #78350f;
+}
+.slot-mnemonic strong { color: #92400e; }
+.slot-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+/* Tab 2: Pacer Timeline & Checklist */
+.pacer-bar {
+  display: flex;
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 12px 0;
+}
+.pacer-seg {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+  padding: 2px 4px;
+  border: none;
+  line-height: 1.2;
+}
+.pacer-seg:hover { filter: brightness(1.08); }
+.pacer-seg.active { outline: 3px solid #0f172a; outline-offset: -3px; }
+.seg-math { background: #0284c7; }
+.seg-cs { background: #0f766e; }
+.seg-code { background: #d97706; }
+.seg-check { background: #dc2626; }
+
+.phase-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 860px) { .phase-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .phase-grid { grid-template-columns: 1fr; } }
+
+.phase-card {
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 13px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.phase-card.active {
+  background: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.12);
+}
+.phase-time {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+.phase-name {
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 5px;
+}
+.phase-desc {
+  font-size: 0.84rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.stop-flow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+@media (max-width: 720px) { .stop-flow { grid-template-columns: 1fr; } }
+.stop-step {
+  background: #fffafa;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 0.89rem;
+}
+.stop-step .s-num {
+  display: inline-block;
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  margin-bottom: 6px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  overflow: hidden;
+  margin: 8px 0 12px 0;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--success));
+  transition: width 0.25s ease;
+}
+.checklist-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 760px) { .checklist-grid { grid-template-columns: 1fr; } }
+.chk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.89rem;
+}
+.chk-item:hover { border-color: var(--primary); background: #f0f9ff; }
+.chk-item.checked {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+}
+.chk-item input[type="checkbox"] {
+  margin-top: 3px;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--success);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.chk-item.urgent {
+  border-color: #fca5a5;
+  background: #fff7f7;
+}
+.chk-item.urgent.checked {
+  background: var(--success-light);
+  border-color: var(--success);
+}
+
+/* Tab 3: 10 Weak-Spot Rescue Cards */
+.rescue-list {
+  display: grid;
+  gap: 12px;
+}
+.rescue-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+.rescue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f1f5f9;
+  border-bottom: 1px solid var(--border);
+}
+.rescue-title {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: #0f172a;
+}
+.rescue-body {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 12px;
+  padding: 13px 14px;
+}
+@media (max-width: 760px) { .rescue-body { grid-template-columns: 1fr; } }
+.pitfall-col {
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  border-left: 4px solid var(--danger);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 12px;
+  font-size: 0.89rem;
+}
+.anchor-col {
+  background: #f0fdf4;
+  border: 1px solid #a7f3d0;
+  border-left: 4px solid var(--success);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 12px;
+  font-size: 0.89rem;
+  transition: all 0.2s ease;
+}
+.col-tag {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  margin-bottom: 6px;
+}
+.col-tag.bad { background: var(--danger-light); color: #991b1b; }
+.col-tag.good { background: var(--success-light); color: #065f46; }
+.anchor-content.hidden-mask {
+  filter: blur(5px);
+  user-select: none;
+  cursor: pointer;
+}
+.anchor-reveal-hint {
+  display: none;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+body.mask-anchors .anchor-content:not(.unmasked) {
+  filter: blur(5px);
+  user-select: none;
+  cursor: pointer;
+}
+body.mask-anchors .anchor-content:not(.unmasked) + .anchor-reveal-hint {
+  display: block;
+}
+
+/* Tab 4: Recall Flashcards & 10-Q Timed Quiz */
+.recall-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin-bottom: 10px;
+}
+.recall-q { font-weight: 600; color: #0f172a; margin-bottom: 8px; font-size: 0.93rem; }
+.recall-a {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.9rem;
+}
+.recall-card.open .recall-a,
+body.expand-all-steps .recall-card .recall-a { display: block; }
+
+.quiz-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+.quiz-timer { font-family: var(--font-mono); font-weight: 700; color: var(--primary); font-size: 1.08rem; }
+.quiz-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+.quiz-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.quiz-q { font-weight: 600; margin-bottom: 10px; color: #0f172a; font-size: 0.96rem; }
+.opt-list { display: grid; gap: 8px; }
+.opt-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.opt-btn.wrong { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+.feedback.err { background: var(--danger-light); border-left: 4px solid var(--danger); }
+.quiz-summary {
+  display: none;
+  padding: 16px;
+  background: var(--primary-light);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quiz-summary.show { display: block; }
+
+footer {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.87rem;
+  color: var(--text-muted);
+}
+footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="badge badge-zero">🌿 零新知识 · 笔试收纳呼吸阀</span>
+    <span class="badge badge-tip">Lesson 0020 · 27fall Q1–Q25 固定槽位全景</span>
+    <span class="badge badge-hk">LR-0006 ~ LR-0012 个人薄弱点 10 题总清零</span>
+  </div>
+  <h1>27fall Q1–Q25 固定槽位全景图 × 45 分钟涂卡配速 × 历史薄弱点总清零</h1>
+  <p class="subtitle"><strong>深呼吸！本课零新知识点！</strong>你已经完整学完了 L0001–L0019 的全部 25 个考点槽位。今天只做三件最爽的事：① 把 19 节课收纳成一张「点击即跳」的 Q1–Q25 考场导航图；② 定死 45 分钟涂卡配速与考场防崩清单；③ 用 10 道全新数字实战题把个人历史薄弱点彻底清零，轻装迎战 12/11–12/13 全真模考！</p>
+  <div class="top-links">
+    <a href="#wb-rescue-1212" data-wb-1212-top="1">🔥 12/12 20:58 实时战况总控（188/223）</a>
+    <a href="./0019-oop-memory-sql-and-probability-paradoxes.html">← 上一课：Lesson 0019 概念避坑与概率悖论</a>
+    <a href="../question-bank/index.html" style="background:#0284c7;color:#fff;border-color:#0284c7;">🎯 打开 223 题全量专题题库大厅</a>
+    <a href="../comics/lesson20/index.html">🎨 打开本课哆啦A梦考场总览漫画</a>
+    <a href="../reference/probability-cheatsheet.html">📐 概率速查</a>
+    <a href="../reference/logic-recurrence-cheatsheet.html">📐 逻辑递推</a>
+    <a href="../reference/graph-theory-cheatsheet.html">📐 图论速查</a>
+    <a href="../reference/calculus-linalg-cheatsheet.html">📐 微积分线代</a>
+  </div>
+  <div class="reading-mode-bar">
+    <button type="button" class="btn secondary" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：常规复盘模式（点击一键展开全部闪卡答案）</button>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="课程模块切换">
+  <button type="button" class="tab-btn active" data-tab="t1">1. Q1–Q25 固定槽位全景地图</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. 45 分钟配速 &amp; 考场防崩清单</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 10 大历史薄弱点「10 秒急救卡」</button>
+  <button type="button" class="tab-btn" data-tab="t4">4. 10 题薄弱点总清零实战（18 分钟）</button>
+</nav>
+
+<!-- ===================== TAB 1: Q1-Q25 SLOT MAP ===================== -->
+<section id="t1" class="tab-panel active">
+  <div class="card">
+    <h2>1. HKU 27fall 笔试 Q1–Q25 固定槽位全景图（跨 11.14–12.08 京/深/沪全场次校准）</h2>
+    <p>自 2026 年 11 月 14 日起，HKU MSc(CS) 正式轮全面采用 <strong>45 分钟闭卷、25 道全英文 ABCDE 五选一机读答题卡</strong>，已取消手写大编程题、禁用计算器、不考 OS 与计算机网络。最重要的是——<strong>25 道题几乎按固定顺序出题</strong>！点开下面任意槽位，立刻查看历场真题实例、目标用时、一句话秒杀口诀与原课跳转链接。</p>
+
+    <div class="stat-bar">
+      <div class="stat-pill"><span class="lbl">全卷总题量 / 时长</span><span class="val">25 题 / 45 min</span></div>
+      <div class="stat-pill"><span class="lbl">稳过推研安全线</span><span class="val">≥ 20 / 25 (80%)</span></div>
+      <div class="stat-pill"><span class="lbl">30s 秒杀抢分槽</span><span class="val">8 题（省下 8 min！）</span></div>
+      <div class="stat-pill"><span class="lbl">个人历史警戒槽</span><span class="val">9 槽（标红提醒）</span></div>
+    </div>
+
+    <div class="controls-row" id="slot-filters">
+      <strong style="font-size:0.85rem;color:#0f172a;">按节奏筛选：</strong>
+      <button type="button" class="btn sm active-mode" data-filter="all">全部 25 槽</button>
+      <button type="button" class="btn sm neutral" data-filter="fast">⚡ 30s 秒杀槽</button>
+      <button type="button" class="btn sm neutral" data-filter="std">⏱ 1.5m 标准槽</button>
+      <button type="button" class="btn sm neutral" data-filter="boss">🔥 2.5m 压轴槽</button>
+      <button type="button" class="btn sm neutral" data-filter="caution">🎯 仅看个人曾踩坑槽</button>
+    </div>
+
+    <div class="slot-group">
+      <div class="slot-group-hdr math">
+        <span>📐 第一战区 · Q1–Q9 数学与逻辑（9 题）</span>
+        <span>目标配速：~15 min（绝不单题死磕超 2 min）</span>
+      </div>
+      <div class="slot-grid" id="grid-math"></div>
+    </div>
+
+    <div class="slot-group">
+      <div class="slot-group-hdr cs">
+        <span>💻 第二战区 · Q10–Q19 CS / 数据结构 / 算法 / 系统与位运算（10 题）</span>
+        <span>目标配速：~12 min（全卷提速核心抢分区！）</span>
+      </div>
+      <div class="slot-grid" id="grid-cs"></div>
+    </div>
+
+    <div class="slot-group">
+      <div class="slot-group-hdr code">
+        <span>🐍 第三战区 · Q20–Q25 Python / 伪代码追踪与找 Bug（6 题）</span>
+        <span>目标配速：~13 min（慢写状态表，稳拿压轴分！）</span>
+      </div>
+      <div class="slot-grid" id="grid-code"></div>
+    </div>
+
+    <!-- Interactive Detail Inspector -->
+    <div class="slot-detail-panel" id="slot-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===================== TAB 2: 45-MIN PACER & CHECKLIST ===================== -->
+<section id="t2" class="tab-panel">
+  <div class="card">
+    <h2>1. 45 分钟闭卷涂卡配速策略（两套实战节奏自由切换）</h2>
+    <p>全卷平均每题 <code>1.8 min</code>，但真正的高分考生绝不是均匀花时间，而是用 <strong>Q10–Q19 概念/位运算 30 秒秒杀槽省出的时间</strong>，喂给 <strong>Q20–Q25 代码手推</strong> 与 <strong>最后 5 分钟核对涂卡</strong>！记住 11.30 沪招生官 &amp; 12.08 深圳推研考生的双重实证：<strong>拿到 20/25（80%，最多错 5 题）即稳过推研线</strong>！</p>
+
+    <div class="controls-row">
+      <strong style="font-size:0.86rem;color:#0f172a;">选择你的考场答题顺序：</strong>
+      <button type="button" class="btn sm active-mode" id="strat-seq-btn">策略 A（推荐）：顺号稳推法 Q1 → Q25</button>
+      <button type="button" class="btn sm neutral" id="strat-cs-btn">策略 B（快枪手）：先抢 Q10–Q19 概念 10 题</button>
+    </div>
+
+    <div id="pacer-bar" class="pacer-bar" role="group" aria-label="45分钟分段进度条"></div>
+    <div id="pacer-phases" class="phase-grid"></div>
+    <div id="pacer-callout" class="lab-guide" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. 考场保命铁律：2 分钟硬止损法则（2-Minute Hard Stop Rule）</h2>
+    <div class="danger-box">
+      <strong>⚠️ 为什么有人平时模考 22/25，上考场却只拿 16/25？</strong><br>
+      90% 都是栽在同一件事：在一道卡壳的计算题或递归题上死磕了 <strong>5 分钟</strong>，心态炸裂，连带把后面 3 道 30 秒送分题仓促算错或没涂完！记住：<strong>每题分值完全一样，做对 1 道 30 秒概念题 = 做对 1 道 4 分钟难题！</strong>
+    </div>
+
+    <div class="stop-flow">
+      <div class="stop-step">
+        <span class="s-num">触发条件 · 满 2:00</span>
+        <p style="margin:0;">看一眼手表：读完题 + 动笔已满 <strong>2 分钟</strong> 仍然卡死或越算越乱 → <strong>立刻强制停笔！</strong></p>
+      </div>
+      <div class="stop-step">
+        <span class="s-num">10 秒止损动作</span>
+        <p style="margin:0;">① 在试卷题号旁画显眼大圆圈 <code>⭕</code>；② 排除 1–2 个荒谬选项，<strong>先蒙一个涂上答题卡</strong>（杜绝漏空！）。</p>
+      </div>
+      <div class="stop-step">
+        <span class="s-num">最后 5 分钟回杀</span>
+        <p style="margin:0;">先保住全卷 20+ 道稳拿题；听到<strong>「剩 5 分钟」</strong>提醒核对完考号与涂卡后，再从容回头攻克 <code>⭕</code> 题！</p>
+      </div>
+    </div>
+
+    <div class="success-box">
+      <strong>💡 涂卡防串行小技巧：</strong>每做完 <strong>5 题</strong>（Q1–Q5 / Q6–Q10 / Q11–Q15 / Q16–Q20 / Q21–Q25）就立刻把这 5 题同步涂到机读卡上，并默念核对一遍首尾题号。<strong>绝不留到最后 1 分钟一口气抄 25 题！</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. 考前装备 &amp; 进场实操防崩清单（可勾选 · 自动记住你的勾选状态）</h2>
+    <p>结合 2026.11.15 北京场（带计算器被留堂核查）与 <strong>2026.12.08 深圳场（涂完考号铅笔断芯血泪教训！）</strong>，考前一晚逐项打勾确认：</p>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.88rem;font-weight:700;">
+      <span>当前准备进度：<span id="chk-count" style="color:var(--primary);font-family:var(--font-mono);">0 / 9</span></span>
+      <button type="button" class="btn sm neutral" id="chk-reset">重置清单</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="chk-fill"></div></div>
+
+    <div class="checklist-grid" id="exam-checklist">
+      <label class="chk-item urgent">
+        <input type="checkbox" data-chk="pencil">
+        <span><strong>🔥 至少带 2 支削好/自动 HB 或 2B 涂卡铅笔！</strong><br><small style="color:#991b1b;">12.08 深圳场真实血泪：有考生只带 1 支，涂完考号直接断芯，被迫用签字笔涂卡差点心态崩溃！双支保底零风险！</small></span>
+      </label>
+      <label class="chk-item">
+        <input type="checkbox" data-chk="eraser">
+        <span><strong>干净的 2B 专用橡皮擦</strong><br><small style="color:var(--text-muted);">改答案务必彻底擦净，不留石墨灰影干扰机读。</small></span>
+      </label>
+      <label class="chk-item">
+        <input type="checkbox" data-chk="watch">
+        <span><strong>纯机械手表 / 指针手表（非智能表）</strong><br><small style="color:var(--text-muted);">北京/深圳酒店考场常无墙钟；严禁 Apple Watch 等智能表入场。</small></span>
+      </label>
+      <label class="chk-item">
+        <input type="checkbox" data-chk="id">
+        <span><strong>有效身份证 / 护照原件</strong><br><small style="color:var(--text-muted);">核对与申请系统填报的证件号码完全一致。</small></span>
+      </label>
+      <label class="chk-item">
+        <input type="checkbox" data-chk="invite">
+        <span><strong>纸质笔面试邀请函打印件</strong><br><small style="color:var(--text-muted);">提前确认酒店/校区楼层、房间号与提前到场签到时间。</small></span>
+      </label>
+      <label class="chk-item urgent">
+        <input type="checkbox" data-chk="nocalc">
+        <span><strong>🚫 严禁携带计算器与电子设备入座</strong><br><small style="color:#991b1b;">11.15 北京场有带计算器考生被监考留下核查！手机彻底关机放包。</small></span>
+      </label>
+      <label class="chk-item">
+        <input type="checkbox" data-chk="clothes">
+        <span><strong>日常整洁休闲装（无需正装）</strong><br><small style="color:var(--text-muted);">穿舒服透气的衣服，方便笔试后约 1 小时无缝衔接全英群面。</small></span>
+      </label>
+      <label class="chk-item urgent">
+        <input type="checkbox" data-chk="candno">
+        <span><strong>进场铁律：三遍核对考号（Candidate Number）再动笔</strong><br><small style="color:#991b1b;">先写数字再逐列核对涂黑圈，考号错一位全卷作废！</small></span>
+      </label>
+      <label class="chk-item">
+        <input type="checkbox" data-chk="five">
+        <span><strong>听到「剩 15 分 / 剩 5 分」提醒按表校准</strong><br><small style="color:var(--text-muted);">剩 15 分 ≈ 做到 Q20；剩 5 分立即核对考号 + 检查 25 题有无空涂！</small></span>
+      </label>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 3: 10 WEAK-SPOT RESCUE CARDS ===================== -->
+<section id="t3" class="tab-panel">
+  <div class="card">
+    <h2>个人 10 大历史薄弱点「10 秒急救卡」（精准覆盖 LR-0006 ~ LR-0012）</h2>
+    <p>这 10 张急救卡完全根据你过去两周的真实错题档案定制——<strong>左边是你曾经踩过的真实坑，右边是考场 10 秒防错锚点</strong>。建议先点「🙈 遮住右侧锚点自测」，在心里默背出防错口诀后再点开核对！</p>
+
+    <div class="controls-row">
+      <button type="button" class="btn sm active-mode" data-rfilter="all">全部 10 张</button>
+      <button type="button" class="btn sm neutral" data-rfilter="pending">🔴 待首轮复测（LR-0010 &amp; 遗留 · 7 张）</button>
+      <button type="button" class="btn sm neutral" data-rfilter="half">🟡 已过 1/2 待二轮关闭（LR-0011/0012 · 3 张）</button>
+      <button type="button" class="btn sm secondary" id="mask-toggle-btn" style="margin-left:auto;">🙈 遮住右侧锚点自测</button>
+    </div>
+
+    <div class="rescue-list" id="rescue-list"></div>
+  </div>
+</section>
+
+<!-- ===================== TAB 4: BONUS FLASHCARDS + 10-Q CLEARANCE DRILL ===================== -->
+<section id="t4" class="tab-panel">
+  <div class="card">
+    <h2>1. 战前 60 秒热身闪卡（遗留 4 小项防漏网：无穷等比 / 调和级数 / 上三角行列式 / 秩无解）</h2>
+    <p>在开启 10 题限时清零实战前，先用 60 秒快刷这 4 张历史遗留热身卡（点击展开核对），把 <code>LR-0008 / LR-0009 / LR-0010</code> 的最后 4 个小角彻底扫干净！</p>
+
+    <div class="recall-card">
+      <div class="recall-q">⚡ 热身卡 1（LR-0010 · 无穷等比级数）：无计算器口算 <code>2 + 2/3 + 2/9 + 2/27 + ...</code> 等于多少？</div>
+      <button type="button" class="btn sm secondary recall-btn">查看答案</button>
+      <div class="recall-a">
+        <strong>答案：<code>3</code></strong>！<br>
+        首项 <code>a₁ = 2</code>，公比 <code>r = 1/3</code>（满足 <code>|r| &lt; 1</code>），直接套 <code>a₁ / (1 − r) = 2 / (1 − 1/3) = 2 / (2/3) = <strong>3</strong></code>！考场千万别把分母 <code>1 − r</code> 算错！
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">⚡ 热身卡 2（LR-0008 · 调和级数复杂度）：<code>for i in range(1, n+1): j = i; while j &lt;= n: s += 1; j += i</code> 的紧确时间复杂度是？</div>
+      <button type="button" class="btn sm secondary recall-btn">查看答案</button>
+      <div class="recall-a">
+        <strong>答案：<code>Θ(n log n)</code></strong>（不是 <code>Θ(n²)</code>！）<br>
+        盯住内层步长是 <code>j += i</code>（不是 <code>j += 1</code>）！当 <code>i = 1, 2, 3, ..., n</code> 时，内循环分别跑 <code>n, n/2, n/3, ..., 1</code> 次，总和 <code>n(1 + 1/2 + 1/3 + ... + 1/n) = n · Hₙ = <strong>Θ(n log n)</strong></code>！
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">⚡ 热身卡 3（LR-0008 · 上三角矩阵行列式）：3×3 上三角矩阵第一行 <code>[3, 7, −2]</code>、第二行 <code>[0, −2, 5]</code>、第三行 <code>[0, 0, 4]</code>，其行列式 <code>det(A)</code> 是多少？</div>
+      <button type="button" class="btn sm secondary recall-btn">查看答案</button>
+      <div class="recall-a">
+        <strong>答案：<code>−24</code></strong>！<br>
+        考场遇到 inline 写法先把 3 行竖着排开，一眼看到左下角全是 <code>0</code>（上三角矩阵）→ 行列式直接等于<strong>主对角线元素连乘</strong>：<code>3 × (−2) × 4 = <strong>−24</strong></code>！
+      </div>
+    </div>
+
+    <div class="recall-card">
+      <div class="recall-q">⚡ 热身卡 4（LR-0009 · 秩与方程组解）：线性方程组 <code>Ax = b</code> 满足 <code>rank(A) = 2</code> 且增广矩阵 <code>rank([A|b]) = 3</code>，解的情况是？</div>
+      <button type="button" class="btn sm secondary recall-btn">查看答案</button>
+      <div class="recall-a">
+        <strong>答案：<code>No solution</code>（无解 / Inconsistent）</strong>！<br>
+        想象 <code>x + y = 5</code> 和 <code>x + y = 7</code> 相减得到矛盾方程 <code>0 = 2</code>：系数矩阵 <code>A</code> 少了一行独立方程所以秩更小，右边却留着非零常数把增广矩阵秩顶高 → <strong>只要 <code>rank(A) &lt; rank([A|b])</code> 必无解</strong>！
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 个人专属「10 题薄弱点总清零实战」（18 分钟限时 · 全新数字全英文五选一）</h2>
+    <p><strong>真正有效的间隔复测（Spaced Retrieval）：</strong>以下 10 题<strong>100% 采用全新数字与全新案例</strong>，一对一精准狙击你在 <code>LR-0006</code>–<code>LR-0012</code> 中留下的全部 10 个薄弱点！按 <code>1.8 min/题</code> 设定 <strong>18:00</strong> 限时，一口气闭卷打完，目标 <strong>≥ 9 / 10</strong> 正式清零进军 12/11 模考！</p>
+
+    <div class="quiz-topbar">
+      <div>实时得分：<strong id="q20-score" style="color:var(--primary);">0 / 10</strong></div>
+      <div>剩余时间：<span id="q20-timer" class="quiz-timer">18:00</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn sm" id="q20-timer-btn">开始限时 (18:00)</button>
+        <button type="button" class="btn sm neutral" id="q20-reset">重置测验</button>
+      </div>
+    </div>
+
+    <div id="q20-list"></div>
+    <div id="q20-summary" class="quiz-summary"></div>
+  </div>
+</section>
+
+
+<!-- WB-1212-START -->
+<style id="wb-rescue-1212-style">
+.wb-rescue-shell{max-width:1100px;margin:28px auto 24px;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.wb-rescue-card{background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 24px;box-shadow:0 6px 20px rgba(2,132,199,.07);margin-bottom:18px}
+.wb-rescue-card.warn{border-color:#fca5a5;background:linear-gradient(180deg,#fffbfb 0%,#ffffff 100%)}
+.wb-rescue-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+.wb-rescue-head h2{margin:0;font-size:1.18rem;color:#0f172a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-pill{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.wb-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.wb-pill.teal{background:#ccfbf1;color:#0f766e;border-color:#5eead4}
+.wb-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.wb-btn{appearance:none;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;padding:7px 13px;border-radius:9px;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.wb-btn:hover{border-color:#0284c7;color:#0284c7;background:#f0f9ff}
+.wb-btn.active{background:#0284c7;border-color:#0284c7;color:#ffffff}
+.wb-btn.teal.active{background:#0f766e;border-color:#0f766e;color:#ffffff}
+.wb-btn.red.active{background:#dc2626;border-color:#dc2626;color:#ffffff}
+.wb-stage{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:8px}
+.wb-code{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.86rem;line-height:1.55;overflow-x:auto;margin:8px 0;white-space:pre}
+.wb-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wb-box{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:12px 14px}
+.wb-box.ok{border-color:#86efac;background:#f0fdf4}
+.wb-box.err{border-color:#fca5a5;background:#fef2f2}
+.wb-box.info{border-color:#7dd3fc;background:#f0f9ff}
+.wb-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+.wb-table th,.wb-table td{border:1px solid #cbd5e1;padding:7px 10px;text-align:center}
+.wb-table th{background:#f1f5f9;color:#334155;font-weight:700}
+.wb-row-keep{background:#f0fdf4;color:#166534;font-weight:700}
+.wb-row-drop{background:#fef2f2;color:#991b1b;text-decoration:line-through;opacity:.75}
+.wb-bits{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.wb-bit{width:42px;height:44px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Consolas,monospace;cursor:pointer;user-select:none}
+.wb-bit .bval{font-size:1.05rem;font-weight:800;color:#0f172a}
+.wb-bit .bidx{font-size:.66rem;color:#64748b}
+.wb-bit.on{background:#e0f2fe;border-color:#0284c7}
+.wb-bit.on .bval{color:#0369a1}
+.wb-bit.target{box-shadow:0 0 0 2.5px #f59e0b;border-color:#d97706}
+.wb-bit.changed{background:#dcfce7;border-color:#16a34a}
+.wb-dp-grid{display:inline-grid;gap:6px;margin:8px 0}
+.wb-dp-cell{min-width:64px;padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;text-align:center;font-family:Consolas,monospace}
+.wb-dp-cell.base{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+.wb-dp-cell.active{background:#fef3c7;border-color:#f59e0b;font-weight:800}
+.wb-dp-cell.done{background:#f0fdf4;border-color:#86efac;color:#166534;font-weight:700}
+.wb-dp-cell.goal{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:800;box-shadow:0 0 0 2px #86efac}
+.wb-arr{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wb-arr-cell{min-width:48px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;text-align:center;font-family:Consolas,monospace;font-weight:800;font-size:1.05rem}
+.wb-arr-cell.pivot{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.wb-arr-cell.swap{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.wb-arr-cell.suffix{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+.wb-arr-cell.final{background:#dcfce7;border-color:#16a34a;color:#166534}
+.wb-note{font-size:.9rem;line-height:1.65;color:#334155;margin:8px 0 0}
+.wb-note strong{color:#0f172a}
+.wb-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wb-link{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;text-decoration:none;font-size:.84rem;font-weight:700}
+.wb-link:hover{background:#0284c7;color:#fff}
+</style>
+<section id="wb-rescue-1212" class="wb-rescue-shell">
+  <div class="wb-rescue-card">
+    <div class="wb-rescue-head">
+      <h2>🧭 12/12 20:58 实时刷题总控面板（188 / 223 · 距考场最后 36 小时） <span class="wb-pill teal">仅余 35 题未刷</span> <span class="wb-pill red">活跃错题 58 题</span></h2>
+      <div class="wb-links" style="margin:0;">
+        <a class="wb-link" href="../question-bank/index.html">📝 打开 223 题库 &amp; 自动错题本</a>
+      </div>
+    </div>
+    <p class="wb-note">今晚新刷 <strong>43 题</strong>（首对率跃升至 <strong>69.8%</strong>！T09 22/22 已全部通关，T08 仅余 <code>T08-Q11</code>）。按以下「15 分钟热修复 → 清零余下 35 题 → 全真模考」三步走：</p>
+    <div class="wb-grid-2" style="margin-top:12px;">
+      <div class="wb-box info">
+        <strong>Step 1 · 15 分钟点完今晚 5 个新增交互急救台（狙击 10 道新错题）</strong>
+        <div class="wb-links">
+          <a class="wb-link" href="./0019-oop-memory-sql-and-probability-paradoxes.html#wb-rescue-1212">T08-Q18/19/20（L0019）</a>
+          <a class="wb-link" href="./0012-bitwise-and-limits.html#wb-rescue-1212">T09-Q09 位掩码（L0012）</a>
+          <a class="wb-link" href="./0014-python-copy-and-logic.html#wb-rescue-1212">T09-Q10/11 Python 拷贝（L0014）</a>
+          <a class="wb-link" href="./0015-python-scope-and-normal.html#wb-rescue-1212">T09-Q19 作用域（L0015）</a>
+          <a class="wb-link" href="./0017-recursion-trace-and-graph-counting.html#wb-rescue-1212">T10-Q06/10/13 追踪（L0017）</a>
+        </div>
+      </div>
+      <div class="wb-box ok">
+        <strong>Step 2 · 刷完最后 35 题（建议顺位）</strong>
+        <ul style="margin:6px 0 0 18px;font-size:.88rem;line-height:1.65;">
+          <li><strong>T08</strong> 余 1 题（<code>T08-Q11</code> 引用计数 vs Mark-and-Sweep，顺手通关！）</li>
+          <li><strong>T04</strong> 余 8 题（逻辑与递推）</li>
+          <li><strong>T10</strong> 余 12 题（<code>Q14–Q25</code> 历年编程核心思路）</li>
+          <li><strong>T06</strong> 余 14 题（图论与树，配合 <a href="../comics/lesson07-graph-interactive/index.html">图论互动漫画</a> 一起扫清！）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- WB-1212-END -->
+<footer>
+  <strong>Lesson 0020 导航与一页纸速查表全集：</strong>
+  <a href="./0019-oop-memory-sql-and-probability-paradoxes.html">← 上一课 L0019</a> ·
+  <a href="../comics/lesson20/index.html">🎨 本课哆啦A梦总览漫画</a> ·
+  <a href="../reference/probability-cheatsheet.html">📐 概率速查</a> ·
+  <a href="../reference/combinatorics-cheatsheet.html">📐 组合速查</a> ·
+  <a href="../reference/logic-recurrence-cheatsheet.html">📐 逻辑递推</a> ·
+  <a href="../reference/graph-theory-cheatsheet.html">📐 图论速查</a> ·
+  <a href="../reference/calculus-linalg-cheatsheet.html">📐 微积分线代</a>
+  <div style="margin-top:6px;">下一站：<strong>Lesson 0021 全英群面总装（换脑开口课）</strong> → 随后 <strong>12/11–12/13 三套严格按 Q1–Q25 槽位命制的 45 分钟全真限时模考</strong> → <strong>12/14 稳稳拿推研！</strong></div>
+</footer>
+
+<script>
+/* 1. Horizontal Tab Switching */
+(function () {
+  const btns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = btn.dataset.tab;
+      btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+      panels.forEach(function (p) { p.classList.toggle('active', p.id === target); });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+})();
+
+/* 2. Global Reading-Mode Toggle (Expands/Collapses Recall Flashcards) */
+(function () {
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+  if (!toggleBtn) return;
+  toggleBtn.addEventListener('click', function () {
+    const expanded = document.body.classList.toggle('expand-all-steps');
+    toggleBtn.setAttribute('aria-pressed', String(expanded));
+    toggleBtn.textContent = expanded
+      ? '📚 当前：全部展开复盘模式（点击切回按需点击）'
+      : '📖 当前：常规复盘模式（点击一键展开全部闪卡答案）';
+    toggleBtn.classList.toggle('active-mode', expanded);
+    toggleBtn.classList.toggle('secondary', !expanded);
+  });
+})();
+
+/* 3. Tab 1: Interactive Q1-Q25 Slot Explorer */
+(function () {
+  const slots = [
+    /* Band A: Q1-Q9 Math & Logic */
+    {
+      num: 'Q1', band: 'math', shortTitle: '条件概率 & 补集/悖论',
+      topic: '条件概率、补集公式（至少一个）与经典概率悖论',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.15 京：两骰子和 ≥ 9 至少一 6（7/10）；11.22 深：4K4Q 抽两张至少一 K（11/14）；11.23 深：三独立节点故障（3/5）；11.29 沪：第二枚骰子严格大于第一枚（5/12）；26.01 沪/深：Bertrand 三抽屉银配金（1/3）。',
+      mnemonic: '见 "at least one" 秒算 1 − P(全不发生)；算条件概率先划小分母样本空间；三抽屉银币配金币永远是 1/3（不是 1/2）！',
+      links: [
+        { label: '跳转 Lesson 0001 条件概率', href: './0001-bayes-and-conditional-probability.html' },
+        { label: '跳转 Lesson 0019 Bertrand 悖论', href: './0019-oop-memory-sql-and-probability-paradoxes.html' },
+        { label: '📐 概率速查表', href: '../reference/probability-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q2', band: 'math', shortTitle: '贝叶斯定理（整数表）',
+      topic: '贝叶斯定理（Bayes\' Theorem）与全概率公式',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.14 京：患病率 5% 阳性检测贝叶斯；11.22 深：A/B 两厂次品来源贝叶斯（9/13）；11.23 深：公平/偏置硬币贝叶斯（3/5）；11.29 沪：标准贝叶斯应用。',
+      mnemonic: '别硬套小数公式！直接用整数比或假设 1000 人画分叉树：分子 = 目标路径权重，分母 = 所有通向观测结果的路径权重和！',
+      links: [
+        { label: '跳转 Lesson 0001 贝叶斯定理', href: './0001-bayes-and-conditional-probability.html' },
+        { label: '📐 概率速查表', href: '../reference/probability-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q3', band: 'math', shortTitle: '期望方差 & 连续分布',
+      topic: '离散期望 E[X] / E[X²] / Var(X)、连续单点 P(X=c)=0、正态 68-95-99.7 与均值中位数',
+      speed: 'std', speedLabel: '1.5m 标准', caution: true,
+      cautionNote: 'LR-0010 重点盯防：连续单点面积恒为 0（勿选 F(c)），正态用 σ 数步数！',
+      sightings: '11.14 & 11.28：Var(X) 计算；11.22 深：离散 E(X)=1.9；11.23 深：已知 E(X), Var 求 E(2X²−3X+1)=8.5；11.29 沪：E[X²]=6.8；25.11：加新元素后 Mean/Median 单调性；连续 PDF/CDF & 正态经验法则。',
+      mnemonic: '方差死背 Var(X) = E[X²] − (E[X])²；连续单点宽度为 0 概率恒为 0；正态 ±1/2/3σ 对应 68%/95%/99.7%！',
+      links: [
+        { label: '跳转 Lesson 0002 期望与方差', href: './0002-expectation-variance-and-bounds.html' },
+        { label: '跳转 Lesson 0015 连续与正态', href: './0015-python-scope-and-normal.html' },
+        { label: '跳转 Lesson 0019 Mean/Median', href: './0019-oop-memory-sql-and-probability-paradoxes.html' }
+      ]
+    },
+    {
+      num: 'Q4', band: 'math', shortTitle: '隔板法 / 容斥 / 模幂',
+      topic: '隔板法（下界平移 & 不等式松弛变量）、容斥原理与模幂取余',
+      speed: 'std', speedLabel: '1.5m 标准', caution: true,
+      cautionNote: 'LR-0006 重点盯防：k 个变量只插 k − 1 块隔板，先把下界扣光化为 ≥ 0！',
+      sightings: '11.15 京：下界隔板法；11.22 深：A/B/C 串恰 2 个 A（240）；11.23 深：1–100 被 3 或 5 整除容斥（47）；11.29 沪：x₁+x₂+x₃ ≤ 6 加松弛变量（84）& 3¹⁰⁰ mod 5 = 1；12.08 深：下界非负整数解 x₁+x₂+x₃=9。',
+      mnemonic: '隔板法先扣下界化 ≥0，只放 k−1 块板（遇 ≤ 补 1 个垃圾桶变量变 k+1 元）；模幂先找小幂 ≡ ±1 快速降次！',
+      links: [
+        { label: '跳转 Lesson 0003 组合四大模型', href: './0003-combinatorics-four-models.html' },
+        { label: '跳转 Lesson 0010 模幂与隔板', href: './0010-hashing-and-probing.html' },
+        { label: '📐 组合速查表', href: '../reference/combinatorics-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q5', band: 'math', shortTitle: '插空 / 圆排列 / 定序',
+      topic: '不相邻插空法、圆桌排列、字母相对顺序与子集计数',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.15 京：插空法不相邻；11.22 深：6 人圆桌两人不相邻（72）；11.23 深：GRAPH 中 G 在 H 左（60）& {1..7} 含偶 3 元子集（31）；11.29 沪：ABCDE 中 AB 不相邻（72）；12.08 深：相邻/不相邻/圆排列。',
+      mnemonic: '不相邻先排其余人再插空（两人不相邻也可用总数 − 捆绑）；n 人圆排列 = (n−1)!；两人定序直接除以 2!（m 人定序除以 m!）！',
+      links: [
+        { label: '跳转 Lesson 0003 组合计数', href: './0003-combinatorics-four-models.html' },
+        { label: '📐 组合速查表', href: '../reference/combinatorics-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q6', band: 'math', shortTitle: '英文逻辑四姐妹 & 永真',
+      topic: 'Inverse / Converse / Contrapositive、Modus Tollens 永真式与量词取否',
+      speed: 'fast', speedLabel: '30s 秒杀', caution: true,
+      cautionNote: 'LR-0010 & LR-0006 双重警戒：区分 Inverse (¬p→¬q) 与 Contrapositive (¬q→¬p)！',
+      sightings: '11.15 京：命题逻辑；11.22 深：全称量词取否（红黑树红或黑）；11.23 深：永真式 Modus Tollens ((P→Q)∧¬Q)⇒¬P；11.29 沪：原命题 p→q 的 Inverse（¬p→¬q）。',
+      mnemonic: 'In-verse 原地加否 ¬p→¬q；Con-verse 倒车 q→p；最长词 Contrapositive 又倒又否 ¬q→¬p；下雨→地湿，地没湿推没下雨！',
+      links: [
+        { label: '跳转 Lesson 0004 逻辑与集合', href: './0004-logic-sets-and-recurrences.html' },
+        { label: '跳转 Lesson 0014 英文逻辑四姐妹', href: './0014-python-copy-and-logic.html' },
+        { label: '📐 逻辑递推速查', href: '../reference/logic-recurrence-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q7', band: 'math', shortTitle: '递推通项 & 交错求和',
+      topic: '一阶线性递推通项、累加法递推、交错求和、无穷等比与 Floor/Ceiling 取整',
+      speed: 'std', speedLabel: '1.5m 标准', caution: true,
+      cautionNote: 'LR-0012 & LR-0010 警戒：递推必手算前 3 项验到 n=3；求和必盯下界 i=0！',
+      sightings: '11.15 京：b₁=3, bₙ=2bₙ₋₁−1（2ⁿ+1）& Floor/Ceiling；11.22 深：C₁=4, Cₙ=3Cₙ₋₁−2（3ⁿ+1）；11.23 深：d₁=2, dₙ=dₙ₋₁+2n（n(n+1)）；25.11：∑(i=0..8)(1+(−1)ⁱ)=10 & 无穷等比。',
+      mnemonic: '选择题 4 秒算出前 3 项，逐项代 n=1,2,3 验（专杀线性陷阱！）；求和圈出下界是否从 i=0 起；负数 ⌊x⌋ 向左找！',
+      links: [
+        { label: '跳转 Lesson 0004 递推入门', href: './0004-logic-sets-and-recurrences.html' },
+        { label: '跳转 Lesson 0016 递推与求和进阶', href: './0016-off-by-one-and-recurrences.html' },
+        { label: '📐 逻辑递推速查', href: '../reference/logic-recurrence-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q8', band: 'math', shortTitle: '无计算器求极限',
+      topic: '0/0 型极限：因式分解、等价无穷小、洛必达法则、泰勒展开与根式共轭有理化',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.15 京：lim(x→0)(e^(2x)−1−2x)/x² = 2；11.22 深：lim(x→0)ln(3x+1)/sin(2x) = 3/2；11.23 深：lim(x→2)(x²−5x+6)/(x²−4) = −1/4；11.28 沪：根式有理化极限；12.08 深：洛必达可出。',
+      mnemonic: '第一步永远先代入判是不是 0/0 或 ∞/∞！多项式约公因式，根式乘共轭，eˣ/sin/ln 用泰勒或洛必达（非未定型禁用洛必达！）。',
+      links: [
+        { label: '跳转 Lesson 0005 微积分上', href: './0005-calculus-limits-and-derivatives.html' },
+        { label: '跳转 Lesson 0012 极限进阶', href: './0012-bitwise-and-limits.html' },
+        { label: '📐 微积分线代速查', href: '../reference/calculus-linalg-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q9', band: 'math', shortTitle: '求导极值 / 区间 / 拐点',
+      topic: '单调递减区间、闭区间最值、高阶二阶导数与拐点（Inflection Point）',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.15 京：x⁴−8x²+C 在 [0,4] 最小值（C−16）；11.22 深：6x−x² 在 [0,5] 最大值（9）；11.23 深：x³−3x²−9x+12 递减区间 (−1,3)；11.28 沪：拐点；26.01：ln(x²+1) 二阶导；12.08 深：求极值。',
+      mnemonic: '单调看 f\'(x) 正负，闭区间最值必把端点和驻点一起比大小；拐点（Inflection Point）必看 f\'\'(x) 在该点两侧变号！',
+      links: [
+        { label: '跳转 Lesson 0005 导数与极值', href: './0005-calculus-limits-and-derivatives.html' },
+        { label: '跳转 Lesson 0013 求导进阶与拐点', href: './0013-master-theorem-and-derivatives.html' },
+        { label: '📐 微积分线代速查', href: '../reference/calculus-linalg-cheatsheet.html' }
+      ]
+    },
+
+    /* Band B: Q10-Q19 CS / DS / Algo / Memory / Bitwise */
+    {
+      num: 'Q10', band: 'cs', shortTitle: '图/树边数与握手定理',
+      topic: '完全图 Kₙ 边数反推顶点数、无向树度数和、握手定理与二分图最大边数',
+      speed: 'fast', speedLabel: '30s 秒杀', caution: true,
+      cautionNote: 'LR-0011 警戒（已过 1/2）：完全图先乘 2 取大数；树度数和先减 1 再乘 2！',
+      sightings: '11.21 深：树所有顶点度数之和 2(n−1)；11.22 深：握手定理 8 点 11 边求缺度（d=4）；11.23 深：二分图 (5,6) 最大边数（30）；11.29 沪：完全无向图 36 边推顶点数（n=9）。',
+      mnemonic: '完全图反推：先 ×2 拆相邻两数乘积取大数；树度数和：先减 1 得边，再乘 2 得度（代 n=2 速验）；二分图最大边 = p × q！',
+      links: [
+        { label: '跳转 Lesson 0007 图论核心', href: './0007-math-review-and-graph-theory.html' },
+        { label: '跳转 Lesson 0017 图树快算', href: './0017-recursion-trace-and-graph-counting.html' },
+        { label: '📐 图论速查表', href: '../reference/graph-theory-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q11', band: 'cs', shortTitle: '图算法：Dijkstra/Kahn/DFS',
+      topic: 'BFS(Queue) vs DFS(Stack)、Dijkstra 负权禁区与复杂度、MST (Prim/Kruskal)、Kahn & DFS Back Edge',
+      speed: 'fast', speedLabel: '30s 秒杀', caution: false,
+      sightings: '11.14 京 & 26.01 京：BFS 用 Queue；11.15 京 & 12.08 深：Dijkstra / Kruskal / Prim；11.22 深：Kahn 拓扑排序；11.23 深：DFS Back edge 判有向环；11.28 沪：Dijkstra 复杂度 O((V+E)logV)；11.29 沪：Dijkstra 为何不能用于负权图。',
+      mnemonic: '有向判环看 DFS Back edge 或 Kahn 出队数 < V；Dijkstra 贪心弹出即锁死故严禁负权边；BFS 必用 Queue、DFS 用 Stack！',
+      links: [
+        { label: '跳转 Lesson 0007 图算法与 Kahn', href: './0007-math-review-and-graph-theory.html' },
+        { label: '跳转 Lesson 0010 Dijkstra & MST', href: './0010-hashing-and-probing.html' },
+        { label: '📐 图论速查表', href: '../reference/graph-theory-cheatsheet.html' }
+      ]
+    },
+    {
+      num: 'Q12', band: 'cs', shortTitle: '二叉树遍历 / AVL / 堆下标',
+      topic: 'BST 中序非递减、前+中推后序、AVL 平衡因子与 Max-Heap 父子节点下标',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.22 深：BST 中序得非递减序列；11.23 深：前序 ABDEC + 中序 DBEAC → 后序 DEBCA；11.28 沪：AVL 树平衡因子 ∈ {−1,0,1}；11.29 沪：大根堆节点 i 父节点下标；26.01 京：链表按索引访问 O(n)。',
+      mnemonic: '前序定根、中序切左右子数组；AVL 左右高差 ≤ 1 保证最坏 O(log n)；堆下标先盯紧 0-indexed (i−1)//2 还是 1-indexed i//2！',
+      links: [
+        { label: '跳转 Lesson 0008 二叉树遍历还原', href: './0008-trees-and-complexity.html' },
+        { label: '跳转 Lesson 0010 AVL 与堆', href: './0010-hashing-and-probing.html' }
+      ]
+    },
+    {
+      num: 'Q13', band: 'cs', shortTitle: '哈希线性探测 & 墓碑',
+      topic: '开放寻址线性探测（Linear Probing）插入落点与删除 Tombstone 机制',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.15 京：线性探测删除为何不能直接置空（必须插 Tombstone）；11.22 深：mod 11 线性探测插入 14, 25, 36 落点 5；12.08 深：Linear Probing 哈希表。',
+      mnemonic: '线性探测撞车就 +1 往右顺延（到底绕回 0）；删除绝对不能直接变 Empty，必须插 Tombstone 墓碑防止截断后面元素的查找链！',
+      links: [
+        { label: '跳转 Lesson 0010 哈希探测交互实验室', href: './0010-hashing-and-probing.html' }
+      ]
+    },
+    {
+      num: 'Q14', band: 'cs', shortTitle: '哈希 Rehash & 负载因子',
+      topic: '哈希扩容为何必须 Rehash、开放寻址最大 Load Factor = 1 与 O(1)/O(n) 查重',
+      speed: 'fast', speedLabel: '30s 秒杀', caution: false,
+      sightings: '11.23 深：扩容为何要重新 Rehash + 哈希集合查重 O(n) + insert 平均 O(1)；11.29 沪：开放寻址 max load factor 理论上限 = 1。',
+      mnemonic: '扩容改了桶数 M，旧元素必须按新 M 重新取模 Rehash；开放寻址一坑一萝卜，Load Factor 上限 = 1（拉链法可以 > 1）！',
+      links: [
+        { label: '跳转 Lesson 0010 哈希扩容与 Load Factor', href: './0010-hashing-and-probing.html' }
+      ]
+    },
+    {
+      num: 'Q15', band: 'cs', shortTitle: '算法范式：DP/贪心/B&B',
+      topic: 'Dynamic Programming、Greedy（Huffman / 0-1 背包反例）、Divide & Conquer 与 Branch and Bound',
+      speed: 'fast', speedLabel: '30s 秒杀', caution: false,
+      sightings: '11.15 京：DP 定义；11.21 深：Merge/Quick = 分治；11.22 深：0/1 背包为何不能贪心 & 滑窗 O(n)；11.23 深：Branch and Bound（"best one found so far"）；11.28 沪：DP 与分治共同点；11.29 沪：Huffman 编码（Greedy）。',
+      mnemonic: '见 "best one found so far" 秒选 Branch and Bound；Huffman/Prim/Kruskal/Dijkstra 全是 Greedy；DP 比分治多了重叠子问题！',
+      links: [
+        { label: '跳转 Lesson 0009 算法范式辨析', href: './0009-algorithm-paradigms.html' },
+        { label: '跳转 Lesson 0013 Huffman & DP/分治', href: './0013-master-theorem-and-derivatives.html' }
+      ]
+    },
+    {
+      num: 'Q16', band: 'cs', shortTitle: 'OOP 核心 & SQL DISTINCT',
+      topic: '抽象类不能 new、Override vs Overload、Composition(has-a) vs Inheritance(is-a)、Encapsulation & SQL DISTINCT',
+      speed: 'fast', speedLabel: '30s 秒杀', caution: false,
+      sightings: '11.15 京：类继承与抽象类/接口；11.22 深：Encapsulation；11.23 深：抽象类为何不能直接 new；11.28 沪：Composition vs Inheritance；11.29 沪：Override vs Overload；25.11：SQL DISTINCT；12.08 深：OOP 概念。',
+      mnemonic: 'Override 子类同签名覆盖(动态)，Overload 同名异参(静态)；Composition (has-a) 解耦胜过 Inheritance (is-a)；SQL 去重用 DISTINCT！',
+      links: [
+        { label: '跳转 Lesson 0011 OOP 全套', href: './0011-memory-gc-and-oop.html' },
+        { label: '跳转 Lesson 0019 Composition & SQL', href: './0019-oop-memory-sql-and-probability-paradoxes.html' }
+      ]
+    },
+    {
+      num: 'Q17', band: 'cs', shortTitle: '内存管理 / GC / 存储器',
+      topic: 'Mark-and-Sweep GC 孤立环、Memory Leak / Dangling Pointer / Double Free、Heap vs Stack、static 与 Flash/RAM',
+      speed: 'fast', speedLabel: '30s 秒杀', caution: true,
+      cautionNote: 'LR-0010 警戒：Mark-and-Sweep 牵绳扫堆当场回收孤立环，绝不等栈帧结束！',
+      sightings: '11.15 & 11.22：Memory Leak & Dangling Pointer；11.21 深：Heap vs Stack & 闪存 Flash；11.23 深：Mark-and-Sweep GC 回收不可达循环引用；11.28 沪：递归过深 Stack Overflow；11.29 沪：new 分配在 Heap；25.11：static & Double Free。',
+      mnemonic: 'Mark-and-Sweep 牵绳扫堆不碰栈，孤立环 E↔F 当场回收（数绳子 RC 才漏）；new 在 Heap 局部变量在 Stack；delete 两次 = Double Free 崩！',
+      links: [
+        { label: '跳转 Lesson 0011 内存管理与 GC', href: './0011-memory-gc-and-oop.html' },
+        { label: '跳转 Lesson 0019 static & Double Free', href: './0019-oop-memory-sql-and-probability-paradoxes.html' }
+      ]
+    },
+    {
+      num: 'Q18', band: 'cs', shortTitle: '位运算四板斧 & 补码',
+      topic: '清零第 k 位、判 2 的幂、异或消对子、向下对齐 8 倍数与二进制补码（Two\'s Complement）',
+      speed: 'fast', speedLabel: '30s 秒杀', caution: false,
+      sightings: '11.15 京：x!=0 && (x&(x−1))==0 判 2 的幂；11.22 深：a ^ b ^ a == b；11.23 深：(x >> 3) << 3 向下对齐 8 的倍数；11.29 沪：清零第 k 位 x & ~(1 << k)；12.08 深：二进制补码 Two\'s Complement。',
+      mnemonic: '四板斧记死：判2幂 x&(x−1)==0、消对子 a^b^a、清低3位 (x>>3)<<3、清第k位 x & ~(1<<k)；负数补码 = 正数取反 + 1！',
+      links: [
+        { label: '跳转 Lesson 0012 位运算四板斧', href: './0012-bitwise-and-limits.html' }
+      ]
+    },
+    {
+      num: 'Q19', band: 'cs', shortTitle: '主定理 & 代码复杂度',
+      topic: 'Master Theorem 主定理、调和级数 j+=i、k*=3 对数循环、Anagram O(k) 与双循环陷阱',
+      speed: 'std', speedLabel: '1.5m 标准', caution: true,
+      cautionNote: 'LR-0010 & LR-0008 警戒：主定理用「包工头 3 步比次方」；j += i 是 Θ(n log n)！',
+      sightings: '11.22 深：k*=3 (Θ(log n)) + 滑窗 O(n)；11.23 深：调和级数 j+=i (Θ(n log n)) + 双循环 if i==j (O(n²))；11.28 沪：Nested loop；11.29 沪：主定理 T(n)=4T(n/2)+n (Θ(n²)) + 26 数组判 Anagram (O(k))。',
+      mnemonic: '主定理 3 步：问 b 几次方 = a → 比加号后次方 → 大者胜，打平手乘 log n！双循环看步长：j += i 是调和级数 Θ(n log n)！',
+      links: [
+        { label: '跳转 Lesson 0008 复杂度速断', href: './0008-trees-and-complexity.html' },
+        { label: '跳转 Lesson 0013 主定理包工头法', href: './0013-master-theorem-and-derivatives.html' }
+      ]
+    },
+
+    /* Band C: Q20-Q25 Python / Bug-Finding / Recursion Trace */
+    {
+      num: 'Q20', band: 'code', shortTitle: 'Python 拷贝 & 元组 list',
+      topic: 'b=a 别名 vs .copy() 浅拷贝、a+=[num] 原地扩展与元组内可变列表 t[0].append(5)',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.14 京：连考 2 道 b=a 修改输出；11.21 深：a += [num] 原地扩展；11.22 深：dict.copy() 浅拷贝；11.23 深：元组内列表 t[0].append(5) 合法不报错（输出 2 3）；11.29 沪：a.copy()；12.08 深：深浅拷贝与引用。',
+      mnemonic: 'b=a 共享同一本体，.copy() 只剥开最外层壳；+= 原地修改别名跟着变，= a + [x] 造新表；元组里的 list 可原地 .append() 绝不报错！',
+      links: [
+        { label: '跳转 Lesson 0014 Python 拷贝与可变对象', href: './0014-python-copy-and-logic.html' }
+      ]
+    },
+    {
+      num: 'Q21', band: 'code', shortTitle: '默认参数 / 作用域 / C 传参',
+      topic: 'Python 可变默认参数 target=[]、LEGB/global/nonlocal、IndexError 与 C 按值传参对比',
+      speed: 'std', speedLabel: '1.5m 标准', caution: true,
+      cautionNote: 'LR-0010 警戒：纯 C void inc(int x) 没 * 号永远传复印件，外面实参不变！',
+      sightings: '11.15 京 Set B：def solve(val, target=[]) 共享默认列表；11.22 深：outer/inner 作用域；11.23 深：local vs global；11.29 沪：global/闭包 + IndexError；25 题库：C 按值传参 void inc(int x)。',
+      mnemonic: 'Python 默认列表只在 def 时创建 1 次，多次不传参就累加共享；纯 C 函数参数见 int x（无 * 号）传复印件，外面变量纹丝不动！',
+      links: [
+        { label: '跳转 Lesson 0015 默认参数与 C 传参', href: './0015-python-scope-and-normal.html' }
+      ]
+    },
+    {
+      num: 'Q22', band: 'code', shortTitle: '代码找 Bug（Off-by-one）',
+      topic: '判素数 i*i < n 错判 4、mid 防溢出、翻转数组翻两遍与递归缺少 n=0 终止条件',
+      speed: 'std', speedLabel: '1.5m 标准', caution: false,
+      sightings: '11.15 京：判素数 while i*i < n 漏等号错判 4；11.21 深：最大值纠错；11.22 深：翻转数组 for i in range(n) 翻两遍还原；11.23 深：fact(0) 缺终止条件无限递归栈溢出；11.28 沪：mid = low + (high−low)/2 防整型溢出。',
+      mnemonic: '找 Bug 必查四大凶手：① 素数循环漏 <= 测 n=4, 9；② 翻转查范围是不是 n//2；③ 递归代 n=0 查死循环；④ 二分中点防 low+high 溢出！',
+      links: [
+        { label: '跳转 Lesson 0016 代码找 Bug 全套', href: './0016-off-by-one-and-recurrences.html' }
+      ]
+    },
+    {
+      num: 'Q23', band: 'code', shortTitle: '递归追踪 A：阿克曼函数',
+      topic: '嵌套递归（Ackermann cal(2,3)=9）与小规模递归函数返回值追踪',
+      speed: 'boss', speedLabel: '2.5m 压轴', caution: false,
+      sightings: '11.15 京 Set B：阿克曼函数 cal(2, 3) = 9；11.22 深：递归函数 f(3) = 7；11.29 沪：递归代码求输出。',
+      mnemonic: '阿克曼先用 3 秒核对三行代码没被魔改，直接套闭式：A(0,n)=n+1, A(1,n)=n+2, A(2,n)=2n+3, A(3,n)=2^(n+3)−3；非标准递归画小表自底向上推！',
+      links: [
+        { label: '跳转 Lesson 0017 阿克曼逐步展开器', href: './0017-recursion-trace-and-graph-counting.html' }
+      ]
+    },
+    {
+      num: 'Q24', band: 'code', shortTitle: '递归追踪 B：网格路径/循环',
+      topic: '网格路径 count_paths(r,c)、嵌套循环返回值 vs 复杂度与整数十进制位数循环',
+      speed: 'boss', speedLabel: '2.5m 压轴', caution: false,
+      sightings: '11.23 深：count_paths(3, 3) = 6 & 双循环 if i==j: ans+=i 返回 n(n+1)/2；11.22 深：偶数双循环；25.11：while(num!=0){num/=10;cnt++;} 算 9 位数。',
+      mnemonic: '1-indexed 网格路径套 C(r+c−2, r−1) 或手填小杨辉三角；嵌套循环先看清题干问的是返回值（等差和）还是时间复杂度（O(n²)）！',
+      links: [
+        { label: '跳转 Lesson 0017 网格路径与短代码', href: './0017-recursion-trace-and-graph-counting.html' }
+      ]
+    },
+    {
+      num: 'Q25', band: 'code', shortTitle: '压轴：next_permutation',
+      topic: 'C++ std::next_permutation 字典序下一步、回溯追踪与综合压轴短代码',
+      speed: 'boss', speedLabel: '2.5m 压轴', caution: true,
+      cautionNote: 'LR-0011 警戒（已过 1/2）：第 2 步也必须从最右边往左找第一个 > pivot！',
+      sightings: '11.15 京 Set B：回溯短代码追踪；25.11 原型：std::next_permutation 一步输出；11.28–29 沪：压轴代码追踪。',
+      mnemonic: 'next_permutation 三个铁步：① 从右找爬坡 a[i] < a[i+1]（pivot）；② 也从最右找第一个 > pivot 的数交换；③ 把后缀彻底反转成升序！',
+      links: [
+        { label: '跳转 Lesson 0017 next_permutation 步进器', href: './0017-recursion-trace-and-graph-counting.html' }
+      ]
+    }
+  ];
+
+  const grids = {
+    math: document.getElementById('grid-math'),
+    cs: document.getElementById('grid-cs'),
+    code: document.getElementById('grid-code')
+  };
+  const detailEl = document.getElementById('slot-detail');
+  let selectedIdx = 0;
+  let activeFilter = 'all';
+
+  function speedClass(s) {
+    if (s === 'fast') return 'speed-fast';
+    if (s === 'boss') return 'speed-boss';
+    return 'speed-std';
+  }
+
+  function renderGrid() {
+    Object.values(grids).forEach(function (g) { g.innerHTML = ''; });
+    slots.forEach(function (s, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'slot-tile' + (idx === selectedIdx ? ' selected' : '');
+      const match = activeFilter === 'all' ||
+        (activeFilter === 'caution' ? s.caution : s.speed === activeFilter);
+      if (!match) btn.classList.add('dimmed');
+
+      btn.innerHTML =
+        '<div class="slot-top">' +
+          '<span class="slot-num">' + s.num + '</span>' +
+          '<span class="slot-speed ' + speedClass(s.speed) + '">' + s.speedLabel + '</span>' +
+        '</div>' +
+        '<div class="slot-title">' + s.shortTitle + '</div>' +
+        '<div class="slot-foot">' +
+          '<span>点击展开</span>' +
+          (s.caution ? '<span class="caution-dot" title="个人历史薄弱点警戒槽">● 警戒</span>' : '<span>✓ 稳</span>') +
+        '</div>';
+
+      btn.addEventListener('click', function () {
+        selectedIdx = idx;
+        renderGrid();
+        renderDetail();
+      });
+      grids[s.band].appendChild(btn);
+    });
+  }
+
+  function renderDetail() {
+    const s = slots[selectedIdx];
+    const bandLabel = s.band === 'math' ? '📐 数学与逻辑战区' : (s.band === 'cs' ? '💻 CS / 算法 / 系统战区' : '🐍 代码追踪与找 Bug 战区');
+    const linksHtml = s.links.map(function (lk, i) {
+      return '<a class="btn sm ' + (i === 0 ? '' : 'secondary') + '" href="' + lk.href + '">' + lk.label + ' →</a>';
+    }).join('');
+
+    detailEl.innerHTML =
+      '<div class="slot-detail-head">' +
+        '<div>' +
+          '<div style="margin-bottom:4px;">' +
+            '<span class="badge badge-tip">' + s.num + ' · ' + bandLabel + '</span>' +
+            '<span class="badge ' + (s.speed === 'fast' ? 'badge-ok' : (s.speed === 'boss' ? 'badge-warn' : 'badge-zero')) + '">目标用时：' + s.speedLabel + '</span>' +
+            (s.caution ? '<span class="badge badge-hk">🎯 个人历史薄弱警戒槽</span>' : '<span class="badge badge-ok">✓ 常规稳拿槽</span>') +
+          '</div>' +
+          '<div class="slot-detail-title">' + s.num + '：' + s.topic + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" class="btn sm neutral" id="slot-prev">← 上一槽</button>' +
+          '<button type="button" class="btn sm neutral" id="slot-next">下一槽 →</button>' +
+        '</div>' +
+      '</div>' +
+      (s.caution ? '<div class="danger-box" style="margin:0 0 10px 0;"><strong>🎯 你的专属防坑提示：</strong>' + s.cautionNote + '</div>' : '') +
+      '<p style="font-size:0.9rem;margin-bottom:8px;"><strong>📋 27fall 历场真题实录（11.14–12.08 京/深/沪）：</strong>' + s.sightings + '</p>' +
+      '<div class="slot-mnemonic"><strong>⚡ 一句话考场秒杀口诀：</strong>' + s.mnemonic + '</div>' +
+      '<div class="slot-links-row"><span style="font-size:0.83rem;font-weight:700;color:var(--text-muted);">直达原课复盘：</span>' + linksHtml + '</div>';
+
+    document.getElementById('slot-prev').addEventListener('click', function () {
+      selectedIdx = (selectedIdx - 1 + slots.length) % slots.length;
+      renderGrid();
+      renderDetail();
+    });
+    document.getElementById('slot-next').addEventListener('click', function () {
+      selectedIdx = (selectedIdx + 1) % slots.length;
+      renderGrid();
+      renderDetail();
+    });
+  }
+
+  document.querySelectorAll('#slot-filters button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('#slot-filters button').forEach(function (b) {
+        b.classList.toggle('active-mode', b === btn);
+        b.classList.toggle('neutral', b !== btn);
+      });
+      renderGrid();
+    });
+  });
+
+  renderGrid();
+  renderDetail();
+})();
+
+/* 4. Tab 2: 45-Minute Pacer & Pre-Exam Checklist */
+(function () {
+  const strategies = {
+    seq: {
+      note: '<strong>策略 A（顺号稳推法 · 最防串行涂卡）：</strong>按 Q1→Q25 自然顺序作答，零跳号风险！趁开场 15 分钟大脑最清醒拿下数学，随后 12 分钟靠 CS 概念把时间拉宽裕，稳稳留出 13 分钟精推代码 + 5 分钟核对涂卡。',
+      phases: [
+        {
+          time: '00:00 – 15:00', mins: 15, cls: 'seg-math', barLabel: 'Q1–Q9 数学 (15m)',
+          name: '第一段 · Q1–Q9 数学与逻辑（9 题）',
+          desc: '均速 1.6 min/题。贝叶斯画整数表、递推算前 3 项、Q6 逻辑 30 秒秒杀。单题满 2 分钟无思路立刻画圈跳过！',
+          tip: '⏰ 第 15 分钟校准点：此时应已涂完 Q1–Q9，最晚不迟于第 17 分钟进入 Q10！'
+        },
+        {
+          time: '15:00 – 27:00', mins: 12, cls: 'seg-cs', barLabel: 'Q10–Q19 CS快抢 (12m)',
+          name: '第二段 · Q10–Q19 CS/算法/位运算（10 题）',
+          desc: '全卷黄金提速段！均速 1.2 min/题。Q10/Q11/Q14/Q15/Q16/Q17/Q18 大量 30 秒概念题，一口气连拿 10 题建立巨大时间余量！',
+          tip: '🔔 听到「剩 15 分钟」（30:00）提醒时：你应该已经稳稳做到 Q20–Q21，心态极稳！'
+        },
+        {
+          time: '27:00 – 40:00', mins: 13, cls: 'seg-code', barLabel: 'Q20–Q25 代码 (13m)',
+          name: '第三段 · Q20–Q25 代码追踪与找 Bug（6 题）',
+          desc: '均速 2.1 min/题。用省下的时间稳稳手写变量变化表、核对素数 i*i<=n / 阿克曼 / next_permutation 三步曲，绝不心算跳步！',
+          tip: '🎯 第 40 分钟校准点：听到监考老师喊「剩 5 分钟」时，立刻停止纠结进入收尾！'
+        },
+        {
+          time: '40:00 – 45:00', mins: 5, cls: 'seg-check', barLabel: '收尾核对 (5m)',
+          name: '第四段 · 剩 5 分钟铁血收尾！',
+          desc: '① 再次核对考号涂黑无错位；② 核对 25 题是否全部涂满无串行；③ 专攻前面画圈 ⭕ 跳过的 1–2 道题，稳保 20+/25！',
+          tip: '🚨 听到「剩 5 分钟」绝对不要再埋头死算新题，先保考号与 25 题零空涂，再抢回杀分！'
+        }
+      ]
+    },
+    csFirst: {
+      note: '<strong>策略 B（CS 概念先行抢分法 · 适合开场容易紧张者）：</strong>先花 12 分钟连扫 Q10–Q19 拿稳 10 道基础分稳住心跳，再回头攻 Q1–Q9 数学与 Q20–Q25 代码。<strong>⚠️ 唯一铁律：跳号涂卡时，每涂一题必先用手指对齐机读卡题号！</strong>',
+      phases: [
+        {
+          time: '00:00 – 12:00', mins: 12, cls: 'seg-cs', barLabel: '先抢 Q10–Q19 (12m)',
+          name: '第一段 · 先冲 Q10–Q19 CS/概念快抢（10 题）',
+          desc: '翻开试卷直接从 Q10 开刷！12 分钟把图算法、哈希、OOP、GC、位运算、主定理 10 题收入囊中，瞬间消除考场紧张感！',
+          tip: '⚠️ 涂卡防错行提醒：直接从机读卡第 10 题涂起，千万别错涂到第 1 题！'
+        },
+        {
+          time: '12:00 – 27:00', mins: 15, cls: 'seg-math', barLabel: '回攻 Q1–Q9 数学 (15m)',
+          name: '第二段 · 回攻 Q1–Q9 数学与逻辑（9 题）',
+          desc: '手里已有 10 题打底，心平气和算概率、隔板、逻辑、递推、极限与导数；单题超 2 分钟立刻画圈 ⭕ 先蒙涂跳过！',
+          tip: '🔔 听到「剩 15 分钟」（30:00）提醒时：数学 9 题应已全部落袋，正推进至 Q21！'
+        },
+        {
+          time: '27:00 – 40:00', mins: 13, cls: 'seg-code', barLabel: '精算 Q20–Q25 (13m)',
+          name: '第三段 · 精算 Q20–Q25 代码与递归（6 题）',
+          desc: '集中全部剩余精力手推 Python 拷贝、默认参数、Off-by-one Bug、阿克曼与 next_permutation！',
+          tip: '🎯 每完成 2 题同步核对题号涂卡，保持桌面草稿整齐清晰。'
+        },
+        {
+          time: '40:00 – 45:00', mins: 5, cls: 'seg-check', barLabel: '收尾核对 (5m)',
+          name: '第四段 · 剩 5 分钟铁血收尾！',
+          desc: '① 核对考号；② 重点排查 Q1–Q9 与 Q10–Q19 衔接处（Q9/Q10 交界）是否涂错行；③ 回杀画圈 ⭕ 题，确保 25 题零空涂！',
+          tip: '🚨 跳号策略最关键的一步就是最后 5 分钟重点抽查 Q1、Q10、Q20 三个锚点题号！'
+        }
+      ]
+    }
+  };
+
+  let curStrat = 'seq';
+  let curPhase = 0;
+  const barEl = document.getElementById('pacer-bar');
+  const phasesEl = document.getElementById('pacer-phases');
+  const calloutEl = document.getElementById('pacer-callout');
+  const seqBtn = document.getElementById('strat-seq-btn');
+  const csBtn = document.getElementById('strat-cs-btn');
+
+  function renderPacer() {
+    const s = strategies[curStrat];
+    barEl.innerHTML = '';
+    phasesEl.innerHTML = '';
+
+    s.phases.forEach(function (ph, idx) {
+      const seg = document.createElement('button');
+      seg.type = 'button';
+      seg.className = 'pacer-seg ' + ph.cls + (idx === curPhase ? ' active' : '');
+      seg.style.flex = String(ph.mins);
+      seg.innerHTML = '<span>' + ph.barLabel + '</span>';
+      seg.addEventListener('click', function () { curPhase = idx; renderPacer(); });
+      barEl.appendChild(seg);
+
+      const card = document.createElement('div');
+      card.className = 'phase-card' + (idx === curPhase ? ' active' : '');
+      card.innerHTML =
+        '<div class="phase-time">' + ph.time + '</div>' +
+        '<div class="phase-name">' + ph.name + '</div>' +
+        '<div class="phase-desc">' + ph.desc + '</div>';
+      card.addEventListener('click', function () { curPhase = idx; renderPacer(); });
+      phasesEl.appendChild(card);
+    });
+
+    calloutEl.innerHTML = s.note + '<br><span style="display:inline-block;margin-top:6px;">' + s.phases[curPhase].tip + '</span>';
+  }
+
+  seqBtn.addEventListener('click', function () {
+    curStrat = 'seq'; curPhase = 0;
+    seqBtn.className = 'btn sm active-mode';
+    csBtn.className = 'btn sm neutral';
+    renderPacer();
+  });
+  csBtn.addEventListener('click', function () {
+    curStrat = 'csFirst'; curPhase = 0;
+    csBtn.className = 'btn sm active-mode';
+    seqBtn.className = 'btn sm neutral';
+    renderPacer();
+  });
+  renderPacer();
+
+  /* Interactive Pre-Exam Checklist with localStorage */
+  const storageKey = 'hku_l0020_exam_checklist_v1';
+  const boxes = Array.from(document.querySelectorAll('#exam-checklist input[type="checkbox"]'));
+  const countEl = document.getElementById('chk-count');
+  const fillEl = document.getElementById('chk-fill');
+
+  function syncChecklist() {
+    let done = 0;
+    const saved = {};
+    boxes.forEach(function (cb) {
+      cb.closest('.chk-item').classList.toggle('checked', cb.checked);
+      saved[cb.dataset.chk] = cb.checked;
+      if (cb.checked) done += 1;
+    });
+    countEl.textContent = done + ' / ' + boxes.length + (done === boxes.length ? ' ✅ 全部就绪！' : '');
+    fillEl.style.width = Math.round((done / boxes.length) * 100) + '%';
+    try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (e) {}
+  }
+
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const obj = JSON.parse(raw);
+      boxes.forEach(function (cb) { if (obj[cb.dataset.chk]) cb.checked = true; });
+    }
+  } catch (e) {}
+
+  boxes.forEach(function (cb) { cb.addEventListener('change', syncChecklist); });
+  document.getElementById('chk-reset').addEventListener('click', function () {
+    boxes.forEach(function (cb) { cb.checked = false; });
+    syncChecklist();
+  });
+  syncChecklist();
+})();
+
+/* 5. Tab 3: 10 Personal Weak-Spot Rescue Cards */
+(function () {
+  const cards = [
+    {
+      id: 1, status: 'pending', lr: 'LR-0010 · Q17',
+      title: '1. Mark-and-Sweep GC 孤立循环引用 E ↔ F',
+      pitfall: '曾误选 D「要等栈帧结束才释放（until stack frames end）」，把堆对象可达性与栈帧生命周期混淆，或把 Mark-and-Sweep 当成了 Reference Counting。',
+      anchor: '<strong>牵绳扫堆不碰栈！</strong>Mark-and-Sweep 从 Root 顺着指针牵绳子，摸不到孤立环 <code>E ↔ F</code> → 保持 Unmarked → Sweep 阶段<strong>当场回收堆对象</strong>！会被孤立环坑死的是 <strong>Reference Counting（数绳子）</strong>。'
+    },
+    {
+      id: 2, status: 'pending', lr: 'LR-0010 & LR-0006 · Q6',
+      title: '2. 英文逻辑四姐妹 Inverse vs Contrapositive & Modus Tollens',
+      pitfall: '曾把 <code>p → q</code> 的 <code>Inverse</code> 误选为 <code>¬q → ¬p</code>（那是 Contrapositive）；另曾把永真式 Modus Tollens 误选为否定前件谬误 <code>((P→Q)∧¬P)→¬Q</code>。',
+      anchor: '词根 1 秒锚定：<strong><code>In-</code>verse = 原地两边加否 <code>¬p → ¬q</code></strong>；<code>Con-verse</code>（倒车）= <code>q → p</code>；<strong>最长词 <code>Contrapositive</code> = 又颠倒又加否 <code>¬q → ¬p</code></strong>（等价原命题）。Modus Tollens：「下雨→地湿，<strong>地没湿 (¬q) ⇒ 没下雨 (¬p)</strong>」！'
+    },
+    {
+      id: 3, status: 'pending', lr: 'LR-0010 · Q19',
+      title: '3. 主定理 Master Theorem：T(n) = a·T(n/b) + f(n)',
+      pitfall: '看到抽象符号 <code>n^(log_b a)</code> 容易卡住工作记忆，不知道该比哪两项。',
+      anchor: '<strong>包工头 3 步无脑比次方：</strong>① 问<strong>「<code>b</code> 的几次方等于 <code>a</code>」</strong>得出底层次方（例：<code>9T(n/3)</code> 问 3 几次方 = 9 → <code>2</code>，即 <code>n²</code>）；② 与加号后 <code>f(n)</code> 比次方；③ <strong>谁大听谁，打平手就多乘一个 <code>log n</code></strong>！'
+    },
+    {
+      id: 4, status: 'pending', lr: 'LR-0010 · Q21',
+      title: '4. C 语言按值传参 void inc(int x) vs 指针 / C++ 引用',
+      pitfall: '看到 <code>void inc(int x) { x += 1; }</code> 调用 <code>inc(n)</code> 时误选「外面 <code>n</code> 跟着变大」。',
+      anchor: '<strong>复印件 vs 门牌钥匙 vs 外号：</strong>纯 C 参数写 <code>int x</code>（<strong>没有 <code>*</code> 号</strong>）永远传复印件，<strong>外面实参纹丝不动</strong>！只有指针传地址（<code>int *p</code> + <code>inc(&amp;n)</code> + <code>*p += 1</code>）或 C++ 引用（<code>int &amp;x</code>）才会改外面！'
+    },
+    {
+      id: 5, status: 'pending', lr: 'LR-0010 · Q3',
+      title: '5. 连续单点 P(X = c) = 0 & 正态 68-95-99.7 经验法则',
+      pitfall: '曾把连续随机变量单点概率 <code>P(X = 3)</code> 误选成 <code>F(3)</code>；正态区间 <code>[50, 90]</code>（μ=70, σ=10）忘了用 <code>σ</code> 数步数误选 50%。',
+      anchor: '连续单点宽度为 0，面积恒为 <strong><code>0</code></strong>！（<code>f(c)</code> 是密度高度，<code>F(c) = P(X ≤ c)</code> 是左侧累计面积。）正态以 <code>μ</code> 为中心、<code>σ</code> 当 1 步尺子：<strong><code>±1σ → 68%</code>，<code>±2σ → 95%</code>，<code>±3σ → 99.7%</code></strong>！'
+    },
+    {
+      id: 6, status: 'half', lr: 'LR-0011 · Q25（1/2 已过）',
+      title: '6. C++ std::next_permutation 下一个字典序排列',
+      pitfall: '第 1 步找拐点与第 3 步反转尾巴已稳，但第 2 步曾误把 pivot 直接与右边紧邻的高峰数交换（跳过更小的替补）。',
+      anchor: '牢记两个「从右」：① 从右往左找第一个爬坡点 <code>a[i] &lt; a[i+1]</code>（pivot）；② <strong>也从最右边往左找第一个 <code>&gt; pivot</code> 的数</strong>交换；③ 把后缀<strong>彻底反转</strong>成最小升序！'
+    },
+    {
+      id: 7, status: 'half', lr: 'LR-0011 · Q10（1/2 已过）',
+      title: '7. 完全图边数反推顶点数 & 无向树顶点度数和',
+      pitfall: '完全图反推曾漏乘 2 或取较小因子；树度数和曾忘了先 <code>− 1</code> 直接算 <code>2n</code>（把树算成了圈）或错选边数 <code>n − 1</code>。',
+      anchor: '完全图反推：<strong>先 <code>× 2</code> 拆相邻两数乘积，取大数</strong>（如 <code>36×2 = 72 = 9×8 → 9</code>）；无向树度数和：<strong>先减 1 得边，再乘 2 得度</strong>（<code>2(n − 1)</code>，考场代 <code>n = 2</code> 得 2 秒验！）。'
+    },
+    {
+      id: 8, status: 'half', lr: 'LR-0012 · Q7（1/2 已过）',
+      title: '8. 线性递推通项 & 累加递推（n = 1, 2, 3 必检习惯）',
+      pitfall: '做不动点平移时曾把首项差误当最后加回的常数（如 <code>bₙ = 2bₙ₋₁ − 1</code> 误选 <code>2ⁿ + 2</code>），且未代入前 3 项检验。',
+      anchor: '<strong>考场双保险：</strong>① 4 秒手算前 3 项 <code>a₁, a₂, a₃</code>；② 逐个代 <code>n = 1</code>（注意 <code>a¹ = a</code> 不是 1！）→ 留下的再验 <code>n = 2</code> 与 <strong><code>n = 3</code></strong>（专杀线性干扰项！）；不动点法最后加回的永远是刚才减掉的 <code>r</code>！'
+    },
+    {
+      id: 9, status: 'pending', lr: 'LR-0010 · Q7',
+      title: '9. 交错求和 ∑(i=0..8)(1+(−1)ⁱ)=10 & 无穷等比 a₁/(1−r)',
+      pitfall: '交错求和习惯性从 <code>i = 1</code> 开始数，漏掉 <code>i = 0</code> 导致少加 2；无穷等比 <code>1 + 1/3 + 1/9 + ...</code> 曾误选 <code>4/3</code>（正解 <code>3/2</code>）。',
+      anchor: '见到 <code>∑</code> 第一秒先圈出下界是不是 <strong><code>i = 0</code></strong>（偶数项 <code>0, 2, 4, ..., 2k</code> 共 <code>k + 1</code> 个，每个贡献 <code>2</code>！）；无穷等比（<code>|r| &lt; 1</code>）死套 <strong><code>首项 a₁ / (1 − 公比 r)</code></strong>！'
+    },
+    {
+      id: 10, status: 'pending', lr: 'LR-0006 / 0008 / 0009 · 遗留四合一',
+      title: '10. 隔板下界 k−1 / 调和级数 / 上三角行列式 / 秩无解',
+      pitfall: '① 隔板法漏 <code>−1</code>；② 看到双循环 <code>j += i</code> 惯性选 <code>O(n²)</code>；③ 行内矩阵没看出上三角；④ <code>rank(A) &lt; rank([A|b])</code> 忘判无解。',
+      anchor: '① 隔板法先扣下界化 <code>≥0</code>，只放 <strong><code>k − 1</code></strong> 块板 <code>C(S\'+k−1, k−1)</code>；② <code>j += i</code> 是调和级数 <strong><code>Θ(n log n)</code></strong>；③ 三角矩阵行列式 = <strong>主对角线乘积</strong>；④ <code>rank(A) &lt; rank([A|b])</code> ⇒ <code>0 = 非0</code> ⇒ <strong>No solution</strong>！'
+    }
+  ];
+
+  const listEl = document.getElementById('rescue-list');
+  const maskBtn = document.getElementById('mask-toggle-btn');
+  let curFilter = 'all';
+
+  function renderRescue() {
+    listEl.innerHTML = '';
+    cards.forEach(function (c) {
+      if (curFilter !== 'all' && c.status !== curFilter) return;
+      const el = document.createElement('div');
+      el.className = 'rescue-card';
+      el.innerHTML =
+        '<div class="rescue-head">' +
+          '<span class="rescue-title">' + c.title + '</span>' +
+          '<span class="badge ' + (c.status === 'half' ? 'badge-warn' : 'badge-hk') + '">' + c.lr + '</span>' +
+        '</div>' +
+        '<div class="rescue-body">' +
+          '<div class="pitfall-col">' +
+            '<span class="col-tag bad">曾经踩的坑 ❌</span>' +
+            '<div>' + c.pitfall + '</div>' +
+          '</div>' +
+          '<div class="anchor-col">' +
+            '<span class="col-tag good">考场 10 秒防错锚点 ✅</span>' +
+            '<div class="anchor-content">' + c.anchor + '</div>' +
+            '<div class="anchor-reveal-hint">👆 点击此处揭晓防错锚点</div>' +
+          '</div>' +
+        '</div>';
+
+      const anchorBox = el.querySelector('.anchor-col');
+      const content = el.querySelector('.anchor-content');
+      anchorBox.addEventListener('click', function () {
+        if (document.body.classList.contains('mask-anchors')) {
+          content.classList.toggle('unmasked');
+        }
+      });
+      listEl.appendChild(el);
+    });
+  }
+
+  document.querySelectorAll('#t3 [data-rfilter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      curFilter = btn.dataset.rfilter;
+      document.querySelectorAll('#t3 [data-rfilter]').forEach(function (b) {
+        b.classList.toggle('active-mode', b === btn);
+        b.classList.toggle('neutral', b !== btn);
+      });
+      renderRescue();
+    });
+  });
+
+  maskBtn.addEventListener('click', function () {
+    const masked = document.body.classList.toggle('mask-anchors');
+    maskBtn.textContent = masked ? '👁️ 恢复全部明文显示' : '🙈 遮住右侧锚点自测';
+    maskBtn.classList.toggle('active-mode', masked);
+    maskBtn.classList.toggle('secondary', !masked);
+    if (!masked) {
+      document.querySelectorAll('.anchor-content').forEach(function (el) { el.classList.remove('unmasked'); });
+    }
+  });
+
+  renderRescue();
+})();
+
+/* 6. Tab 4: Recall Flashcards + 10-Question Brand-New Clearance Drill */
+(function () {
+  document.querySelectorAll('.recall-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const card = btn.closest('.recall-card');
+      const isOpen = card.classList.toggle('open');
+      btn.textContent = isOpen ? '收起答案' : '查看答案';
+    });
+  });
+
+  /* Answer distribution: C / A / D / C / B / E / D / B / A / E  (Exact 2A, 2B, 2C, 2D, 2E!) */
+  const questions = [
+    {
+      tag: 'Weak Spot #1 · Mark-and-Sweep GC (LR-0010 · Q17)',
+      stem: 'On the heap, objects P and Q hold pointers to each other (P → Q and Q → P), while neither P nor Q is reachable from any root (stack frames or globals). What happens during a standard Mark-and-Sweep garbage collection cycle?',
+      options: [
+        'Both objects remain alive because their reference counts stay equal to one',
+        'Only the older object is freed while the newer one remains on the heap',
+        'Both objects remain unmarked during traversal and are reclaimed in sweep',
+        'Neither object is reclaimed until the current function stack frame returns',
+        'Both objects are moved to static storage because they form a closed loop'
+      ],
+      answer: 2,
+      explanation: 'Mark-and-Sweep 是「牵绳扫堆」：Mark 阶段从 Root 出发顺指针标记，完全摸不到孤立环 P ↔ Q，因此两者都保持 Unmarked；随后 Sweep 阶段扫描堆内存直接把 P 和 Q 当场回收！选项 A 是 Reference Counting（数绳子）的缺陷，选项 D 把堆 GC 和栈帧生命周期混为一谈。'
+    },
+    {
+      tag: 'Weak Spot #2 · Logic Four Sisters: Inverse (LR-0010 · Q6)',
+      stem: 'Consider the conditional proposition r → s ("If a graph is a tree, then it is connected"). Which expression is the INVERSE of r → s?',
+      options: [
+        '¬r → ¬s',
+        '¬s → ¬r',
+        's → r',
+        'r ∧ ¬s',
+        '¬r ∨ s'
+      ],
+      answer: 0,
+      explanation: '词根 1 秒秒杀：In-verse（否命题）= 原地两边加否定 ¬r → ¬s（选 A）！对照排雷：B (¬s → ¬r) 是名字最长的 Contrapositive（逆否命题，与原命题等价）；C (s → r) 是 Converse（逆命题）；D (r ∧ ¬s) 是原命题的否定；E (¬r ∨ s) 是原命题的等价析取式。'
+    },
+    {
+      tag: 'Weak Spot #3 · Master Theorem Case 2 Tie (LR-0010 · Q19)',
+      stem: 'Using the Master Theorem, what is the tight asymptotic bound for the recurrence T(n) = 9T(n / 3) + n²?',
+      options: [
+        'Θ(n)',
+        'Θ(n log n)',
+        'Θ(n²)',
+        'Θ(n² log n)',
+        'Θ(n³)'
+      ],
+      answer: 3,
+      explanation: '包工头 3 步秒杀：① 问 b = 3 的几次方等于 a = 9？3² = 9，所以底层叶片次方是 n²；② 加号后面的老板工作量也是 n²；③ 两者次方完全打平（Case 2），平手就多乘一个 log n ⇒ Θ(n² log n)！'
+    },
+    {
+      tag: 'Weak Spot #4 · C Pass-by-Value (LR-0010 · Q21)',
+      stem: 'In C, suppose void addTen(int v) { v += 10; } is called via int m = 7; addTen(m);. What is the value of m immediately after addTen(m) returns?',
+      options: [
+        'm becomes 17 because C passes integer arguments by reference',
+        'm becomes 10 because the local parameter overwrites m directly',
+        'm stays 7 because C passes primitive int parameters by value',
+        'm becomes 0 because the local copy v is cleared after returning',
+        'A compile error occurs because v is modified without a pointer'
+      ],
+      answer: 2,
+      explanation: '纯 C 参数写的是 int v（没有 * 号），永远是按值传递（Pass by Value，传复印件）：函数里把复印件 v 从 7 改成 17，返回后复印件销毁，外面的 m 依然稳稳保持 7！只有写成 void addTen(int *p) { *p += 10; } 并传入 &m 才会改变外部 m。'
+    },
+    {
+      tag: 'Weak Spot #5 · Continuous P(X=c)=0 & Normal 68-95-99.7 (LR-0010 · Q3)',
+      stem: 'Suppose a continuous random variable X follows a normal distribution with mean μ = 100 and standard deviation σ = 15. Which pair accurately gives the exact value of P(X = 100) and the approximate probability P(70 ≤ X ≤ 130)?',
+      options: [
+        'P(X = 100) = F(100) and P(70 ≤ X ≤ 130) ≈ 68%',
+        'P(X = 100) = 0 and P(70 ≤ X ≤ 130) ≈ 95%',
+        'P(X = 100) = 0.5 and P(70 ≤ X ≤ 130) ≈ 95%',
+        'P(X = 100) = 0 and P(70 ≤ X ≤ 130) ≈ 68%',
+        'P(X = 100) = f(100) and P(70 ≤ X ≤ 130) ≈ 99.7%'
+      ],
+      answer: 1,
+      explanation: '两道陷阱一次全清：① X 是连续随机变量，任何单点没有宽度，面积严格等于 0，故 P(X = 100) = 0（不是 F(100)=0.5，也不是密度高度 f(100)！）；② 以 μ=100 为中心、σ=15 为步长，70 = 100 − 2×15，130 = 100 + 2×15，正好是 μ ± 2σ ⇒ 约占 95%！'
+    },
+    {
+      tag: 'Weak Spot #6 · std::next_permutation Transfer (LR-0011 · Q25)',
+      stem: 'Applying C++ std::next_permutation once to the array [3, 1, 5, 4, 2] produces which sequence?',
+      options: [
+        '[3, 2, 5, 4, 1]',
+        '[3, 5, 1, 2, 4]',
+        '[3, 4, 1, 2, 5]',
+        '[3, 2, 4, 1, 5]',
+        '[3, 2, 1, 4, 5]'
+      ],
+      answer: 4,
+      explanation: '严格执行三步曲：① 从右找爬坡：4>2、5>4、1<5 → 停在 pivot = 1；② 也从最右边往左找第一个 > 1 的数：最右边就是 2（别抓高峰 5！），交换 1 和 2 得 [3, 2, 5, 4, 1]；③ 彻底反转后缀 [5, 4, 1] → [1, 4, 5]，得正解 [3, 2, 1, 4, 5]！（A 忘了反转，B 错换了高峰 5！）'
+    },
+    {
+      tag: 'Weak Spot #7 · Complete Graph Reverse & Tree Degree Sum (LR-0011 · Q10)',
+      stem: 'A complete undirected graph G has exactly 45 edges, and an undirected tree T has 12 vertices. What are the number of vertices in G and the sum of degrees of ALL vertices in T, respectively?',
+      options: [
+        '9 vertices and 22',
+        '10 vertices and 24',
+        '9 vertices and 11',
+        '10 vertices and 22',
+        '10 vertices and 11'
+      ],
+      answer: 3,
+      explanation: '两套口诀一步到位：① 完全图 45 边反推：先 ×2 得 90，拆成相邻两数乘积 10 × 9 = 90，取大数得 n = 10 个顶点（验算 10×9/2 = 45）；② 12 顶点无向树度数和：先减 1 得 11 条边，再乘 2 得总度数 2 × 11 = 22！（B 忘了先减 1，E 忘了乘 2！）'
+    },
+    {
+      tag: 'Weak Spot #8 · Linear Recurrence Closed Form (LR-0012 · Q7)',
+      stem: 'A sequence satisfies a₁ = 5 and aₙ = 3aₙ₋₁ − 4 for all n ≥ 2. What is the closed-form formula for aₙ?',
+      options: [
+        '3ⁿ + 3',
+        '3ⁿ + 2',
+        '6n − 1',
+        '3ⁿ + 4',
+        '3ⁿ − 2'
+      ],
+      answer: 1,
+      explanation: '4 秒手算前 3 项：a₁ = 5，a₂ = 3(5) − 4 = 11，a₃ = 3(11) − 4 = 29！① 代 n = 1：瞬间排除 A(6)、D(7)、E(1)，仅剩 B(5) 和线性陷阱 C(5)；② 再验 n = 3：B 给 3³ + 2 = 29 ✅，而线性陷阱 C 在 n = 2 虽然也对（11），但在 n = 3 算出 17 ≠ 29 ❌！用不动点法也可验证 r = 3r − 4 ⇒ r = 2 ⇒ aₙ − 2 = 3ⁿ ⇒ aₙ = 3ⁿ + 2！'
+    },
+    {
+      tag: 'Weak Spot #9 · Alternating Sum Starting at i = 0 (LR-0010 · Q7)',
+      stem: 'What is the exact value of the finite sum ∑(i = 0 to 10) [1 + (−1)ⁱ]?',
+      options: [
+        '12',
+        '10',
+        '11',
+        '14',
+        '22'
+      ],
+      answer: 0,
+      explanation: '先拿笔圈出下界 i = 0！偶数 i 时 1 + (−1)ⁱ = 2，奇数 i 时等于 0。从 0 到 10 的偶数一共有 {0, 2, 4, 6, 8, 10} 共 6 个（千万别漏掉 i = 0 误数成 5 个选 B=10！），所以总和 = 6 × 2 = 12！'
+    },
+    {
+      tag: 'Weak Spot #10 · Stars & Bars with Lower Bounds (LR-0006 · Q4)',
+      stem: 'How many integer solutions (x₁, x₂, x₃) satisfy x₁ + x₂ + x₃ = 10 subject to x₁ ≥ 2, x₂ ≥ 1, and x₃ ≥ 0?',
+      options: [
+        '28',
+        '35',
+        '45',
+        '66',
+        '36'
+      ],
+      answer: 4,
+      explanation: '隔板法两步防错：① 先把下界全扣光化为非负变量：令 y₁ = x₁ − 2 ≥ 0, y₂ = x₂ − 1 ≥ 0, y₃ = x₃ ≥ 0，总和变为 y₁ + y₂ + y₃ = 10 − 2 − 1 = 7；② 3 个盒子只需放 k − 1 = 2 块隔板！方法数 = C(7 + 3 − 1, 3 − 1) = C(9, 2) = 9 × 8 / 2 = 36！（C=45 是少扣了 1 个下界或错算 C(10,2)，D=66 是完全没扣下界！）'
+    }
+  ];
+
+  const listEl = document.getElementById('q20-list');
+  const scoreEl = document.getElementById('q20-score');
+  const timerEl = document.getElementById('q20-timer');
+  const timerBtn = document.getElementById('q20-timer-btn');
+  const sumEl = document.getElementById('q20-summary');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const totalSec = 1080; /* 18:00 */
+  let remaining = totalSec, timerId = null, running = false, answered = {};
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    running = false;
+  }
+
+  timerBtn.addEventListener('click', function () {
+    if (running) { stopTimer(); timerBtn.textContent = '继续计时'; return; }
+    if (remaining <= 0) remaining = totalSec;
+    running = true;
+    timerBtn.textContent = '暂停计时';
+    timerId = setInterval(function () {
+      remaining -= 1;
+      timerEl.textContent = fmt(Math.max(0, remaining));
+      if (remaining <= 0) { stopTimer(); timerBtn.textContent = '时间到！'; }
+    }, 1000);
+  });
+
+  function updateScore() {
+    const done = Object.keys(answered).length;
+    const ok = Object.values(answered).filter(Boolean).length;
+    scoreEl.textContent = ok + ' / ' + questions.length;
+    if (done === questions.length) {
+      stopTimer();
+      const pct = Math.round((ok / questions.length) * 100);
+      const missed = [];
+      for (let i = 0; i < questions.length; i++) {
+        if (!answered[i]) missed.push('Q' + (i + 1));
+      }
+      const msg = pct >= 90
+        ? '🎉 太强了！10 大历史薄弱点几乎全部一次清零（≥90%）！你已经完全具备拿下 HKU 27fall 笔试 20+/25 推研线的底气，把得分发给导师归档，准备开启 Lesson 0021 全英面试总装与 12/11 模考！'
+        : (pct >= 70
+          ? '👍 稳步通关中！已清零大部分薄弱点，把错题号（' + missed.join('、') + '）回到 Tab 3 对应急救卡再默念 10 秒，发给导师纳入 12/11 模考重点复测！'
+          : '💪 别慌，暴露出来就是最大的赚到！趁现在还在模考前，把错题号（' + missed.join('、') + '）逐一对照 Tab 3 急救卡焊死，点「重置测验」重刷一次就能飞跃！');
+      sumEl.innerHTML = '<strong>本轮清零得分：' + ok + ' / ' + questions.length + '（' + pct + '%）</strong><p style="margin-top:6px;">' + msg + '</p>';
+      sumEl.classList.add('show');
+    }
+  }
+
+  function renderQuiz() {
+    listEl.innerHTML = '';
+    sumEl.classList.remove('show');
+    answered = {};
+    remaining = totalSec;
+    stopTimer();
+    timerEl.textContent = fmt(remaining);
+    timerBtn.textContent = '开始限时 (18:00)';
+    scoreEl.textContent = '0 / ' + questions.length;
+
+    questions.forEach(function (q, qi) {
+      const box = document.createElement('div');
+      box.className = 'quiz-item';
+      box.innerHTML = '<div class="quiz-meta">Question ' + (qi + 1) + ' · ' + q.tag + '</div><div class="quiz-q">' + q.stem + '</div>';
+      const opts = document.createElement('div');
+      opts.className = 'opt-list';
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+
+      q.options.forEach(function (txt, oi) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = letters[oi] + '. ' + txt;
+        b.addEventListener('click', function () {
+          if (answered[qi] !== undefined) return;
+          const isOk = oi === q.answer;
+          answered[qi] = isOk;
+          opts.querySelectorAll('.opt-btn').forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === oi && !isOk) btn.classList.add('wrong');
+          });
+          fb.className = 'feedback show ' + (isOk ? 'ok' : 'err');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 正确' : '✗ 选错了（正解：' + letters[q.answer] + '）') + '</strong>：' + q.explanation;
+          updateScore();
+        });
+        opts.appendChild(b);
+      });
+
+      box.appendChild(opts);
+      box.appendChild(fb);
+      listEl.appendChild(box);
+    });
+  }
+
+  document.getElementById('q20-reset').addEventListener('click', renderQuiz);
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

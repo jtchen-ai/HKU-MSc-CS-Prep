@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 哆啦A梦可互动漫画 · Lesson 0009/0010 哈希墓碑 × 算法范式与复杂度</title>
+<style>
+:root{--bg:#f0f9ff;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--pri:#0284c7;--pri-l:#e0f2fe;--ok:#059669;--ok-l:#d1fae5;--err:#dc2626;--err-l:#fee2e2;--warn:#d97706;--warn-l:#fef3c7;--bd:#cbd5e1;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 260px);color:var(--ink);line-height:1.6;padding:16px;}
+.wrap{max-width:860px;margin:0 auto;}
+.topbar{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 20px;box-shadow:0 4px 12px rgba(2,132,199,0.08);margin-bottom:18px;text-align:center;}
+.topbar h1{font-size:1.36rem;color:#0c4a6e;margin-bottom:6px;}
+.sub{font-size:0.88rem;color:var(--muted);margin-bottom:10px;}
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+.links a{font-size:0.86rem;font-weight:700;color:var(--pri);background:var(--pri-l);padding:5px 12px;border-radius:999px;text-decoration:none;}
+.links a:hover{background:#bae6fd;}
+.ctrl{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;align-items:center;}
+.btn{padding:7px 14px;border-radius:999px;border:1.5px solid var(--pri);background:#fff;color:var(--pri);font-weight:700;font-size:0.85rem;cursor:pointer;transition:.15s;}
+.btn:hover{background:var(--pri-l);}
+.btn.active,.btn.primary{background:var(--pri);color:#fff;}
+.btn.warn{border-color:var(--warn);color:var(--warn);}
+.btn.warn:hover{background:var(--warn-l);}
+.prog-bar{margin-top:12px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;}
+.step-dot{padding:4px 11px;border-radius:999px;font-size:0.8rem;font-weight:700;border:1.5px solid var(--bd);background:#f8fafc;color:var(--muted);cursor:pointer;}
+.step-dot.cur{border-color:var(--pri);background:var(--pri);color:#fff;}
+.step-dot.done{border-color:var(--ok);background:var(--ok-l);color:#065f46;}
+.step-dot.locked{opacity:0.55;}
+.page-card{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(15,23,42,0.06);margin-bottom:22px;}
+.page-head{background:#0f172a;color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:0.95rem;}
+.comic-img{width:100%;display:block;cursor:zoom-in;background:#fff;border-bottom:1px solid var(--bd);}
+.gadget{padding:18px 20px;background:#f0fdf4;border-bottom:1px solid #bbf7d0;}
+.gadget h3{font-size:1rem;color:#14532d;margin-bottom:8px;}
+.g-box{background:#fff;border:1.5px dashed #22c55e;border-radius:10px;padding:12px 14px;}
+.g-out{margin-top:10px;padding:9px 12px;border-radius:8px;background:#f8fafc;border-left:4px solid var(--pri);font-size:0.88rem;}
+.quiz{padding:18px 20px;background:#fffbeb;}
+.quiz h3{font-size:1rem;color:#92400e;margin-bottom:6px;}
+.q-stem{font-weight:700;font-size:0.95rem;margin-bottom:10px;color:#1e293b;}
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{text-align:left;padding:9px 13px;border-radius:9px;border:1.5px solid var(--bd);background:#fff;font-size:0.9rem;cursor:pointer;transition:.15s;color:var(--ink);}
+.opt:hover{border-color:var(--pri);background:var(--pri-l);}
+.opt.ok{background:var(--ok-l);border-color:var(--ok);color:#065f46;font-weight:700;}
+.opt.err{background:var(--err-l);border-color:var(--err);color:#991b1b;}
+.fb{margin-top:10px;padding:10px 13px;border-radius:9px;font-size:0.88rem;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:var(--ok-l);border-left:4px solid var(--ok);color:#065f46;}
+.fb.err{background:var(--err-l);border-left:4px solid var(--err);color:#991b1b;}
+.nav-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#f8fafc;border-top:1px solid var(--bd);}
+.pill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;}
+.chip{padding:5px 11px;border-radius:8px;border:1.5px solid var(--bd);background:#fff;cursor:pointer;font-size:0.84rem;font-weight:600;}
+.chip:hover{border-color:var(--pri);background:var(--pri-l);}
+.slots{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0;}
+.slot{border:2px solid var(--bd);border-radius:7px;padding:6px 2px;text-align:center;font-family:monospace;font-size:0.82rem;background:#fff;}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,0.88);display:none;justify-content:center;align-items:center;z-index:999;padding:18px;cursor:zoom-out;}
+.modal.open{display:flex;}
+.modal img{max-width:96%;max-height:94vh;border-radius:10px;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>🎨 《大雄的哈希墓碑与算法道场》可互动漫画 · Lesson 0009 / 0010</h1>
+    <div class="sub">哈希、算法范式与复杂度核心考点：Tombstone、α ≤ 1、Branch &amp; Bound、Huffman、DP vs 分治与四大复杂度</div>
+    <div class="links">
+      <a href="../../lessons/0010-hashing-and-probing.html">← Lesson 0010 哈希</a>
+      <a href="../../lessons/0009-algorithm-paradigms.html">← Lesson 0009 算法范式</a>
+      <a href="../../question-bank/index.html">📝 去题库刷 T07</a>
+    </div>
+    <div class="ctrl">
+      <button type="button" class="btn active" id="m-game" onclick="setMode('game')">🎮 互动闯关模式</button>
+      <button type="button" class="btn" id="m-scroll" onclick="setMode('scroll')">📜 条漫全览模式</button>
+      <span style="font-weight:800;color:#b45309;font-size:0.95rem;">通关星章：<span id="star-txt">0</span> / 5 ⭐</span>
+      <button type="button" class="btn warn" onclick="unlockAll()">🔓 一键全开</button>
+    </div>
+    <div class="prog-bar" id="prog-bar"></div>
+  </div>
+
+  <!-- Cover -->
+  <div class="page-card" id="p-0">
+    <div class="page-head"><span>📖 封面 · 哈希墓碑与算法道场</span><span>0 / 5</span></div>
+    <img class="comic-img" src="00-cover.png" alt="封面" onclick="zoomImg(this.src)">
+    <div class="nav-foot">
+      <span style="font-size:0.86rem;color:var(--muted);">用 5 关可互动漫画系统打通哈希墓碑、算法范式与四大复杂度！</span>
+      <button type="button" class="btn primary" onclick="goPage(1)">开始第 1 关：Tombstone 与 α ≤ 1 →</button>
+    </div>
+  </div>
+
+  <!-- Page 1 -->
+  <div class="page-card" id="p-1">
+    <div class="page-head"><span>第 1 关 · 停车场 Tombstone 墓碑与 α ≤ 1</span><span id="st-1">待闯关</span></div>
+    <img class="comic-img" src="01-page-tombstone-and-alpha.png" alt="Tombstone and Alpha" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 线性探测墓碑实验台（m = 7，键 10/17/24 同余 3）</h3>
+      <div class="g-box">
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="hSim('empty')">❌ 删 17 设为 EMPTY 并找 24</button>
+          <button type="button" class="chip" onclick="hSim('tomb')">✅ 删 17 标 🪦 DELETED 并找 24</button>
+          <button type="button" class="chip" onclick="hSim('alpha')">🚗 查看开放寻址上限 α ≤ 1</button>
+        </div>
+        <div class="slots" id="h-slots"></div>
+        <div class="g-out" id="h-out">👆 点按钮对比「清空断链」与「立墓碑续链」！</div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 1 关微测（T07-Q03 / Q05 综合原型 · HKU 五选一）</h3>
+      <div class="q-stem">In an open-addressing hash table using linear probing, why must a deleted slot be marked as <code>DELETED</code> (a tombstone) rather than reset to <code>EMPTY</code>?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(1,this,true,'✅ 大雄顿悟：设 EMPTY 会提前打断后续元素的查找探测链！并且每格最多停 1 车，开放寻址装填因子上限 α ≤ 1！')">A. Resetting to EMPTY breaks the probe chain, causing searches for later colliding keys to terminate prematurely and miss them.</button>
+        <button type="button" class="opt" onclick="ans(1,this,false,'❌ 墓碑并不改变哈希函数 h(k) 的计算方式哦！')">B. Setting to EMPTY alters the output of the hash function h(k).</button>
+        <button type="button" class="opt" onclick="ans(1,this,false,'❌ 开放寻址的负载因子永远不可能超过 1（除非扩容），墓碑不能让 α > 1！')">C. Tombstones allow the load factor α to exceed 1 without resizing.</button>
+        <button type="button" class="opt" onclick="ans(1,this,false,'❌ 墓碑是给探测查找看的，不会把整个数组自动压缩重排！')">D. Tombstones automatically trigger a full O(n) compaction on every deletion.</button>
+        <button type="button" class="opt" onclick="ans(1,this,false,'❌ 开放寻址数组槽位里根本没有链表指针！')">E. Resetting to EMPTY causes null-pointer dereferences inside linked-list buckets.</button>
+      </div>
+      <div class="fb" id="fb-1"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(0)">← 封面</button>
+      <button type="button" class="btn primary" onclick="goPage(2)">下一关：Branch &amp; Bound vs Huffman →</button>
+    </div>
+  </div>
+
+  <!-- Page 2 -->
+  <div class="page-card" id="p-2">
+    <div class="page-head"><span>第 2 关 · Branch &amp; Bound 剪枝 vs Huffman 贪心</span><span id="st-2">待闯关</span></div>
+    <img class="comic-img" src="02-page-branch-bound-huffman.png" alt="Branch and Bound vs Huffman" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 算法范式关键词分拣机</h3>
+      <div class="g-box">
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="p2Clue('bb')">🔭 "best one found so far" + 界限剪枝</button>
+          <button type="button" class="chip" onclick="p2Clue('huff')">🤏 Huffman 每次合并最小两频</button>
+          <button type="button" class="chip" onclick="p2Clue('bt')">🔙 N 皇后违背约束立刻退一步</button>
+        </div>
+        <div class="g-out" id="p2-out">👆 点击考场常见英文特征词，1 秒锁定唯一对应算法范式！</div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 2 关微测（T07-Q11 真题原型 · HKU 五选一）</h3>
+      <div class="q-stem"><strong>Huffman Coding</strong> constructs an optimal prefix-free binary code by repeatedly merging the two symbols with the lowest frequencies. Which algorithmic paradigm does it belong to?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(2,this,false,'❌ 分治是把原问题拆成独立子问题再合并，Huffman 是自底向上每步贪心合并最小两堆！')">A. Divide and Conquer</button>
+        <button type="button" class="opt" onclick="ans(2,this,true,'✅ 大雄顿悟：Huffman 每一步都做出当前最优选择（合并频率最小的两个），属于经典 Greedy 贪心算法！而“best found so far + bound 剪子树”是 Branch & Bound！')">B. Greedy Algorithm</button>
+        <button type="button" class="opt" onclick="ans(2,this,false,'❌ Huffman 不需要维护重叠子问题状态表，不用 DP！')">C. Dynamic Programming</button>
+        <button type="button" class="opt" onclick="ans(2,this,false,'❌ Huffman 从不回溯反悔，不是 Backtracking！')">D. Backtracking</button>
+        <button type="button" class="opt" onclick="ans(2,this,false,'❌ Branch and Bound 用于搜索树上下界剪枝，不是 Huffman！')">E. Branch and Bound</button>
+      </div>
+      <div class="fb" id="fb-2"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(1)">← 上一关</button>
+      <button type="button" class="btn primary" onclick="goPage(3)">下一关：分治 vs 动态规划 →</button>
+    </div>
+  </div>
+
+  <!-- Page 3 -->
+  <div class="page-card" id="p-3">
+    <div class="page-head"><span>第 3 关 · Divide &amp; Conquer vs Dynamic Programming</span><span id="st-3">待闯关</span></div>
+    <img class="comic-img" src="03-page-dp-vs-dc.png" alt="DP vs DC" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 重叠子问题 fib(5) 缓存开关</h3>
+      <div class="g-box">
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="p3Memo(false)">❌ 关闭小本本（朴素递归 fib(5)）</button>
+          <button type="button" class="chip" onclick="p3Memo(true)">📒 打开 DP 记忆化小本本（Memoization）</button>
+        </div>
+        <div class="g-out" id="p3-out">👆 切换开关，亲眼看 <code>fib(5)</code> 的调用次数如何从指数爆炸降到线性！</div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 3 关微测（T07-Q13 真题原型 · HKU 五选一）</h3>
+      <div class="q-stem">What is the key similarity and the key difference between <strong>Dynamic Programming (DP)</strong> and <strong>Divide &amp; Conquer (D&amp;C)</strong>?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(3,this,true,'✅ 大雄顿悟：两者都拆分子问题；D&C 子问题互相独立（切披萨各管各），DP 子问题反复重叠（掏出小本本查表缓存）！')">A. Both break problems into subproblems; D&amp;C solves independent subproblems, whereas DP reuses solutions to overlapping subproblems.</button>
+        <button type="button" class="opt" onclick="ans(3,this,false,'❌ D&C（如 Merge Sort、Quick Sort）通常也能保证精确最优解，并非只求近似！')">B. D&amp;C only finds approximate solutions while DP always finds exact ones.</button>
+        <button type="button" class="opt" onclick="ans(3,this,false,'❌ DP 的时间复杂度往往是多项式级别（如 O(n)、O(nW)），并非只能用于指数时间！')">C. DP always runs in exponential time whereas D&amp;C always runs in linear time.</button>
+        <button type="button" class="opt" onclick="ans(3,this,false,'❌ DP 既可以自顶向下递归+记忆化，也可以自底向上迭代填表！')">D. DP can never be written recursively while D&amp;C can never be written iteratively.</button>
+        <button type="button" class="opt" onclick="ans(3,this,false,'❌ 两者核心区别正是子问题是否重叠，而不是能否用于排序！')">E. D&amp;C requires overlapping subproblems while DP requires independent subproblems.</button>
+      </div>
+      <div class="fb" id="fb-3"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(2)">← 上一关</button>
+      <button type="button" class="btn primary" onclick="goPage(4)">下一关：复杂度四大名捕 →</button>
+    </div>
+  </div>
+
+  <!-- Page 4 -->
+  <div class="page-card" id="p-4">
+    <div class="page-head"><span>第 4 关 · 复杂度四大名捕（调和 / 斐波那契 / 插入排序 / Anagram）</span><span id="st-4">待闯关</span></div>
+    <img class="comic-img" src="04-page-complexity-quad.png" alt="Complexity Quad" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 四大复杂度即时切换器</h3>
+      <div class="g-box">
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="p4Show('harm')">🎵 调和循环 j += i</button>
+          <button type="button" class="chip" onclick="p4Show('fib')">💥 朴素递归 fib(n)</button>
+          <button type="button" class="chip" onclick="p4Show('ins')">🃏 插入排序最好 vs 最坏</button>
+          <button type="button" class="chip" onclick="p4Show('ana')">🔤 26 字母数组 Anagram</button>
+        </div>
+        <div class="g-out" id="p4-out">👆 点任意一个，1 秒核对这 4 类高频循环与算法的精确 Big-O！</div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 4 关微测（T07-Q17 调和循环原型 · HKU 五选一）</h3>
+      <div class="q-stem">What is the tight time complexity of: <code>for (int i = 1; i &lt;= n; i++) for (int j = i; j &lt;= n; j += i) count++;</code>?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(4,this,false,'❌ i=1 时内层就要跑 n 次，加上 i=2..n 肯定严格大于 O(n)！')">A. Θ(n)</button>
+        <button type="button" class="opt" onclick="ans(4,this,false,'❌ 外层本身都要从 1 跑到 n，不可能比 n 小！')">B. Θ(log n)</button>
+        <button type="button" class="opt" onclick="ans(4,this,false,'❌ 不要一看到双层循环就盲选 Θ(n²)！内层步长是 i，每次越跨越大！')">C. Θ(n²)</button>
+        <button type="button" class="opt" onclick="ans(4,this,false,'❌ 没有出现 n^(3/2) 的根号求和项！')">D. Θ(n√n)</button>
+        <button type="button" class="opt" onclick="ans(4,this,true,'✅ 大雄顿悟：内层跑 n/i 次 → n(1 + 1/2 + 1/3 + ... + 1/n) = n H_n = Θ(n log n)！')">E. Θ(n log n)</button>
+      </div>
+      <div class="fb" id="fb-4"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(3)">← 上一关</button>
+      <button type="button" class="btn primary" onclick="goPage(5)">最终关：T07 Boss 决战 →</button>
+    </div>
+  </div>
+
+  <!-- Page 5 -->
+  <div class="page-card" id="p-5">
+    <div class="page-head"><span>第 5 关 · T07 Boss 总决战（6 条 1 秒铁律）</span><span id="st-5">待闯关</span></div>
+    <img class="comic-img" src="05-page-t07-boss.png" alt="T07 Boss" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · T07 必杀 6 条闪卡墙</h3>
+      <div class="g-box">
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="p5Card(0)">① Tombstone</button>
+          <button type="button" class="chip" onclick="p5Card(1)">② Open Addressing α</button>
+          <button type="button" class="chip" onclick="p5Card(2)">③ Branch &amp; Bound</button>
+          <button type="button" class="chip" onclick="p5Card(3)">④ Insertion Sort</button>
+          <button type="button" class="chip" onclick="p5Card(4)">⑤ Naive fib(n)</button>
+          <button type="button" class="chip" onclick="p5Card(5)">⑥ 26-array Anagram</button>
+        </div>
+        <div class="g-out" id="p5-out">👆 点亮 6 张闪卡，系统掌握哈希与复杂度 6 条核心结论！</div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 5 关微测（T07-Q23 插入排序原型 · HKU 五选一）</h3>
+      <div class="q-stem">What are the <strong>best-case</strong> (already sorted) and <strong>worst-case</strong> (reverse sorted) time complexities of standard <strong>Insertion Sort</strong> on an array of length <code>n</code>?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(5,this,false,'❌ 插入排序最好情况只需扫一遍做 n−1 次比较，不需要 log n！')">A. O(n log n) and O(n²)</button>
+        <button type="button" class="opt" onclick="ans(5,this,false,'❌ 已有序时内层 while 一次就跳出，是 O(n) 不是 O(n²)！')">B. O(n²) and O(n²)</button>
+        <button type="button" class="opt" onclick="ans(5,this,false,'❌ 逆序时每次都要搬移前面所有元素，1+2+...+(n−1) = O(n²)，不是 O(n log n)！')">C. O(n) and O(n log n)</button>
+        <button type="button" class="opt" onclick="ans(5,this,true,'✅ 大雄满分通关！插入排序最好（已有序）O(n)，最坏（完全逆序）O(n²)！T07 全部 5 关星章集齐！')">D. O(n) and O(n²)</button>
+        <button type="button" class="opt" onclick="ans(5,this,false,'❌ 至少要检查每个相邻元素，不可能常数时间 O(1) 完成！')">E. O(1) and O(n²)</button>
+      </div>
+      <div class="fb" id="fb-5"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(4)">← 上一关</button>
+      <a class="btn primary" style="text-decoration:none;" href="../../lessons/0009-algorithm-paradigms.html">🎉 返回 Lesson 0009 / 0010</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="imgModal" onclick="this.classList.remove('open')"><img id="modalSrc" src="" alt="放大预览"></div>
+
+<script>
+var mode='game', curPage=0, unlocked=1, cleared={};
+function render(){
+  for(var i=0;i<=5;i++){
+    var el=document.getElementById('p-'+i);
+    if(mode==='scroll') el.classList.remove('hidden');
+    else { if(i===curPage) el.classList.remove('hidden'); else el.classList.add('hidden'); }
+  }
+  var labels=['封面','1.墓碑与α','2.B&B/贪心','3.DP vs 分治','4.四大复杂度','5.Boss总卡'];
+  var html='';
+  for(var j=0;j<=5;j++){
+    var cls='step-dot';
+    if(mode==='game'&&j===curPage) cls+=' cur';
+    else if(j>0&&cleared[j]) cls+=' done';
+    else if(j>unlocked&&mode==='game') cls+=' locked';
+    html+='<button type="button" class="'+cls+'" onclick="goPage('+j+')">'+labels[j]+(j>0&&cleared[j]?' ⭐':'')+'</button>';
+  }
+  document.getElementById('prog-bar').innerHTML=html;
+  document.getElementById('star-txt').textContent=Object.keys(cleared).length;
+  for(var k=1;k<=5;k++){ document.getElementById('st-'+k).textContent=cleared[k]?'⭐ 已通关':'待闯关'; }
+}
+function setMode(m){ mode=m; document.getElementById('m-game').className=m==='game'?'btn active':'btn'; document.getElementById('m-scroll').className=m==='scroll'?'btn active':'btn'; render(); }
+function goPage(n){ if(n<0||n>5)return; if(mode==='scroll'){document.getElementById('p-'+n).scrollIntoView({behavior:'smooth'});return;} if(n>unlocked)unlocked=n; curPage=n; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function unlockAll(){ unlocked=5; setMode('scroll'); }
+function ans(page,btn,ok,msg){
+  var fb=document.getElementById('fb-'+page);
+  var s=btn.parentNode.querySelectorAll('.opt'); for(var i=0;i<s.length;i++) s[i].classList.remove('err');
+  if(ok){ btn.classList.add('ok'); cleared[page]=true; if(unlocked<page+1&&page<5) unlocked=page+1; fb.className='fb show ok'; fb.innerHTML=msg; render(); }
+  else { btn.classList.add('err'); fb.className='fb show err'; fb.innerHTML=msg; }
+}
+function zoomImg(src){ document.getElementById('modalSrc').src=src; document.getElementById('imgModal').classList.add('open'); }
+function drawSlots(arr, hi, ok){
+  var h='';
+  for(var i=0;i<7;i++){
+    var st='';
+    if(hi.indexOf(i)!==-1) st = ok ? 'border-color:#059669;background:#d1fae5;font-weight:700;' : 'border-color:#dc2626;background:#fee2e2;font-weight:700;';
+    h+='<div class="slot" style="'+st+'"><div style="font-size:0.7rem;color:#64748b;">['+i+']</div><div>'+arr[i]+'</div></div>';
+  }
+  document.getElementById('h-slots').innerHTML=h;
+}
+function hSim(k){
+  if(k==='empty'){ drawSlots(['_','_','_','10','EMPTY','24','_'],[3,4],false); document.getElementById('h-out').innerHTML='❌ <strong>断链 Bug！</strong>找 24 探测 <code>[3](10) → [4](EMPTY!)</code> 立刻提前停止，误判找不到 24！'; }
+  else if(k==='tomb'){ drawSlots(['_','_','_','10','🪦DEL','24','_'],[3,4,5],true); document.getElementById('h-out').innerHTML='✅ <strong>不断链！</strong>找 24 探测 <code>[3](10) → [4](🪦跳过继续) → [5](找到 24！)</code>'; }
+  else { drawSlots(['1','2','3','4','5','6','7'],[0,1,2,3,4,5,6],true); document.getElementById('h-out').innerHTML='🚗 <strong>满载 7/7 车位</strong>：开放寻址一格最多停 1 车，不扩容时 <code>α = n/m ≤ 1</code>（理论上限 = 1）；只有拉链法才允许 <code>α &gt; 1</code>！'; }
+}
+function p2Clue(k){
+  var m={bb:'🔭 <strong>Branch &amp; Bound（分支限界）</strong>：用上下界比较 <code>best one found so far</code>，剪掉不可能更优的整棵子树！', huff:'🤏 <strong>Greedy（贪心）</strong>：Huffman 每次合并当前最小两频，局部最优直达全局最优前缀码！', bt:'🔙 <strong>Backtracking（回溯）</strong>：靠合法性约束剪枝，不维护最优值上下界。'};
+  document.getElementById('p2-out').innerHTML=m[k];
+}
+function p3Memo(on){
+  document.getElementById('p3-out').innerHTML = on
+    ? '📒 <strong>开启 DP 记忆化：</strong><code>fib(3), fib(2)</code> 算过一次立刻记在小本本里，下次直接 <code>O(1)</code> 查表，总共仅计算 <strong>6 次 → O(n)</strong>！'
+    : '❌ <strong>关闭缓存（纯递归）：</strong><code>fib(3)</code> 算 2 遍、<code>fib(2)</code> 算 3 遍、<code>fib(1)</code> 算 5 遍，总共 <strong>15 次调用 → 指数级 O(2ⁿ)</strong>！';
+}
+function p4Show(k){
+  var m={
+    harm:'🎵 <code>for i=1..n, for j=i..n step i</code>：内层跑 <code>n/i</code> 次 → <code>n(1+1/2+...+1/n) = </code><strong>Θ(n log n)</strong>！',
+    fib:'💥 朴素递归 <code>fib(n) = fib(n-1) + fib(n-2)</code>：二叉树指数爆炸 → <strong>O(2ⁿ)</strong>！',
+    ins:'🃏 <strong>Insertion Sort</strong>：已有序每步比 1 次 → 最好 <strong>O(n)</strong>；完全逆序搬到底 → 最坏 <strong>O(n²)</strong>！',
+    ana:'🔤 固定 <code>int cnt[26]</code> 判两长 <code>k</code> 字符串 Anagram：时间 <strong>O(k)</strong>，额外空间 <strong>O(1)</strong>！'
+  };
+  document.getElementById('p4-out').innerHTML=m[k];
+}
+function p5Card(i){
+  var a=['🪦 删除标 DELETED 防断探测链（T07-Q03）','🚗 开放寻址不扩容最大负载因子 α = 1（T07-Q05）','🔭 "best found so far" + 剪子树 = Branch & Bound（T07-Q07）','🃏 插入排序：最好 O(n)，最坏 O(n²)（T07-Q23）','💥 朴素递归 fib(n) = O(2ⁿ)（T07-Q21）','🔤 26 数组判 Anagram：Time O(k), Space O(1)（T07-Q20）'];
+  document.getElementById('p5-out').innerHTML='⚡ <strong>必杀铁律：</strong>'+a[i];
+}
+document.addEventListener('keydown',function(e){ if(mode!=='game')return; if(e.key==='ArrowRight')goPage(Math.min(5,curPage+1)); if(e.key==='ArrowLeft')goPage(Math.max(0,curPage-1)); });
+drawSlots(['_','_','_','10','17','24','_'],[],true); render();
+</script>
+</body>
+</html>

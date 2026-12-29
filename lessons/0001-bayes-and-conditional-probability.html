@@ -5,6 +5,350 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lesson 0001: Conditional Probability &amp; Bayes' Theorem — HKU MSc(CS)</title>
   <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    /* Tufte Progressive Learning Components (matched to course.css palette) */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 1rem 0 1.6rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 6px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    }
+    .mode-bar-note {
+      font-size: 0.84rem;
+      color: var(--muted, #5b5a52);
+    }
+    #toggleAllStepsBtn {
+      appearance: none;
+      background: var(--bg, #fffff8);
+      color: var(--ink, #1a1a18);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 5px;
+      padding: 0.46rem 0.9rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    #toggleAllStepsBtn:hover {
+      border-color: var(--accent, #8b1e24);
+      color: var(--accent, #8b1e24);
+    }
+    body.expand-all-steps #toggleAllStepsBtn {
+      background: var(--accent, #8b1e24);
+      color: #fffff8;
+      border-color: var(--accent, #8b1e24);
+    }
+
+    .step-ladder {
+      margin: 1rem 0 1.35rem;
+    }
+    .step-ladder .step-item {
+      display: none;
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--rule, #d8d5c5);
+      border-radius: 6px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 0.85rem;
+    }
+    .step-ladder .step-item[data-step="1"],
+    .step-ladder .step-item.revealed,
+    body.expand-all-steps .step-ladder .step-item {
+      display: block;
+      animation: stepFadeIn 0.25s ease-out;
+    }
+    .step-ladder .step-item[data-step="3"] {
+      border-left-color: var(--err, #9c1f24);
+    }
+    .step-ladder .step-item[data-step="4"] {
+      border-left-color: var(--accent, #8b1e24);
+    }
+    .step-ladder .step-item[data-step="5"] {
+      border-left-color: var(--ok, #1b6b3a);
+      background: var(--surface, #f7f6ee);
+    }
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 0.16rem 0.62rem;
+      border-radius: 999px;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      color: var(--accent, #8b1e24);
+      margin-bottom: 0.5rem;
+    }
+    .step-item[data-step="3"] .step-badge {
+      background: var(--err-bg, #fcecec);
+      color: var(--err, #9c1f24);
+      border-color: #e6bdbd;
+    }
+    .step-item[data-step="5"] .step-badge {
+      background: var(--ok-bg, #eaf6ee);
+      color: var(--ok, #1b6b3a);
+      border-color: #b8dfc4;
+    }
+    .step-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--ink, #1a1a18);
+      margin: 0 0 0.55rem;
+      line-height: 1.45;
+    }
+    .step-item p:last-child,
+    .step-item ul:last-child,
+    .step-item ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .ladder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 0.35rem 0 0.25rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    }
+    body.expand-all-steps .ladder-controls {
+      display: none;
+    }
+    .ladder-next {
+      appearance: none;
+      background: var(--accent, #8b1e24);
+      color: #fffff8;
+      border: 1px solid var(--accent, #8b1e24);
+      border-radius: 5px;
+      padding: 0.48rem 1.02rem;
+      font-family: inherit;
+      font-size: 0.89rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .ladder-next:hover {
+      opacity: 0.9;
+    }
+    .ladder-show-all {
+      appearance: none;
+      background: var(--surface, #f7f6ee);
+      color: var(--muted, #5b5a52);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 5px;
+      padding: 0.46rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .ladder-show-all:hover {
+      border-color: var(--ink, #1a1a18);
+      color: var(--ink, #1a1a18);
+    }
+    .ladder-progress {
+      font-size: 0.82rem;
+      color: var(--muted, #5b5a52);
+      margin-left: auto;
+    }
+    .step-ladder.is-complete .ladder-next,
+    .step-ladder.is-complete .ladder-show-all {
+      display: none;
+    }
+    .step-ladder.is-complete .ladder-progress {
+      margin-left: 0;
+      color: var(--ok, #1b6b3a);
+      font-weight: 600;
+    }
+
+    .trace-box {
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 5px;
+      padding: 0.85rem 1.05rem;
+      margin: 0.7rem 0;
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: var(--ink, #1a1a18);
+    }
+    .trace-box .trace-line {
+      margin: 0.28rem 0;
+    }
+    .trace-box .trace-hit {
+      display: inline-block;
+      background: var(--ok-bg, #eaf6ee);
+      color: var(--ok, #1b6b3a);
+      border: 1px solid #c3e2cd;
+      border-radius: 3px;
+      padding: 0 0.32rem;
+      font-weight: 600;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88em;
+    }
+    .trace-box .trace-plain {
+      display: inline-block;
+      background: var(--bg, #fffff8);
+      color: var(--muted, #5b5a52);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 3px;
+      padding: 0 0.32rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88em;
+    }
+    .trace-box table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.65rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.86rem;
+      background: var(--bg, #fffff8);
+    }
+    .trace-box th,
+    .trace-box td {
+      border: 1px solid var(--rule, #d8d5c5);
+      padding: 0.42rem 0.6rem;
+      text-align: center;
+    }
+    .trace-box th {
+      background: var(--surface, #f7f6ee);
+      color: var(--ink, #1a1a18);
+      font-weight: 600;
+    }
+    .trace-box td.cell-tp {
+      background: var(--ok-bg, #eaf6ee);
+      color: var(--ok, #1b6b3a);
+      font-weight: 700;
+    }
+    .trace-box td.cell-fp {
+      background: var(--err-bg, #fcecec);
+      color: var(--err, #9c1f24);
+      font-weight: 700;
+    }
+
+    .term-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.5rem;
+      margin: 0.7rem 0 0.2rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.86rem;
+    }
+    .term-chip {
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 4px;
+      padding: 0.42rem 0.65rem;
+      line-height: 1.5;
+    }
+
+    .micro-check {
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-top: 3px solid var(--accent, #8b1e24);
+      border-radius: 6px;
+      padding: 0.95rem 1.15rem;
+      margin: 1rem 0 2.1rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    }
+    .micro-check .mc-kicker {
+      font-size: 0.77rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent, #8b1e24);
+      margin-bottom: 0.35rem;
+    }
+    .micro-check .mc-prompt {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink, #1a1a18);
+      margin: 0 0 0.7rem;
+      line-height: 1.55;
+    }
+    .micro-check .mc-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .micro-check .mc-opt {
+      appearance: none;
+      text-align: left;
+      background: var(--bg, #fffff8);
+      color: var(--ink, #1a1a18);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 5px;
+      padding: 0.55rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.89rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .micro-check .mc-opt:hover {
+      border-color: var(--accent, #8b1e24);
+    }
+    .micro-check .mc-opt.is-correct {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+      color: var(--ok, #1b6b3a);
+      font-weight: 600;
+    }
+    .micro-check .mc-opt.is-wrong {
+      background: var(--err-bg, #fcecec);
+      border-color: var(--err, #9c1f24);
+      color: var(--err, #9c1f24);
+    }
+    .micro-check .mc-feedback {
+      display: none;
+      margin-top: 0.72rem;
+      padding: 0.68rem 0.85rem;
+      border-radius: 5px;
+      font-size: 0.88rem;
+      line-height: 1.62;
+    }
+    .micro-check .mc-feedback.show {
+      display: block;
+    }
+    .micro-check .mc-feedback.is-ok {
+      background: var(--ok-bg, #eaf6ee);
+      border: 1px solid #b8dfc4;
+      color: var(--ok, #1b6b3a);
+    }
+    .micro-check .mc-feedback.is-err {
+      background: var(--err-bg, #fcecec);
+      border: 1px solid #e6bdbd;
+      color: var(--err, #9c1f24);
+    }
+
+    .lab-guide {
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--ok, #1b6b3a);
+      border-radius: 5px;
+      padding: 0.72rem 1rem;
+      margin: 0.9rem 0 0.75rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.89rem;
+      line-height: 1.65;
+      color: var(--ink, #1a1a18);
+    }
+    .lab-guide strong {
+      color: var(--ok, #1b6b3a);
+    }
+  </style>
 </head>
 <body>
   <main class="page">
@@ -18,120 +362,458 @@
     </nav>
 
     <div class="kicker">Module 1 · Probability &amp; Combinatorics · Lesson 0001</div>
-    <h1>Conditional Probability &amp; Bayes' Theorem<br><span style="font-size:1.35rem;color:var(--muted);">港大笔试 90 秒无计算器解法</span></h1>
-    <p class="subtitle">只用一个“样本空间缩容 + 整数分支权重”框架，稳拿港大几乎每场必考的 1–2 道概率题。</p>
+    <h1>Conditional Probability &amp; Bayes' Theorem<br><span style="font-size:1.35rem;color:var(--muted);">从零直觉到考场从容：条件概率、贝叶斯与基率谬误</span></h1>
+    <p class="subtitle">不急着背公式，也不先谈提速套路：先用极小例子把“样本空间缩容”和“因果倒推”彻底看透，理解到位之后，考场心算的速度会自然跟上来。</p>
 
     <div class="meta-strip">
-      <span><strong>预计用时：</strong>12–15 分钟</span>
+      <span><strong>预计用时：</strong>18–25 分钟（逐步精读 + 5 题实战）</span>
       <span><strong>对应 Mission：</strong>27fall 45min 25 题（1.8 min/题，无计算器）</span>
-      <span><strong>真题出现频率：</strong>2022 / 2024 / 2026.5 / 2026.11.15 / 11.22 / 11.23 几乎场场必考</span>
+      <span><strong>真题出现频率：</strong>2022 / 2024 / 2026.5 / 2026.11.15 / 11.22 / 11.23 高频常考</span>
+    </div>
+
+    <div class="mode-bar">
+      <button type="button" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
+      <span class="mode-bar-note">建议首次学习保持逐步引导，二刷复盘可一键展开。</span>
     </div>
 
     <h2>1. 这节课结束后你能拿到什么</h2>
     <p>
-      在港大 MSc(CS) 笔试里，<strong>概率与数学板块约占 40%</strong>，而 <strong>Conditional Probability（条件概率）</strong>与
-      <strong>Bayes' Theorem（贝叶斯定理）</strong>是出镜率最高的单点题型——近三场 27fall 真题（11.15 掷双骰、11.22 工厂次品、11.23 公平/偏置硬币）场场都有。
+      在港大 MSc(CS) 笔试里，<strong>概率与数学板块约占 40%</strong>，而 <strong>Conditional Probability（条件概率）</strong>、
+      <strong>Bayes' Theorem（贝叶斯定理）</strong>与<strong>基率直觉题</strong>是出镜率最高的单点题型——近三场 27fall 真题（11.15 掷双骰、11.22 工厂次品、11.23 公平/偏置硬币）以及早前的集合并集、罕见病检测题几乎场场都有。
     </p>
     <p>
-      这节课只让你掌握一件事：<strong>不背复杂记号、不靠计算器，在 90 秒内用“缩容”和“整数分支权重”零失误解出港大全部条件概率与贝叶斯题。</strong>
+      很多同学考场上算错这类题，并不是公式没背住，而是<strong>还没在脑子里真正看清“概率到底在数哪一群样本”</strong>。所以这节课我们故意放慢开头：每一个知识点都按<strong>「生活直觉 → 极小例子手把手数清 → 故意踩一次坑 → 自然长出公式 → 学懂后再提速」</strong>五步展开。等你把每一步的来龙去脉彻底消化，考场无计算器手算自然稳、准、快。
     </p>
 
-    <h2>2. 核心知识（只学解题必需的两件事）</h2>
+    <h2>2. 循序渐进：把三大核心直觉彻底拆透</h2>
 
-    <h3>2.1 条件概率的本质：样本空间缩容（Sample-Space Shrinking）</h3>
+    <h3>2.1 条件概率（Conditional Probability）的本质：样本空间缩容（Sample-Space Shrinking）</h3>
     <p>
-      条件概率 <span class="math">P(A | B)</span> 并不是新魔法，它只是告诉你：<strong>现在只保留事件 B 发生的世界，把 B 之外的一切都划掉</strong>，再看 A 在这个新世界里占多大比例
+      别急着背 <span class="math">P(A | B)</span> 的符号定义，先跟着下面 5 步，把“条件”在脑子里具象成一把剪刀
       <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 2]</a>：
     </p>
 
-    <div class="formula-box">
-      <span class="formula-label">Definition of Conditional Probability</span>
-      <span class="math">
-        P(A | B) =
-        <span class="frac"><span class="num">P(A ∩ B)</span><span class="den">P(B)</span></span>
-        &nbsp; = &nbsp;
-        <span class="frac"><span class="num">|A ∩ B|</span><span class="den">|B|</span></span>
-        <span style="font-size:0.84rem;color:var(--muted);">（等可能有限样本空间）</span>
-      </span>
+    <div class="step-ladder" data-ladder="1">
+      <div class="step-item" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">把条件 B 想象成一把剪刀，剪掉 B 以外的整个世界</div>
+        <p>
+          假设你们班一共有 <strong>30 名同学</strong>，其中 <strong>10 人戴眼镜</strong>；在这 10 名戴眼镜的同学里，有 <strong>4 人穿蓝色外套</strong>（另外 20 名不戴眼镜的同学里，也有 8 人穿蓝色外套）。
+        </p>
+        <ul>
+          <li><strong>不给任何条件</strong>，从全班随机叫 1 人，问“他穿蓝色外套的概率”：你要看的是全班 30 人，答案是 <span class="math">(4 + 8) / 30 = 12 / 30 = 2/5</span>。</li>
+          <li><strong>现在加上前提</strong>：“已知被叫到的这位同学<strong>戴着眼镜</strong>，他穿蓝色外套的概率是多少？”</li>
+        </ul>
+        <p>
+          这一句话一说出口，那 20 位不戴眼镜的同学就已经完全不可能被抽中了。<strong>条件 B（戴眼镜）就像一把剪刀，咔嚓一声把 B 以外的 20 个人全部剪掉</strong>——样本空间从 30 人<strong>缩容（Shrink）</strong>成了这 10 位戴眼镜的同学。现在只要在这个新世界里数：这 10 个人里有多少个同时穿蓝色外套？正好 4 人！所以答案就是 <span class="math">4 / 10 = 2/5</span>。
+        </p>
+        <p>
+          竖线 <span class="math">|</span> 在英文里读作 <em>given</em>（已知），<span class="math">P(A | B)</span> 的字面意思就是：<strong>只保留 B 发生的世界作为新分母，再数 A 在里面占几份</strong>。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <div class="step-title">掷两颗公平骰子：已知点数和 ≥ 9，至少有一颗是 6 的概率是多少？</div>
+        <p>
+          我们拿一道港大真题原型的具体小例子，<strong>一步不跳地手把手数一遍</strong>：掷一颗红骰子（记为 <span class="math">a</span>）和一颗蓝骰子（记为 <span class="math">b</span>），原始世界一共有 <span class="math">6 × 6 = 36</span> 个等可能的<strong>有序对 <span class="math">(a, b)</span></strong>。
+        </p>
+        <div class="trace-box">
+          <div class="trace-line"><strong>第 1 步（下剪刀）：</strong>只保留满足条件 B「<span class="math">a + b ≥ 9</span>」的有序对，按点数和从小到大一个不漏全部列出（绿色高亮为同时满足“至少有一颗是 6”的点）：</div>
+          <div class="trace-line">· 和 = 9：<span class="trace-hit">(3, 6)</span> <span class="trace-plain">(4, 5)</span> <span class="trace-plain">(5, 4)</span> <span class="trace-hit">(6, 3)</span> → 共 <strong>4</strong> 个（含 6 的有 <strong>2</strong> 个）</div>
+          <div class="trace-line">· 和 = 10：<span class="trace-hit">(4, 6)</span> <span class="trace-plain">(5, 5)</span> <span class="trace-hit">(6, 4)</span> → 共 <strong>3</strong> 个（含 6 的有 <strong>2</strong> 个）</div>
+          <div class="trace-line">· 和 = 11：<span class="trace-hit">(5, 6)</span> <span class="trace-hit">(6, 5)</span> → 共 <strong>2</strong> 个（含 6 的有 <strong>2</strong> 个）</div>
+          <div class="trace-line">· 和 = 12：<span class="trace-hit">(6, 6)</span> → 共 <strong>1</strong> 个（含 6 的有 <strong>1</strong> 个）</div>
+          <div class="trace-line"><strong>第 2 步（数新分母 |B|）：</strong>缩容后一共剩下 <span class="math">4 + 3 + 2 + 1 = <strong>10</strong></span> 个有序对（其余 26 个全部剪掉，彻底退出计算）。</div>
+          <div class="trace-line"><strong>第 3 步（数分子 |A ∩ B|）：</strong>在这 10 个点里，绿色高亮（至少含一个 6）的一共有 <span class="math">2 + 2 + 2 + 1 = <strong>7</strong></span> 个。</div>
+          <div class="trace-line"><strong>第 4 步（直接相除）：</strong><span class="math">P(至少一个 6 | a + b ≥ 9) = <strong>7 / 10 = 0.70</strong></span>。</div>
+        </div>
+        <p>
+          留意两个细节：① <span class="math">(3, 6)</span> 和 <span class="math">(6, 3)</span> 是红蓝两颗骰子的不同结果，必须分别计为 2 个样本点，才能保证 10 个点<strong>依然等可能</strong>；② <span class="math">(6, 6)</span> 虽然有两颗 6，但它只是 1 个样本点，只数 1 次。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">考场最高频的两个大坑：条件写反 &amp; 并集条件算错</div>
+        <p>
+          <strong>高频坑 ①：把 <span class="math">P(A | B)</span> 和 <span class="math">P(B | A)</span> 搞反。</strong><br>
+          一定要死死盯住竖线 <span class="math">|</span> 的<strong>右边</strong>——右边才是剪刀（分母世界）！刚才那道骰子题：
+        </p>
+        <ul>
+          <li><span class="math">P(至少一个 6 | 和 ≥ 9)</span>：分母是“和 ≥ 9”的 10 个点，交集 7 个点 → <span class="math">7 / 10 = 0.70</span>。</li>
+          <li><span class="math">P(和 ≥ 9 | 至少一个 6)</span>：分母换成“至少一个 6”的 11 个点（<span class="math">(1,6)…(6,6)</span> 共 6 个 + <span class="math">(6,1)…(6,5)</span> 共 5 个），交集还是 7 个点 → <span class="math">7 / 11 ≈ 0.636</span>。</li>
+        </ul>
+        <p>
+          <strong>高频坑 ②：条件是并集 <span class="math">P(A | A ∪ B)</span> 时，分子不会化简、分母漏减重叠（HKU 2024.12.4 真题坑）。</strong><br>
+          拿具体数字亲手踩一遍：设 <span class="math">P(A) = 0.5</span>，<span class="math">P(B) = 0.3</span>，<span class="math">P(A ∩ B) = 0.1</span>，求 <span class="math">P(A | A ∪ B)</span>。
+        </p>
+        <div class="trace-box">
+          <div class="trace-line"><strong>× 错误踩坑 A（分母直接相加）：</strong>把分母写成 <span class="math">0.5 + 0.3 = 0.8</span>，算出 <span class="math">0.5 / 0.8 = 5/8</span>。错在重叠部分 <span class="math">0.1</span> 被加了两遍！</div>
+          <div class="trace-line"><strong>× 错误踩坑 B（分子照抄 <span class="math">P(A ∩ B)</span>）：</strong>把分子错当成 <span class="math">0.1</span>，甚至算成 <span class="math">0.1 / 0.3 = 1/3</span>（那算的是 <span class="math">P(A | B)</span>）。</div>
+          <div class="trace-line"><strong>✓ 回到剪刀直觉彻底拆解：</strong></div>
+          <div class="trace-line">· 分母世界是并集 <span class="math">A ∪ B</span>，用容斥减掉重复算的一次交集：<span class="math">P(A ∪ B) = 0.5 + 0.3 − 0.1 = <strong>0.7</strong></span>。</div>
+          <div class="trace-line">· 分子是目标 <span class="math">A</span> 和条件世界 <span class="math">A ∪ B</span> 的重叠：<span class="math">A ∩ (A ∪ B)</span>。因为整个 <span class="math">A</span> 本来就完全包在 <span class="math">A ∪ B</span> 里面，两者的交集就是 <strong><span class="math">A</span> 本身</strong>，所以分子 = <span class="math">P(A) = <strong>0.5</strong></span>！</div>
+          <div class="trace-line">· 最终结果：<span class="math">P(A | A ∪ B) = 0.5 / 0.7 = <strong>5 / 7</strong></span>。</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出公式与规律</span>
+        <div class="step-title">刚才的剪刀直觉，写成数学语言就是这两个公式</div>
+        <div class="formula-box">
+          <span class="formula-label">Definition of Conditional Probability</span>
+          <span class="math">
+            P(A | B) =
+            <span class="frac"><span class="num">P(A ∩ B)</span><span class="den">P(B)</span></span>
+            &nbsp; = &nbsp;
+            <span class="frac"><span class="num">|A ∩ B|</span><span class="den">|B|</span></span>
+            <span style="font-size:0.84rem;color:var(--muted);">（等可能有限样本空间）</span>
+          </span>
+        </div>
+        <div class="formula-box">
+          <span class="formula-label">Set-Union Conditioning Corollary</span>
+          <span class="math">
+            P(A | A ∪ B) =
+            <span class="frac"><span class="num">P(A ∩ (A ∪ B))</span><span class="den">P(A ∪ B)</span></span>
+            &nbsp; = &nbsp;
+            <span class="frac"><span class="num">P(A)</span><span class="den">P(A) + P(B) − P(A ∩ B)</span></span>
+          </span>
+        </div>
+        <div class="term-list">
+          <div class="term-chip"><strong>Conditional Probability</strong>（条件概率）：<span class="math">P(A | B)</span>，英文常见引导词 <em>given that / if / knowing that</em>。</div>
+          <div class="term-chip"><strong>Sample Space</strong>（样本空间 <span class="math">Ω</span>）：所有基本结果的集合；缩容后新空间变为 <span class="math">B</span>。</div>
+          <div class="term-chip"><strong>Intersection / Union</strong>（交集 <span class="math">A ∩ B</span> / 并集 <span class="math">A ∪ B</span>）：并集算概率切记减交集。</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="step-title">两步口诀：先划世界做分母，再数重叠做分子</div>
+        <ol>
+          <li><strong>先划世界做分母：</strong>读题时先用笔圈出 <em>Given that / If</em> 后面的条件 <span class="math">B</span>。具体等可能模型（骰子、抽牌）直接列有序对数 <span class="math">|B|</span>；抽象集合题先检查是否需要容斥减交集。</li>
+          <li><strong>再数重叠做分子：</strong>只在这个圈出来的新世界里数同时满足 <span class="math">A</span> 的样本；如果 <span class="math">A</span> 已经完全包含在条件里（如 <span class="math">P(A | A ∪ B)</span>），分子直接就是 <span class="math">P(A)</span>。</li>
+          <li><strong>防反校验：</strong>确认分子一定 <span class="math">≤</span> 分母，且分母对应的是题目给的“已知前提”而非“所求问题”。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">听懂了，看下一步 →</button>
+        <button type="button" class="ladder-show-all">本节全展开</button>
+        <span class="ladder-progress">已展开 1 / 5 步</span>
+      </div>
     </div>
 
-    <div class="callout">
-      <strong class="label">港大真题高频坑：条件是并集 A ∪ B（2024.12.4）</strong>
-      当题目问 <span class="math">P(A | A ∪ B)</span> 时，千万不要懵。代入定义：<br>
-      分子是 <span class="math">P(A ∩ (A ∪ B))</span>——因为 <span class="math">A</span> 完全包含在 <span class="math">A ∪ B</span> 里面，交集就是 <strong><span class="math">P(A)</span></strong> 本身！<br>
-      分母是 <span class="math">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</span>（切记减掉重叠部分，不要直接加）。
+    <div class="micro-check">
+      <div class="mc-kicker">轻松小检 1 · 零压力即时反馈</div>
+      <div class="mc-prompt">盒子里有编号 1, 2, 3, 4, 5, 6 的 6 张卡片，随机抽 1 张。<strong>已知抽到的是偶数</strong>，这张卡片<strong>大于 3</strong> 的概率是多少？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="差一点点！你可能是用满足条件的 2 张卡片（4 和 6）除以了全部 6 张卡片（2/6 = 1/3）。记住条件“已知是偶数”就像一把剪刀，已经把 1、3、5 剪掉了，新分母只剩 3 张卡片哦，再试一次！">A. 1/3</button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="完全正确！条件“偶数”把样本空间缩容成了 {2, 4, 6} 共 3 张卡片；在这个新世界里，大于 3 的有 {4, 6} 共 2 张，所以 P(大于 3 | 偶数) = 2/3。">B. 2/3</button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="1/2 是不给任何条件时，6 张卡里“大于 3”（4, 5, 6 共 3 张）的原始概率 3/6。加上“已知是偶数”这把剪刀后，5 被剪掉了，分母也从 6 缩成 3，重新数一下分子和分母吧！">C. 1/2</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
     </div>
 
-    <h3>2.2 贝叶斯定理的 90 秒无计算器套路：整数分支权重法</h3>
+    <h3>2.2 贝叶斯定理（Bayes' Theorem）：倒推原因的自然逻辑</h3>
     <p>
-      当你看到题目给你“原因 → 结果”的概率（如：某工厂产次品的概率、患病者检出阳性的概率），却反过来问“<strong>已知结果发生，来自某个原因的概率</strong>”，这就是 <strong>Bayes' Theorem</strong>
-      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 15]</a>。
+      当你已经知道“如果原因发生，结果出现的比例是多少”，现在却反过来看到结果、想倒推它来自哪个原因，这就是 <strong>Bayes' Theorem</strong>
+      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 15]</a>。我们继续用 5 步把它还原成最朴素的“数份数”。
     </p>
+
+    <div class="step-ladder" data-ladder="2">
+      <div class="step-item" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">为什么“倒推原因”不能只看命中率，必须先看两拨人各自有多少基数？</div>
+        <p>
+          平时生活里，“已知病因猜症状”是顺着时间走的：比如“如果得了重感冒，80% 会发烧”。而贝叶斯解决的是<strong>倒过来猜原因</strong>：“现在已经看到化验单呈阳性 / 手里已经拿到一片次品，它到底来自哪一种原因？”
+        </p>
+        <p>
+          举个极简单的例子：一所学校里有 <strong>1 位</strong>总是爱迟到的同学（迟到率 50%），和 <strong>99 位</strong>很守时的同学（迟到率 10%）。今天早上老师在门口抓到 1 个迟到者，你猜他是哪一拨的？
+        </p>
+        <p>
+          虽然爱迟到的同学个人迟到率高出 5 倍，但他只有 1 个人（平均贡献 <span class="math">1 × 50% = 0.5</span> 人次）；而那 99 位守时同学<strong>基数太大</strong>（平均贡献 <span class="math">99 × 10% = 9.9</span> 人次）。把所有迟到的人聚在一起，绝大多数还是来自人多势众的那一拨！<strong>倒推原因，本质上就是把“各原因的人数基数”和“各自产出该结果的比例”相乘，看谁往结果筐里倒进的份额更多。</strong>
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <div class="step-title">工厂芯片次品问题：假设正好有 1000 片芯片，把次品倒进同一个筐</div>
+        <p>
+          题目（取材自 HKU 2026.11.22 真题模型）：<strong>Factory A</strong> 生产公司 <strong>40%</strong> 的芯片，次品率 <strong>2%</strong>；<strong>Factory B</strong> 生产 <strong>60%</strong> 的芯片，次品率 <strong>3%</strong>。现在随机抽到 1 片芯片，发现是次品，求它来自 <strong>Factory B</strong> 的概率。
+        </p>
+        <div class="trace-box">
+          <div class="trace-line"><strong>第 1 步（设具体总数）：</strong>干脆假想仓库里正好有 <strong>1000 片</strong>芯片（选 1000 是为了把百分数乘百分数直接变成整数）。</div>
+          <div class="trace-line"><strong>第 2 步（按产量分两堆）：</strong></div>
+          <div class="trace-line">· Factory A 生产：<span class="math">1000 × 40% = <strong>400 片</strong></span></div>
+          <div class="trace-line">· Factory B 生产：<span class="math">1000 × 60% = <strong>600 片</strong></span></div>
+          <div class="trace-line"><strong>第 3 步（各自挑出次品）：</strong></div>
+          <div class="trace-line">· A 厂这 400 片里，2% 是次品：<span class="math">400 × 2% = <strong>8 片次品</strong></span>（另外 392 片是良品）</div>
+          <div class="trace-line">· B 厂这 600 片里，3% 是次品：<span class="math">600 × 3% = <strong>18 片次品</strong></span>（另外 582 片是良品）</div>
+          <div class="trace-line"><strong>第 4 步（把所有次品倒进同一个筐——样本空间缩容！）：</strong>既然已知抽到的是次品，那 974 片良品全部被剪掉，次品筐里总共只有 <span class="math">8 + 18 = <strong>26 片</strong></span>。</div>
+          <div class="trace-line"><strong>第 5 步（直接数比例）：</strong>这 26 片次品里，有 18 片来自 B 厂，所以 <span class="math">P(B | Defective) = 18 / 26 = <strong>9 / 13</strong></span>（约 69.2%）。</div>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 680 235" role="img" aria-label="Bayes tree for Factory A and Factory B defect problem">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b5a52"/>
+              </marker>
+            </defs>
+            <!-- Root -->
+            <rect x="16" y="96" width="94" height="42" rx="4" fill="#f7f6ee" stroke="#1a1a18" stroke-width="1.3"/>
+            <text x="63" y="114" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1a1a18">All Products</text>
+            <text x="63" y="130" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">设 1000 件</text>
+
+            <!-- Branches to A / B -->
+            <line x1="110" y1="108" x2="215" y2="55" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
+            <line x1="110" y1="126" x2="215" y2="178" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
+            <text x="152" y="70" font-family="sans-serif" font-size="12" fill="#1a1a18">0.40</text>
+            <text x="152" y="170" font-family="sans-serif" font-size="12" fill="#1a1a18">0.60</text>
+
+            <!-- Factory A -->
+            <rect x="220" y="34" width="110" height="42" rx="4" fill="#f7f6ee" stroke="#1a1a18" stroke-width="1.3"/>
+            <text x="275" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1a1a18">Factory A</text>
+            <text x="275" y="68" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">400 件</text>
+
+            <!-- Factory B -->
+            <rect x="220" y="157" width="110" height="42" rx="4" fill="#f7f6ee" stroke="#8b1e24" stroke-width="1.6"/>
+            <text x="275" y="175" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">Factory B</text>
+            <text x="275" y="191" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">600 件</text>
+
+            <!-- Branches to Defective -->
+            <line x1="330" y1="55" x2="435" y2="55" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
+            <line x1="330" y1="178" x2="435" y2="178" stroke="#8b1e24" stroke-width="1.8" marker-end="url(#arr)"/>
+            <text x="382" y="47" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1a1a18">Defective 2%</text>
+            <text x="382" y="170" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">Defective 3%</text>
+
+            <!-- Leaves -->
+            <rect x="440" y="34" width="222" height="42" rx="4" fill="#ffffff" stroke="#5b5a52" stroke-width="1.2"/>
+            <text x="551" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1a1a18">A 次品权重：400 × 2% = 8</text>
+            <text x="551" y="68" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">（即 0.4 × 0.02 = 0.008）</text>
+
+            <rect x="440" y="157" width="222" height="42" rx="4" fill="#f9ecec" stroke="#8b1e24" stroke-width="1.6"/>
+            <text x="551" y="175" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">B 次品权重：600 × 3% = 18</text>
+            <text x="551" y="191" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#8b1e24">（目标路径！）</text>
+
+            <!-- Final ratio bar -->
+            <rect x="175" y="101" width="487" height="34" rx="4" fill="#eaf6ee" stroke="#1b6b3a" stroke-width="1.2"/>
+            <text x="418" y="122" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#1b6b3a">
+              P(B | Defective) = 18 / (8 + 18) = 18 / 26 = 9 / 13
+            </text>
+          </svg>
+          <figcaption class="figcaption">图 1：用“假想 1000 件产品”把小数直接化整，无需任何小数除法（取材自 HKU 2026.11.22 真题模型）。</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">两个经典踩坑：漏乘产量基数 &amp; 分数小数硬算错</div>
+        <p>
+          <strong>坑 ①：只看次品率 <span class="math">3% &gt; 2%</span>，忽略了产量权重 <span class="math">60%</span>。</strong><br>
+          有些同学顺手直接拿两个次品率做比值：<span class="math">3 / (2 + 3) = 3/5 = 60%</span>。错在哪？这相当于悄悄假设了两家工厂产量一模一样（各占 50%），把 B 厂高达 60% 的产量优势给扔掉了！乘上产量基数后，权重比其实是 <span class="math">8 : 18 = 4 : 9</span>，真实概率高达 <span class="math">9/13 ≈ 69.2%</span>。
+        </p>
+        <p>
+          <strong>坑 ②：遇到“公平硬币 <span class="math">1/2</span> vs 偏置硬币 <span class="math">3/4</span>”硬算小数/通分出错（HKU 2026.11.23 真题模型）。</strong><br>
+          题目：一枚公平硬币 <span class="math">P(Heads) = 1/2</span>，一枚偏置硬币 <span class="math">P(Heads) = 3/4</span>；随机选一枚抛一次得到正面，求选到偏置硬币的概率。
+        </p>
+        <div class="trace-box">
+          <div class="trace-line"><strong>× 容易算乱的硬算法：</strong>算成 <span class="math">0.5 × 0.75 / (0.5 × 0.5 + 0.5 × 0.75) = 0.375 / 0.625</span>，考场没有计算器，小数点后三位除法极易约错。</div>
+          <div class="trace-line"><strong>✓ 同乘公分母化整：</strong>两条命中正面的路径分别是 Fair <span class="math">(1/2)(1/2) = 1/4</span>，Biased <span class="math">(1/2)(3/4) = 3/8</span>。给它们<strong>同乘公分母 8</strong>（相当于假想重复做 8 次实验）：</div>
+          <div class="trace-line">· Fair 正面权重：<span class="math">(1/4) × 8 = <strong>2 份</strong></span> &nbsp;|&nbsp; Biased 正面权重：<span class="math">(3/8) × 8 = <strong>3 份</strong></span></div>
+          <div class="trace-line">· 直接得答案：<span class="math">P(Biased | Heads) = 3 / (2 + 3) = <strong>3 / 5</strong></span>，全程只做小学整数加法！</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出公式与规律</span>
+        <div class="step-title">把“假想 1000 件”里的 1000 约掉，长出来的就是贝叶斯公式</div>
+        <p>
+          你看刚才的算式：<span class="math">(1000 × 0.60 × 0.03) / (1000 × 0.40 × 0.02 + 1000 × 0.60 × 0.03)</span>。上下把共同乘数 <span class="math">1000</span> 约掉，剩下的就是教科书里的 <strong>Bayes' Theorem</strong>：
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Bayes' Theorem（贝叶斯定理）</span>
+          <span class="math">
+            P(H<sub>i</sub> | E) =
+            <span class="frac">
+              <span class="num">P(H<sub>i</sub>) · P(E | H<sub>i</sub>)</span>
+              <span class="den">∑<sub>j</sub> P(H<sub>j</sub>) · P(E | H<sub>j</sub>)</span>
+            </span>
+          </span>
+        </div>
+        <p>
+          因为最后一定是做比值，所以无论给分子分母里每一条路径同乘 <span class="math">100</span>、<span class="math">1000</span> 还是公共分母 <span class="math">8</span>，比值在数学上<strong>严格相等</strong>——这就是“整数分支权重法”永远不会引入误差的数学保证。记住三个英文核心词：
+        </p>
+        <div class="term-list">
+          <div class="term-chip"><strong>Prior（先验概率）<span class="math">P(H<sub>i</sub>)</span></strong>：看到证据前，各原因本身的占比（如 A 厂 40%、B 厂 60%）。</div>
+          <div class="term-chip"><strong>Likelihood（似然）<span class="math">P(E | H<sub>i</sub>)</span></strong>：在该原因下，产生观测结果 E 的比例（如次品率 2%、3%）。</div>
+          <div class="term-chip"><strong>Posterior（后验概率）<span class="math">P(H<sub>i</sub> | E)</span></strong>：看到证据 E 后，更新出来的各原因真实占比（如 9/13）。</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="step-title">90 秒无计算器三步整数分支权重法速查表</div>
+        <ol>
+          <li><strong>画两层树：</strong>第一层标出所有互斥原因（Prior 先验），第二层只标命中“观测事件 E”的分支（Likelihood 似然），未命中的分支直接不画。</li>
+          <li><strong>路径相乘并同乘化整：</strong>把每条命中路径写成 <span class="math">Prior × Likelihood</span>；遇到百分数同乘 <span class="math">100</span> 或 <span class="math">1000</span>，遇到分数同乘公共分母，彻底消灭小数与繁分数。</li>
+          <li><strong>目标叶子 ÷ 所有命中叶子之和：</strong>做一次整数加法，最后约分成最简分数即得最终答案。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">听懂了，看下一步 →</button>
+        <button type="button" class="ladder-show-all">本节全展开</button>
+        <span class="ladder-progress">已展开 1 / 5 步</span>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-kicker">轻松小检 2 · 零压力即时反馈</div>
+      <div class="mc-prompt">办公室有甲、乙两台打印机，各自承担 <strong>50%</strong> 的打印任务；甲机卡纸率 <strong>2%</strong>，乙机卡纸率 <strong>6%</strong>。突然发生一次卡纸，这次卡纸来自<strong>乙机</strong>的概率是多少？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="true" data-explain="完全正确！设一共打印 100 份：甲机 50 份 × 2% = 1 次卡纸，乙机 50 份 × 6% = 3 次卡纸。卡纸筐里共 1 + 3 = 4 次，乙机占 3/4。">A. 3/4</button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="1/4 是来自甲机的概率哦（1 / (1 + 3)）。乙机卡纸率 6% 是甲机 2% 的 3 倍，而且两台机器承担的打印量一样多，所以乙机贡献了 3 份，再选一次试试！">B. 1/4</button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="6% 是顺推的“已知用乙机打印时发生卡纸的概率” P(卡纸 | 乙)；题目问的是倒推“已知已经卡纸，来自乙机的概率” P(乙 | 卡纸)，需要把乙机的卡纸份数除以总卡纸份数。">C. 6%</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <h3>2.3 基率谬误（Base-Rate Fallacy）：为什么 90% 准的检测器，报警了也大多是误报？</h3>
     <p>
-      考场没有计算器，最容易出错的地方是<strong>小数乘法和分数通分</strong>。解法极其统一——<strong>三步整数分支权重法</strong>：
+      港大 2022.1.3 与 26fall 都考过经典的<strong>罕见病 / 罕见 Bug 检测贝叶斯题</strong>。很多人第一次算完结果都不敢相信自己的眼睛——明明检测器有 90% 准，为什么报警后真正出问题的概率却只有 15% 左右？我们用同样的方法，一步步把人数摊开看清真相。
     </p>
-    <ol>
-      <li><strong>画两层树</strong>：第一层标出所有互斥原因（Prior 先验），第二层标出命中“观测事件 E”的概率（Likelihood 似然）。</li>
-      <li><strong>每条命中路径相乘，并同乘一个数变成整数</strong>：只关注通向事件 E 的叶子。因为最后是做比值，给所有命中叶子<strong>同乘 100 / 1000 / 公共分母</strong>，结果完全不变，却能彻底消灭小数与分数！</li>
-      <li><strong>目标叶子 ÷ 所有命中叶子之和</strong>，约分即得最终答案。</li>
-    </ol>
 
-    <figure class="figure">
-      <svg viewBox="0 0 680 235" role="img" aria-label="Bayes tree for Factory A and Factory B defect problem">
-        <defs>
-          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b5a52"/>
-          </marker>
-        </defs>
-        <!-- Root -->
-        <rect x="16" y="96" width="94" height="42" rx="4" fill="#f7f6ee" stroke="#1a1a18" stroke-width="1.3"/>
-        <text x="63" y="114" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1a1a18">All Products</text>
-        <text x="63" y="130" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">设 1000 件</text>
+    <div class="step-ladder" data-ladder="3">
+      <div class="step-item" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">为什么健康人的“大基数”，能轻轻松松把真病人淹没？</div>
+        <p>
+          想象一座有 <strong>10,000 人</strong>的小镇，某种罕见病的真实患病率只有 <strong>1%</strong>——也就是全镇只有 <strong>100 位真病人</strong>，而另外整整 <strong>9,900 人都是健康人</strong>（健康人是病人的 <strong>99 倍</strong>！）。
+        </p>
+        <p>
+          现在用一套看起来挺靠谱的检测仪做普查：真病人里能查出 <strong>90%</strong>，健康人里只有 <strong>5%</strong> 会被误报成阳性。停下来想一秒人数：
+        </p>
+        <ul>
+          <li>真病人一共才 100 人，哪怕 90% 都被查出来，也就不到 100 人；</li>
+          <li>健康人高达 9,900 人，哪怕只有 5% 被冤枉误报，人数也接近 <strong>500 人</strong>！</li>
+        </ul>
+        <p>
+          当警报响起时，站在“阳性队列”里的大多数其实都是被误伤的健康人。这种因为只盯着检测准确率、却忘了原始患病比例（基率 Base Rate）极低而产生的误判，就叫<strong>基率谬误（Base-Rate Fallacy）</strong>。
+        </p>
+      </div>
 
-        <!-- Branches to A / B -->
-        <line x1="110" y1="108" x2="215" y2="55" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
-        <line x1="110" y1="126" x2="215" y2="178" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
-        <text x="152" y="70" font-family="sans-serif" font-size="12" fill="#1a1a18">0.40</text>
-        <text x="152" y="170" font-family="sans-serif" font-size="12" fill="#1a1a18">0.60</text>
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <div class="step-title">10,000 次代码构建：一步不漏把每个整数算出来</div>
+        <p>
+          题目（对应 HKU 2022/26fall 罕见 Bug 检测模型）：某罕见 Bug 出现在 <strong>1%</strong> 的部署构建（Build）中；检测器能捕获 <strong>90%</strong> 有 Bug 的构建（真阳性），同时会错误标记 <strong>5%</strong> 的正常构建（假阳性）。如果检测器报警了，这次构建<strong>真的有 Bug</strong> 的精确概率是多少？
+        </p>
+        <div class="trace-box">
+          <div class="trace-line"><strong>第 1 步（设 10,000 次构建，按基率 1% 分两组）：</strong></div>
+          <div class="trace-line">· 真正有 Bug：<span class="math">10,000 × 1% = <strong>100 次</strong></span> &nbsp;|&nbsp; 完全正常：<span class="math">10,000 − 100 = <strong>9,900 次</strong></span></div>
+          <div class="trace-line"><strong>第 2 步（算“有 Bug 组”里的报警次数——真阳性 TP）：</strong><span class="math">100 × 90% = <strong>90 次</strong></span>（漏报 10 次）。</div>
+          <div class="trace-line"><strong>第 3 步（算“正常组”里的误报次数——假阳性 FP）：</strong><span class="math">9,900 × 5% = <strong>495 次</strong></span>（心算技巧：<span class="math">9,900 × 10% = 990</span>，再除以 2 正好得 495；正确放行 9,405 次）。</div>
+          <div class="trace-line"><strong>第 4 步（只保留“报警”这一行，求总报警次数）：</strong><span class="math">90 + 495 = <strong>585 次</strong></span>。</div>
+          <div class="trace-line"><strong>第 5 步（写出比值并分步约分）：</strong><span class="math">P(Bug | 报警) = 90 / 585</span> → 同除以 5 得 <span class="math">18 / 117</span> → 分子分母各位数字和都是 9，再同除以 9 得 <strong><span class="math">2 / 13</span>（约 15.4%）</strong>！</div>
+          <table>
+            <thead>
+              <tr>
+                <th>检测器结果 \ 真实情况</th>
+                <th>真正有 Bug（100 次）</th>
+                <th>完全正常（9,900 次）</th>
+                <th>合计</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>报警（+）</th>
+                <td class="cell-tp">TP = 90</td>
+                <td class="cell-fp">FP = 495</td>
+                <td><strong>585</strong></td>
+              </tr>
+              <tr>
+                <th>未报警（−）</th>
+                <td>FN = 10</td>
+                <td>TN = 9,405</td>
+                <td>9,415</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-        <!-- Factory A -->
-        <rect x="220" y="34" width="110" height="42" rx="4" fill="#f7f6ee" stroke="#1a1a18" stroke-width="1.3"/>
-        <text x="275" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1a1a18">Factory A</text>
-        <text x="275" y="68" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">400 件</text>
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">为什么大脑会自动选 90%？拆穿“条件倒置谬误（Prosecutor's Fallacy）”</div>
+        <p>
+          看到“检测器抓 Bug 准确率 90%，现在检测器报警了”，人类大脑会极自然地把两个方向完全相反的条件概率划等号：
+        </p>
+        <div class="trace-box">
+          <div class="trace-line">· <strong>题目给的是：</strong><span class="math">P(+ | Bug) = 90%</span> → 分母是那 <strong>100 次真有 Bug 的构建</strong>（机器对真 Bug 灵不灵）。</div>
+          <div class="trace-line">· <strong>题目问的是：</strong><span class="math">P(Bug | +) = 15.4%</span> → 分母是那 <strong>585 次报警的构建</strong>（警报响了到底该信几分）。</div>
+        </div>
+        <p>
+          把 <span class="math">P(+ | Bug)</span> 错当成 <span class="math">P(Bug | +)</span>，在统计学和法庭推理中被称为<strong>条件倒置谬误（Prosecutor's Fallacy / Confusion of the Inverse）</strong>。另外还要防一个隐蔽的算术坑：算假阳性时千万别拿总次数 <span class="math">10,000 × 5% = 500</span> 去偷懒，正常构建是 <span class="math">9,900</span> 不是 <span class="math">10,000</span>——一旦写成 500，就会算出 <span class="math">90 / 590 = 9/59</span>，和精确答案 <span class="math">2/13</span> 对不上号！
+        </p>
+      </div>
 
-        <!-- Factory B -->
-        <rect x="220" y="157" width="110" height="42" rx="4" fill="#f7f6ee" stroke="#8b1e24" stroke-width="1.6"/>
-        <text x="275" y="175" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">Factory B</text>
-        <text x="275" y="191" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">600 件</text>
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出公式与规律</span>
+        <div class="step-title">本质是两股势力的拔河：真阳性 TP vs 假阳性 FP</div>
+        <div class="formula-box">
+          <span class="formula-label">Base-Rate Tug of War（基率拔河公式）</span>
+          <span class="math">
+            P(D | +) =
+            <span class="frac"><span class="num">TP</span><span class="den">TP + FP</span></span>
+            &nbsp; = &nbsp;
+            <span class="frac">
+              <span class="num">P(D) · P(+ | D)</span>
+              <span class="den">P(D) · P(+ | D) + (1 − P(D)) · P(+ | ¬D)</span>
+            </span>
+          </span>
+        </div>
+        <ul>
+          <li><strong>左队（真阳性 TP = 基率 × 灵敏度）：</strong>基率 <span class="math">P(D)</span> 很小时，哪怕灵敏度 <span class="math">P(+ | D)</span> 拉满到 100%，左队人数上限也被基率死死按住。</li>
+          <li><strong>右队（假阳性 FP = (1 − 基率) × 假阳性率）：</strong>因为健康/正常基数 <span class="math">1 − P(D)</span> 接近 1，假阳性率只要稍微大一点（比如 5%），乘上庞大的健康群体后就会瞬间碾压左队。</li>
+          <li><strong>一眼定性的直觉：</strong>想让一次阳性报警“过半可信（<span class="math">&gt; 50%</span>）”，必须让假阳性率至少压低到和患病基率<strong>同一个数量级</strong>！</li>
+        </ul>
+      </div>
 
-        <!-- Branches to Defective -->
-        <line x1="330" y1="55" x2="435" y2="55" stroke="#5b5a52" stroke-width="1.3" marker-end="url(#arr)"/>
-        <line x1="330" y1="178" x2="435" y2="178" stroke="#8b1e24" stroke-width="1.8" marker-end="url(#arr)"/>
-        <text x="382" y="47" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1a1a18">Defective 2%</text>
-        <text x="382" y="170" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">Defective 3%</text>
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="step-title">设 N = 10,000 画 2×2 四格表防踩坑清单</div>
+        <ol>
+          <li><strong>选好总样本 N：</strong>基率是 1% 设 <span class="math">N = 10,000</span>；基率是 0.1% 设 <span class="math">N = 100,000</span>，确保四格里全是整数。</li>
+          <li><strong>精确拆出两组基数：</strong>先算患病/有 Bug 数 <span class="math">D = N × 基率</span>，再用减法算正常数 <span class="math">¬D = N − D</span>（绝不把 <span class="math">¬D</span> 偷懒近似成 <span class="math">N</span>）。</li>
+          <li><strong>看清英文词义再算“报警行”：</strong><strong>False Positive Rate</strong> 直接是 <span class="math">P(+ | ¬D)</span>；如果题目给的是 <strong>Specificity（特异度，对正常样本的准确率）</strong>比如 95%，记得先用 <span class="math">1 − 95% = 5%</span> 算出假阳性率！</li>
+          <li><strong>分步约分：</strong>写出 <span class="math">TP / (TP + FP)</span> 后，先约 5 或 10，再看各位数字和能不能约 3 或 9。</li>
+        </ol>
+      </div>
 
-        <!-- Leaves -->
-        <rect x="440" y="34" width="222" height="42" rx="4" fill="#ffffff" stroke="#5b5a52" stroke-width="1.2"/>
-        <text x="551" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1a1a18">A 次品权重：400 × 2% = 8</text>
-        <text x="551" y="68" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5b5a52">（即 0.4 × 0.02 = 0.008）</text>
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">听懂了，看下一步 →</button>
+        <button type="button" class="ladder-show-all">本节全展开</button>
+        <span class="ladder-progress">已展开 1 / 5 步</span>
+      </div>
+    </div>
 
-        <rect x="440" y="157" width="222" height="42" rx="4" fill="#f9ecec" stroke="#8b1e24" stroke-width="1.6"/>
-        <text x="551" y="175" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#8b1e24">B 次品权重：600 × 3% = 18</text>
-        <text x="551" y="191" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#8b1e24">（目标路径！）</text>
+    <div class="micro-check">
+      <div class="mc-kicker">轻松小检 3 · 零压力即时反馈</div>
+      <div class="mc-prompt">在上面的 Bug 检测模型中（基率 1%、真阳性率 90%、假阳性率 5%），哪种升级<strong>更能大幅提升</strong>报警后真的有 Bug 的概率 <span class="math">P(Bug | 报警)</span>？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="算一下人数就会发现惊喜：真阳性只从 90 涨到 99，但 9,900 次正常构建带来的误报依然高达 495 次！后验概率仅仅从 90/585 (15.4%) 涨到 99/594 (16.7%)，几乎纹丝不动。试试看另一个方向！">A. 把真阳性率从 90% 提高到 99%（假阳性率保持 5% 不变）</button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="直觉完全打通！当假阳性率降到 0.5% 时，正常构建的误报直接从 495 次骤降到 49.5 次！真阳性 90 立刻反超假阳性，后验概率直接从 15.4% 暴涨到 90 / 139.5 ≈ 64.5%！马上去下面的滑块亲手拉一下看看。">B. 把假阳性率从 5% 降到 0.5%（真阳性率保持 90% 不变）</button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="别被百分比的表面差值迷惑！真阳性率乘的是只有 100 次的有 Bug 群体，而假阳性率乘的是 9,900 次的正常群体——99 倍的基数放大器让压低假阳性率的威力大得多，再重新选选看！">C. 两者效果差不多，因为提升和降低的百分点量级相近</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
 
-        <!-- Final ratio bar -->
-        <rect x="175" y="101" width="487" height="34" rx="4" fill="#eaf6ee" stroke="#1b6b3a" stroke-width="1.2"/>
-        <text x="418" y="122" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#1b6b3a">
-          P(B | Defective) = 18 / (8 + 18) = 18 / 26 = 9 / 13
-        </text>
-      </svg>
-      <figcaption class="figcaption">图 1：用“假想 1000 件产品”把小数直接化整，无需任何小数除法（取材自 HKU 2026.11.22 真题模型）。</figcaption>
-    </figure>
-
-    <h3>2.3 交互直觉器：为什么“99.9% 准确”的检测仍可能大部分是误报？</h3>
-    <p>
-      港大 2022.1.3 与 26fall 都考过经典<strong>罕见病检测贝叶斯题</strong>。拖动下方滑块，观察极低的患病基率（Prior）如何彻底压倒高准确率（True Positive Rate），记住“设总人数 10,000”的整数直觉：
-    </p>
+    <div class="lab-guide">
+      <strong>动手验证刚才的拔河直觉：</strong>① 先保持基率 <code>1.0%</code> 不动，把“真阳性率”从 90% 一路拉到 100%，观察后验概率几乎纹丝不动；<br>
+      ② 再把“假阳性率”从 5.0% 往下拖到 0.5%，亲眼见证假阳性人数崩塌、后验概率瞬间跨过 50% 的转折点。
+    </div>
 
     <div class="sandbox">
       <div class="sandbox-controls">
@@ -179,7 +861,80 @@
 
     <div id="hku-quiz-1" class="quiz-shell"></div>
 
-    <footer class="lesson-footer">
+    
+<!-- WB-1212-START -->
+<style id="wb-rescue-1212-style">
+.wb-rescue-shell{max-width:1100px;margin:28px auto 24px;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.wb-rescue-card{background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 24px;box-shadow:0 6px 20px rgba(2,132,199,.07);margin-bottom:18px}
+.wb-rescue-card.warn{border-color:#fca5a5;background:linear-gradient(180deg,#fffbfb 0%,#ffffff 100%)}
+.wb-rescue-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+.wb-rescue-head h2{margin:0;font-size:1.18rem;color:#0f172a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-pill{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.wb-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.wb-pill.teal{background:#ccfbf1;color:#0f766e;border-color:#5eead4}
+.wb-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.wb-btn{appearance:none;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;padding:7px 13px;border-radius:9px;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.wb-btn:hover{border-color:#0284c7;color:#0284c7;background:#f0f9ff}
+.wb-btn.active{background:#0284c7;border-color:#0284c7;color:#ffffff}
+.wb-btn.teal.active{background:#0f766e;border-color:#0f766e;color:#ffffff}
+.wb-btn.red.active{background:#dc2626;border-color:#dc2626;color:#ffffff}
+.wb-stage{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:8px}
+.wb-code{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.86rem;line-height:1.55;overflow-x:auto;margin:8px 0;white-space:pre}
+.wb-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wb-box{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:12px 14px}
+.wb-box.ok{border-color:#86efac;background:#f0fdf4}
+.wb-box.err{border-color:#fca5a5;background:#fef2f2}
+.wb-box.info{border-color:#7dd3fc;background:#f0f9ff}
+.wb-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+.wb-table th,.wb-table td{border:1px solid #cbd5e1;padding:7px 10px;text-align:center}
+.wb-table th{background:#f1f5f9;color:#334155;font-weight:700}
+.wb-row-keep{background:#f0fdf4;color:#166534;font-weight:700}
+.wb-row-drop{background:#fef2f2;color:#991b1b;text-decoration:line-through;opacity:.75}
+.wb-bits{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.wb-bit{width:42px;height:44px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Consolas,monospace;cursor:pointer;user-select:none}
+.wb-bit .bval{font-size:1.05rem;font-weight:800;color:#0f172a}
+.wb-bit .bidx{font-size:.66rem;color:#64748b}
+.wb-bit.on{background:#e0f2fe;border-color:#0284c7}
+.wb-bit.on .bval{color:#0369a1}
+.wb-bit.target{box-shadow:0 0 0 2.5px #f59e0b;border-color:#d97706}
+.wb-bit.changed{background:#dcfce7;border-color:#16a34a}
+.wb-dp-grid{display:inline-grid;gap:6px;margin:8px 0}
+.wb-dp-cell{min-width:64px;padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;text-align:center;font-family:Consolas,monospace}
+.wb-dp-cell.base{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+.wb-dp-cell.active{background:#fef3c7;border-color:#f59e0b;font-weight:800}
+.wb-dp-cell.done{background:#f0fdf4;border-color:#86efac;color:#166534;font-weight:700}
+.wb-dp-cell.goal{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:800;box-shadow:0 0 0 2px #86efac}
+.wb-arr{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wb-arr-cell{min-width:48px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;text-align:center;font-family:Consolas,monospace;font-weight:800;font-size:1.05rem}
+.wb-arr-cell.pivot{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.wb-arr-cell.swap{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.wb-arr-cell.suffix{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+.wb-arr-cell.final{background:#dcfce7;border-color:#16a34a;color:#166534}
+.wb-note{font-size:.9rem;line-height:1.65;color:#334155;margin:8px 0 0}
+.wb-note strong{color:#0f172a}
+.wb-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wb-link{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;text-decoration:none;font-size:.84rem;font-weight:700}
+.wb-link:hover{background:#0284c7;color:#fff}
+</style>
+<section id="wb-rescue-1212" class="wb-rescue-shell">
+  <div class="wb-rescue-card warn">
+    <div class="wb-rescue-head">
+      <h2>🎯 高频考点定向精讲：标准 4 步贝叶斯实战卡 <span class="wb-pill red">T01 概率核心</span></h2>
+      <div class="wb-links" style="margin:0;">
+        <a class="wb-link" href="../comics/math-wrongbook-interactive/index.html">🎨 哆啦A梦数学核心考点互动漫画</a>
+        <a class="wb-link" href="../question-bank/index.html">📝 返回题库刷题</a>
+      </div>
+    </div>
+    <p class="wb-note"><strong>标准 4 步贝叶斯解题流程：</strong> ① 写先验 <code>P(Hᵢ)</code> → ② 写似然 <code>P(E | Hᵢ)</code> → ③ 全概率分母 <code>∑ P(Hᵢ)P(E | Hᵢ)</code> → ④ 竖线左边问谁就把谁的那条支路放分子约分。</p>
+    <div class="wb-grid-2" style="margin-top:12px;">
+      <div class="wb-box info"><strong>工厂次品（T01-Q02）</strong><br>A 厂 <code>40% × 2% = 0.8%</code>，B 厂 <code>60% × 3% = 1.8%</code> → <code>1.8 / (0.8 + 1.8) = 18/26 = 9/13</code>。</div>
+      <div class="wb-box info"><strong>罕见病基率陷阱（T01-Q14）</strong><br>真阳 <code>10⁻⁴ × 0.999 ≈ 0.0001</code> vs 假阳 <code>0.9999 × 0.0002 ≈ 0.0002</code> → 约 <code>1/3</code>（绝不是 99.9%！）。</div>
+      <div class="wb-box err"><strong>不等容量球盒（T01-Q19）</strong><br>A 盒（2红1蓝）：<code>1/2 × 2/3 = 1/3</code>；B 盒（1红3蓝）：<code>1/2 × 1/4 = 1/8</code> → <code>(1/3)/(1/3 + 1/8) = 8/11</code>。<strong>绝不能把两盒球倒在一起算 <code>2/(2+1)</code>！</strong></div>
+    </div>
+  </div>
+</section>
+<!-- WB-1212-END -->
+<footer class="lesson-footer">
       <h3>推荐一手拓展阅读（Primary Source）</h3>
       <p>
         如果你想把“为什么贝叶斯是信息更新的唯一自洽法则”彻底打透，推荐直接看
@@ -282,5 +1037,101 @@
       ]
     });
   </script>
+  <script>(() => {
+    // 1. Global progressive vs. expand-all mode toggle
+    const toggleBtn = document.getElementById('toggleAllStepsBtn');
+    const LABEL_STEP = '📖 当前：循序渐进模式（点击一键展开全部推导）';
+    const LABEL_ALL = '📚 当前：全部展开复盘模式（点击切回逐步引导）';
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const expanded = document.body.classList.toggle('expand-all-steps');
+        toggleBtn.textContent = expanded ? LABEL_ALL : LABEL_STEP;
+        toggleBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+      });
+    }
+
+    // 2. Step-ladder progressive reveal controls
+    document.querySelectorAll('.step-ladder').forEach((ladder) => {
+      const items = Array.from(ladder.querySelectorAll('.step-item'));
+      const nextBtn = ladder.querySelector('.ladder-next');
+      const showAllBtn = ladder.querySelector('.ladder-show-all');
+      const progressEl = ladder.querySelector('.ladder-progress');
+      const total = items.length;
+
+      function getRevealedCount() {
+        let count = 0;
+        items.forEach((item) => {
+          if (item.dataset.step === '1' || item.classList.contains('revealed')) {
+            count += 1;
+          }
+        });
+        return count;
+      }
+
+      function syncLadder() {
+        const revealed = getRevealedCount();
+        if (revealed >= total) {
+          ladder.classList.add('is-complete');
+          if (progressEl) {
+            progressEl.textContent = '✓ 本节 ' + total + ' 步已全部展开';
+          }
+        } else {
+          ladder.classList.remove('is-complete');
+          if (progressEl) {
+            progressEl.textContent = '已展开 ' + revealed + ' / ' + total + ' 步';
+          }
+        }
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          const nextItem = items.find((item) => item.dataset.step !== '1' && !item.classList.contains('revealed'));
+          if (nextItem) {
+            nextItem.classList.add('revealed');
+            syncLadder();
+            nextItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      }
+
+      if (showAllBtn) {
+        showAllBtn.addEventListener('click', () => {
+          items.forEach((item) => item.classList.add('revealed'));
+          syncLadder();
+        });
+      }
+
+      syncLadder();
+    });
+
+    // 3. Zero-pressure Chinese micro-checks
+    document.querySelectorAll('.micro-check').forEach((box) => {
+      const opts = Array.from(box.querySelectorAll('.mc-opt'));
+      const feedback = box.querySelector('.mc-feedback');
+
+      opts.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isCorrect = btn.dataset.correct === 'true';
+          opts.forEach((o) => {
+            if (isCorrect) {
+              o.classList.remove('is-wrong');
+            }
+            if (o !== btn && o.dataset.correct === 'true') {
+              o.classList.remove('is-correct');
+            }
+          });
+          btn.classList.remove('is-correct', 'is-wrong');
+          btn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+
+          if (feedback) {
+            feedback.textContent = (isCorrect ? '✓ ' : '✗ ') + (btn.dataset.explain || '');
+            feedback.classList.remove('is-ok', 'is-err');
+            feedback.classList.add('show', isCorrect ? 'is-ok' : 'is-err');
+          }
+        });
+      });
+    });
+  })();</script>
 </body>
 </html>

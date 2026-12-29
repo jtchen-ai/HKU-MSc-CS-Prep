@@ -5,6 +5,310 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lesson 0004: Propositional Logic, Sets &amp; Recurrences — HKU MSc(CS)</title>
   <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    /* Harmonized Tufte progressive-discovery styles */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 0.85rem 0 1.6rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 6px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.9rem;
+      color: var(--muted, #5b5a52);
+    }
+
+    #toggleAllStepsBtn {
+      appearance: none;
+      cursor: pointer;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.48rem 0.9rem;
+      border-radius: 5px;
+      border: 1px solid var(--accent, #8b1e24);
+      background: var(--bg, #fffff8);
+      color: var(--accent, #8b1e24);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    #toggleAllStepsBtn:hover {
+      background: var(--accent, #8b1e24);
+      color: var(--bg, #fffff8);
+    }
+
+    body.expand-all-steps #toggleAllStepsBtn {
+      background: var(--accent, #8b1e24);
+      color: var(--bg, #fffff8);
+    }
+
+    .step-ladder {
+      margin: 1rem 0 1.15rem;
+      padding: 1.05rem 1.2rem 1rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 6px;
+    }
+
+    .step-item {
+      display: none;
+      padding: 0.2rem 0 0.85rem;
+    }
+
+    .step-item + .step-item {
+      border-top: 1px dashed var(--rule, #d8d5c5);
+      padding-top: 0.95rem;
+    }
+
+    .step-item.is-open,
+    body.expand-all-steps .step-item {
+      display: block;
+      animation: stepReveal 0.2s ease-out;
+    }
+
+    @keyframes stepReveal {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-badge {
+      display: inline-block;
+      margin-bottom: 0.45rem;
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      color: var(--ink, #1a1a18);
+    }
+
+    .step-item[data-step="2"] .step-badge {
+      border-color: var(--accent, #8b1e24);
+      color: var(--accent, #8b1e24);
+    }
+
+    .step-item[data-step="3"] .step-badge {
+      background: var(--err-bg, #fcecec);
+      border-color: var(--err, #9c1f24);
+      color: var(--err, #9c1f24);
+    }
+
+    .step-item[data-step="4"] .step-badge {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+      color: var(--ok, #1b6b3a);
+    }
+
+    .step-item[data-step="5"] .step-badge {
+      background: var(--accent, #8b1e24);
+      border-color: var(--accent, #8b1e24);
+      color: var(--bg, #fffff8);
+    }
+
+    .step-item p:last-child,
+    .step-item ul:last-child,
+    .step-item ol:last-child,
+    .step-item table:last-child {
+      margin-bottom: 0.25rem;
+    }
+
+    .trace-box {
+      margin: 0.65rem 0 0.75rem;
+      padding: 0.85rem 1rem;
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: var(--ink, #1a1a18);
+    }
+
+    .trace-box .trace-title {
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent, #8b1e24);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.02em;
+    }
+
+    .trace-box ol,
+    .trace-box ul {
+      margin: 0.25rem 0 0.15rem 1.25rem;
+      padding: 0;
+    }
+
+    .trace-box li {
+      margin-bottom: 0.35rem;
+    }
+
+    .ladder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.45rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--rule, #d8d5c5);
+    }
+
+    body.expand-all-steps .ladder-controls {
+      display: none;
+    }
+
+    .ladder-next,
+    .ladder-show-all {
+      appearance: none;
+      cursor: pointer;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.46rem 0.9rem;
+      border-radius: 5px;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ladder-next {
+      background: var(--accent, #8b1e24);
+      border: 1px solid var(--accent, #8b1e24);
+      color: var(--bg, #fffff8);
+    }
+
+    .ladder-next:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .ladder-next:disabled {
+      cursor: default;
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+      color: var(--ok, #1b6b3a);
+    }
+
+    .ladder-show-all {
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      color: var(--muted, #5b5a52);
+    }
+
+    .ladder-show-all:hover {
+      border-color: var(--ink, #1a1a18);
+      color: var(--ink, #1a1a18);
+    }
+
+    .micro-check {
+      margin: 0.9rem 0 1.85rem;
+      padding: 0.95rem 1.15rem;
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 4px solid var(--ok, #1b6b3a);
+      border-radius: 6px;
+    }
+
+    .micro-check-title {
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ok, #1b6b3a);
+      margin-bottom: 0.35rem;
+    }
+
+    .micro-check-q {
+      margin: 0 0 0.7rem;
+      font-weight: 600;
+      color: var(--ink, #1a1a18);
+    }
+
+    .mc-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .mc-opt {
+      appearance: none;
+      cursor: pointer;
+      text-align: left;
+      padding: 0.55rem 0.8rem;
+      border-radius: 5px;
+      border: 1px solid var(--rule, #d8d5c5);
+      background: var(--surface, #f7f6ee);
+      color: var(--ink, #1a1a18);
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mc-opt:hover {
+      border-color: var(--ink, #1a1a18);
+    }
+
+    .mc-opt.is-correct {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+      color: var(--ok, #1b6b3a);
+      font-weight: 600;
+    }
+
+    .mc-opt.is-wrong {
+      background: var(--err-bg, #fcecec);
+      border-color: var(--err, #9c1f24);
+      color: var(--err, #9c1f24);
+    }
+
+    .mc-feedback {
+      display: none;
+      margin-top: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 5px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .mc-feedback.is-visible {
+      display: block;
+    }
+
+    .mc-feedback.is-ok {
+      background: var(--ok-bg, #eaf6ee);
+      color: var(--ok, #1b6b3a);
+      border: 1px solid var(--ok, #1b6b3a);
+    }
+
+    .mc-feedback.is-err {
+      background: var(--err-bg, #fcecec);
+      color: var(--err, #9c1f24);
+      border: 1px solid var(--err, #9c1f24);
+    }
+
+    .lab-guide {
+      margin: 1rem 0 0.65rem;
+      padding: 0.7rem 0.95rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.89rem;
+      line-height: 1.6;
+      color: var(--ink, #1a1a18);
+    }
+
+    .lab-guide strong {
+      color: var(--accent, #8b1e24);
+    }
+  </style>
 </head>
 <body>
   <main class="page">
@@ -20,43 +324,249 @@
 
     <div class="kicker">Module 2 · Discrete Logic &amp; Recurrences · Lesson 0004</div>
     <h1>Propositional Logic, Sets &amp; Recurrences<br><span style="font-size:1.3rem;color:var(--muted);">命题否定、永真式判别、集合剥壳法与递推通项</span></h1>
-    <p class="subtitle">2026.11.23 真题专门标为“最容易混淆”的第 7 题命题逻辑 + 递推数列与集合论一次清空。</p>
+    <p class="subtitle">不靠死记硬背的口诀：从生活直觉出发，用极小例子亲手推演每一条逻辑等价、集合恒等式与递推闭式，彻底看懂“为什么成立”，再自然过渡到考场高效解法。</p>
 
     <div class="meta-strip">
-      <span><strong>预计用时：</strong>15 分钟</span>
+      <span><strong>预计用时：</strong>15–20 分钟</span>
       <span><strong>目标进度：</strong>Day 4 / 14</span>
       <span><strong>真题锚点：</strong>2026.11.22 Q5 &amp; Q7 · 2026.11.23 Q7 &amp; Q8 · 2026.5.3 Q8 · 2024.12.4 Q2</span>
     </div>
 
-    <h2>1. 这节课要拿下哪 4 类零容错题</h2>
-    <p>
-      命题逻辑、集合属于关系和递推数列在港大卷面上分值稳、题干短，但<strong>概念极其容易混</strong>（2026.11.23 考后复盘把命题逻辑排在了易错榜第 1 位）。这节课用四个机械化规则，让你每题 45 秒内铁板钉钉。
-    </p>
-
-    <h2>2. 核心知识（4 条机械判别规则）</h2>
-
-    <h3>2.1 命题判定与量词否命题（Negation Flip Rule）</h3>
-    <ul>
-      <li><strong>什么是 Proposition（2026.5.3 Q8）？</strong>能明确判定为 True 或 False 的<strong>陈述句</strong>。疑问句、祈使句、以及带未绑定自由变量的式子（如 <code>x + 2 = 5</code>）<strong>都不是命题</strong>。</li>
-      <li><strong>写否命题的两步翻转（2026.11.22 Q5）</strong>：把<strong>量词翻转</strong>（<code>∀ 所有 ↔ ∃ 存在至少一个</code>），再把内部连接词按<strong>德摩根定律翻转</strong>（<code>∨ 或 ↔ ∧ 且</code>）
-        <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 3]</a>。
-      </li>
-    </ul>
-
-    <div class="formula-box">
-      <span class="formula-label">HKU 2026.11.22 原题示例</span>
-      <div style="margin-bottom:0.35rem;">原命题："Every node in a red-black tree is either red or black." &nbsp;<code>∀x (R(x) ∨ B(x))</code></div>
-      <div>否命题：<strong>"There exists at least one node that is neither red nor black."</strong> &nbsp;<code>∃x (¬R(x) ∧ ¬B(x))</code></div>
+    <div class="mode-bar">
+      <span>建议先按「循序渐进模式」一步步揭晓思考链；二刷复盘时可一键展开全页对照。</span>
+      <button type="button" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
     </div>
 
-    <h3>2.2 永真式（Tautology）的 15 秒“反例证伪法”</h3>
+    <h2>1. 为什么这 4 类题最容易混，以及我们怎么彻底学懂</h2>
     <p>
-      <strong>永真式（Tautology）</strong>指在所有真值指派下结果恒为 True 的复合命题。牢记 <code>A → B</code> <strong>只在 A = True 且 B = False 时为假</strong>！
+      命题逻辑、集合嵌套关系和递推数列在港大卷面上题干很短，但<strong>概念极其容易与日常直觉打架</strong>（2026.11.23 考后复盘把命题逻辑排在了易错榜第 1 位）。死背符号规则一旦紧张就会记反，反而越背越乱。
     </p>
     <p>
-      考场遇到 5 个形如 <code>(前提) → 结论</code> 的选项时，不用画完 5 张真值表——直接尝试<strong>令结论为 False，反推前提能不能同时为 True</strong>：能造出反例立刻淘汰，<strong>造不出反例的就是永真式</strong>
-      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 3]</a>！
+      这节课我们换一种更踏实的学法：4 个核心模块，每个都沿着<strong>“生活直觉 → 极小例子手算推演 → 故意踩一次经典坑 → 自然长出等价规律 → 学懂后的考场提速卡”</strong>五步走完。只要亲眼见过一次推导过程，考场上就算忘了结论，你也能在草稿纸上从头推回正确答案。
     </p>
+
+    <h2>2. 核心知识（四阶循序渐进推导）</h2>
+
+    <!-- ==================== LADDER 1 ==================== -->
+    <h3>2.1 蕴含命题（Implication <code>P → Q</code>）与命题否定（Negation）</h3>
+    <div class="step-ladder" data-ladder="1">
+      <div class="step-item is-open" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉（承诺与违约）</span>
+        <p>
+          先明确什么叫 <strong>Proposition（命题，HKU 2026.5.3 Q8）</strong>：它必须是能明确判断为 True 或 False 的<strong>陈述句</strong>。疑问句、祈使句，以及含有未赋值自由变量的式子（如 <code>x + 2 = 5</code>，不知道 <code>x</code> 是几就无从谈真假）<strong>都不是命题</strong>。
+        </p>
+        <p>
+          接着看最让人头疼的蕴含命题 <code>P → Q</code>（读作“如果 P，那么 Q”）。别把它当成抽象箭头，把它想象成朋友对你许下的一句<strong>承诺</strong>：
+        </p>
+        <div class="trace-box">
+          <div class="trace-title">生活类比：一句话承诺</div>
+          “如果你期末考到 90 分（<code>P</code>），我就请你吃一顿大餐（<code>Q</code>）。”<br>
+          问自己一个最朴素的问题：<strong>在哪种情况下，你可以理直气壮地指着对方说“你食言了”（即 <code>P → Q</code> 为 False）？</strong><br>
+          答案只有唯一 1 种情况：你<strong>真的考到了 90 分（<code>P = T</code>）</strong>，对方<strong>却赖账没请客（<code>Q = F</code>）</strong>！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <p>我们把 <code>(P, Q)</code> 全部 4 种真假组合排成一张极小清单，逐行检验“朋友到底有没有食言”，再一步步推出等价式与否定式：</p>
+        <div class="trace-box">
+          <div class="trace-title">逐行检验承诺 + 推导 P → Q ≡ ¬P ∨ Q 与 ¬(P → Q) ≡ P ∧ ¬Q</div>
+          <ol>
+            <li><code>P = T, Q = T</code>：考到 90 分，也请吃了大餐 → 兑现承诺 → <strong><code>P → Q = True</code></strong></li>
+            <li><code>P = T, Q = F</code>：考到 90 分，却赖账没请客 → <strong>当场食言！</strong> → <strong><code>P → Q = False</code></strong>（唯一为假的行）</li>
+            <li><code>P = F, Q = T</code>：没考到 90 分，朋友看你辛苦还是请你吃大餐 → 没违约（甚至很大方） → <strong><code>P → Q = True</code></strong></li>
+            <li><code>P = F, Q = F</code>：没考到 90 分，朋友也没请客 → 触发条件本就没满足，不算食言 → <strong><code>P → Q = True</code></strong></li>
+          </ol>
+          <p style="margin:0.55rem 0 0.35rem;"><strong>观察这 4 行输出 <code>(T, F, T, T)</code>：</strong>什么时候为 True？只要“没考到 90 分（<code>¬P</code>）”或者“请了大餐（<code>Q</code>）”满足其一即可！逐行核对 <code>¬P ∨ Q</code>：</p>
+          <ul>
+            <li><code>(T, T) ⇒ F ∨ T = T</code>；<code>(T, F) ⇒ F ∨ F = F</code>；<code>(F, T) ⇒ T ∨ T = T</code>；<code>(F, F) ⇒ T ∨ F = T</code> —— 4 行完全一致！</li>
+            <li>由此亲眼推出核心等价式：<strong><code>P → Q ≡ ¬P ∨ Q</code></strong>。</li>
+          </ul>
+          <p style="margin:0.55rem 0 0.35rem;"><strong>再对它整体取否定（用德摩根律 De Morgan's Laws）：</strong></p>
+          <ol>
+            <li><code>¬(P → Q)</code></li>
+            <li><code>≡ ¬(¬P ∨ Q)</code>（代入刚刚推出的 <code>P → Q ≡ ¬P ∨ Q</code>）</li>
+            <li><code>≡ ¬(¬P) ∧ ¬Q</code>（德摩根拆括号：否定进括号，<code>∨</code> 翻转成 <code>∧</code>）</li>
+            <li><code>≡ P ∧ ¬Q</code>（双重否定抵消）</li>
+          </ol>
+          <p style="margin:0.45rem 0 0;">回头一看：<code>P ∧ ¬Q</code> 恰好就是“考到 90 分<strong>且</strong>没请客”——唯一那条违约记录！</p>
+        </div>
+        <p>
+          同样的直觉也适用于<strong>量词否定（HKU 2026.11.22 Q5）</strong>：想反驳“<strong>所有</strong>节点都是红或黑” <code>∀x (R(x) ∨ B(x))</code>，你不需要证明所有节点都错了，只需抓出<strong>至少一个反例节点</strong>既不红又不黑：<code>∃x ¬(R(x) ∨ B(x)) ≡ ∃x (¬R(x) ∧ ¬B(x))</code>。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑（两大直觉错觉）</span>
+        <ul>
+          <li>
+            <strong>坑 ①：以为 <code>P → Q</code> 的否定还是一个箭头（错写成 <code>P → ¬Q</code> 或 <code>¬P → ¬Q</code>）。</strong><br>
+            自己试一下 <code>P = F, Q = F</code>：原命题 <code>F → F</code> 是 <code>True</code>；如果你把否定写成 <code>P → ¬Q</code>，代入得 <code>F → T</code> 竟然<strong>也是 <code>True</code></strong>！原命题和它的“否定”居然同时为真，当场穿帮。记住：<strong>蕴含的否定不再是蕴含，而是“条件成立且结论落空”的合取 <code>P ∧ ¬Q</code></strong>。
+          </li>
+          <li>
+            <strong>坑 ②：觉得 <code>P = False</code> 时 <code>P → Q</code> 应该为假（抗拒 Vacuous Truth 空真）。</strong><br>
+            回到“考 90 分请吃大餐”的承诺：如果没考到 90 分（<code>P = F</code>）时承诺也算“说谎”，那每次你没考到 90 分都能骂朋友违约，这显然讲不通。在数理逻辑中，前提根本没触发时规则未被打破，这种真值叫做 <strong>Vacuous Truth（空真）</strong>。
+          </li>
+          <li>
+            <strong>附坑 ③：量词否定时照抄“Every (∀)”。</strong>把“所有节点是红或黑”的否定误写成“所有节点既不红也不黑”——推翻全称命题 <code>∀</code> 只要 <strong>1 个存在反例 <code>∃</code></strong> 就够了。
+          </li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出核心等价式</span>
+        <ul>
+          <li><strong>蕴含等价与逆否等价</strong>：<code>P → Q ≡ ¬P ∨ Q ≡ ¬Q → ¬P</code>（原命题与逆否命题完全同真假）<a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 3]</a>。</li>
+          <li><strong>蕴含否定</strong>：<code>¬(P → Q) ≡ P ∧ ¬Q</code>。</li>
+          <li><strong>德摩根定律（De Morgan's Laws）</strong>：<code>¬(A ∨ B) ≡ ¬A ∧ ¬B</code>，<code>¬(A ∧ B) ≡ ¬A ∨ ¬B</code>。</li>
+          <li><strong>量词否定（Quantifier Negation）</strong>：<code>¬∀x P(x) ≡ ∃x ¬P(x)</code>，<code>¬∃x P(x) ≡ ∀x ¬P(x)</code>。</li>
+        </ul>
+        <div class="formula-box">
+          <span class="formula-label">HKU 2026.11.22 原题示例</span>
+          <div style="margin-bottom:0.35rem;">原命题："Every node in a red-black tree is either red or black." &nbsp;<code>∀x (R(x) ∨ B(x))</code></div>
+          <div>否命题：<strong>"There exists at least one node that is neither red nor black."</strong> &nbsp;<code>∃x (¬R(x) ∧ ¬B(x))</code></div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <ul>
+          <li>看到 <code>P → Q</code>，脑中直接点亮唯一假行：<strong><code>(P = T, Q = F)</code></strong>。</li>
+          <li>求 <code>¬(P → Q)</code>，直接保留前件、否定后件、箭头改 <code>∧</code> → <strong><code>P ∧ ¬Q</code></strong>。</li>
+          <li>求英文全称/存在句的否命题，做两步翻转：<strong><code>Every (∀) ↔ Some (∃)</code></strong>，再把内部 <strong><code>or (∨) ↔ and (∧)</code></strong> 并各自取反（<code>either R or B</code> 翻成 <code>neither R nor B</code>）。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">继续第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check" data-check="1">
+      <div class="micro-check-title">零压力微检 1 · 检验刚刚的直觉</div>
+      <p class="micro-check-q">若承诺为“如果下雨（P），那么比赛取消（Q）”，即 <code>P → Q</code>，它的逻辑否定 <code>¬(P → Q)</code> 等价于哪一项？</p>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="踩进经典坑啦！当没下雨（P=F）时，原句 P → Q 与 P → ¬Q 都会因为空真而同时为 True，它们不是互否关系。">A. <code>P → ¬Q</code>（若下雨，则比赛不取消）</button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="这是原命题的 Inverse（否命题），不是逻辑否定！当没下雨（P=F）且比赛照常取消（Q=T）时，原句和它都是 True。">B. <code>¬P → ¬Q</code>（若不下雨，则比赛不取消）</button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="抓到唯一违约证据：确实下雨了（P=T）且比赛没有取消（¬Q=T），也正好符合 ¬(¬P ∨ Q) ≡ P ∧ ¬Q！">C. <code>P ∧ ¬Q</code>（下雨了，且比赛没有取消）</button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="再试一下 (P=F, Q=T)：此时原句空真为 True，而 ¬P ∨ ¬Q = T ∨ F 也是 True，不能当否定。">D. <code>¬P ∨ ¬Q</code>（没下雨，或者比赛没取消）</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <!-- ==================== LADDER 2 ==================== -->
+    <h3>2.2 永真式判别（Tautology）与反证打假法</h3>
+    <div class="step-ladder" data-ladder="2">
+      <div class="step-item is-open" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉（当侦探“打假”，不硬画全表）</span>
+        <p>
+          <strong>永真式（Tautology）</strong>指在所有真值指派下结果<strong>恒为 True</strong>的复合命题。考场上如果给 5 个形如 <code>(前提) → 结论</code> 的选项让你找唯一的永真式，逐个画满 5 张真值表既耗时又容易看花眼。
+        </p>
+        <p>
+          不如换个侦探思路：<strong>想证明一句话“永远不可能为假”，最直接的办法是去给它“造假”——假设整句话能等于 <code>False</code>，顺藤摸瓜反推 <code>P, Q</code> 必须取什么值！</strong>
+        </p>
+        <ul>
+          <li>如果真的推出一组自洽的 <code>(P, Q)</code> 让它等于 <code>False</code> → <strong>抓到现行反例</strong>，它绝不是永真式！</li>
+          <li>如果顺着推居然撞出“<code>P</code> 既得为真又得为假”的<strong>自相矛盾</strong> → 说明造假无路可走 → 它必定是<strong>永真式</strong>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <p>拿 HKU 2026.11.23 Q7 的真题公式 <strong><code>((P → Q) ∧ ¬Q) → ¬P</code>（Modus Tollens 拒后推理）</strong>，一步不省地演练“反证打假”：</p>
+        <div class="trace-box">
+          <div class="trace-title">反证追踪：尝试让 ((P → Q) ∧ ¬Q) → ¬P = False</div>
+          <ol>
+            <li><strong>锁死最外层大箭头为假</strong>：回想 Ladder 1，<code>A → B = False</code> 的唯一方式是<strong>左边全真、右边为假</strong>：
+              <ul>
+                <li>左边前提必须为真：<code>(P → Q) ∧ ¬Q = True</code></li>
+                <li>右边结论必须为假：<code>¬P = False</code></li>
+              </ul>
+            </li>
+            <li><strong>先从最简单的单变量解起</strong>：
+              <ul>
+                <li>由右边 <code>¬P = False</code> 立刻得 <strong><code>P = True</code></strong>。</li>
+                <li>由左边合取 <code>∧</code> 为真，两边必须同时为真：先看 <code>¬Q = True</code> 立刻得 <strong><code>Q = False</code></strong>；同时要求 <code>P → Q = True</code>。</li>
+              </ul>
+            </li>
+            <li><strong>把解出的 <code>P = True, Q = False</code> 代回最后一块检验</strong>：
+              <ul>
+                <li>计算 <code>P → Q = (True → False) = False</code>！</li>
+                <li>可第 2 步刚要求 <code>P → Q = True</code> —— <strong>撞出死矛盾（Contradiction）！</strong></li>
+              </ul>
+            </li>
+            <li><strong>结论</strong>：无任何真值赋值能让整体为假 → <strong>100% 是永真式（Tautology）</strong>！用人话翻译也很合理：“若下雨地就湿；现在地没湿；所以一定没下雨。”</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑（直觉最容易上当的伪命题）</span>
+        <p>再看一个考场头号干扰项：<strong><code>((P → Q) ∧ Q) → P</code></strong>（“若下雨地就湿；现在地湿了；所以一定下雨了”）。很多人读着觉得顺耳，用同样的打假法一照就现原形：</p>
+        <div class="trace-box">
+          <div class="trace-title">打假演练：尝试让 ((P → Q) ∧ Q) → P = False</div>
+          <ol>
+            <li>令右边结论为假：<strong><code>P = False</code></strong>。</li>
+            <li>令左边前提 <code>(P → Q) ∧ Q = True</code>：先由单变量得 <strong><code>Q = True</code></strong>，同时需要 <code>P → Q = True</code>。</li>
+            <li>代入 <code>P = False, Q = True</code> 检验：<code>P → Q = (False → True) = True</code>（空真成立，毫无矛盾！）。</li>
+            <li><strong>成功抓到反例 <code>(P = F, Q = T)</code>！</strong>（现实解释：没下雨，但洒水车把地淋湿了。）整个公式在此行等于 <code>False</code> → <strong>直接击毙，不是永真式！</strong></li>
+          </ol>
+        </div>
+        <p>顺便记住它的孪生陷阱——<strong>否定前件谬误 <code>((P → Q) ∧ ¬P) → ¬Q</code></strong>（“没下雨所以地没湿”），用同一组 <code>(P = F, Q = T)</code> 也能一击击穿！</p>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出反例法流程与 4 大推理对照</span>
+        <p>把刚才的侦探步骤固定成 3 步流程 <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 3]</a>：<strong>① 令主箭头结论 = False 且前提 = True → ② 从单字母解出变量值 → ③ 代回剩余子式看是否撞矛盾</strong>。常见 4 个结构对照如下：</p>
+        <table>
+          <thead>
+            <tr>
+              <th>公式</th>
+              <th>名称</th>
+              <th>是否永真</th>
+              <th>原因 / 典型反例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>((P → Q) ∧ P) → Q</code></td><td>Modus Ponens（肯定前件）</td><td>✅ 永真</td><td>令 <code>Q=F, P=T</code> 立刻让 <code>P→Q=F</code> 撞矛盾</td></tr>
+            <tr><td><code>((P → Q) ∧ ¬Q) → ¬P</code></td><td>Modus Tollens（拒后推理）</td><td>✅ 永真</td><td>令 <code>P=T, Q=F</code> 立刻让 <code>P→Q=F</code> 撞矛盾</td></tr>
+            <tr><td><code>((P → Q) ∧ Q) → P</code></td><td>Affirming Consequent（肯定后件谬误）</td><td>❌ 伪命题</td><td>反例 <code>(P=F, Q=T)</code></td></tr>
+            <tr><td><code>((P → Q) ∧ ¬P) → ¬Q</code></td><td>Denying Antecedent（否定前件谬误）</td><td>❌ 伪命题</td><td>反例 <code>(P=F, Q=T)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <ul>
+          <li>5 选 1 找永真式时，先不画表：<strong>把 <code>(P = F, Q = T)</code> 当成第一把试金石</strong>，能顺手排掉肯定后件、否定前件两大高频干扰项。</li>
+          <li>剩下选项直接令“结论 = False”倒推一遍：能凑齐自洽真值就淘汰，逼出矛盾的唯一幸存者就是答案。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">继续第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check" data-check="2">
+      <div class="micro-check-title">零压力微检 2 · 趁热用反例打假法试一题</div>
+      <p class="micro-check-q">用反证打假法检查 HKU 2026.11.23 Q7 的干扰项 D：<code>((P → Q) ∧ ¬Q) → P</code>（注意结尾是 <code>P</code>，不是 <code>¬P</code>！），它是永真式吗？</p>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="试着令结论 P = F！当 P = F 且 Q = F 时，¬Q = T，P → Q = (F → F) = T，前提全真而结论为假。">A. 是永真式，因为 ¬Q 保证了 P 必须为真</button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="漂亮！令结论 P = F，再令 Q = F 使 ¬Q = T，此时 P → Q 为 F → F = T（空真），前提全真而结论为假，一举击毙！">B. 不是永真式，反例是 <code>(P = F, Q = F)</code></button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="当 P = T 时，右边结论 P 已经是 True，整个蕴含自动为 True，所以 (T, F) 不是反例哦。">C. 不是永真式，反例是 <code>(P = T, Q = F)</code></button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="证明不是永真式只需要找到 1 组让它为 False 的赋值就足够定案，不需要列全表。">D. 无法判断，必须把 4 行真值表全写完</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="lab-guide">
+      <strong>交互实验指引（2 步验证 Ladder 2 的发现）：</strong><br>
+      ① 先依次点击前 2 个按钮（Modus Tollens / Modus Ponens），观察全表 4 行没有任何红色反例；② 再点击后 2 个“谬误”按钮，亲眼确认我们手推的反例 <code>(P = F, Q = T)</code> 是否恰好精准命中红色 <code>FALSE</code> 行！
+    </div>
 
     <div class="sandbox">
       <div style="font-weight:600;margin-bottom:0.6rem;">交互真值表检验器：切换常见推理公式，一眼看穿永真式 vs 经典谬误</div>
@@ -64,38 +574,221 @@
       <div class="sandbox-output" id="tt-out"></div>
     </div>
 
-    <h3>2.3 集合论嵌套陷阱：“只剥一层外壳”法则（HKU 2024.12.4 Q2）</h3>
-    <p>
-      判断 <code>x ∈ S</code> 是否成立，只需做一个机械动作：<strong>剥掉 S 最外层的一对花括号 <code>{ }</code></strong>，看里面用逗号隔开的顶层元素里有没有跟 <code>x</code> <strong>一字不差</strong>的项：
-    </p>
-    <table>
-      <thead>
-        <tr>
-          <th>表达式</th>
-          <th>剥掉右侧最外层 <code>{ }</code> 后的元素清单</th>
-          <th>真假</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><code>a = {a}</code></td><td>左侧是元素 <code>a</code>，右侧是含 1 个元素的集合 <code>{a}</code></td><td>❌ False</td></tr>
-        <tr><td><code>3 ∈ {3}</code></td><td><code>3</code>（命中！）</td><td>✅ True</td></tr>
-        <tr><td><code>4 ∈ {1, 2, 3, {4}}</code></td><td><code>1</code>, <code>2</code>, <code>3</code>, <code>{4}</code>（里面是集合 <code>{4}</code>，没有裸 <code>4</code>！）</td><td>❌ False</td></tr>
-        <tr><td><code>∅ ∈ {∅}</code></td><td><code>∅</code>（命中！）</td><td>✅ True</td></tr>
-        <tr><td><code>∅ ∈ {{∅}}</code></td><td><code>{∅}</code>（只有带括号的 <code>{∅}</code>，没有裸 <code>∅</code>！）</td><td>❌ False</td></tr>
-      </tbody>
-    </table>
+    <!-- ==================== LADDER 3 ==================== -->
+    <h3>2.3 集合运算、“剥壳法”与幂集（Set Identities &amp; Power Set）</h3>
+    <div class="step-ladder" data-ladder="3">
+      <div class="step-item is-open" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉（逻辑翻译机 + “盒子套盒子”）</span>
+        <p>集合论其实和刚刚学完的命题逻辑是同一套底层语言，只是换了一套记号：</p>
+        <ul>
+          <li><strong>运算翻译</strong>：<code>x ∈ A ∩ B</code> 就是“在 A <strong>且</strong>在 B”（<code>∧</code>）；<code>x ∈ A ∪ B</code> 就是“在 A <strong>或</strong>在 B”（<code>∨</code>）；补集 <code>x ∈ Aᶜ</code> 就是“<strong>不在</strong> A”（<code>¬</code>）。</li>
+          <li><strong>集合差 <code>A \ B</code></strong>：直译为“在 A 里，<strong>且不在</strong> B 里” → 也就是 <strong><code>A ∩ Bᶜ</code></strong>！</li>
+          <li><strong>嵌套花括号 <code>{ }</code></strong>：把一对花括号想象成一个<strong>透明纸箱</strong>。苹果 <code>a</code> 和装着苹果的纸箱 <code>{a}</code> 不是同一件东西；空箱 <code>∅</code> 和装着空箱的大纸箱 <code>{∅}</code> 也不是同一件东西——大纸箱里明明装了 <strong>1 件东西</strong>！</li>
+        </ul>
+      </div>
 
-    <h3>2.4 递推数列求通项两板斧 + 选择题防坑验算</h3>
-    <ol>
-      <li><strong>线性齐次化（不动点平移法，2026.11.22 Q7）</strong>：遇到 <span class="math">Cₙ = a·Cₙ₋₁ + b</span>，先令 <span class="math">r = a·r + b</span> 求出不动点 <span class="math">r</span>，两边同减 <span class="math">r</span> 立刻变纯等比数列：
-        <span class="math">Cₙ − r = a(Cₙ₋₁ − r) ⇒ Cₙ = (C₁ − r)a<sup>n−1</sup> + r</span>。
-      </li>
-      <li><strong>累加消项法（Telescoping Sum，2026.11.23 Q8）</strong>：遇到 <span class="math">dₙ = dₙ₋₁ + f(n)</span>，直接展开累加 <span class="math">dₙ = d₁ + f(2) + … + f(n)</span>。</li>
-    </ol>
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <p>我们用极小全集 <code>U = {1, 2, 3, 4}</code>、<code>A = {1, 2}</code>、<code>B = {2, 3}</code> 亲手演练集合化简与幂集基数：</p>
+        <div class="trace-box">
+          <div class="trace-title">推演 A：一步步化简 (A \ B)ᶜ，再用小集合验算</div>
+          <ol>
+            <li><strong>先用具体元素硬算</strong>：<code>A \ B</code> = 在 <code>{1, 2}</code> 中剔除 <code>{2, 3}</code> 的元素 = <code>{1}</code>；再对全集 <code>U</code> 取补：<code>(A \ B)ᶜ = {2, 3, 4}</code>。</li>
+            <li><strong>再用元素隶属逻辑化简</strong>：
+              <ul>
+                <li><code>(A \ B)ᶜ = (A ∩ Bᶜ)ᶜ</code>（把集合差翻译成“在 A 且不在 B”）</li>
+                <li><code>= Aᶜ ∪ (Bᶜ)ᶜ</code>（集合版德摩根律：补集进括号，<code>∩</code> 翻成 <code>∪</code>）</li>
+                <li><code>= Aᶜ ∪ B</code>（双重补集还原为自身）</li>
+              </ul>
+            </li>
+            <li><strong>回代核对</strong>：<code>Aᶜ = {3, 4}</code>，<code>B = {2, 3}</code>，并集 <code>Aᶜ ∪ B = {2, 3, 4}</code> —— 与第 1 步严丝合缝！</li>
+          </ol>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">推演 B：幂集 Power Set |P(A)| = 2^{|A|} 与空集套娃</div>
+          <ol>
+            <li>幂集 <code>P(A)</code> 是由 <code>A</code> 的<strong>所有子集</strong>组成的集合。构造一个子集时，<code>A</code> 里每个元素独立做一次“选 / 不选” 2 选 1 决策，因此 <code>|P(A)| = 2^{|A|}</code>。</li>
+            <li>例如 <code>A = {1, 2}</code>（2 个元素）：<code>P(A) = { ∅, {1}, {2}, {1, 2} }</code>，共 <code>2² = 4</code> 个子集。</li>
+            <li><strong>特别看空集起步</strong>：
+              <ul>
+                <li><code>∅</code> 有 <strong>0</strong> 个元素 → 它唯一的子集就是它自己 → <code>P(∅) = { ∅ }</code>，元素个数 <strong><code>|P(∅)| = 2⁰ = 1</code></strong>！</li>
+                <li>再套一层幂集：<code>P(P(∅)) = P({∅})</code>。对唯一元素 <code>∅</code> 做“不选 / 选”两种决定，得到两个子集 <code>∅</code> 和 <code>{∅}</code> → <code>P(P(∅)) = { ∅, {∅} }</code>，元素个数 <strong><code>|P(P(∅))| = 2¹ = 2</code></strong>！</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+      </div>
 
-    <div class="callout tip">
-      <strong class="label">选择题考场双保险：必代 n = 1, 2, 3！</strong>
-      算出通项公式后，一定要把 <code>n = 1, 2, 3</code> 代回选项验算——<strong>绝对不能只验 n = 1 和 n = 2</strong>！例如 <code>C₁=4, C₂=10, C₃=28</code>，干扰项 <code>6n − 2</code> 在 <code>n=1,2</code> 也碰巧等于 <code>4, 10</code>，代到 <code>n=3</code> 才原形毕露（<code>16 ≠ 28</code>）！
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑（三大高频混淆点）</span>
+        <ul>
+          <li>
+            <strong>坑 ①：把 <code>∅</code> 和 <code>{∅}</code> 混为一谈，以为 <code>|P(∅)| = 0</code>。</strong><br>
+            记住纸箱比喻：<code>∅</code> 是空箱（0 个元素），但 <code>P(∅) = {∅}</code> 是装着空箱的大箱（<strong>1 个元素</strong>），所以 <code>|P(∅)| = 2⁰ = 1</code>，绝不是 0！同理 <code>∅ ∈ {∅}</code> 为 True，但 <code>∅ ∈ {{∅}}</code> 为 False。
+          </li>
+          <li>
+            <strong>坑 ②：判断嵌套集合的 <code>∈</code> 时“手滑剥了两层壳”（HKU 2024.12.4 Q2）。</strong><br>
+            看 <code>4 ∈ {1, 2, 3, {4}}</code>：剥掉最外层大括号后，箱子里直接摆着 4 件东西：<code>1</code>、<code>2</code>、<code>3</code>、<code>{4}</code>。第 4 件是纸箱 <code>{4}</code> 而不是裸数字 <code>4</code>，所以它是 <strong>False</strong>！
+          </li>
+          <li>
+            <strong>坑 ③：德摩根拆集合补集时忘了把 <code>∩</code> 翻成 <code>∪</code>。</strong><br>
+            在上面的小全集里，<code>(A ∩ B)ᶜ = {2}ᶜ = {1, 3, 4}</code>；如果忘翻符号写成 <code>Aᶜ ∩ Bᶜ = {3, 4} ∩ {1, 4} = {4}</code>，瞬间漏掉两个元素！
+          </li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出集合剥壳翻译表与幂集法则</span>
+        <ul>
+          <li><strong>逻辑 ↔ 集合同构翻译</strong>：<code>∧ ↔ ∩</code>，<code>∨ ↔ ∪</code>，<code>¬ ↔ ᶜ</code>，<code>A \ B = A ∩ Bᶜ</code>，<code>(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ</code>，<code>(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ</code>。</li>
+          <li><strong>幂集基数递推</strong>：<code>|P(A)| = 2^{|A|}</code>；空集链路 <code>|∅| = 0 → |P(∅)| = 1 → |P(P(∅))| = 2 → |P(P(P(∅)))| = 4</code>。</li>
+          <li><strong>“只剥一层外壳”判别 <code>x ∈ S</code>（HKU 2024.12.4 Q2）</strong>：只剥掉 <code>S</code> 最外层一对花括号 <code>{ }</code>，看顶层逗号分隔的项里有没有和 <code>x</code> <strong>一字不差</strong>（包括括号层数）的项：</li>
+        </ul>
+        <table>
+          <thead>
+            <tr>
+              <th>表达式</th>
+              <th>剥掉右侧最外层 <code>{ }</code> 后的元素清单</th>
+              <th>真假</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>a = {a}</code></td><td>左侧是元素 <code>a</code>，右侧是含 1 个元素的集合 <code>{a}</code></td><td>❌ False</td></tr>
+            <tr><td><code>3 ∈ {3}</code></td><td><code>3</code>（命中！）</td><td>✅ True</td></tr>
+            <tr><td><code>4 ∈ {1, 2, 3, {4}}</code></td><td><code>1</code>, <code>2</code>, <code>3</code>, <code>{4}</code>（里面是集合 <code>{4}</code>，没有裸 <code>4</code>！）</td><td>❌ False</td></tr>
+            <tr><td><code>∅ ∈ {∅}</code></td><td><code>∅</code>（命中！）</td><td>✅ True</td></tr>
+            <tr><td><code>∅ ∈ {{∅}}</code></td><td><code>{∅}</code>（只有带括号的 <code>{∅}</code>，没有裸 <code>∅</code>！）</td><td>❌ False</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <ul>
+          <li>判断 <code>x ∈ S</code>：<strong>只剥右侧最外层 <code>{ }</code></strong>，逐项核对顶层清单；看到 <code>a = {a}</code> 直接判 False。</li>
+          <li>化简集合恒等式：先把所有 <code>A \ B</code> 改写为 <code>A ∩ Bᶜ</code>，再用德摩根翻符号；不放心就代 <code>U = {1, 2, 3, 4}</code> 检验。</li>
+          <li>算嵌套幂集大小：从最内层数出基数，每多套一层 <code>P(·)</code> 就做一次 <code>2^(上一步结果)</code>。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">继续第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check" data-check="3">
+      <div class="micro-check-title">零压力微检 3 · 剥壳与幂集双核对</div>
+      <p class="micro-check-q">设集合 <code>S = { ∅, {1}, 2 }</code>。以下哪一条判断是 <strong>True</strong>？</p>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="只剥 S 的最外层花括号，里面只有三件物品：∅、{1}、2。没有裸数字 1（只有装着 1 的集合 {1}）。">A. <code>1 ∈ S</code></button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="幂集元素数是 2^{|S|}，不是 2 × |S|！这里 |S| = 3，所以 |P(S)| = 2³ = 8。">B. <code>|P(S)| = 6</code></button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="完全正确！因为 ∅ 本身就是 S 里的一个元素，所以单元素集合 {∅} 是 S 的子集，自然属于幂集 P(S)！">C. <code>{∅} ∈ P(S)</code></button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="别忘了空集也有 1 个子集（它自己），所以 P(∅) = {∅}，大小是 2⁰ = 1，不是 0！">D. <code>|P(∅)| = 0</code></button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <!-- ==================== LADDER 4 ==================== -->
+    <h3>2.4 递推通项入门（Recurrences: Unrolling &amp; Fixed-Point Insight）</h3>
+    <div class="step-ladder" data-ladder="4">
+      <div class="step-item is-open" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉（多米诺骨牌与“往前剥洋葱”）</span>
+        <p>
+          递推关系（Recurrence Relation）就像一排多米诺骨牌：题目告诉你<strong>起点那张牌的值</strong>（初始条件 <code>a₀</code> 或 <code>a₁</code>），再告诉你<strong>任意相邻两张牌的衔接规律</strong>（例如 <code>aₙ = 2aₙ₋₁ + 1</code>）。
+        </p>
+        <p>
+          想求出第 <code>n</code> 张牌的直接公式（闭式通项，Closed-Form），最朴素、最不怕忘公式的做法就是<strong>往前“剥洋葱”（Unrolling / 迭代展开）</strong>：把 <code>aₙ</code> 展开成 <code>aₙ₋₁</code>，再把 <code>aₙ₋₁</code> 展开成 <code>aₙ₋₂</code>……一层层往回剥，直到撞上已知的 <code>a₀</code> 或 <code>a₁</code>！
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <p>先拿最经典的一阶线性递推 <strong><code>aₙ = 2aₙ₋₁ + 1, a₀ = 0</code></strong> 亲手展开，再看看它怎么自然长出港大真题的平移技巧：</p>
+        <div class="trace-box">
+          <div class="trace-title">推演 A：手算前 5 项 + 逐层展开 aₙ = 2aₙ₋₁ + 1（a₀ = 0）</div>
+          <ol>
+            <li><strong>先手算前 5 项摸清脾气</strong>：
+              <code>a₀ = 0</code>，<code>a₁ = 2(0)+1 = 1</code>，<code>a₂ = 2(1)+1 = 3</code>，<code>a₃ = 2(3)+1 = 7</code>，<code>a₄ = 2(7)+1 = 15</code>。
+            </li>
+            <li><strong>一步步往回代展开（Unrolling）</strong>：
+              <ul>
+                <li>展开 1 层：<code>aₙ = 2aₙ₋₁ + 1</code></li>
+                <li>展开 2 层（代 <code>aₙ₋₁ = 2aₙ₋₂ + 1</code>）：<code>aₙ = 2(2aₙ₋₂ + 1) + 1 = 2²aₙ₋₂ + 2 + 1</code></li>
+                <li>展开 3 层（代 <code>aₙ₋₂ = 2aₙ₋₃ + 1</code>）：<code>aₙ = 2²(2aₙ₋₃ + 1) + 2 + 1 = 2³aₙ₋₃ + 2² + 2 + 1</code></li>
+                <li>展开 <code>k</code> 层的一般形态：<code>aₙ = 2ᵏaₙ₋ₖ + (2ᵏ⁻¹ + … + 2 + 1)</code></li>
+              </ul>
+            </li>
+            <li><strong>撞见初始条件 <code>a₀ = 0</code></strong>：令 <code>n − k = 0</code> 即 <code>k = n</code>，代入得：<br>
+              <code>aₙ = 2ⁿ·0 + (1 + 2 + 2² + … + 2ⁿ⁻¹) = (2ⁿ − 1) / (2 − 1) = <strong>2ⁿ − 1</strong></code>！<br>
+              你看，等比级数求和是顺着展开自然露出来的，根本不是凭空冒出来的公式！
+            </li>
+          </ol>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">推演 B：衔接港大真题（HKU 2026.11.22 Q7：C₁ = 4, Cₙ = 3Cₙ₋₁ − 2）</div>
+          <p style="margin:0 0 0.4rem;">展开法每次都要算一串等比求和；能不能把讨厌的常数尾巴 <code>− 2</code> 一次性变没？</p>
+          <ol>
+            <li>试着找一个“不动点” <code>r</code>，让它满足原递推关系自身：<code>r = 3r − 2 ⇒ 2r = 2 ⇒ <strong>r = 1</strong></code>。</li>
+            <li>把原式两边同时减去 <code>r = 1</code>：<code>Cₙ − 1 = (3Cₙ₋₁ − 2) − 1 = 3Cₙ₋₁ − 3 = <strong>3(Cₙ₋₁ − 1)</strong></code>！</li>
+            <li>把 <code>Cₙ − 1</code> 整体看成一个纯等比数列：首项 <code>C₁ − 1 = 4 − 1 = 3</code>，公比 <code>3</code>，从第 1 项走到第 <code>n</code> 项乘了 <code>n − 1</code> 次 3：<br>
+              <code>Cₙ − 1 = 3 · 3ⁿ⁻¹ = 3ⁿ ⇒ <strong>Cₙ = 3ⁿ + 1</strong></code>！
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑（最隐蔽的两类算错）</span>
+        <ul>
+          <li>
+            <strong>坑 ①：展开时算错总步数（差 1 项 / Off-by-One）。</strong><br>
+            从 <code>aₙ</code> 剥到 <code>a₀</code> 要走 <strong><code>n</code> 步</strong>（公比乘 <code>n</code> 次）；但从 <code>Cₙ</code> 剥到 <code>C₁</code> 只走 <strong><code>n − 1</code> 步</strong>（公比乘 <code>n − 1</code> 次）！把首项下标 <code>1</code> 当成 <code>0</code> 用，答案就会多乘一个公比（例如把 <code>3ⁿ + 1</code> 错算成 <code>3ⁿ⁺¹ + 1</code>）。
+          </li>
+          <li>
+            <strong>坑 ②：漏代初始条件验算，或只验到 <code>n = 2</code> 就收工。</strong><br>
+            例如 <code>C₁ = 4, C₂ = 10, C₃ = 28</code>，港大干扰项 <code>6n − 2</code> 在 <code>n = 1</code>（得 4）和 <code>n = 2</code>（得 10）居然完全重合！如果偷懒不验 <code>n = 3</code>（<code>6×3 − 2 = 16 ≠ 28</code>），很容易阴沟翻船。
+          </li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出常见递推形态与闭式对照</span>
+        <p>把展开法沉淀成港大笔试最高频的 3 种递推形态 <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 21]</a>：</p>
+        <ol>
+          <li><strong>纯等比型</strong> <span class="math">aₙ = q·aₙ₋₁</span>：直接乘公比，从 <span class="math">a₀</span> 出发是 <span class="math">a₀·qⁿ</span>，从 <span class="math">a₁</span> 出发是 <span class="math">a₁·qⁿ⁻¹</span>。</li>
+          <li><strong>线性齐次化（不动点平移法，2026.11.22 Q7）</strong>：遇到 <span class="math">Cₙ = a·Cₙ₋₁ + b</span>（<span class="math">a ≠ 1</span>），先解 <span class="math">r = a·r + b</span> 得不动点 <span class="math">r</span>，两边同减 <span class="math">r</span> 化为纯等比数列：
+            <span class="math">Cₙ − r = a(Cₙ₋₁ − r) ⇒ Cₙ = (C₁ − r)a<sup>n−1</sup> + r</span>（也可以用展开法求等比和交叉验证）。
+          </li>
+          <li><strong>累加消项法（Telescoping Sum，2026.11.23 Q8）</strong>：遇到系数为 1 的 <span class="math">dₙ = dₙ₋₁ + f(n)</span>，一路展开直接变成求和：<span class="math">dₙ = d₁ + f(2) + f(3) + … + f(n)</span>（如 <span class="math">dₙ = dₙ₋₁ + 2n, d₁ = 2</span> 展开即 <span class="math">2 + 4 + … + 2n = n(n + 1) = n² + n</span>）。</li>
+        </ol>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡（含 n = 1, 2, 3 双保险）</span>
+        <p>做递推选择题，用“<strong>推导 + 前 3 项核对</strong>”形成闭环：先按形态用不动点平移或展开累加算出公式，再立刻手算前 3 项对照选项。</p>
+        <div class="callout tip" style="margin:0.65rem 0 0.2rem;">
+          <strong class="label">选择题考场双保险：必代 n = 1, 2, 3！</strong>
+          算出通项公式后，一定要把 <code>n = 1, 2, 3</code> 代回选项验算——<strong>绝对不能只验 n = 1 和 n = 2</strong>！例如 <code>C₁=4, C₂=10, C₃=28</code>，干扰项 <code>6n − 2</code> 在 <code>n=1,2</code> 也碰巧等于 <code>4, 10</code>，代到 <code>n=3</code> 才原形毕露（<code>16 ≠ 28</code>）！
+        </div>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">继续第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check" data-check="4">
+      <div class="micro-check-title">零压力微检 4 · 递推求解 + n = 1, 2, 3 防坑实战</div>
+      <p class="micro-check-q">已知数列满足 <code>a₁ = 3</code>，且对所有 <code>n ≥ 2</code> 有 <code>aₙ = 2aₙ₋₁ + 1</code>。它的通项公式是哪一项？（记得验到 <code>n = 3</code>！）</p>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="代入 n = 1 得 3 没错，但手算 a₂ = 2(3)+1 = 7，而 2² + 1 = 5 ≠ 7，第 2 项就对不上啦。">A. <code>2ⁿ + 1</code></button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="典型的“前两项巧合”陷阱！n=1 得 3、n=2 得 7 全都吻合，但算到 n=3：a₃ = 2(7)+1 = 15，而 4(3)−1 = 11 ≠ 15！">B. <code>4n − 1</code></button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="全对！解不动点 r = 2r + 1 得 r = −1，平移后 aₙ + 1 = 2(aₙ₋₁ + 1)，首项 a₁ + 1 = 4 = 2²，故 aₙ + 1 = 4·2ⁿ⁻¹ = 2ⁿ⁺¹ ⇒ aₙ = 2ⁿ⁺¹ − 1。验算 n=1,2,3 得 3, 7, 15！">C. <code>2ⁿ⁺¹ − 1</code></button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="这是初始条件 a₀ = 0（对应 a₁ = 1）时的通项！本题首项是 a₁ = 3，漏核对初始值就会差一位。">D. <code>2ⁿ − 1</code></button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
     </div>
 
     <h2>3. 间隔提取热身（含 Lesson 0003 回顾！）</h2>
@@ -266,5 +959,75 @@
       ]
     });
   </script>
+  <script>(() => {
+    // 1. Global progressive vs. expand-all toggle
+    const toggleBtn = document.getElementById('toggleAllStepsBtn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const expanded = document.body.classList.toggle('expand-all-steps');
+        toggleBtn.textContent = expanded
+          ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+          : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+        toggleBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+      });
+    }
+
+    // 2. Per-ladder step-by-step reveal controls
+    document.querySelectorAll('.step-ladder').forEach((ladder) => {
+      const items = Array.from(ladder.querySelectorAll('.step-item'));
+      const nextBtn = ladder.querySelector('.ladder-next');
+      const showAllBtn = ladder.querySelector('.ladder-show-all');
+      if (!items.length || !nextBtn || !showAllBtn) return;
+
+      let revealed = 1;
+
+      const sync = () => {
+        items.forEach((item, idx) => {
+          item.classList.toggle('is-open', idx < revealed);
+        });
+        if (revealed >= items.length) {
+          nextBtn.disabled = true;
+          nextBtn.textContent = '✓ 本模块 5 步推导已全部展开';
+          showAllBtn.textContent = '折叠回第 1 步重走';
+        } else {
+          nextBtn.disabled = false;
+          nextBtn.textContent = '继续第 ' + (revealed + 1) + ' 步（共 ' + items.length + ' 步）→';
+          showAllBtn.textContent = '展开本模块全部 5 步';
+        }
+      };
+
+      nextBtn.addEventListener('click', () => {
+        if (revealed < items.length) {
+          revealed += 1;
+          sync();
+        }
+      });
+
+      showAllBtn.addEventListener('click', () => {
+        revealed = revealed < items.length ? items.length : 1;
+        sync();
+      });
+
+      sync();
+    });
+
+    // 3. Zero-pressure Chinese micro-checks
+    document.querySelectorAll('.micro-check').forEach((box) => {
+      const opts = Array.from(box.querySelectorAll('.mc-opt'));
+      const fb = box.querySelector('.mc-feedback');
+      if (!opts.length || !fb) return;
+
+      opts.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          opts.forEach((b) => b.classList.remove('is-correct', 'is-wrong'));
+          const isOk = btn.getAttribute('data-correct') === 'true';
+          const explain = btn.getAttribute('data-explain') || '';
+          btn.classList.add(isOk ? 'is-correct' : 'is-wrong');
+          fb.className = 'mc-feedback is-visible ' + (isOk ? 'is-ok' : 'is-err');
+          fb.textContent = (isOk ? '✓ 答对了！' : '先别急，看看这里：') + explain;
+        });
+      });
+    });
+  })();</script>
 </body>
 </html>

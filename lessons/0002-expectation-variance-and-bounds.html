@@ -5,6 +5,325 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lesson 0002: Expectation, Variance, Independence &amp; Bounds — HKU MSc(CS)</title>
   <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    /* Group A Tufte Progressive-Disclosure & Micro-Check Extensions */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0.9rem 0 1.6rem;
+      padding: 0.7rem 0.95rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      color: var(--muted, #5b5a52);
+    }
+
+    #toggleAllStepsBtn {
+      appearance: none;
+      cursor: pointer;
+      background: var(--bg, #fffff8);
+      color: var(--ink, #1a1a18);
+      border: 1px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      padding: 0.45rem 0.9rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.35;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #toggleAllStepsBtn:hover {
+      background: var(--accent, #8b1e24);
+      color: #ffffff;
+    }
+
+    body.expand-all-steps #toggleAllStepsBtn {
+      background: var(--accent, #8b1e24);
+      color: #ffffff;
+    }
+
+    .step-ladder {
+      margin: 1rem 0 1.5rem;
+      border-left: 2px solid var(--rule, #d8d5c5);
+      padding-left: 1.05rem;
+    }
+
+    .step-item {
+      display: none;
+      margin: 0 0 1rem;
+      padding: 0.9rem 1.05rem;
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 4px;
+      animation: stepFadeIn 0.2s ease-out;
+    }
+
+    .step-item.is-visible,
+    body.expand-all-steps .step-item {
+      display: block;
+    }
+
+    .step-item[data-step="3"] {
+      background: var(--err-bg, #fcecec);
+      border-color: #e4b8ba;
+    }
+
+    .step-item[data-step="5"] {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: #b7d9c2;
+    }
+
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-badge {
+      display: inline-block;
+      margin-bottom: 0.45rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 3px;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      color: var(--accent, #8b1e24);
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .step-item[data-step="3"] .step-badge {
+      background: #ffffff;
+      border-color: #e4b8ba;
+      color: var(--err, #9c1f24);
+    }
+
+    .step-item[data-step="5"] .step-badge {
+      background: #ffffff;
+      border-color: #b7d9c2;
+      color: var(--ok, #1b6b3a);
+    }
+
+    .step-item p:last-child,
+    .step-item ul:last-child,
+    .step-item ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .ladder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.65rem;
+    }
+
+    body.expand-all-steps .ladder-controls {
+      display: none;
+    }
+
+    .ladder-next,
+    .ladder-show-all {
+      appearance: none;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0.44rem 0.88rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ladder-next {
+      background: var(--accent, #8b1e24);
+      color: #ffffff;
+      border: 1px solid var(--accent, #8b1e24);
+    }
+
+    .ladder-next:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .ladder-next:disabled {
+      background: var(--ok-bg, #eaf6ee);
+      color: var(--ok, #1b6b3a);
+      border-color: #b7d9c2;
+      cursor: default;
+    }
+
+    .ladder-show-all {
+      background: var(--surface, #f7f6ee);
+      color: var(--muted, #5b5a52);
+      border: 1px solid var(--rule, #d8d5c5);
+    }
+
+    .ladder-show-all:hover {
+      color: var(--ink, #1a1a18);
+      border-color: var(--ink, #1a1a18);
+    }
+
+    .trace-box {
+      margin: 0.7rem 0;
+      padding: 0.75rem 0.9rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--ink, #1a1a18);
+      overflow-x: auto;
+    }
+
+    .trace-box table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.35rem 0 0.55rem;
+      font-size: 0.86rem;
+    }
+
+    .trace-box th,
+    .trace-box td {
+      padding: 0.32rem 0.5rem;
+      border-bottom: 1px solid var(--rule, #d8d5c5);
+      text-align: center;
+    }
+
+    .trace-box th {
+      font-weight: 700;
+      color: var(--muted, #5b5a52);
+      background: rgba(255, 255, 248, 0.7);
+    }
+
+    .trace-box tr.trace-summary td {
+      font-weight: 700;
+      border-top: 1.5px solid var(--ink, #1a1a18);
+      border-bottom: none;
+      background: rgba(255, 255, 248, 0.9);
+    }
+
+    .micro-check {
+      margin: 1rem 0 2rem;
+      padding: 0.95rem 1.05rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    }
+
+    .micro-check .mc-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent, #8b1e24);
+      letter-spacing: 0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    .micro-check .mc-prompt {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink, #1a1a18);
+      margin-bottom: 0.7rem;
+      line-height: 1.55;
+    }
+
+    .micro-check .mc-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .micro-check .mc-opt {
+      appearance: none;
+      text-align: left;
+      cursor: pointer;
+      padding: 0.52rem 0.78rem;
+      background: var(--bg, #fffff8);
+      color: var(--ink, #1a1a18);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.89rem;
+      line-height: 1.45;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .micro-check .mc-opt:hover {
+      border-color: var(--accent, #8b1e24);
+    }
+
+    .micro-check .mc-opt.is-correct {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+      color: var(--ok, #1b6b3a);
+      font-weight: 600;
+    }
+
+    .micro-check .mc-opt.is-wrong {
+      background: var(--err-bg, #fcecec);
+      border-color: var(--err, #9c1f24);
+      color: var(--err, #9c1f24);
+    }
+
+    .micro-check .mc-feedback {
+      display: none;
+      margin-top: 0.7rem;
+      padding: 0.6rem 0.78rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .micro-check .mc-feedback.is-visible {
+      display: block;
+    }
+
+    .micro-check .mc-feedback.is-ok {
+      background: var(--ok-bg, #eaf6ee);
+      border: 1px solid #b7d9c2;
+      color: var(--ok, #1b6b3a);
+    }
+
+    .micro-check .mc-feedback.is-retry {
+      background: var(--err-bg, #fcecec);
+      border: 1px solid #e4b8ba;
+      color: var(--err, #9c1f24);
+    }
+
+    .lab-guide {
+      margin: 1rem 0 0.75rem;
+      padding: 0.68rem 0.9rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--ok, #1b6b3a);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--ink, #1a1a18);
+    }
+
+    .lab-guide strong {
+      color: var(--ok, #1b6b3a);
+    }
+
+    @media (max-width: 640px) {
+      .mode-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .step-ladder {
+        padding-left: 0.7rem;
+      }
+    }
+  </style>
 </head>
 <body>
   <main class="page">
@@ -19,78 +338,440 @@
     </nav>
 
     <div class="kicker">Module 1 · Probability &amp; Combinatorics · Lesson 0002</div>
-    <h1>Expectation, Variance, Independence &amp; Bounds<br><span style="font-size:1.3rem;color:var(--muted);">港大概率高频送分题的 4 条必杀恒等式</span></h1>
-    <p class="subtitle">打通“至少一个失败”、E(X²) 速算、无独立性假设的概率极值界、二项分布与偏态分布判断。</p>
+    <h1>Expectation, Variance, Independence &amp; Bounds<br><span style="font-size:1.3rem;color:var(--muted);">从直觉到公式：一步步搭牢概率期望、方差、独立性与上下界</span></h1>
+    <p class="subtitle">不靠死记硬背。先用极小例子亲手推清“为什么成立”与“坑藏在哪里”，理解透彻之后，再用每模块末尾的考场提速卡稳稳应对无计算器真题。</p>
 
     <div class="meta-strip">
-      <span><strong>预计用时：</strong>12–15 分钟</span>
+      <span><strong>预计用时：</strong>18–25 分钟</span>
       <span><strong>目标进度：</strong>Day 2 / 14（12/09 前学完）</span>
       <span><strong>真题锚点：</strong>2026.11.23 Q1 &amp; Q3 · 2026.11.22 Q1 · 2025.1.2 Q5 · 2023.10 Q5 · 26fall Q10</span>
     </div>
 
-    <h2>1. 这节课结束后你能稳拿哪几道题</h2>
-    <p>
-      在 2026.11.23 的 25 题真题卷里，光是<strong>独立对立事件（Q1）</strong>和<strong>期望方差换算（Q3）</strong>就占了整整 2 题；2026.11.22（离散期望）、2025.1.2（<span class="math">P(A ∩ B)</span> 极值界）、26fall（均值与中位数偏态）几乎把这套工具考了个遍。这 4 条恒等式一旦固化，每题都能在 <strong>60 秒内</strong>心算收工。
-    </p>
-
-    <h2>2. 核心知识（4 条无计算器速算武器）</h2>
-
-    <h3>2.1 独立事件 + 对立翻转（Complement Rule for "At Least One"）</h3>
-    <p>
-      题目出现 <em>"independent"</em> 且问 <em>"at least one fails / occurs"</em> 时，直接正面分类会漏项且算量爆炸；永远先取反面（Complement）
-      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 1–2]</a>：
-    </p>
-
-    <div class="formula-box">
-      <span class="formula-label">At-Least-One Rule（独立事件“至少一个发生”）</span>
-      <span class="math">
-        P(at least one of A<sub>1</sub>,…,A<sub>k</sub>) = 1 − P(none occur) = 1 − (1 − p<sub>1</sub>)(1 − p<sub>2</sub>)⋯(1 − p<sub>k</sub>)
-      </span>
+    <div class="mode-bar">
+      <button type="button" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
+      <span>每个知识点都按「生活直觉 → 极小例子 → 踩坑排雷 → 推出公式 → 考场提速卡」5 步递进。</span>
     </div>
 
-    <div class="callout tip">
-      <strong class="label">港大无计算器心算彩蛋：连锁约分（Telescoping）</strong>
-      真题 2026.11.23 Q1 给的故障概率是 <code>1/3, 1/4, 1/5</code>。取补集相乘变成
-      <span class="math">(2/3) × (3/4) × (4/5)</span>——分子分母的 <code>3</code> 和 <code>4</code> 直接斜着消光，一眼剩 <code>2/5</code>，答案就是 <code>1 − 2/5 = 3/5</code>！考场千万别先把分子乘完再约分。
-    </div>
-
-    <h3>2.2 期望线性性 &amp; 方差反推 <span class="math">E[X²]</span></h3>
+    <h2>1. 这节课结束后你能真正想明白什么</h2>
     <p>
-      离散随机变量期望定义为加权平均 <span class="math">E[X] = ∑ x<sub>i</sub> · P(X = x<sub>i</sub>)</span>。期望满足<strong>无条件线性性</strong>（不管变量独不独立都成立），而港大 2026.11.23 Q3 考的核心变形是把方差公式移项反求 <span class="math">E[X²]</span>
-      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 4]</a>：
+      在港大 MSc(CS) 历年真题里，2026.11.23 的<strong>独立对立事件（Q1）</strong>与<strong>期望方差换算（Q3）</strong>、2026.11.22 的<strong>离散加权期望（Q1）</strong>、2025.1.2 的<strong>无独立性交集上下界（Q5）</strong>，以及 2023.10（二项分布）和 26fall（偏态与均值中位数），反复考察的其实都是同一套底层直觉。
+    </p>
+    <p>
+      很多同学平时把公式背得滚瓜烂熟，一进考场还是会在 <code>Var(X − Y)</code> 的正负号、<code>E[X²]</code> 与 <code>(E[X])²</code> 的区别、或“互斥是不是独立”上突然卡壳。这节课我们<strong>把步子放慢在推导上、把速度留给学懂之后</strong>：4 个核心模块，每个都先从看得见摸得着的小例子推起，彻底明白之后，考场心算自然稳准快。
     </p>
 
-    <div class="formula-box">
-      <span class="formula-label">Variance Identity &amp; Linearity（期望线性性与方差移项）</span>
-      <div class="math" style="margin-bottom:0.55rem;">
-        Var(X) = E[X²] − (E[X])² &nbsp; ⟺ &nbsp; <strong>E[X²] = Var(X) + (E[X])²</strong>
+    <h2>2. 核心知识（4 组 5 步递进推导 + 零压力微检测）</h2>
+
+    <!-- ==================== LADDER 1 ==================== -->
+    <h3>2.1 期望的线性性（Linearity of Expectation）：事件互相牵连，平均数照样能直接加</h3>
+    <p>
+      我们先回答概率论里最神奇、也最实用的一个问题：<strong>为什么两个随机变量哪怕强烈不独立，它们和的期望依然等于各自期望之和？</strong>
+      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 4]</a>
+    </p>
+
+    <div class="step-ladder" data-ladder="1">
+      <div class="step-item is-visible" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <p>
+          聚会散场时灯坏了，<strong>3 位同学（1 号、2 号、3 号）</strong>摸黑随机拿走 3 顶帽子，每人恰好拿 1 顶。问：<strong>平均有多少人恰好拿回了自己的帽子？</strong>
+        </p>
+        <p>
+          先看直觉：1 号拿没拿回自己的帽子，显然会强烈影响 2 号（如果 1 号拿走了 2 号的帽子，2 号就铁定拿不到自己的），所以三个人的结果<strong>根本不独立</strong>。但是，如果我们<strong>只盯着 1 号同学一个人</strong>，3 顶帽子在他眼里完全对称，他拿到自己帽子的概率就是 <span class="math">1/3</span>；同理，只盯着 2 号看，他拿到自己帽子的概率也是 <span class="math">1/3</span>；3 号同样是 <span class="math">1/3</span>。
+        </p>
+        <p>
+          直觉忍不住猜：平均命中人数是不是直接等于 <span class="math">1/3 + 1/3 + 1/3 = 1</span> 人？互相牵连真的不影响平均数相加吗？我们下一步把全部情况摊开，亲手算一遍！
+        </p>
       </div>
-      <div class="math">
-        E[aX² + bX + c] = a·E[X²] + b·E[X] + c &nbsp;&nbsp;|&nbsp;&nbsp; Var(aX + b) = a²·Var(X)
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <p>
+          给每位同学配一个“是否拿对帽子”的 0/1 开关——叫<strong>示性随机变量（Indicator Random Variable）</strong>：<span class="math">I<sub>k</sub> = 1</span> 表示第 <span class="math">k</span> 个人拿回了自己的帽子，<span class="math">I<sub>k</sub> = 0</span> 表示没拿回。于是拿对帽子的总人数就是 <span class="math">X = I<sub>1</sub> + I<sub>2</sub> + I<sub>3</sub></span>。
+        </p>
+        <p>
+          3 顶帽子一共只有 <span class="math">3! = 6</span> 种等可能拿法，每种概率都是 <span class="math">1/6</span>。下面一行不落全部列出：
+        </p>
+        <div class="trace-box">
+          <table>
+            <thead>
+              <tr>
+                <th>拿帽排列（1号, 2号, 3号）</th>
+                <th>概率</th>
+                <th>I<sub>1</sub>（1号拿对?）</th>
+                <th>I<sub>2</sub>（2号拿对?）</th>
+                <th>I<sub>3</sub>（3号拿对?）</th>
+                <th>总人数 X = I<sub>1</sub>+I<sub>2</sub>+I<sub>3</sub></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>(1, 2, 3)</td><td>1/6</td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>3</strong></td></tr>
+              <tr><td>(1, 3, 2)</td><td>1/6</td><td><strong>1</strong></td><td>0</td><td>0</td><td><strong>1</strong></td></tr>
+              <tr><td>(2, 1, 3)</td><td>1/6</td><td>0</td><td>0</td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+              <tr><td>(2, 3, 1)</td><td>1/6</td><td>0</td><td>0</td><td>0</td><td><strong>0</strong></td></tr>
+              <tr><td>(3, 1, 2)</td><td>1/6</td><td>0</td><td>0</td><td>0</td><td><strong>0</strong></td></tr>
+              <tr><td>(3, 2, 1)</td><td>1/6</td><td>0</td><td><strong>1</strong></td><td>0</td><td><strong>1</strong></td></tr>
+              <tr class="trace-summary">
+                <td>按列求平均</td>
+                <td>和 = 1</td>
+                <td>2/6 = 1/3</td>
+                <td>2/6 = 1/3</td>
+                <td>2/6 = 1/3</td>
+                <td>6/6 = 1</td>
+              </tr>
+            </tbody>
+          </table>
+          <div><strong>方法 A（按行先算出总人数分布，再做加权平均）：</strong><br>
+            <span class="math">P(X=0) = 2/6</span>，<span class="math">P(X=1) = 3/6</span>，<span class="math">P(X=2) = 0</span>，<span class="math">P(X=3) = 1/6</span>。<br>
+            <span class="math">E[X] = 0×(2/6) + 1×(3/6) + 2×0 + 3×(1/6) = (0 + 3 + 0 + 3)/6 = 6/6 = <strong>1</strong></span>。
+          </div>
+          <div style="margin-top:0.45rem;"><strong>方法 B（按列分别算各人期望，再直接相加）：</strong><br>
+            <span class="math">E[I<sub>1</sub>] = (1+1+0+0+0+0)/6 = 1/3</span>，<span class="math">E[I<sub>2</sub>] = 1/3</span>，<span class="math">E[I<sub>3</sub>] = 1/3</span>。<br>
+            <span class="math">E[I<sub>1</sub>] + E[I<sub>2</sub>] + E[I<sub>3</sub>] = 1/3 + 1/3 + 1/3 = <strong>1</strong></span>。
+          </div>
+        </div>
+        <p>
+          <strong>看懂本质了没有？</strong>方法 A 是把这张 6×3 表格里的数字<strong>先横着加再竖着加</strong>，方法 B 是<strong>先竖着加再横着加</strong>——不管行与列之间怎么互相牵连（比如前两列都是 1 时第三列必为 1），把同一批数换个顺序相加，总和永远一模一样！这就是期望线性性完全不需要独立性的根本原因。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <ul>
+          <li><strong>坑 1：误以为“不独立就不能拆期望”。</strong>遇到 100 个人混拿帽子，或者港大 2026.11.23 Q3 里的 <span class="math">E[2X² − 3X + 1]</span>，有些同学看到 <span class="math">X²</span> 和 <span class="math">X</span> 明显不独立（知道 <span class="math">X</span> 就完全确定 <span class="math">X²</span>），就不敢拆成 <span class="math">2E[X²] − 3E[X] + 1</span>，甚至试图去反推 <span class="math">X</span> 的具体分布——完全白费力气！只要是<strong>加法和乘常数</strong>，无论牵连多深都能直接拆。</li>
+          <li><strong>坑 2：把“加权平均”算成“等权算术平均”，或把非线性当线性。</strong>期望的定义是 <span class="math">E[X] = ∑ x<sub>i</sub>·P(X=x<sub>i</sub>)</span>（港大 2026.11.22 Q1 考点），不同取值权重不同，绝不能简单相加除以个数。另外，<strong>线性性只管加减与数乘，不管平方与相乘</strong>：一般而言 <span class="math">E[X²] ≠ (E[X])²</span>（例如抛硬币 <span class="math">X ∈ {0, 1}</span> 各 1/2，有 <span class="math">E[X] = 1/2</span>，但 <span class="math">E[X²] = 1/2 ≠ (1/2)² = 1/4</span>）。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出公式与示性拆解法</span>
+        <div class="formula-box">
+          <span class="formula-label">Expectation Definition &amp; Linearity（离散期望与无条件线性性）</span>
+          <div class="math" style="margin-bottom:0.5rem;">
+            E[X] = ∑ x<sub>i</sub> · P(X = x<sub>i</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; <strong>E[aX + bY + c] = a·E[X] + b·E[Y] + c</strong>（无论 X, Y 是否独立！）
+          </div>
+          <div class="math">
+            推论：E[aX² + bX + c] = a·E[X²] + b·E[X] + c &nbsp;&nbsp;|&nbsp;&nbsp; 示性变量：I<sub>A</sub> ∈ {0, 1} ⇒ E[I<sub>A</sub>] = P(A)
+          </div>
+        </div>
+        <p>
+          <strong>示性随机变量拆解法（Indicator Trick）</strong>：每当题目问“某种匹配/成功/碰撞的<strong>期望个数</strong>”，把总计数写成 <span class="math">X = I<sub>1</sub> + I<sub>2</sub> + ⋯ + I<sub>n</sub></span>，直接取期望就变成 <span class="math">E[X] = ∑ P(A<sub>k</sub>)</span>——彻底绕开错综复杂的联合分布。例如 100 人混拿帽子，期望仍是 <span class="math">100 × (1/100) = 1</span>；又如二项分布 <span class="math">Bin(n, p)</span> 的期望就是 <span class="math">n</span> 个成功概率为 <span class="math">p</span> 的示性变量之和 <span class="math">np</span>。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <ul>
+          <li>看到离散分布表算 <span class="math">E[X]</span>：先扫一眼概率和是否为 <code>1</code>，严格做“取值 × 概率”加权求和，警惕“不加权算术平均”的干扰项。</li>
+          <li>看到 <span class="math">E[aX² + bX + c]</span>：直接无条件拆成 <span class="math">a·E[X²] + b·E[X] + c</span>，把 <span class="math">E[X²]</span> 交给下一模块的方差移项公式处理。</li>
+          <li>看到不放回抽样或关联事件的计数期望：大胆用 <span class="math">X = ∑ I<sub>k</sub></span> 逐项加边际概率，不必纠结各事件是否独立。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">继续看下一步（Step 2 / 5）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
       </div>
     </div>
 
-    <p>
-      <strong>高频避坑</strong>：不要把 <span class="math">E[X²]</span> 误写成 <span class="math">(E[X])²</span>！只要 <span class="math">Var(X) &gt; 0</span>，必有 <span class="math">E[X²] &gt; (E[X])²</span>，差值恰好就是方差。另外给变量加常数 <code>+b</code> 只是平移分布，方差完全不变；乘以常数 <code>a</code>，方差要乘 <code>a²</code>。
-    </p>
-
-    <h3>2.3 无独立性假设时的交集上下界（Fréchet / Boole Bounds）</h3>
-    <p>
-      港大 2025.1.2 Q5 只给了 <span class="math">P(A)</span> 和 <span class="math">P(B)</span>，<strong>故意不告诉你它们是否独立</strong>，问 <span class="math">P(A ∩ B)</span> 最大最小分别是多少
-      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 14]</a>：
-    </p>
-
-    <div class="formula-box">
-      <span class="formula-label">Probability Bounds for Intersection（交集极值界）</span>
-      <span class="math">
-        max(0, P(A) + P(B) − 1) &nbsp; ≤ &nbsp; P(A ∩ B) &nbsp; ≤ &nbsp; min(P(A), P(B))
-      </span>
+    <div class="micro-check" data-micro-check="1">
+      <div class="mc-kicker">零压力微检测 1 · 检验期望线性性直觉</div>
+      <div class="mc-prompt">从一副 52 张扑克牌里<strong>不放回</strong>连续抽 2 张，记 <span class="math">I<sub>1</sub>, I<sub>2</sub></span> 分别表示第 1 张、第 2 张是否为 A（是记 1，否记 0），抽到 A 的总数 <span class="math">X = I<sub>1</sub> + I<sub>2</sub></span>。请问 <span class="math">E[X]</span> 是多少？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="再想一下表格先横加还是先竖加：虽然不放回让 I₁ 和 I₂ 互相牵连（不独立），但期望的线性性完全不要求独立！请再选一次。">A. 没法直接相加，因为不放回导致 I₁ 和 I₂ 不独立，必须先求 X = 0, 1, 2 的完整分布</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！期望线性性无条件成立：E[X] = E[I₁] + E[I₂]。由对称性，每张牌排在第 2 位是等可能的，所以无条件边际概率 P(I₂ = 1) 也是 4/52，因此 E[X] = 4/52 + 4/52 = 2/13。">B. 4/52 + 4/52 = 2/13（不独立也能直接拆，且第 2 张是 A 的边际概率同样是 4/52）</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="很接近了，但注意 3/51 是在“已知第 1 张已经是 A”的条件概率 P(I₂ = 1 | I₁ = 1)。算 E[I₂] 要用无条件边际概率 P(I₂ = 1)：没看第 1 张时，第 2 张是任意一张牌的机会完全均等，仍是 4/52！">C. 4/52 + 3/51（抽走第 1 张后，剩下 51 张里只剩 3 张 A）</button>
+      </div>
+      <div class="mc-feedback" role="status" aria-live="polite"></div>
     </div>
 
-    <ul>
-      <li><strong>最大值</strong>：把较小的事件完全塞进较大的事件里面（包含关系 <span class="math">B ⊆ A</span>），交集最大为 <span class="math">min(P(A), P(B))</span>。</li>
-      <li><strong>最小值</strong>：把两个事件尽量拉开，但总样本空间概率不能超过 <code>1</code>。由 <span class="math">P(A ∪ B) = P(A) + P(B) − P(A ∩ B) ≤ 1</span>，立刻移项得出 <span class="math">P(A ∩ B) ≥ P(A) + P(B) − 1</span>（且非负）。</li>
-    </ul>
+    <!-- ==================== LADDER 2 ==================== -->
+    <h3>2.2 方差（Variance）与常数平方律 <span class="math">Var(aX + b) = a²Var(X)</span></h3>
+    <p>
+      理解了期望衡量“中心位置”，下一步我们搞清楚方差怎样衡量“离散程度”，以及为什么港大 2026.11.23 Q3 总是考你用方差反推 <span class="math">E[X²]</span>
+      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 4]</a>。
+    </p>
+
+    <div class="step-ladder" data-ladder="2">
+      <div class="step-item is-visible" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <p>
+          方差量的是<strong>“数据相对平均值有多散（波动幅度有多大）”</strong>。想象一个团队里大家的月薪高低不等：
+        </p>
+        <ul>
+          <li><strong>情形一：全体加薪 <code>+1000</code> 元（<span class="math">X + b</span>）</strong>——全员平均工资整体右移了 1000 元，但<strong>同事之间的差距一分钱都没变</strong>！所以平移常数 <code>+b</code> 对方差毫无贡献，直接消失。</li>
+          <li><strong>情形二：全体工资翻倍 <code>×2</code>（<span class="math">aX</span>）</strong>——原本比均值高 500 元的人，现在比新均值高 1000 元，<strong>每个人的偏离距离拉宽了 2 倍</strong>。为了防止正负偏差互相抵消，方差把每个偏差都做了<strong>平方</strong>——长度拉宽 2 倍，平方后的“面积”就放大成了 <strong><span class="math">2² = 4</span> 倍</strong>！</li>
+          <li><strong>情形三：把所有数值取反（<span class="math">−X</span>）</strong>——把分布照镜子翻到负半轴，数据的“松散程度”不会变成负数，依然一模一样，恰好对应 <span class="math">(−1)² = +1</span> 倍。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <p>
+          拿全世界最简单的两点分布来亲手验证：设 <span class="math">X</span> 等可能取 <code>0</code> 或 <code>2</code>（概率各为 <code>1/2</code>）。我们先算 <span class="math">Var(X)</span>，再算 <span class="math">Y = 3X + 5</span> 的方差：
+        </p>
+        <div class="trace-box">
+          <div><strong>① 先算原变量 X ∈ {0, 2}（各占概率 1/2）：</strong></div>
+          <div>· 均值：<span class="math">E[X] = 0 × (1/2) + 2 × (1/2) = <strong>1</strong></span></div>
+          <div>· 各自偏离均值：<span class="math">0 − 1 = −1</span>，<span class="math">2 − 1 = +1</span></div>
+          <div>· 按定义算方差（偏差平方的平均）：<span class="math">Var(X) = (−1)²×(1/2) + (+1)²×(1/2) = 1/2 + 1/2 = <strong>1</strong></span></div>
+          <div style="margin-top:0.45rem;"><strong>② 顺手推出并验算快捷公式 <span class="math">Var(X) = E[X²] − (E[X])²</span>：</strong></div>
+          <div>· 把定义用刚才的期望线性性展开（记 <span class="math">μ = E[X]</span>）：<br>
+            &nbsp;&nbsp;<span class="math">Var(X) = E[(X − μ)²] = E[X² − 2μX + μ²] = E[X²] − 2μ·E[X] + μ² = E[X²] − 2μ² + μ² = <strong>E[X²] − μ²</strong></span>
+          </div>
+          <div>· 代回本例核对：<span class="math">X² ∈ {0², 2²} = {0, 4}</span>，所以 <span class="math">E[X²] = 0×(1/2) + 4×(1/2) = 2</span>；<br>
+            &nbsp;&nbsp;<span class="math">E[X²] − (E[X])² = 2 − 1² = <strong>1</strong></span>，严丝合缝！
+          </div>
+          <div style="margin-top:0.45rem;"><strong>③ 再算线性变换 Y = 3X + 5：</strong></div>
+          <div>· 取值变成：<span class="math">3(0)+5 = <strong>5</strong></span> 与 <span class="math">3(2)+5 = <strong>11</strong></span>（概率仍各占 1/2）</div>
+          <div>· 新均值：<span class="math">E[Y] = 5×(1/2) + 11×(1/2) = <strong>8</strong></span>（恰好等于 <span class="math">3×1 + 5</span>）</div>
+          <div>· 新偏差：<span class="math">5 − 8 = −3</span>，<span class="math">11 − 8 = +3</span>（注意 <strong>+5 在减均值时彻底抵消</strong>，偏差刚好拉宽 3 倍！）</div>
+          <div>· 新方差：<span class="math">Var(Y) = (−3)²×(1/2) + (+3)²×(1/2) = 9/2 + 9/2 = <strong>9</strong> = 3² × 1 = 3² · Var(X)</span></div>
+        </div>
+        <p>
+          一步也没跳：我们亲眼看见了 <code>+5</code> 在减均值时消失、系数 <code>3</code> 在平方后变成 <code>9</code>，也亲手推出了 <span class="math">Var(X) = E[X²] − (E[X])²</span>。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑（三大高频陷阱）</span>
+        <ol>
+          <li><strong>错坑 ①：<code>Var(aX)</code> 忘了平方，错写成 <code>a·Var(X)</code>。</strong>方差的单位是“平方”（比如米变成平方米），乘以常数 <code>a</code> 后方差一定乘 <strong><span class="math">a²</span></strong>；而且因为有平方，<code>Var(−X) = (−1)²Var(X) = Var(X)</code>，方差永远不可能算出负数。</li>
+          <li><strong>错坑 ②：独立时把 <code>Var(X − Y)</code> 错写成 <code>Var(X) − Var(Y)</code>！</strong><br>
+            正确结果是 <strong><span class="math">Var(X − Y) = Var(X) + Var(Y)</span>（加号！）</strong>。为什么相减反而更散？想象你用两把各自误差 ±1 cm 的尺子分别量两根木棍的长度再做差：平均误差或许会抵消，但<strong>最坏波动会叠加</strong>——第一把尺子偏大 1 cm 同时第二把尺子偏小 1 cm，两者的差就会偏出整整 2 cm！代数上更直白：把 <span class="math">X − Y</span> 看作 <span class="math">X + (−1)Y</span>，独立时方差相加就是 <span class="math">Var(X) + (−1)²Var(Y) = Var(X) + Var(Y)</span>。</li>
+          <li><strong>错坑 ③：误以为不独立也能直接 <code>Var(X + Y) = Var(X) + Var(Y)</code>。</strong><br>
+            <strong>务必和期望区分开！</strong>期望相加不要求独立，但方差相加<strong>必须要求独立（或协方差为 0）</strong>。极简反例：取 <span class="math">Y = X</span>（完全正相关），则 <span class="math">Var(X + X) = Var(2X) = 4Var(X)</span>，绝不是 <span class="math">2Var(X)</span>；取 <span class="math">Y = −X</span>（完全负相关），则 <span class="math">Var(X + (−X)) = Var(0) = 0</span>！</li>
+        </ol>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出公式体系</span>
+        <div class="formula-box">
+          <span class="formula-label">Variance Identities（方差计算、线性变换与独立可加性）</span>
+          <div class="math" style="margin-bottom:0.55rem;">
+            Var(X) = E[X²] − (E[X])² &nbsp; ⟺ &nbsp; <strong>E[X²] = Var(X) + (E[X])²</strong>
+          </div>
+          <div class="math" style="margin-bottom:0.55rem;">
+            Var(aX + b) = a²·Var(X) &nbsp;&nbsp;|&nbsp;&nbsp; 一般情况：Var(X ± Y) = Var(X) + Var(Y) ± 2Cov(X, Y)
+          </div>
+          <div class="math">
+            当 X, Y 独立（Cov = 0）时：<strong>Var(X + Y) = Var(X − Y) = Var(X) + Var(Y)</strong>
+          </div>
+        </div>
+        <p>
+          <strong>顺手验证</strong>：只要 <span class="math">Var(X) &gt; 0</span>，就一定有 <span class="math">E[X²] &gt; (E[X])²</span>，两者之差正好等于方差本身。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <ul>
+          <li><strong>反求 <span class="math">E[X²]</span>（HKU 2026.11.23 Q3）</strong>：题干给 <span class="math">E[X]</span> 与 <span class="math">Var(X)</span>、求 <span class="math">E[aX² + bX + c]</span> 时，第一步立刻写出 <span class="math">E[X²] = Var(X) + (E[X])²</span>，第二步用期望线性性代回，绝不把 <span class="math">E[X²]</span> 当 <span class="math">(E[X])²</span>。</li>
+          <li><strong>线性变方差</strong>：看到 <span class="math">Var(aX + b)</span>，先删掉常数项 <code>+b</code>，再把系数 <code>a</code> 平方。</li>
+          <li><strong>独立变量线性组合</strong>：若 <span class="math">X, Y</span> 独立，则 <span class="math">Var(aX − bY + c) = a²Var(X) + b²Var(Y)</span>——常数 <code>c</code> 消失，中间的减号变加号！</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">继续看下一步（Step 2 / 5）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check" data-micro-check="2">
+      <div class="mc-kicker">零压力微检测 2 · 检验方差平方律与减号陷阱</div>
+      <div class="mc-prompt">已知随机变量 <span class="math">X</span> 与 <span class="math">Y</span> <strong>相互独立</strong>，且 <span class="math">Var(X) = 3</span>，<span class="math">Var(Y) = 2</span>。请问 <span class="math">Var(2X − Y + 7)</span> 等于多少？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="踩中了两个经典坑：系数 2 要平方变成 4，且独立变量做差时方差要相加而不是相减（两把尺子的误差不会抵消）。再试一次！">A. 2×3 − 2 = 4</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="系数 2 平方成 4 做对了，+7 消掉也做对了！唯独漏了 −Y 的系数是 −1，平方后是 (−1)² = +1，所以独立方差做差依然是加号。">B. 4×3 − 2 = 10</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！常数 +7 只平移分布，方差不变；X 和 Y 独立，所以 Var(2X − Y + 7) = 2²·Var(X) + (−1)²·Var(Y) = 4×3 + 1×2 = 14。">C. 4×3 + 2 = 14</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="前面 4×3 + 2 = 14 完全正确！只需要记住最后加的常数 +7 相当于全员涨薪 7 元，数据分散程度不变，不会加进方差里。">D. 4×3 + 2 + 7 = 21</button>
+      </div>
+      <div class="mc-feedback" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- ==================== LADDER 3 ==================== -->
+    <h3>2.3 独立性（Independence）vs 互斥（Mutually Exclusive）与对立翻转</h3>
+    <p>
+      港大 2026.11.23 Q1 考独立事件的“至少一个发生”，而历年概念题反复把<strong>独立（Independent）</strong>与<strong>互斥（Mutually Exclusive）</strong>放在一起混淆视听
+      <a class="cite" href="http://probabilitybook.net/" target="_blank" rel="noopener">[Stat 110, Ch. 1–2]</a>。我们一次把它们彻底分清。
+    </p>
+
+    <div class="step-ladder" data-ladder="3">
+      <div class="step-item is-visible" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <p>
+          中文里“互斥”和“独立”听起来都有“互不相干”的味道，但它们其实是<strong>截然相反</strong>的两件事：
+        </p>
+        <ul>
+          <li><strong>互斥（Mutually Exclusive / Disjoint）</strong> = <strong>“有你没我，势不两立”</strong>。比如抛一枚硬币，出现正面和出现反面绝不可能同时发生。这意味着一旦我知道事件 A 发生了，我立刻 <strong>100% 确定 B 没发生</strong>（<span class="math">P(B | A) = 0</span>）——A 的发生把 B 的概率一刀砍成了零，这恰恰是<strong>最强的依赖关系</strong>！</li>
+          <li><strong>独立（Independent）</strong> = <strong>“你发生与否，完全不改变我的概率”</strong>（<span class="math">P(B | A) = P(B)</span>）。就像先后抛两枚硬币，第一枚出正面不会让第二枚出正面的概率清零、也不会让它变大。换言之，两个非零事件想要独立，它们<strong>必须有一定比例的重叠交集</strong>，才能在“缩容到 A 的世界”后，B 所占比例与全空间一模一样。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <p>
+          掷 1 颗公平 6 面骰子，样本空间 <span class="math">Ω = {1, 2, 3, 4, 5, 6}</span>（每个点概率 <span class="math">1/6</span>）。取 4 个事件：
+          <span class="math">A = {2, 4, 6}</span>（偶数，<span class="math">P(A) = 1/2</span>）、
+          <span class="math">B = {1, 2, 3}</span>（≤ 3，<span class="math">P(B) = 1/2</span>）、
+          <span class="math">C = {1, 3, 5}</span>（奇数，<span class="math">P(C) = 1/2</span>）、
+          <span class="math">D = {1, 2}</span>（≤ 2，<span class="math">P(D) = 1/3</span>）。我们逐对检验：
+        </p>
+        <div class="trace-box">
+          <div><strong>① 检验 A = {2,4,6} 与 C = {1,3,5}（互斥，但绝不独立）：</strong></div>
+          <div>· 交集 <span class="math">A ∩ C = ∅</span> ⇒ <span class="math">P(A ∩ C) = <strong>0</strong></span></div>
+          <div>· 各自概率乘积：<span class="math">P(A)·P(C) = (1/2) × (1/2) = <strong>1/4</strong></span></div>
+          <div>· 对比：<span class="math">0 ≠ 1/4</span>（而且 <span class="math">P(C | A) = 0 ≠ 1/2</span>）⇒ <strong>互斥 ≠ 独立，反而是强依赖！</strong></div>
+          <div style="margin-top:0.5rem;"><strong>② 检验 A = {2,4,6} 与 B = {1,2,3}（既不互斥，也不独立）：</strong></div>
+          <div>· 交集 <span class="math">A ∩ B = {2}</span> ⇒ <span class="math">P(A ∩ B) = <strong>1/6</strong></span></div>
+          <div>· 各自概率乘积：<span class="math">P(A)·P(B) = (1/2) × (1/2) = <strong>1/4</strong></span></div>
+          <div>· 对比：<span class="math">1/6 ≠ 1/4</span>（缩容到 <span class="math">B = {1,2,3}</span> 后，偶数只占 <span class="math">1/3</span>，不再是 <span class="math">1/2</span>）⇒ <strong>不独立</strong>。</div>
+          <div style="margin-top:0.5rem;"><strong>③ 检验 A = {2,4,6} 与 D = {1,2}（真正的独立！）：</strong></div>
+          <div>· 交集 <span class="math">A ∩ D = {2}</span> ⇒ <span class="math">P(A ∩ D) = <strong>1/6</strong></span></div>
+          <div>· 各自概率乘积：<span class="math">P(A)·P(D) = (1/2) × (1/3) = <strong>1/6</strong></span></div>
+          <div>· 对比：<span class="math"><strong>1/6 = 1/6</strong></span>！缩容到 <span class="math">D = {1, 2}</span> 里，偶数 <code>{2}</code> 占 <code>1/2</code>，和全空间的偶数比例 <code>3/6 = 1/2</code> 纹丝不动！注意它们<strong>有交集 {2}，并不互斥</strong>。</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <ul>
+          <li><strong>坑 1：把“独立”画成韦恩图里两个不相交的圆圈。</strong>两个不相交的圆圈画的是<strong>互斥（<span class="math">P(A ∩ B) = 0</span>）</strong>！只要两个事件都有正概率（<span class="math">P(A) &gt; 0, P(B) &gt; 0</span>），乘积 <span class="math">P(A)P(B) &gt; 0</span>，绝不可能等于 0——所以在韦恩图里，<strong>正概率的独立事件必须相交，互斥事件永远不独立</strong>。</li>
+          <li><strong>坑 2：算独立事件的“至少一个发生（<span class="math">A ∪ B</span>）”时，直接把概率相加 <span class="math">P(A) + P(B)</span>。</strong>直接相加只适用于<strong>互斥事件</strong>！独立事件可以同时发生，直接相加会把交集算两遍（甚至加出超过 1 的荒唐数，比如 <code>1/2 + 1/3 + 1/4 &gt; 1</code>）。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出判别铁律与“至少一个”公式</span>
+        <p>
+          对于正概率事件（<span class="math">P(A) &gt; 0, P(B) &gt; 0</span>），<strong>互斥与独立水火不容</strong>：
+        </p>
+        <ul>
+          <li><strong>互斥（Mutually Exclusive）</strong>：<span class="math">P(A ∩ B) = 0</span>，并集直接相加 <span class="math">P(A ∪ B) = P(A) + P(B)</span>（必然不独立）。</li>
+          <li><strong>独立（Independent）</strong>：<span class="math">P(A ∩ B) = P(A)·P(B)</span>，且补集也独立，因此并集用对立翻转最省心：<span class="math">P(A ∪ B) = 1 − (1 − P(A))(1 − P(B))</span>（必然不互斥）。</li>
+        </ul>
+
+        <div class="formula-box">
+          <span class="formula-label">At-Least-One Rule（独立事件“至少一个发生”）</span>
+          <span class="math">
+            P(at least one of A<sub>1</sub>,…,A<sub>k</sub>) = 1 − P(none occur) = 1 − (1 − p<sub>1</sub>)(1 − p<sub>2</sub>)⋯(1 − p<sub>k</sub>)
+          </span>
+        </div>
+
+        <div class="callout tip">
+          <strong class="label">港大无计算器心算彩蛋：连锁约分（Telescoping）</strong>
+          真题 2026.11.23 Q1 给的故障概率是 <code>1/3, 1/4, 1/5</code>。取补集相乘变成
+          <span class="math">(2/3) × (3/4) × (4/5)</span>——分子分母的 <code>3</code> 和 <code>4</code> 直接斜着消光，一眼剩 <code>2/5</code>，答案就是 <code>1 − 2/5 = 3/5</code>！考场千万别先把分子乘完再约分。
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <ul>
+          <li><strong>概念辨析</strong>：看到 <span class="math">P(A) &gt; 0, P(B) &gt; 0</span>，脑中立刻弹出一句话——“<strong>互斥一定不独立，独立一定不互斥</strong>”。</li>
+          <li><strong>看到 <em>independent</em> + <em>at least one fails / occurs</em></strong>：别分类讨论（1 个发生、2 个发生……会漏项且算量暴增），直接用 <span class="math">1 − ∏(1 − p<sub>i</sub>)</span>；遇到连续分母 <code>1/2, 1/3, 1/4, 1/5</code> 先保留分数做斜线连锁约分。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">继续看下一步（Step 2 / 5）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check" data-micro-check="3">
+      <div class="mc-kicker">零压力微检测 3 · 检验独立 vs 互斥判别</div>
+      <div class="mc-prompt">已知两个事件 <span class="math">A</span> 和 <span class="math">B</span> 满足 <span class="math">P(A) = 0.4</span>，<span class="math">P(B) = 0.5</span>。下列哪一句判断<strong>一定正确</strong>？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="恰好说反啦！如果互斥，P(A ∩ B) = 0，而 P(A)·P(B) = 0.20 ≠ 0，而且知道 A 发生就立刻确定 B 不发生，属于强依赖而非独立。">A. 如果 A 与 B 互斥，那么它们一定相互独立</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="直接相加 0.4 + 0.5 = 0.9 是“互斥”时才成立的！独立时 A 与 B 有交集 P(A ∩ B) = 0.4 × 0.5 = 0.2，直接相加把交集多算了一遍。">B. 如果 A 与 B 相互独立，那么 P(A ∪ B) = 0.4 + 0.5 = 0.9</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="非常准确！独立时 P(A ∩ B) = 0.4×0.5 = 0.2 > 0（所以不可能互斥），且 P(A ∪ B) = 1 − (1−0.4)(1−0.5) = 1 − 0.3 = 0.7（用容斥 0.4 + 0.5 − 0.2 = 0.7 也完全一致）。">C. 如果 A 与 B 相互独立，那么 P(A ∪ B) = 1 − (1 − 0.4)(1 − 0.5) = 0.7，且它们不可能互斥</button>
+      </div>
+      <div class="mc-feedback" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- ==================== LADDER 4 ==================== -->
+    <h3>2.4 无独立性假设时的概率上下界（Fréchet / Bonferroni Bounds）与并集容斥</h3>
+    <p>
+      港大 2025.1.2 Q5 只给了 <span class="math">P(A)</span> 和 <span class="math">P(B)</span>，<strong>故意不告诉你它们是否独立</strong>，问 <span class="math">P(A ∩ B)</span> 最大、最小分别是多少
+      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J, Ch. 14]</a>。没有独立性假设，答案怎么可能还能确定范围？
+    </p>
+
+    <div class="step-ladder" data-ladder="4">
+      <div class="step-item is-visible" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <p>
+          把总样本空间想象成一张面积恰好为 <strong>1 平方米的方桌</strong>，把事件 <span class="math">A</span> 和 <span class="math">B</span> 想象成两张半透明的彩纸：
+        </p>
+        <ul>
+          <li><strong>想让重叠最多（求 <span class="math">P(A ∩ B)</span> 最大值）</strong>：把较小的那张彩纸<strong>整张叠进</strong>较大的那张彩纸里面！重叠面积不可能比小纸本身还大，所以最大重叠就是小纸的面积。</li>
+          <li><strong>想让重叠最少（求 <span class="math">P(A ∩ B)</span> 最小值）</strong>：把两张彩纸尽量往桌子的左右两边拉开！如果两张纸面积加起来不超过 1 平方米，它们完全可以互不碰头（最小重叠为 <code>0</code>）；但如果加起来超过了 1 平方米，桌子一共就那么大，塞不下的那部分就<strong>被迫挤压重叠</strong>在一起！</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <p>
+          用具体数字手推一遍：设 <span class="math">P(A) = 0.7</span>，<span class="math">P(B) = 0.6</span>，总空间面积为 <code>1.0</code>。我们一步步算出交集与并集的 4 个极值：
+        </p>
+        <div class="trace-box">
+          <div><strong>① 交集上限（最大重叠）：</strong></div>
+          <div>· 因为 <span class="math">A ∩ B ⊆ A</span> 且 <span class="math">A ∩ B ⊆ B</span>，必同时满足 <span class="math">P(A ∩ B) ≤ 0.7</span> 且 <span class="math">P(A ∩ B) ≤ 0.6</span>。</div>
+          <div>· 所以最大只能取较小者：<span class="math">min(0.7, 0.6) = <strong>0.6</strong></span>（把 B 完全放进 A 里就能取到）。</div>
+          <div style="margin-top:0.45rem;"><strong>② 交集下限（最小重叠）：</strong></div>
+          <div>· 写出容斥恒等式：<span class="math">P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 0.7 + 0.6 − P(A ∩ B) = 1.3 − P(A ∩ B)</span>。</div>
+          <div>· 桌子总面积只有 <code>1.0</code>，所以必有 <span class="math">P(A ∪ B) ≤ 1.0</span>，即 <span class="math">1.3 − P(A ∩ B) ≤ 1.0</span>。</div>
+          <div>· 移项得：<span class="math">P(A ∩ B) ≥ 1.3 − 1.0 = <strong>0.3</strong></span>（把 A 贴左端 [0, 0.7]，B 贴右端 [0.4, 1.0]，中间 [0.4, 0.7] 恰好被迫重叠 0.3！）。</div>
+          <div style="margin-top:0.45rem;"><strong>③ 顺手读出并集 <span class="math">P(A ∪ B)</span> 的上下界：</strong></div>
+          <div>· 并集最小（完全重叠时）：<span class="math">max(0.7, 0.6) = <strong>0.7</strong></span>；</div>
+          <div>· 并集最大（尽量拉开时）：<span class="math">min(1, 0.7 + 0.6) = min(1, 1.3) = <strong>1.0</strong></span>。</div>
+          <div style="margin-top:0.45rem;"><strong>④ 对比独立情形：</strong>如果额外假设独立，则 <span class="math">P(A ∩ B) = 0.7 × 0.6 = 0.42</span>，恰好落在 <span class="math">[0.3, 0.6]</span> 中间。</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <ul>
+          <li><strong>坑 1：忘了套 <code>max(0, …)</code>，算出了负概率！</strong>如果换成 <span class="math">P(A) = 0.4, P(B) = 0.3</span>，直接算 <span class="math">0.4 + 0.3 − 1 = −0.3</span> 就闹笑话了！加起来 <code>0.7 ≤ 1</code>，桌子空间绰绰有余，两张彩纸可以完全不重叠，所以最小交集是 <strong><span class="math">max(0, −0.3) = 0</span></strong>。</li>
+          <li><strong>坑 2：算并集上限忘了截断在 <code>1</code>，或者偷偷默认“独立”。</strong>并集满足 Boole 不等式（Union Bound）<span class="math">P(A ∪ B) ≤ P(A) + P(B)</span>，但概率上限永远不能超过 <code>1</code>，所以紧上限是 <span class="math">min(1, P(A) + P(B))</span>。另外，只要题干<strong>没说独立</strong>，就绝不能把 <span class="math">P(A)·P(B)</span> 写进答案！</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出 Fréchet Bounds 与 Union Bound 公式</span>
+        <div class="formula-box">
+          <span class="formula-label">Probability Bounds for Intersection &amp; Union（交集极值界与并集界）</span>
+          <div class="math" style="margin-bottom:0.55rem;">
+            <strong>max(0, P(A) + P(B) − 1) &nbsp; ≤ &nbsp; P(A ∩ B) &nbsp; ≤ &nbsp; min(P(A), P(B))</strong>
+          </div>
+          <div class="math">
+            max(P(A), P(B)) &nbsp; ≤ &nbsp; P(A ∪ B) &nbsp; ≤ &nbsp; min(1, P(A) + P(B)) &nbsp;&nbsp;|&nbsp;&nbsp; Union Bound: P(⋃ A<sub>i</sub>) ≤ ∑ P(A<sub>i</sub>)
+          </div>
+        </div>
+        <ul>
+          <li><strong>最大值</strong>：把较小的事件完全塞进较大的事件里面（包含关系 <span class="math">B ⊆ A</span>），交集最大为 <span class="math">min(P(A), P(B))</span>。</li>
+          <li><strong>最小值</strong>：把两个事件尽量拉开，但总样本空间概率不能超过 <code>1</code>。由 <span class="math">P(A ∪ B) = P(A) + P(B) − P(A ∩ B) ≤ 1</span>，立刻移项得出 <span class="math">P(A ∩ B) ≥ P(A) + P(B) − 1</span>（且非负）。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <ul>
+          <li>看到题干只给 <span class="math">P(A), P(B)</span>（无独立性说明）问 <span class="math">P(A ∩ B)</span> 的最小值和最大值：<strong>最小 = “两者相加减 1，若负则取 0”</strong>；<strong>最大 = “两者取小”</strong>。</li>
+          <li>分数心算自检（如 HKU 2025.1.2 Q5 的 <span class="math">2/3</span> 与 <span class="math">1/2</span>）：先通分 <span class="math">4/6 + 3/6 − 6/6 = 1/6</span>（下界），较小者 <span class="math">1/2</span>（上界），顺手一眼排除乘积干扰项 <span class="math">1/3</span>。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">继续看下一步（Step 2 / 5）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="lab-guide">
+      <strong>动手试一试：</strong>先拖到 <code>P(A) = 0.70, P(B) = 0.60</code> 核对刚才手算的 <code>[0.30, 0.60]</code>，再把 <code>P(A)</code> 拉低到 <code>0.35</code>，看总和 <code>≤ 1</code> 时最小交集如何稳稳停在 <code>0.00</code>。<br>
+      再调回默认 <code>0.67 (≈2/3), 0.50 (1/2)</code> 观察港大真题模型，留意下方灰色小字里的独立值 <code>P(A)·P(B)</code> 永远夹在红绿上下界中间。
+    </div>
 
     <div class="sandbox">
       <div style="font-weight:600;margin-bottom:0.6rem;">交互直觉器：拖动 P(A) 与 P(B)，观察交集上下界如何受总空间 1 挤压</div>
@@ -108,13 +789,25 @@
       <div class="sandbox-output" id="bounds-out"></div>
     </div>
 
-    <h3>2.4 二项分布 &amp; 偏态分布（Mean vs Median）</h3>
+    <div class="micro-check" data-micro-check="4">
+      <div class="mc-kicker">零压力微检测 4 · 检验 Fréchet 上下界避坑</div>
+      <div class="mc-prompt">假设 <span class="math">P(A) = 0.45</span>，<span class="math">P(B) = 0.40</span>，题干没有说明两者是否独立。请问 <span class="math">P(A ∩ B)</span> 的最小可能值与最大可能值分别是多少？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="哈哈，正好踩中了“忘了套 max(0, …)”的坑！0.45 + 0.40 = 0.85 ≤ 1，桌子放得下两张互不重叠的纸，概率不能为负，最小交集是 0。">A. 最小 −0.15，最大 0.40</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！最小交集 = max(0, 0.45 + 0.40 − 1) = max(0, −0.15) = 0（两事件可以互斥）；最大交集 = min(0.45, 0.40) = 0.40（当 B ⊆ A 时取到）。">B. 最小 0，最大 0.40</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="注意两个细节：一是题目没说独立，不能用 0.45×0.40 = 0.18 当下界；二是最大交集受限于较小的集合，不可能超过 P(B) = 0.40。">C. 最小 0.18，最大 0.45</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="最小交集 0 对了！但最大交集不能超过较小的事件 B（只有 0.40 大），所以最大只能是 min(0.45, 0.40) = 0.40。">D. 最小 0，最大 0.45</button>
+      </div>
+      <div class="mc-feedback" role="status" aria-live="polite"></div>
+    </div>
+
+    <h3>2.5 延伸考点：二项分布与偏态分布（Mean vs Median）</h3>
     <p>
       <strong>Binomial Distribution</strong>（独立重复 <span class="math">n</span> 次伯努利试验，每次成功概率 <span class="math">p</span>，2023.10 Q5）：
-      <span class="math">P(X = k) = C(n, k) p<sup>k</sup> (1 − p)<sup>n−k</sup></span>，期望 <span class="math">E[X] = np</span>，方差 <span class="math">Var(X) = np(1 − p)</span>。
+      <span class="math">P(X = k) = C(n, k) p<sup>k</sup> (1 − p)<sup>n−k</sup></span>。结合前面 2.1 和 2.2 的推演，把它看成 <span class="math">n</span> 个独立示性变量之和，立刻得到期望 <span class="math">E[X] = np</span>，方差 <span class="math">Var(X) = np(1 − p)</span>。
     </p>
     <p>
-      <strong>Skewness 偏态口诀（26fall Q10）</strong>：<strong>“尾巴往哪边拖，就叫哪偏，均值（Mean）就被极端值往哪边拉！”</strong>
+      <strong>Skewness 偏态直觉（26fall Q10）</strong>：<strong>“长尾巴往哪边拖，就叫哪偏；均值（Mean）对极端值敏感，会被长尾巴往同一方向拉走！”</strong>中位数（Median）只看排在最中间那个人，几乎不受极端值影响。
     </p>
 
     <figure class="figure">
@@ -176,7 +869,80 @@
 
     <div id="hku-quiz-2" class="quiz-shell"></div>
 
-    <footer class="lesson-footer">
+    
+<!-- WB-1212-START -->
+<style id="wb-rescue-1212-style">
+.wb-rescue-shell{max-width:1100px;margin:28px auto 24px;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.wb-rescue-card{background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 24px;box-shadow:0 6px 20px rgba(2,132,199,.07);margin-bottom:18px}
+.wb-rescue-card.warn{border-color:#fca5a5;background:linear-gradient(180deg,#fffbfb 0%,#ffffff 100%)}
+.wb-rescue-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+.wb-rescue-head h2{margin:0;font-size:1.18rem;color:#0f172a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-pill{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.wb-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.wb-pill.teal{background:#ccfbf1;color:#0f766e;border-color:#5eead4}
+.wb-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.wb-btn{appearance:none;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;padding:7px 13px;border-radius:9px;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.wb-btn:hover{border-color:#0284c7;color:#0284c7;background:#f0f9ff}
+.wb-btn.active{background:#0284c7;border-color:#0284c7;color:#ffffff}
+.wb-btn.teal.active{background:#0f766e;border-color:#0f766e;color:#ffffff}
+.wb-btn.red.active{background:#dc2626;border-color:#dc2626;color:#ffffff}
+.wb-stage{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:8px}
+.wb-code{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.86rem;line-height:1.55;overflow-x:auto;margin:8px 0;white-space:pre}
+.wb-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wb-box{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:12px 14px}
+.wb-box.ok{border-color:#86efac;background:#f0fdf4}
+.wb-box.err{border-color:#fca5a5;background:#fef2f2}
+.wb-box.info{border-color:#7dd3fc;background:#f0f9ff}
+.wb-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+.wb-table th,.wb-table td{border:1px solid #cbd5e1;padding:7px 10px;text-align:center}
+.wb-table th{background:#f1f5f9;color:#334155;font-weight:700}
+.wb-row-keep{background:#f0fdf4;color:#166534;font-weight:700}
+.wb-row-drop{background:#fef2f2;color:#991b1b;text-decoration:line-through;opacity:.75}
+.wb-bits{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.wb-bit{width:42px;height:44px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Consolas,monospace;cursor:pointer;user-select:none}
+.wb-bit .bval{font-size:1.05rem;font-weight:800;color:#0f172a}
+.wb-bit .bidx{font-size:.66rem;color:#64748b}
+.wb-bit.on{background:#e0f2fe;border-color:#0284c7}
+.wb-bit.on .bval{color:#0369a1}
+.wb-bit.target{box-shadow:0 0 0 2.5px #f59e0b;border-color:#d97706}
+.wb-bit.changed{background:#dcfce7;border-color:#16a34a}
+.wb-dp-grid{display:inline-grid;gap:6px;margin:8px 0}
+.wb-dp-cell{min-width:64px;padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;text-align:center;font-family:Consolas,monospace}
+.wb-dp-cell.base{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+.wb-dp-cell.active{background:#fef3c7;border-color:#f59e0b;font-weight:800}
+.wb-dp-cell.done{background:#f0fdf4;border-color:#86efac;color:#166534;font-weight:700}
+.wb-dp-cell.goal{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:800;box-shadow:0 0 0 2px #86efac}
+.wb-arr{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wb-arr-cell{min-width:48px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;text-align:center;font-family:Consolas,monospace;font-weight:800;font-size:1.05rem}
+.wb-arr-cell.pivot{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.wb-arr-cell.swap{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.wb-arr-cell.suffix{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+.wb-arr-cell.final{background:#dcfce7;border-color:#16a34a;color:#166534}
+.wb-note{font-size:.9rem;line-height:1.65;color:#334155;margin:8px 0 0}
+.wb-note strong{color:#0f172a}
+.wb-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wb-link{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;text-decoration:none;font-size:.84rem;font-weight:700}
+.wb-link:hover{background:#0284c7;color:#fff}
+</style>
+<section id="wb-rescue-1212" class="wb-rescue-shell">
+  <div class="wb-rescue-card warn">
+    <div class="wb-rescue-head">
+      <h2>🎯 高频考点定向精讲：互斥 vs 独立 · 二阶矩 · 泊松 · 期望线性性 <span class="wb-pill red">T01–T02 错题清零</span></h2>
+      <div class="wb-links" style="margin:0;">
+        <a class="wb-link" href="../comics/math-wrongbook-interactive/index.html">🎨 哆啦A梦数学核心考点互动漫画</a>
+        <a class="wb-link" href="../question-bank/index.html">📝 返回题库刷题</a>
+      </div>
+    </div>
+    <div class="wb-grid-2">
+      <div class="wb-box err"><strong>互斥 ≠ 独立（反而互相排斥！）</strong><br>若 <code>P(A)&gt;0, P(B)&gt;0</code>，互斥意味着 <code>P(A∩B)=0</code>，而独立要求 <code>P(A)P(B)&gt;0</code>，两者<strong>绝不可能同时成立</strong>！双骰子中 <code>Sum=7</code> 与 <code>Die1=4</code> 独立（<code>1/36 = 1/6×1/6</code>），但 <code>Sum=8</code> 与 <code>Die1=4</code> 不独立（<code>1/36 ≠ 5/36×1/6</code>）。</div>
+      <div class="wb-box info"><strong>二阶矩 <code>E[X²]</code> vs <code>(E[X])²</code></strong><br>取值 <code>{0, 2, 4}</code>、概率 <code>{0.2, 0.5, 0.3}</code> → 先把取值平方再加权：<code>E[X²] = 0 + 4(0.5) + 16(0.3) = 6.8</code>！</div>
+      <div class="wb-box ok"><strong>泊松分布 <code>Poisson(λ)</code></strong><br><code>E[X] = Var(X) = λ</code>，标准差 <code>SD(X) = √λ</code>（例如 <code>Poisson(9)</code> → <code>Var = 9, SD = 3</code>）。</div>
+      <div class="wb-box ok"><strong>期望线性性无视协方差！</strong><br><code>E[aX + bY + c] = aE[X] + bE[Y] + c</code> <strong>永远成立</strong>，无论 <code>X, Y</code> 是否独立！<code>Cov(X,Y)</code> 只影响 <code>Var(X+Y)</code>！</div>
+    </div>
+  </div>
+</section>
+<!-- WB-1212-END -->
+<footer class="lesson-footer">
       <h3>推荐一手拓展阅读（Primary Source）</h3>
       <p>
         推荐查阅 <a href="http://probabilitybook.net/" target="_blank" rel="noopener">Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（Harvard Stat 110）第 4 章：Expectation</a>（重点看 Linearity of Expectation 与 Indicator Random Variables），以及
@@ -295,6 +1061,90 @@
         }
       ]
     });
+  </script>
+  <script>
+    (() => {
+      // 1. Global Step-by-Step vs Expand-All Mode Toggle
+      const toggleBtn = document.getElementById('toggleAllStepsBtn');
+      const LABEL_STEP = '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      const LABEL_ALL = '📚 当前：全部展开复盘模式（点击切回逐步引导）';
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const expanded = document.body.classList.toggle('expand-all-steps');
+          toggleBtn.textContent = expanded ? LABEL_ALL : LABEL_STEP;
+          toggleBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+        });
+      }
+
+      // 2. Per-Module 5-Step Ladders
+      document.querySelectorAll('.step-ladder').forEach((ladder) => {
+        const items = Array.from(ladder.querySelectorAll('.step-item'));
+        const nextBtn = ladder.querySelector('.ladder-next');
+        const showAllBtn = ladder.querySelector('.ladder-show-all');
+        const total = items.length;
+        if (total === 0) return;
+
+        let revealed = items.filter((el) => el.classList.contains('is-visible')).length || 1;
+
+        function renderLadder() {
+          items.forEach((el, idx) => {
+            el.classList.toggle('is-visible', idx < revealed);
+          });
+          if (nextBtn) {
+            if (revealed >= total) {
+              nextBtn.disabled = true;
+              nextBtn.textContent = '✓ 本模块全部 ' + total + ' 步已展开';
+            } else {
+              nextBtn.disabled = false;
+              nextBtn.textContent = '继续看下一步（Step ' + (revealed + 1) + ' / ' + total + '）→';
+            }
+          }
+          if (showAllBtn) {
+            showAllBtn.textContent = revealed >= total ? '收起回 Step 1' : '展开本模块全部 ' + total + ' 步';
+          }
+        }
+
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            if (revealed < total) {
+              revealed += 1;
+              renderLadder();
+            }
+          });
+        }
+
+        if (showAllBtn) {
+          showAllBtn.addEventListener('click', () => {
+            revealed = revealed >= total ? 1 : total;
+            renderLadder();
+          });
+        }
+
+        renderLadder();
+      });
+
+      // 3. Zero-Pressure Chinese Micro-Check Cards
+      document.querySelectorAll('.micro-check').forEach((card) => {
+        const opts = Array.from(card.querySelectorAll('.mc-opt'));
+        const feedback = card.querySelector('.mc-feedback');
+
+        opts.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const isCorrect = btn.getAttribute('data-correct') === 'true';
+            opts.forEach((o) => o.classList.remove('is-correct', 'is-wrong'));
+            btn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+
+            if (feedback) {
+              feedback.textContent = (isCorrect ? '✓ ' : '💡 ') + (btn.getAttribute('data-feedback') || '');
+              feedback.classList.add('is-visible');
+              feedback.classList.toggle('is-ok', isCorrect);
+              feedback.classList.toggle('is-retry', !isCorrect);
+            }
+          });
+        });
+      });
+    })();
   </script>
 </body>
 </html>

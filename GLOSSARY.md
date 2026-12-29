@@ -65,3 +65,21 @@ _Avoid_: Reaching inside nested braces so `4` mistakenly matches `{4}` or `∅` 
 **Fixed-Point Recurrence Shift**:
 Solving $C_n = a C_{n-1} + b$ by finding $r = ar + b$, shifting to the geometric sequence $C_n - r = a(C_{n-1} - r)$, and verifying candidates against $n = 1, 2, 3$.
 _Avoid_: Verifying MCQ closed forms only at $n = 1, 2$ where linear distractors can collide
+
+**Slack-Variable Stars & Bars (`≤` Inequality)**:
+Converting a non-negative integer inequality $x_1 + \dots + x_k \le n$ into an exact equality $x_1 + \dots + x_k + s = n$ by adding one slack variable $s \ge 0$, giving $\binom{n + k}{k}$ solutions.
+_Avoid_: Using $\binom{n+k-1}{k-1}$ without the slack variable, which counts only $= n$
+
+**Negative Floor `⌊x⌋` & Ceiling `⌈x⌉` (Basement-Elevator Rule)**:
+Reading bracket hooks physically—bottom hooks `⌊x⌋` step down/left to the greatest integer $\le x$, top hooks `⌈x⌉` step up/right to the least integer $\ge x$, while integers stay fixed (and $\lceil x \rceil - \lfloor x \rfloor = 1$ for any non-integer).
+_Avoid_: Truncating decimals toward zero (e.g., mistaking $\lfloor -2.3 \rfloor$ for `-2` instead of `-3`)
+
+## Computer Organization, Data Structures & Algorithms
+
+**Two's Complement (Signed `n`-bit Binary)**:
+Representing signed integers in $[-2^{n-1},\ 2^{n-1}-1]$ (e.g. `[-128, +127]` for 8-bit) where the MSB has negative weight $-2^{n-1}$ and negation equals bit-inversion plus 1 (or keeping up to the rightmost `1` and flipping bits to its left).
+_Avoid_: Treating `10000000` as `-0` instead of `-128`
+
+**Tournament Second-Largest (`n + ⌈log₂ n⌉ - 2`)**:
+Finding both maximum and second-maximum via two knockout rounds: $(n - 1)$ comparisons to crown the champion, then $(\lceil \log_2 n \rceil - 1)$ comparisons among the champion's direct defeated opponents (since the true runner-up can only have lost to the champion).
+_Avoid_: Assuming the final-match loser is always the true second-largest, or forgetting to round $\log_2 n$ up to the next power of 2 when $n$ is not a power of 2

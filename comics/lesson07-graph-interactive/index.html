@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 哆啦A梦可互动漫画 · Lesson 0007 图论迷宫与 Dijkstra 陷阱</title>
+<style>
+:root{--bg:#f0f9ff;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--pri:#0284c7;--pri-l:#e0f2fe;--ok:#059669;--ok-l:#d1fae5;--err:#dc2626;--err-l:#fee2e2;--warn:#d97706;--warn-l:#fef3c7;--bd:#cbd5e1;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 260px);color:var(--ink);line-height:1.6;padding:16px;}
+.wrap{max-width:860px;margin:0 auto;}
+.topbar{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 20px;box-shadow:0 4px 12px rgba(2,132,199,0.08);margin-bottom:18px;text-align:center;}
+.topbar h1{font-size:1.38rem;color:#0c4a6e;margin-bottom:6px;}
+.sub{font-size:0.88rem;color:var(--muted);margin-bottom:10px;}
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+.links a{font-size:0.86rem;font-weight:700;color:var(--pri);background:var(--pri-l);padding:5px 12px;border-radius:999px;text-decoration:none;}
+.links a:hover{background:#bae6fd;}
+.ctrl{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;align-items:center;}
+.btn{padding:7px 14px;border-radius:999px;border:1.5px solid var(--pri);background:#fff;color:var(--pri);font-weight:700;font-size:0.85rem;cursor:pointer;transition:.15s;}
+.btn:hover{background:var(--pri-l);}
+.btn.active,.btn.primary{background:var(--pri);color:#fff;}
+.btn.warn{border-color:var(--warn);color:var(--warn);}
+.btn.warn:hover{background:var(--warn-l);}
+.prog-bar{margin-top:12px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;}
+.step-dot{padding:4px 11px;border-radius:999px;font-size:0.8rem;font-weight:700;border:1.5px solid var(--bd);background:#f8fafc;color:var(--muted);cursor:pointer;}
+.step-dot.cur{border-color:var(--pri);background:var(--pri);color:#fff;}
+.step-dot.done{border-color:var(--ok);background:var(--ok-l);color:#065f46;}
+.step-dot.locked{opacity:0.55;}
+.page-card{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(15,23,42,0.06);margin-bottom:22px;}
+.page-head{background:#0f172a;color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:0.95rem;}
+.comic-img{width:100%;display:block;cursor:zoom-in;background:#fff;border-bottom:1px solid var(--bd);}
+.gadget{padding:18px 20px;background:#f0fdf4;border-bottom:1px solid #bbf7d0;}
+.gadget h3{font-size:1rem;color:#14532d;margin-bottom:8px;}
+.g-box{background:#fff;border:1.5px dashed #22c55e;border-radius:10px;padding:12px 14px;}
+.g-out{margin-top:10px;padding:9px 12px;border-radius:8px;background:#f8fafc;border-left:4px solid var(--pri);font-size:0.88rem;}
+.quiz{padding:18px 20px;background:#fffbeb;}
+.quiz h3{font-size:1rem;color:#92400e;margin-bottom:6px;}
+.q-stem{font-weight:700;font-size:0.95rem;margin-bottom:10px;color:#1e293b;}
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{text-align:left;padding:9px 13px;border-radius:9px;border:1.5px solid var(--bd);background:#fff;font-size:0.9rem;cursor:pointer;transition:.15s;color:var(--ink);}
+.opt:hover{border-color:var(--pri);background:var(--pri-l);}
+.opt.ok{background:var(--ok-l);border-color:var(--ok);color:#065f46;font-weight:700;}
+.opt.err{background:var(--err-l);border-color:var(--err);color:#991b1b;}
+.fb{margin-top:10px;padding:10px 13px;border-radius:9px;font-size:0.88rem;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:var(--ok-l);border-left:4px solid var(--ok);color:#065f46;}
+.fb.err{background:var(--err-l);border-left:4px solid var(--err);color:#991b1b;}
+.nav-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#f8fafc;border-top:1px solid var(--bd);}
+.pill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;}
+.chip{padding:5px 11px;border-radius:8px;border:1.5px solid var(--bd);background:#fff;cursor:pointer;font-size:0.84rem;font-weight:600;}
+.chip:hover{border-color:var(--pri);background:var(--pri-l);}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,0.88);display:none;justify-content:center;align-items:center;z-index:999;padding:18px;cursor:zoom-out;}
+.modal.open{display:flex;}
+.modal img{max-width:96%;max-height:94vh;border-radius:10px;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>🎨 《大雄的图论迷宫大冒险》可互动漫画 · Lesson 0007</h1>
+    <div class="sub">图论高频核心考点：树度数和 2(n−1)、二分图 |U|×|V|、Dijkstra 负权翻车机理与 O((V+E) log V)</div>
+    <div class="links">
+      <a href="../../lessons/0007-math-review-and-graph-theory.html">← 返回 Lesson 0007 图论课件</a>
+      <a href="../../question-bank/index.html">📝 去题库刷 T06</a>
+    </div>
+    <div class="ctrl">
+      <button type="button" class="btn active" id="m-game" onclick="setMode('game')">🎮 互动闯关模式</button>
+      <button type="button" class="btn" id="m-scroll" onclick="setMode('scroll')">📜 条漫全览模式</button>
+      <span style="font-weight:800;color:#b45309;font-size:0.95rem;">通关星章：<span id="star-txt">0</span> / 5 ⭐</span>
+      <button type="button" class="btn warn" onclick="unlockAll()">🔓 一键全开</button>
+    </div>
+    <div class="prog-bar" id="prog-bar"></div>
+  </div>
+
+  <!-- Cover -->
+  <div class="page-card" id="p-0">
+    <div class="page-head"><span>📖 封面 · 图论迷宫大冒险</span><span>0 / 5</span></div>
+    <img class="comic-img" src="00-cover.png" alt="封面" onclick="zoomImg(this.src)">
+    <div class="nav-foot">
+      <span style="font-size:0.86rem;color:var(--muted);">每一关都有哆啦A梦交互道具 + 1 道 HKU 英文真题，打通 T06 图论四大核心考点！</span>
+      <button type="button" class="btn primary" onclick="goPage(1)">进入第 1 关：树与握手定理 →</button>
+    </div>
+  </div>
+
+  <!-- Page 1 -->
+  <div class="page-card" id="p-1">
+    <div class="page-head"><span>第 1 关 · 树边数与度数总和 2(n−1)</span><span id="st-1">待闯关</span></div>
+    <img class="comic-img" src="01-page-tree-degree-sum.png" alt="Tree degree sum" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 树顶点数实时计算滑块</h3>
+      <div class="g-box">
+        <label style="font-weight:700;">拖动顶点数 n = <span id="t-n">8</span>：</label>
+        <input type="range" id="t-slider" min="2" max="25" value="8" style="width:60%;vertical-align:middle;" oninput="updTree()">
+        <div class="g-out" id="t-out"></div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 1 关微测（T06-Q02 真题原型 · HKU 五选一）</h3>
+      <div class="q-stem">For any undirected tree with <code>n</code> vertices (<code>n ≥ 1</code>), what is the sum of the degrees of all vertices?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(1,this,false,'❌ n−1 是边数 |E|，别忘握手定理每条边贡献 2 个度数！')">A. n − 1</button>
+        <button type="button" class="opt" onclick="ans(1,this,false,'❌ 2n 是 n 条边（带一个环）时的度数和，树只有 n−1 条边！')">B. 2n</button>
+        <button type="button" class="opt" onclick="ans(1,this,true,'✅ 大雄顿悟：先减 1 得边数 (n−1)，再乘 2 得度数总和 2(n−1) = 2n−2！再也不忘 ×2！')">C. 2n − 2</button>
+        <button type="button" class="opt" onclick="ans(1,this,false,'❌ n(n−1)/2 是完全图 K_n 的边数，不是树的度数和！')">D. n(n − 1) / 2</button>
+        <button type="button" class="opt" onclick="ans(1,this,false,'❌ n(n−1) 是完全图 K_n 的度数和，不是树！')">E. n(n − 1)</button>
+      </div>
+      <div class="fb" id="fb-1"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(0)">← 封面</button>
+      <button type="button" class="btn primary" onclick="goPage(2)">下一关：二分图联谊会 →</button>
+    </div>
+  </div>
+
+  <!-- Page 2 -->
+  <div class="page-card" id="p-2">
+    <div class="page-head"><span>第 2 关 · 二分图最大边数 |U| × |V|</span><span id="st-2">待闯关</span></div>
+    <img class="comic-img" src="02-page-bipartite-party.png" alt="Bipartite" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 红蓝两队联谊配对器</h3>
+      <div class="g-box">
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+          <label>🔴 红队 |U| = <strong id="bp-u-v">5</strong> <input type="range" id="bp-u" min="1" max="10" value="5" oninput="updBp()"></label>
+          <label>🔵 蓝队 |V| = <strong id="bp-v-v">6</strong> <input type="range" id="bp-v" min="1" max="10" value="6" oninput="updBp()"></label>
+        </div>
+        <div class="g-out" id="bp-out"></div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 2 关微测（T06-Q04 真题原型 · HKU 五选一）</h3>
+      <div class="q-stem">What is the maximum number of edges in a simple bipartite graph whose two disjoint vertex sets have sizes <code>|U| = 5</code> and <code>|V| = 6</code>?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(2,this,false,'❌ 5+6=11 只是顶点数之和，每个红队成员可以连向全部 6 个蓝队成员！')">A. 11</button>
+        <button type="button" class="opt" onclick="ans(2,this,true,'✅ 大雄顿悟：队内严禁连边，跨队全连就是 5 × 6 = 30 条边！若只给总点数 n，均分得 ⌊n²/4⌋！')">B. 30</button>
+        <button type="button" class="opt" onclick="ans(2,this,false,'❌ 55 = C(11,2) 把队内连边也算进去了，那就不是二分图啦！')">C. 55</button>
+        <button type="button" class="opt" onclick="ans(2,this,false,'❌ 无向简单图里 u-v 和 v-u 算同一条边，不需要再乘 2！')">D. 60</button>
+        <button type="button" class="opt" onclick="ans(2,this,false,'❌ 25 = 5×5，漏算了蓝队的第 6 个人哦！')">E. 25</button>
+      </div>
+      <div class="fb" id="fb-2"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(1)">← 上一关</button>
+      <button type="button" class="btn primary" onclick="goPage(3)">下一关：Dijkstra 负权翻车 →</button>
+    </div>
+  </div>
+
+  <!-- Page 3 -->
+  <div class="page-card" id="p-3">
+    <div class="page-head"><span>第 3 关 · Dijkstra 负权翻车现场</span><span id="st-3">待闯关</span></div>
+    <img class="comic-img" src="03-page-dijkstra-negative-trap.png" alt="Dijkstra Negative Trap" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 4 步 Dijkstra 负权翻车模拟器</h3>
+      <div class="g-box">
+        <div style="font-size:0.86rem;margin-bottom:8px;">有向图：<code>S → A (+2)</code>，<code>S → B (+5)</code>，<code>B → A (−4)</code>。按顺序点步进看贪心如何锁死：</div>
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="dijkStep(0)">Step 0 初始化</button>
+          <button type="button" class="chip" onclick="dijkStep(1)">Step 1 松弛 S</button>
+          <button type="button" class="chip" onclick="dijkStep(2)">Step 2 贪心锁定 A=2</button>
+          <button type="button" class="chip" onclick="dijkStep(3)">Step 3 走 B→A(-4) 翻车！</button>
+        </div>
+        <div class="g-out" id="dijk-out">👆 点击 Step 0 → 3，亲眼见证 Dijkstra 为什么会被负权边坑惨！</div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 3 关微测（T06-Q07 真题原型 · HKU 五选一）</h3>
+      <div class="q-stem">Why does standard <strong>Dijkstra's algorithm</strong> fail to guarantee shortest paths when a graph contains negative edge weights?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(3,this,false,'❌ 优先队列（最小堆）完全可以比较负数，这不是核心原因！')">A. Binary min-heaps cannot store or compare negative numbers.</button>
+        <button type="button" class="opt" onclick="ans(3,this,true,'✅ 大雄顿悟：Dijkstra 贪心地把刚出堆的最小点永久盖章锁定，坚信后面不可能越走越短；负权边打破了这个不变量！处理负权要找 Bellman-Ford O(VE)！')">B. Once a vertex is popped and finalized, Dijkstra assumes no later path can shorten its distance—which a negative edge can violate.</button>
+        <button type="button" class="opt" onclick="ans(3,this,false,'❌ 单纯有负权边（无负环）时标准 Dijkstra 会结束，只是算出错误答案，不会必然死循环！')">C. Any single negative edge always forces Dijkstra into an infinite loop.</button>
+        <button type="button" class="opt" onclick="ans(3,this,false,'❌ 邻接表和邻接矩阵都可以轻松存负数权重！')">D. Adjacency lists are unable to represent negative edge weights.</button>
+        <button type="button" class="opt" onclick="ans(3,this,false,'❌ Bellman-Ford 就能算无负环的负权最短路，最短路定义本身没问题！')">E. Shortest paths are mathematically undefined whenever any negative edge exists.</button>
+      </div>
+      <div class="fb" id="fb-3"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(2)">← 上一关</button>
+      <button type="button" class="btn primary" onclick="goPage(4)">下一关：Dijkstra 复杂度 →</button>
+    </div>
+  </div>
+
+  <!-- Page 4 -->
+  <div class="page-card" id="p-4">
+    <div class="page-head"><span>第 4 关 · Dijkstra 复杂度拼装台</span><span id="st-4">待闯关</span></div>
+    <img class="comic-img" src="04-page-dijkstra-complexity.png" alt="Dijkstra Complexity" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 数据结构复杂度拼装器</h3>
+      <div class="g-box">
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="dijkComp('heap')">🏆 邻接表 + 二叉最小堆 (考场最常考)</button>
+          <button type="button" class="chip" onclick="dijkComp('arr')">📋 邻接矩阵 / 朴素数组</button>
+          <button type="button" class="chip" onclick="dijkComp('fib')">🌀 邻接表 + 斐波那契堆</button>
+        </div>
+        <div class="g-out" id="dc-out">👆 点击不同数据结构实现，看 Extract-Min 与 Decrease-Key 如何拼出精确 Big-O！</div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 4 关微测（T06-Q08 真题原型 · HKU 五选一）</h3>
+      <div class="q-stem">What is the time complexity of Dijkstra's algorithm on a graph with <code>V</code> vertices and <code>E</code> edges when implemented with an <strong>adjacency list</strong> and a <strong>binary min-heap</strong>?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(4,this,false,'❌ O(V²) 是不用堆、靠数组线性扫描找最小值时的复杂度！')">A. O(V²)</button>
+        <button type="button" class="opt" onclick="ans(4,this,false,'❌ O(VE) 是 Bellman-Ford 的复杂度，不是堆优化 Dijkstra！')">B. O(VE)</button>
+        <button type="button" class="opt" onclick="ans(4,this,true,'✅ 大雄顿悟：V 次 Extract-Min (V log V) + E 次松弛 Decrease-Key (E log V) = O((V + E) log V)！')">C. O((V + E) log V)</button>
+        <button type="button" class="opt" onclick="ans(4,this,false,'❌ O(V + E) 是无权图 BFS / DFS 的复杂度，堆操作需要 × log V！')">D. O(V + E)</button>
+        <button type="button" class="opt" onclick="ans(4,this,false,'❌ O(V³) 是全源最短路 Floyd-Warshall 的复杂度！')">E. O(V³)</button>
+      </div>
+      <div class="fb" id="fb-4"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(3)">← 上一关</button>
+      <button type="button" class="btn primary" onclick="goPage(5)">最终关：图论铁律总卡 →</button>
+    </div>
+  </div>
+
+  <!-- Page 5 -->
+  <div class="page-card" id="p-5">
+    <div class="page-head"><span>第 5 关 · 图论考场 1 秒铁律总卡</span><span id="st-5">待闯关</span></div>
+    <img class="comic-img" src="05-page-graph-boss.png" alt="Graph Boss" onclick="zoomImg(this.src)">
+    <div class="gadget">
+      <h3>🧰 哆啦A梦秘密道具 · 图论 4 大考场闪卡</h3>
+      <div class="g-box">
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="g5Card('tree')">🌲 n 点树边数与度数和</button>
+          <button type="button" class="chip" onclick="g5Card('bp')">🔴🔵 二分图最大边</button>
+          <button type="button" class="chip" onclick="g5Card('dijk')">⚡ Dijkstra 两连考点</button>
+          <button type="button" class="chip" onclick="g5Card('dag')">🔁 有向图判环两招</button>
+        </div>
+        <div class="g-out" id="g5-out">👆 点任意一张闪卡，考前 3 秒速刷记忆！</div>
+      </div>
+    </div>
+    <div class="quiz">
+      <h3>🎯 第 5 关微测（有向图判环核心 · HKU 五选一）</h3>
+      <div class="q-stem">During Depth-First Search (DFS) on a directed graph, the graph contains a directed cycle <strong>if and only if</strong> DFS encounters which type of edge?</div>
+      <div class="opts">
+        <button type="button" class="opt" onclick="ans(5,this,false,'❌ Tree edge 指向未访问的白色节点，不会构成环！')">A. Tree edge</button>
+        <button type="button" class="opt" onclick="ans(5,this,false,'❌ Forward edge 指向已完成的后代，不能反向回到祖先！')">B. Forward edge</button>
+        <button type="button" class="opt" onclick="ans(5,this,false,'❌ Cross edge 指向已变黑的另一分支，不构成有向环！')">C. Cross edge</button>
+        <button type="button" class="opt" onclick="ans(5,this,true,'✅ 大雄满分通关！指向「正在递归栈中（灰色祖先）」的 Back Edge（回边）= 有向环铁证！5/5 勋章到手！')">D. Back edge (pointing to an ancestor currently on the recursion stack)</button>
+        <button type="button" class="opt" onclick="ans(5,this,false,'❌ 负权边和有没有环是两回事哦！')">E. Negative-weight edge</button>
+      </div>
+      <div class="fb" id="fb-5"></div>
+    </div>
+    <div class="nav-foot">
+      <button type="button" class="btn" onclick="goPage(4)">← 上一关</button>
+      <a class="btn primary" style="text-decoration:none;" href="../../lessons/0007-math-review-and-graph-theory.html">🎉 返回 Lesson 0007 继续巩固</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="imgModal" onclick="this.classList.remove('open')"><img id="modalSrc" src="" alt="放大预览"></div>
+
+<script>
+var mode='game', curPage=0, unlocked=1, cleared={};
+function render(){
+  for(var i=0;i<=5;i++){
+    var el=document.getElementById('p-'+i);
+    if(mode==='scroll') el.classList.remove('hidden');
+    else { if(i===curPage) el.classList.remove('hidden'); else el.classList.add('hidden'); }
+  }
+  var labels=['封面','1.树度数和','2.二分图','3.负权陷阱','4.复杂度','5.总卡判环'];
+  var html='';
+  for(var j=0;j<=5;j++){
+    var cls='step-dot';
+    if(mode==='game'&&j===curPage) cls+=' cur';
+    else if(j>0&&cleared[j]) cls+=' done';
+    else if(j>unlocked&&mode==='game') cls+=' locked';
+    html+='<button type="button" class="'+cls+'" onclick="goPage('+j+')">'+labels[j]+(j>0&&cleared[j]?' ⭐':'')+'</button>';
+  }
+  document.getElementById('prog-bar').innerHTML=html;
+  document.getElementById('star-txt').textContent=Object.keys(cleared).length;
+  for(var k=1;k<=5;k++){ document.getElementById('st-'+k).textContent=cleared[k]?'⭐ 已通关':'待闯关'; }
+}
+function setMode(m){ mode=m; document.getElementById('m-game').className=m==='game'?'btn active':'btn'; document.getElementById('m-scroll').className=m==='scroll'?'btn active':'btn'; render(); }
+function goPage(n){ if(n<0||n>5)return; if(mode==='scroll'){document.getElementById('p-'+n).scrollIntoView({behavior:'smooth'});return;} if(n>unlocked)unlocked=n; curPage=n; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function unlockAll(){ unlocked=5; setMode('scroll'); }
+function ans(page,btn,ok,msg){
+  var fb=document.getElementById('fb-'+page);
+  var s=btn.parentNode.querySelectorAll('.opt'); for(var i=0;i<s.length;i++) s[i].classList.remove('err');
+  if(ok){ btn.classList.add('ok'); cleared[page]=true; if(unlocked<page+1&&page<5) unlocked=page+1; fb.className='fb show ok'; fb.innerHTML=msg; render(); }
+  else { btn.classList.add('err'); fb.className='fb show err'; fb.innerHTML=msg; }
+}
+function zoomImg(src){ document.getElementById('modalSrc').src=src; document.getElementById('imgModal').classList.add('open'); }
+function updTree(){
+  var n=parseInt(document.getElementById('t-slider').value,10);
+  document.getElementById('t-n').textContent=n;
+  document.getElementById('t-out').innerHTML='顶点数 <code>|V| = '+n+'</code> ➔ 树边数 <code>|E| = n − 1 = <strong>'+(n-1)+'</strong></code> ➔ 所有顶点度数之和 <code>Σ deg(v) = 2|E| = 2(n−1) = <strong style="color:#059669;">'+(2*(n-1))+'</strong></code>！';
+}
+function updBp(){
+  var u=parseInt(document.getElementById('bp-u').value,10), v=parseInt(document.getElementById('bp-v').value,10), tot=u+v;
+  document.getElementById('bp-u-v').textContent=u; document.getElementById('bp-v-v').textContent=v;
+  document.getElementById('bp-out').innerHTML='二分图最多连边 = <code>|U| × |V| = '+u+' × '+v+' = <strong style="color:#059669;">'+(u*v)+'</strong></code> 条！（对比：同点数完全图 <code>K_'+tot+'</code> 有 <code>'+(tot*(tot-1)/2)+'</code> 条，队内边不能连！）';
+}
+function dijkStep(s){
+  var arr=[
+    'Step 0：<code>dist[S]=0, dist[A]=∞, dist[B]=∞</code>，最小堆只有 <code>(S, 0)</code>。',
+    'Step 1：弹出 <code>S</code> 并松弛两条出边 → <code>dist[A] = 2</code>, <code>dist[B] = 5</code>。',
+    'Step 2：堆顶最小的是 <code>A(2)</code> → Dijkstra <strong>贪心盖章永久锁定 <code>A = 2</code></strong>（标记 visited，永不再改！）。',
+    '💥 Step 3 翻车：最后弹出 <code>B(5)</code>，走负权边 <code>B → A (−4)</code> 算出 <code>5 + (−4) = 1 &lt; 2</code>！但 <code>A</code> 早在 Step 2 被锁死了，Dijkstra 错报 <code>A = 2</code>！'
+  ];
+  document.getElementById('dijk-out').innerHTML=arr[s];
+}
+function dijkComp(k){
+  var m={
+    heap:'🏆 <strong>邻接表 + 二叉最小堆</strong>：<code>V</code> 次 Extract-Min（每次 <code>O(log V)</code>）+ <code>E</code> 次松弛 Decrease-Key（每次 <code>O(log V)</code>）= <strong style="color:#059669;">O((V + E) log V)</strong>！',
+    arr:'📋 <strong>朴素数组 / 邻接矩阵</strong>：找 <code>V</code> 次最小点共 <code>O(V²)</code> + <code>E</code> 次松弛 <code>O(1)</code> = <strong style="color:#0284c7;">O(V²)</strong>（稠密图反而更快）。',
+    fib:'🌀 <strong>邻接表 + 斐波那契堆</strong>：Decrease-Key 均摊 <code>O(1)</code>，Extract-Min <code>O(log V)</code> → <strong style="color:#7c3aed;">O(E + V log V)</strong>。'
+  };
+  document.getElementById('dc-out').innerHTML=m[k];
+}
+function g5Card(k){
+  var m={
+    tree:'🌲 <code>n</code> 点无向树：边数 <code>n−1</code>，度数和 <code>2(n−1) = 2n−2</code>（永远两步：先减 1 再乘 2！）。',
+    bp:'🔴🔵 二分图 <code>(U,V)</code>：最大边 <code>|U|×|V|</code>；只给总点数 <code>n</code> 时均分最大 <code>⌊n²/4⌋</code>。',
+    dijk:'⚡ Dijkstra 负权失效 = <strong>贪心锁定不变量被破坏</strong>；邻接表+二叉堆 = <strong>O((V+E) log V)</strong>。',
+    dag:'🔁 有向图判环两法：① DFS 遇到 <strong>Back Edge（指向灰色祖先）</strong>；② Kahn 拓扑排序弹出点数 <code>&lt; V</code>！'
+  };
+  document.getElementById('g5-out').innerHTML=m[k];
+}
+document.addEventListener('keydown',function(e){ if(mode!=='game')return; if(e.key==='ArrowRight')goPage(Math.min(5,curPage+1)); if(e.key==='ArrowLeft')goPage(Math.max(0,curPage-1)); });
+updTree(); updBp(); render();
+</script>
+</body>
+</html>

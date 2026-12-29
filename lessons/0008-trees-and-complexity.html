@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lesson 0008: 二叉树遍历还原 &amp; 时间复杂度速断 — HKU MSc(CS)</title>
+<title>Lesson 0008: 二叉树遍历还原、时间复杂度与矩阵行列式 — HKU MSc(CS)</title>
 <style>
 :root {
   --bg: #f8fafc;
@@ -376,29 +376,280 @@ footer {
 }
 footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
 footer a:hover { text-decoration: underline; }
+
+/* Guided Reading Mode, Step Ladders, Trace Boxes, Lab Guides & Micro-Checks */
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.mode-toggle-btn {
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-light);
+  color: #0369a1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mode-toggle-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+body.expand-all-steps .mode-toggle-btn {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: #115e59;
+}
+body.expand-all-steps .mode-toggle-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.step-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.step-item {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.step-item[data-step="1"],
+.step-item.revealed,
+body.expand-all-steps .step-item,
+.step-ladder.all-revealed .step-item {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}
+.step-item[data-step-type="intuition"] { border-left-color: var(--primary); }
+.step-item[data-step-type="walkthrough"] { border-left-color: var(--accent); }
+.step-item[data-step-type="trap"] { border-left-color: var(--danger); background: #fffafb; }
+.step-item[data-step-type="formal"] { border-left-color: #0369a1; }
+.step-item[data-step-type="shortcut"] { border-left-color: var(--warning); background: #fffdf5; }
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-item[data-step-type="walkthrough"] .step-badge { background: var(--accent-light); color: #115e59; }
+.step-item[data-step-type="trap"] .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-item[data-step-type="formal"] .step-badge { background: var(--primary-light); color: #0369a1; }
+.step-item[data-step-type="shortcut"] .step-badge { background: var(--warning-light); color: #92400e; }
+
+.step-item h3 {
+  margin: 4px 0 10px 0;
+  font-size: 1.04rem;
+  color: #0f172a;
+}
+.step-item ul, .step-item ol {
+  margin: 6px 0 10px 20px;
+}
+.step-item li {
+  margin-bottom: 6px;
+}
+
+.trace-box {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 15px;
+  margin: 10px 0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  color: #0f172a;
+}
+pre.trace-box {
+  white-space: pre;
+}
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f1f5f9;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  margin-top: 2px;
+}
+.ladder-progress {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ladder-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ladder-next {
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.ladder-next:hover { opacity: 0.9; }
+.ladder-next:disabled {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  cursor: default;
+  opacity: 1;
+}
+.ladder-show-all {
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ladder-show-all:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+body.expand-all-steps .ladder-controls {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+body.expand-all-steps .ladder-next,
+body.expand-all-steps .ladder-show-all {
+  display: none;
+}
+
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 11px 15px;
+  margin: 10px 0 14px 0;
+  font-size: 0.9rem;
+  color: #134e4a;
+}
+.lab-guide strong { color: #0f766e; }
+
+.micro-check {
+  background: #ffffff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 16px 0 4px 0;
+}
+.micro-check-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+.micro-check-q {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+.mc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mc-opt {
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mc-opt:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.mc-opt.mc-right {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+}
+.mc-opt.mc-hint {
+  background: var(--warning-light);
+  border-color: var(--warning);
+  color: #92400e;
+}
+.mc-fb {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.mc-fb.show { display: block; }
+.mc-fb.mc-fb-ok {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  color: #064e3b;
+}
+.mc-fb.mc-fb-try {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  color: #78350f;
+}
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <span class="badge badge-hk">双轨课 · CS 算法 + 数学线代</span>
-    <span class="badge badge-tip">Lesson 0008 · 目标日程 12/03</span>
-    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+    <span class="badge badge-hk">双轨精讲 · CS 算法 + 数学线代</span>
+    <span class="badge badge-tip">Lesson 0008 · 循序渐进推导版</span>
+    <span class="badge badge-zero">零基础友好 · 手算推演优先</span>
   </div>
-  <h1>二叉树遍历 &amp; 复杂度 ＋ 线代上（矩阵乘法与行列式）</h1>
-  <p class="subtitle">CS 与数学双轨并行！一边拿下 BST 遍历、前+中推后序与 6 大复杂度套路，一边打通矩阵乘法与 2×2 / 3×3 行列式速算。</p>
+  <h1>二叉树遍历与还原、时间复杂度 ＋ 线代上（矩阵与行列式）</h1>
+  <p class="subtitle">放慢脚步，先把每一步「为什么」亲手推通：CS 轨从 3 节点迷你树走到前中序还原与 Big-O 增长直觉，数学轨从「左手行 × 右手列」走到 3×3 行列式展开。</p>
   <div class="top-links">
-    <a href="./0007-math-review-and-graph-theory.html">← Lesson 0007: 图论核心</a>
+    <a href="./0007-math-review-and-graph-theory.html">← 上一课 Lesson 0007: 数学复盘与图论核心</a>
     <a href="./0009-algorithm-paradigms.html">下一课 Lesson 0009: 算法范式 + 线代下 →</a>
-    <a href="../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表</a>
+    <a href="../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代参考手册</a>
+  </div>
+  <div class="reading-mode-bar">
+    <button type="button" id="toggleAllStepsBtn" class="mode-toggle-btn">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
   </div>
 </header>
 
 <nav class="nav-tabs" aria-label="课程模块切换">
   <button type="button" class="tab-btn active" data-tab="t1">1. 二叉树三序 &amp; BST</button>
-  <button type="button" class="tab-btn" data-tab="t2">2. 前+中序推后序</button>
-  <button type="button" class="tab-btn" data-tab="t3">3. 时间复杂度 6 套路</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. 前+中序还原与后序</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 时间复杂度分析</button>
   <button type="button" class="tab-btn" data-tab="t-math">4. 📐 数学双轨：矩阵与行列式</button>
   <button type="button" class="tab-btn" data-tab="t4">5. 闪卡 &amp; 8 题混合实战</button>
 </nav>
@@ -406,40 +657,142 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB 1 -->
 <section id="t1" class="tab-panel active">
   <div class="card">
-    <h2>1. 二叉树（Binary Tree）与三种遍历：只记「根站在哪」</h2>
-    <p><strong>二叉树</strong>就是一棵倒着长的家族树：最顶上的是<strong>根节点（Root）</strong>，每个节点最多有<strong>左孩子（Left）</strong>和<strong>右孩子（Right）</strong>，下面没孩子的叫<strong>叶子（Leaf）</strong>。</p>
-    <p>遍历（Traversal）就是按固定规矩把所有节点挨个点名一遍。<strong>左右永远都是“先左后右”</strong>，三种遍历唯一的区别就是<strong>「自己（根）什么时候报数」</strong>：</p>
-    <div class="grid-3">
-      <div class="mini-card">
-        <strong>前序 Pre-order（根 → 左 → 右）</strong>
-        一进门就先喊<strong>自己（根）</strong>，再逛左子树，最后逛右子树。<br>
-        → <strong>第一个报数的永远是整棵树的根！</strong>
+    <h2>1. 二叉树三种遍历（Pre / In / Post）与 BST 中序有序性</h2>
+    <p>别急着背「前中后」三个名字，我们从一棵 3 节点的迷你公园小树出发，用 5 个小台阶把遍历顺序和 BST 的有序性质彻底看透。</p>
+
+    <div class="step-ladder">
+      <div class="step-item revealed" data-step="1" data-step-type="intuition">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>旅游打卡小树：只关心「什么时候给根拍照」</h3>
+        <p><strong>二叉树（Binary Tree）</strong>就像一棵倒着长的家族树：最顶上的是<strong>根节点（Root）</strong>，每个节点最多分出<strong>左孩子（Left）</strong>和<strong>右孩子（Right）</strong>，最下面没有孩子的叫<strong>叶子（Leaf）</strong>。</p>
+        <p>假设你在逛一座树形公园。走到任意一个岔路口（一棵子树的根），你永远只有三件事要做，而且<strong>永远先逛左边、再逛右边</strong>。三种遍历唯一的区别，只是问你<strong>「什么时候给当前岔路口（根）拍张打卡照」</strong>：</p>
+        <div class="grid-3">
+          <div class="mini-card">
+            <strong>前序 Pre-order（根 → 左 → 右）</strong>
+            <strong>刚进门就先拍根</strong>，然后再逛左子树，最后逛右子树。
+          </div>
+          <div class="mini-card">
+            <strong>中序 In-order（左 → 根 → 右）</strong>
+            先憋住不拍，<strong>把左子树全逛完回来再拍根</strong>，再去逛右子树。
+          </div>
+          <div class="mini-card">
+            <strong>后序 Post-order（左 → 右 → 根）</strong>
+            把左、右子树全都逛完，<strong>临出门离开前才拍根</strong>。
+          </div>
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>中序 In-order（左 → 根 → 右）</strong>
-        先把左边全逛完，回来喊<strong>自己（根）</strong>，再去右边。<br>
-        → <strong>根把序列劈成“左子树 | 根 | 右子树”！</strong>
+
+      <div class="step-item" data-step="2" data-step-type="walkthrough">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <h3>绝不跳步：从 3 节点迷你树，一步步推到 5 节点树与 BST</h3>
+        <p><strong>第一小步：先看只有 3 个节点的迷你树 <code>A(B, C)</code></strong></p>
+        <pre class="trace-box">    A
+   / \
+  B   C</pre>
+        <ul>
+          <li><strong>前序（刚进门拍）</strong>：进 <code>A</code> [拍 <strong>A</strong>] → 进左 <code>B</code> [拍 <strong>B</strong>] → 进右 <code>C</code> [拍 <strong>C</strong>] ⇒ <code>A, B, C</code></li>
+          <li><strong>中序（逛完左再拍）</strong>：进 <code>A</code> 先去左 → 进 <code>B</code>（左空）[拍 <strong>B</strong>]（右空）回 <code>A</code> → [拍 <strong>A</strong>] → 进右 <code>C</code> [拍 <strong>C</strong>] ⇒ <code>B, A, C</code></li>
+          <li><strong>后序（出门前才拍）</strong>：进 <code>A</code> 先去左 → <code>B</code> 左右空 [拍 <strong>B</strong>] 回 <code>A</code> → 去右 <code>C</code> 左右空 [拍 <strong>C</strong>] 回 <code>A</code> → 左右全完工 [拍 <strong>A</strong>] ⇒ <code>B, C, A</code></li>
+        </ul>
+        <p><strong>第二小步：把 <code>B</code> 展开出两个孩子 <code>D, E</code>（5 节点树，追踪每一步递归进出）</strong></p>
+        <pre class="trace-box">      A
+     / \
+    B   C
+   / \
+  D   E</pre>
+        <div class="trace-box">
+          <strong>前序跟踪：</strong>进A[拍A] → 进B[拍B] → 进D[拍D] → 回B → 进E[拍E] → 回B → 回A → 进C[拍C] → 回A ⇒ <strong>A, B, D, E, C</strong><br>
+          <strong>中序跟踪：</strong>进A(去左) → 进B(去左) → 进D(左空,[拍D],右空) → 回B[拍B](去右) → 进E(左空,[拍E],右空) → 回B → 回A[拍A](去右) → 进C(左空,[拍C],右空) ⇒ <strong>D, B, E, A, C</strong><br>
+          <strong>后序跟踪：</strong>进A(去左) → 进B(去左) → 进D[拍D] → 回B(去右) → 进E[拍E] → 回B[拍B] → 回A(去右) → 进C[拍C] → 回A[拍A] ⇒ <strong>D, E, B, C, A</strong>
+        </div>
+        <p><strong>第三小步：换进数字，造一棵 5 节点二叉搜索树（BST）<code>4(2(1, 3), 6)</code></strong></p>
+        <pre class="trace-box">      4         规则：每个节点的左子树全部比它小，右子树全部比它大
+     / \
+    2   6
+   / \
+  1   3</pre>
+        <div class="trace-box">
+          对它跑<strong>中序遍历（左 → 根 → 右）</strong>：<br>
+          ① 先完整遍历左子树 <code>2(1, 3)</code>：最左下 <code>1</code> → 根 <code>2</code> → 右孩子 <code>3</code><br>
+          ② 左子树完工，回到总根：拍下 <code>4</code><br>
+          ③ 最后遍历右子树：拍下 <code>6</code><br>
+          拼接结果 ⇒ <strong>1, 2, 3, 4, 6</strong>（亲眼看见：严格从小到大排好序了！）
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>后序 Post-order（左 → 右 → 根）</strong>
-        左右孩子全逛完，最后才喊<strong>自己（根）</strong>。<br>
-        → <strong>最后一个报数的永远是整棵树的根！</strong>
+
+      <div class="step-item" data-step="3" data-step-type="trap">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>新手最容易踩的两个错坑，现在先踩一遍就不怕了</h3>
+        <div class="danger-box">
+          <strong>错坑 1：误以为「前序遍历 BST 也是有序的」</strong><br>
+          拿刚才的 BST <code>4(2(1, 3), 6)</code> 跑前序试试：结果是 <code>4, 2, 1, 3, 6</code>！总根 <code>4</code> 一进门就抢先报数，把更小的 <code>1, 2, 3</code> 甩在后面，完全不是升序。只有<strong>中序遍历</strong>把根放在「全部更小的左子树」和「全部更大的右子树」正中间，才会自然有序！
+        </div>
+        <div class="alert-box">
+          <strong>错坑 2：遇到「单叉节点（缺左孩子或缺右孩子）」把左右位置画混</strong><br>
+          对比这两棵只有 2 个节点的歪树：<br>
+          • 树甲：<code>A</code> <strong>只有左孩子</strong> <code>B</code>（右空）→ 中序按「左 → 根 → 右空」读出 <strong><code>B, A</code></strong>。<br>
+          • 树乙：<code>A</code> <strong>只有右孩子</strong> <code>B</code>（左空）→ 中序按「左空 → 根 → 右」读出 <strong><code>A, B</code></strong>。<br>
+          手写遍历遇到缺孩子时，一定要在心里把「左空」或「右空」也默念出来，绝不会颠倒顺序！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="4" data-step-type="formal">
+        <span class="step-badge">Step 4 · 规律与正式定义</span>
+        <h3>自然长出三序递归公式与 BST 黄金定理</h3>
+        <div class="formula-box">
+          <strong>Pre-order(T)</strong>  = [Root] + Pre-order(Left) + Pre-order(Right)  （首元素必是当前子树的根）<br>
+          <strong>In-order(T)</strong>   = In-order(Left) + [Root] + In-order(Right)    （根把序列劈成 左子树 | 根 | 右子树）<br>
+          <strong>Post-order(T)</strong> = Post-order(Left) + Post-order(Right) + [Root]（尾元素必是当前子树的根）
+        </div>
+        <div class="success-box">
+          <strong>BST（Binary Search Tree）定义与港大 2026.11.22 真题结论：</strong><br>
+          对任意节点 <code>x</code>，其整个左子树的所有值 <code>≤ x</code>，整个右子树的所有值 <code>≥ x</code>。由于中序遍历严格遵循「左 → 根 → 右」，因此对任意 BST 做 <strong>In-order Traversal</strong>，必然按<strong>非递减有序（non-decreasing / sorted order）</strong>输出所有键值！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5" data-step-type="shortcut">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>理解透之后，考场这样快速定位与验算</h3>
+        <ul>
+          <li><strong>三序找根定位</strong>：看「开头」定根用<strong>前序</strong>，看「末尾」定根用<strong>后序</strong>，拿根切「左右两半」用<strong>中序</strong>。</li>
+          <li><strong>BST 题眼</strong>：英文题干里看到 <code>BST</code> + <code>non-decreasing / sorted order</code>，直接对应 <strong>In-order traversal</strong>（若要求从大到小降序，则是反向中序「右 → 根 → 左」）。</li>
+          <li><strong>交卷前自检</strong>：数一数输出序列的节点总数是否与树一致，再核对前序首位 / 后序末位是不是总根，能拦下 90% 的笔误。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress">当前进度：已解锁 1 / 5 步</span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next">听懂了，看下一步 →</button>
+          <button type="button" class="ladder-show-all">本节全展开</button>
+        </div>
       </div>
     </div>
 
-    <div class="success-box">
-      <strong>港大 2026.11.22 送分真题（BST 黄金定理）：</strong>
-      <strong>二叉搜索树（BST, Binary Search Tree）</strong>规定：任意节点的<strong>左子树全比它小，右子树全比它大</strong>。因此按「左 → 根 → 右」的 <strong>中序遍历（In-order Traversal）</strong>，读出来的数字一定是从小到大排好序的（<strong>non-decreasing / sorted order</strong>）！
+    <div class="micro-check">
+      <div class="micro-check-title">✨ 零压力小测（检测刚才的直觉，不计分）</div>
+      <div class="micro-check-q">一棵 BST 根节点是 <code>5</code>，左孩子是 <code>3</code>、右孩子是 <code>8</code>；其中 <code>3</code> 没有左孩子，只有右孩子 <code>4</code>。请问这棵树的<strong>中序遍历（In-order）</strong>输出是什么？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="这是前序遍历（根 → 左 → 右）的结果，总根 5 最先出场，所以没有排好序。中序必须先把左子树 {3, 4} 全部访问完才读 5！">A. 5, 3, 4, 8</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="左子树 3（左空 → 根 3 → 右 4）先输出 3, 4，再读总根 5，最后读右孩子 8，正好是严格升序 3, 4, 5, 8！">B. 3, 4, 5, 8</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="这是后序遍历（左 → 右 → 根）的结果，总根 5 排在了最后一位，也不是升序哦。">C. 4, 3, 8, 5</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="差一点点！4 是 3 的右孩子，依然属于总根 5 的左子树，所以在中序里 4 必须在总根 5 之前被访问。">D. 3, 5, 4, 8</button>
+      </div>
+      <div class="mc-fb"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>交互演示：亲手走一遍三种遍历（支持切换 HKU 真题树 / BST）</h2>
+    <h2>交互实验：亲手走一遍三种遍历（支持切换 HKU 原题树 / BST）</h2>
+    <div class="lab-guide">
+      <strong>动手观察指南：</strong>① 先在「HKU 原题树」下点「下一步」，逐个核对刚才在 Step 2 手算的 3 条序列；<br>
+      ② 再切换到「BST 二叉搜索树」并点击<strong>中序 In-order</strong>，亲眼看绿色编号如何按 <code>1 → 3 → 6 → 8 → 10 → 14</code> 自动升序亮起！
+    </div>
     <div class="controls-row">
       <label for="tree-preset" style="font-size:0.86rem;font-weight:600;">选择演示树：</label>
       <select id="tree-preset" aria-label="选择二叉树演示模型">
         <option value="hku">HKU 2026.11.23 原题树（A, B, C, D, E）</option>
-        <option value="bst">BST 二叉搜索树（8, 3, 10, 1, 6, 14）— 看中序自动排序！</option>
+        <option value="bst">BST 二叉搜索树（8, 3, 10, 1, 6, 14）— 观察中序升序</option>
       </select>
       <button type="button" class="btn secondary trav-mode active-mode" data-order="pre">前序 Pre-order</button>
       <button type="button" class="btn secondary trav-mode" data-order="in">中序 In-order</button>
@@ -466,15 +819,114 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB 2 -->
 <section id="t2" class="tab-panel">
   <div class="card">
-    <h2>2. 前序 + 中序 → 秒推后序（HKU 2026.11.23 原题拆解）</h2>
-    <p>题目给你两条序列：<strong>前序 Pre-order = <code>A, B, D, E, C</code></strong>，<strong>中序 In-order = <code>D, B, E, A, C</code></strong>，问<strong>后序 Post-order</strong> 是什么？</p>
-    <div class="formula-box">
-      <strong>万能三步法（闭眼套用不翻车）：</strong><br>
-      ① 看<strong>前序第一个</strong> → 找到当前子树的<strong>根</strong>；<br>
-      ② 去<strong>中序里找到这个根</strong> → 一刀劈开，<strong>左边是左子树，右边是右子树</strong>；<br>
-      ③ 对左右两半重复 ①② 画出整棵树 → 最后按<strong>「左 → 右 → 根」</strong>读出后序！
+    <h2>2. 前序 + 中序还原二叉树并求后序（Tree Reconstruction）</h2>
+    <p>反过来想：如果题目不给你画图，只给你「前序」和「中序」两条字母串，我们怎么像拼图一样把唯一的二叉树还原出来，再读出后序？一步步推一遍就豁然开朗。</p>
+
+    <div class="step-ladder">
+      <div class="step-item revealed" data-step="1" data-step-type="intuition">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>前序找「大老板」，中序一刀劈出「左部门」和「右部门」</h3>
+        <p>把还原二叉树想象成还原一张公司架构图，你手里握着两张线索名单：</p>
+        <ul>
+          <li><strong>前序名单（Pre-order）</strong>的绝活：每进一个部门，<strong>大老板（当前子树的根）的名字永远排在第一个</strong>！但光看前序，你分不清大老板后面那串人里，谁归左部门、谁归右部门。</li>
+          <li><strong>中序名单（In-order）</strong>的绝活：所有人按「左部门全部成员 ｜ 大老板 ｜ 右部门全部成员」排成一排！只要你从前序认出了<strong>谁是大老板</strong>，拿着他的名字去中序里<strong>一刀切开</strong>，左边站着的全是左部门，右边站着的全是右部门！</li>
+          <li>接下来，左部门和右部门各自又是更小的树——<strong>用同一招反复「挑小老板 → 一刀切开」</strong>，整棵树就自然长出来了！</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2" data-step-type="walkthrough">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <h3>绝不跳步：拿 HKU 2026.11.23 原题写出每一刀的完整拆解</h3>
+        <p>已知：<strong>前序 <code>Pre = [A, B, D, E, C]</code></strong>，<strong>中序 <code>In = [D, B, E, A, C]</code></strong>，求后序 <code>Post-order</code>。</p>
+        <div class="trace-box">
+          <strong>【第 1 刀 · 整棵树】</strong><br>
+          • <code>Pre = [<strong>A</strong>, B, D, E, C]</code> → 第 1 个元素 <strong>A</strong> 是整棵树的总根！<br>
+          • 去 <code>In = [D, B, E, | <strong>A</strong> |, C]</code> 找到 A 切开：<br>
+            &nbsp;&nbsp;→ 左子树共 <strong>3 人</strong>：<code>In_L = [D, B, E]</code><br>
+            &nbsp;&nbsp;→ 右子树共 <strong>1 人</strong>：<code>In_R = [C]</code><br>
+          • 按人数回 <code>Pre</code> 切子串（跳过 A，往后数 3 个给左、剩 1 个给右）：<br>
+            &nbsp;&nbsp;→ <code>Pre_L = [B, D, E]</code>（3 人），<code>Pre_R = [C]</code>（1 人）<br><br>
+          <strong>【第 2 刀 · 先处理右子树（只剩 1 人）】</strong><br>
+          • <code>Pre_R = [C]</code>，<code>In_R = [C]</code> → 唯一节点 <strong>C</strong>，直接挂到 A 的右边！<br><br>
+          <strong>【第 3 刀 · 拆解左子树 <code>Pre_L = [B, D, E]</code>，<code>In_L = [D, B, E]</code>】</strong><br>
+          • <code>Pre_L = [<strong>B</strong>, D, E]</code> → 第 1 个元素 <strong>B</strong> 是左子树的根，挂到 A 的左边！<br>
+          • 去 <code>In_L = [D, | <strong>B</strong> |, E]</code> 找到 B 切开：<br>
+            &nbsp;&nbsp;→ B 的左边 <strong>1 人</strong>：<code>[D]</code>（挂在 B 左边）<br>
+            &nbsp;&nbsp;→ B 的右边 <strong>1 人</strong>：<code>[E]</code>（挂在 B 右边）
+        </div>
+        <pre class="trace-box">还原出的完整二叉树：        按「左 → 右 → 根」读出后序：
+        A                  ① 左子树 B(D, E) 的后序：D, E, B
+       / \                 ② 右子树 C 的后序：      C
+      B   C                ③ 最后总根压轴：          A
+     / \
+    D   E                  ⇒ 最终后序 Post-order = D, E, B, C, A</pre>
+      </div>
+
+      <div class="step-item" data-step="3" data-step-type="trap">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>两个必踩一次才能记牢的考场陷阱</h3>
+        <div class="danger-box">
+          <strong>错坑 1：只给「前序 + 后序」，能唯一还原二叉树吗？—— 不能！当场用 2 节点反证！</strong><br>
+          看这两棵只有 <code>A, B</code> 两个节点的树：<br>
+          • <strong>树 1</strong>：<code>A</code> 只有<strong>左孩子</strong> <code>B</code> → 前序 = <code>A, B</code>，后序 = <code>B, A</code>。<br>
+          • <strong>树 2</strong>：<code>A</code> 只有<strong>右孩子</strong> <code>B</code> → 前序 = <code>A, B</code>，后序 = <code>B, A</code>。<br>
+          两棵结构不同的树，前序和后序<strong>完全一样</strong>！因为前序和后序只标出了上下级（谁是根），没有像中序那样把根夹在左右中间来分清「单孩子挂左边还是右边」。因此<strong>还原普通二叉树必须包含中序（前+中 或 后+中）</strong>！
+        </div>
+        <div class="alert-box">
+          <strong>错坑 2：中序切完后，回前序切子串时数错左子树人数</strong><br>
+          切开中序后，一定要数清左子树到底有几个节点（记作 <code>k</code>），再回到前序从根后面<strong>紧挨着准确数出 <code>k</code> 个元素</strong>作为 <code>Pre_L</code>，剩下的全归 <code>Pre_R</code>。一旦多划或少划 1 个，下一刀找出的子根就会彻底错位！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="4" data-step-type="formal">
+        <span class="step-badge">Step 4 · 规律与正式算法</span>
+        <h3>自然长出分治还原三步法（Divide &amp; Conquer）</h3>
+        <div class="formula-box">
+          <strong>前序 + 中序还原三步法（遇到「后序 + 中序」只需把第 1 步改成看后序最后一个）：</strong><br>
+          ① <strong>前序定根</strong>：取当前前序首元素 <code>r = Pre[0]</code> 作为当前子树的根；<br>
+          ② <strong>中序划界</strong>：在当前中序里定位 <code>r</code> 的位置，左侧 <code>k</code> 个元素为 <code>In_L</code>，右侧元素为 <code>In_R</code>；<br>
+          ③ <strong>按长度切前序递归</strong>：取 <code>Pre_L = Pre[1 .. k]</code>、<code>Pre_R = Pre[k+1 .. end]</code>，分别递归还原左右子树；整棵树画完后按「左 → 右 → 根」读出后序。
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5" data-step-type="shortcut">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>理解分治原理后，选择题这样稳准提速</h3>
+        <ul>
+          <li><strong>先锁后序末位</strong>：整棵树的总根 <code>Pre[0]</code> 必然出现在后序的<strong>最后一个位置</strong>，先一眼划掉末尾不是 <code>Pre[0]</code> 的选项。</li>
+          <li><strong>第一刀分块排错</strong>：中序切出左子树集合 <code>L</code> 和右子树集合 <code>R</code> 后，后序必然严格分成三大块 <code>[L 全部节点] + [R 全部节点] + [总根]</code>，往往不用还原完整棵树就能锁定唯一正确选项。</li>
+          <li><strong>拿不准就老实画小图</strong>：考试题通常只有 5–7 个节点，草稿纸上切 3 刀画出整棵树既清晰又安心，照着图读「左→右→根」基本零失误。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress">当前进度：已解锁 1 / 5 步</span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next">听懂了，看下一步 →</button>
+          <button type="button" class="ladder-show-all">本节全展开</button>
+        </div>
+      </div>
     </div>
 
+    <div class="micro-check">
+      <div class="micro-check-title">✨ 零压力小测（检测单叉情况，不计分）</div>
+      <div class="micro-check-q">一棵 3 节点二叉树的前序是 <code>X, Y, Z</code>，中序是 <code>X, Z, Y</code>（留意 <code>X</code> 在中序最左边，说明它没有左子树！）。请问它的<strong>后序遍历</strong>是什么？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="第 1 刀：前序定总根 X；中序 [| X | Z, Y] 说明 X 左空、右子树是 {Z, Y}（前序 Y, Z、中序 Z, Y）。第 2 刀：右子树定根 Y，中序 [Z | Y |] 说明 Z 是 Y 的左孩子。整棵树 X→右Y→左Z，后序为 Z, Y, X！">A. Z, Y, X</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="X 排最后是对的，但再细看右子树 {Y, Z}：中序是 Z, Y，说明 Z 在 Y 的左边，所以后序必须先读孩子 Z，再读父节点 Y！">B. Y, Z, X</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="前序第一个元素是 X，说明 X 是总根；在后序遍历里，总根 X 一定压轴排在最后一个位置哦！">C. Z, X, Y</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="这是中序序列本身。后序遵循「左 → 右 → 根」，总根 X 必须最后出场。">D. X, Z, Y</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验：前序 + 中序逐步还原动态图（HKU 2026.11.23 原题）</h2>
+    <div class="lab-guide">
+      <strong>动手观察指南：</strong>点击「下一步」逐步追踪每一刀的切分过程（红色＝当前子根，蓝色＝左子树，青色＝右子树）；<br>
+      每点下一步之前，先在脑中默念下一刀切出的 <code>Pre_L / In_L</code>，再与下方图解逐项核对！
+    </div>
     <div class="controls-row">
       <button type="button" class="btn neutral" id="t2-prev">← 上一步</button>
       <button type="button" class="btn" id="t2-next">下一步 (Next) →</button>
@@ -491,21 +943,118 @@ footer a:hover { text-decoration: underline; }
         <svg id="t2-svg" viewBox="0 0 420 240" role="img" aria-label="前序加中序逐步还原二叉树动态图"></svg>
       </div>
     </div>
-
-    <div class="alert-box">
-      <strong>考场防坑提示：</strong>只有<strong>「前序 + 后序」</strong>能唯一还原二叉树吗？<strong>不能！</strong>（只有单孩子时分不清是左孩子还是右孩子）。必须<strong>带中序</strong>（前+中 或 后+中）才能唯一确定一棵普通二叉树！
-    </div>
   </div>
 </section>
 
 <!-- TAB 3 -->
 <section id="t3" class="tab-panel">
   <div class="card">
-    <h2>3. 时间复杂度直觉：当输入规模 n 变大时，步数涨多快？</h2>
-    <p><strong>大 O 记号</strong>不关心代码跑几毫秒，只关心<strong>当数据量 <code>n</code> 翻倍时，总操作次数增长的趋势</strong>（丢掉系数和低次项）。拖动滑块感受 5 种常见复杂度的爆炸差距：</p>
+    <h2>3. 时间复杂度分析（Big-O Analysis）：从数步数看懂增长率</h2>
+    <p>很多同学一看到 <code>O(n log n)</code>、<code>O(√n)</code> 就发怵，其实根本不用死记硬背。我们先用 <code>n = 8</code> 和 <code>n = 16</code> 亲手数一数循环到底跑了几步，所有复杂度立刻变透明。</p>
+
+    <div class="step-ladder">
+      <div class="step-item revealed" data-step="1" data-step-type="intuition">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>大 O 不关心电脑新旧，只关心「数据翻 10 倍，步数涨几倍」</h3>
+        <p>同一段代码，老笔记本跑 0.5 秒、新工作站跑 0.05 秒，所以用「跑几毫秒」没法公平衡量算法好坏。<strong>时间复杂度（Big-O）</strong>只问一个更本质的问题：<strong>当输入规模 <code>n</code> 放大 10 倍甚至 1000 倍时，基本操作次数跟着怎么涨？</strong></p>
+        <ul>
+          <li><strong>不管 <code>n</code> 多大永远固定几步</strong>（例如按数组下标直接取数）→ <code>O(1)</code>；</li>
+          <li><strong><code>n</code> 翻 1000 倍，只需多走约 10 步</strong>（例如折半翻字典）→ <code>O(log n)</code>；</li>
+          <li><strong><code>n</code> 翻 10 倍，步数正好翻 10 倍</strong>（例如从头扫一遍名单）→ <code>O(n)</code>；</li>
+          <li><strong><code>n</code> 翻 10 倍，步数暴涨 100 倍</strong>（例如让所有人两两握手）→ <code>O(n²)</code>。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2" data-step-type="walkthrough">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <h3>绝不跳步：代入 <code>n = 8</code> 和 <code>n = 16</code>，手数 4 类核心循环步数</h3>
+        <div class="trace-box">
+          <strong>形态 ① 单层等步长循环：<code>for (i = 0; i &lt; n; i++) work();</code></strong><br>
+          • <code>n = 8</code>：跑 <strong>8</strong> 步；<code>n = 16</code>：跑 <strong>16</strong> 步。<br>
+          • 规模翻 2 倍 → 步数翻 2 倍 ⇒ <strong><code>O(n)</code></strong>。<br><br>
+          <strong>形态 ② 三角形嵌套依赖循环：<code>for (i = 1; i &lt;= n; i++) for (j = 1; j &lt; i; j++) work();</code></strong><br>
+          • <code>n = 8</code>：内层依次跑 <code>0 + 1 + 2 + 3 + 4 + 5 + 6 + 7 = 28</code> 步（即 <code>8×7/2</code>）。<br>
+          • <code>n = 16</code>：内层跑 <code>0 + 1 + ... + 15 = 120</code> 步（即 <code>16×15/2</code>，翻了 4 倍多！）。<br>
+          • 一般求和公式：<code>1 + 2 + ... + (n-1) = n(n-1)/2 = ½n² − ½n</code>，丢掉系数 ½ 和低次项 ⇒ <strong><code>O(n²)</code></strong>。<br><br>
+          <strong>形态 ③ 倍增 / 折半循环：<code>for (i = 1; i &lt; n; i *= 2) work();</code></strong><br>
+          • <code>n = 8</code>：<code>i</code> 取 <code>1 → 2 → 4</code>（下一次到 8 停止），共 <strong>3 步</strong>（<code>log₂ 8 = 3</code>）。<br>
+          • <code>n = 16</code>：<code>i</code> 取 <code>1 → 2 → 4 → 8</code>，共 <strong>4 步</strong>（<code>log₂ 16 = 4</code>）。<br>
+          • 数据翻倍，步数只 <strong>+1</strong>！设执行 <code>t</code> 步：<code>2^t ≥ n ⇒ t = ⌈log₂ n⌉</code> ⇒ <strong><code>O(log n)</code></strong>（换成 <code>i *= 3</code> 只是换底数差常数倍，同属 <code>O(log n)</code>）。<br><br>
+          <strong>形态 ④ 线性套倍增（<code>O(n log n)</code>）与 平方根终止条件（<code>O(√n)</code>）</strong><br>
+          • 外层 <code>for i = 0..n-1</code> 套内层 <code>for j = 1; j &lt; n; j *= 2</code>：<code>n = 8</code> 跑 <code>8×3 = 24</code> 步，<code>n = 16</code> 跑 <code>16×4 = 64</code> 步 ⇒ <strong><code>O(n log n)</code></strong>（港大真题里的调和级数 <code>j += i</code> 求和 <code>n(1 + 1/2 + ... + 1/n) ≈ n ln n</code> 同样是 <strong><code>Θ(n log n)</code></strong>）。<br>
+          • 单循环 <code>for (i = 1; i * i &lt;= n; i++)</code>：<code>n = 16</code> 时 <code>i = 1, 2, 3, 4</code>（<strong>4 = √16</strong> 步）；<code>n = 64</code> 时 <code>i = 1..8</code>（<strong>8 = √64</strong> 步）⇒ <strong><code>O(√n)</code></strong>。
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3" data-step-type="trap">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>千万别「见双层循环就答 O(n²)」！三个经典反例一次看穿</h3>
+        <div class="danger-box">
+          <strong>反例 1（内层是倍增或调和步长）：</strong>外层 <code>for i=1..n</code> 套内层 <code>j *= 2</code>（或内层 <code>j += i</code>），虽然写了两层循环，但内层分别只跑 <code>log n</code> 次或 <code>n/i</code> 次，总步数是 <strong><code>O(n log n)</code></strong>，绝不是 <code>O(n²)</code>！
+        </div>
+        <div class="alert-box">
+          <strong>反例 2（内层上限是固定常数）：</strong><code>for (i = 0; i &lt; n; i++) for (j = 0; j &lt; 100; j++) work();</code> —— 内层永远只跑 <strong>100 次</strong>，不随 <code>n</code> 变大！总步数 <code>100n</code> 丢掉常数 100 后实为 <strong><code>O(n)</code></strong>！
+        </div>
+        <div class="alert-box">
+          <strong>反例 3（反方向的坑：<code>if</code> 很少成立就以为是 <code>O(n)</code>）：</strong><code>for i=1..n: for j=1..n: if (i == j) ans += i;</code> —— 尽管加法只触发了 <code>n</code> 次，但 <strong><code>if (i == j)</code> 这个判断语句本身执行了整整 <code>n²</code> 次</strong>，所以总复杂度仍是 <strong><code>O(n²)</code></strong>！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="4" data-step-type="formal">
+        <span class="step-badge">Step 4 · 增长率阶梯与化简规则</span>
+        <h3>自然长出常见复杂度增长率阶梯与「抓主导项」原则</h3>
+        <div class="formula-box">
+          <strong>增长速度从慢到快（越往右越容易超时）：</strong><br>
+          <code>O(1) &lt; O(log n) &lt; O(√n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)</code>
+        </div>
+        <ul>
+          <li><strong>抓主导项原则</strong>：多段顺序执行的代码，复杂度取<strong>增长最快的那一项</strong>（例如 <code>3n² + 50n log n + 1000</code> 简化为 <code>O(n²)</code>）。</li>
+          <li><strong>省去常数系数与对数底数</strong>：<code>½n²</code>、<code>100n</code>、<code>log₃ n</code> 分别记为 <code>O(n²)</code>、<code>O(n)</code>、<code>O(log n)</code>（因为 <code>log₃ n = log₂ n / log₂ 3</code> 只差常数倍）。</li>
+          <li><strong>独立嵌套相乘，依赖嵌套求和</strong>：两层循环互不影响时步数相乘；内层界限或步长依赖外层变量 <code>i</code> 时，老实写出 <code>i = 1, 2, ..., n</code> 的求和式再化简。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="5" data-step-type="shortcut">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>理解原理后，读题分析复杂度的三步检查单</h3>
+        <ul>
+          <li><strong>一看变量怎么跳</strong>：<code>+1 / -1</code> 看长度（<code>n</code>），<code>×c / ÷c</code> 是对数（<code>log n</code>），<code>i*i &lt;= n</code> 是开方（<code>√n</code>），<code>j += i</code> 认出调和级数（<code>Θ(n log n)</code>）。</li>
+          <li><strong>二看循环上限是不是常数</strong>：只要上限是固定数字（如 100、26 个字母），该层贡献就是 <code>O(1)</code>，别被嵌套外形唬住。</li>
+          <li><strong>三看隐藏开销</strong>：循环条件、<code>if</code> 判断、递归分支数（如 <code>fib(n-1)+fib(n-2)</code> 每层一分二 → <code>O(2ⁿ)</code>）全部都要算进总步数！</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress">当前进度：已解锁 1 / 5 步</span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next">听懂了，看下一步 →</button>
+          <button type="button" class="ladder-show-all">本节全展开</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="micro-check-title">✨ 零压力小测（测一测刚才的「双层循环防坑直觉」，不计分）</div>
+      <div class="micro-check-q">判断下面这段代码的时间复杂度：<code>for (i = 0; i &lt; n; i++) { for (j = 1; j &lt; n; j = j * 2) { sum++; } }</code></div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="小心刚才的反例！虽然有两层循环，但内层变量 j 每次都乘以 2，当 n = 1024 时内层只跑 10 次，而不是 1024 次！">A. O(n²)</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="外层跑 n 次，内层每次 j *= 2 只跑 ⌈log₂ n⌉ 次，两层互相独立直接相乘，总时间复杂度就是 O(n log n)！">B. O(n log n)</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="内层单独看确实是 O(log n)，但别漏掉外面还包着一层执行 n 次的 for 循环，需要把外层的 n 乘上去！">C. O(log n)</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="只有当内层上限是固定常数（如 j < 100）时才是 O(n)；这里内层上限是 n，每次跑 log₂ n 步，会随 n 增长。">D. O(n)</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互实验 A：常见复杂度增长曲线对比</h2>
+    <div class="lab-guide">
+      <strong>动手观察指南：</strong>把滑块 <code>n</code> 从 <code>4</code> 慢慢拖到 <code>64</code>，重点对比右侧表格中 <code>O(log n)</code>、<code>O(n log n)</code> 与 <code>O(n²)</code>、<code>O(2ⁿ)</code> 的步数鸿沟；<br>
+      感受为什么在大规模数据下，把 <code>O(n²)</code> 降到 <code>O(n log n)</code> 或 <code>O(n)</code> 会带来数量级的提速。
+    </div>
     <div class="controls-row">
       <div class="control-group">
-        <label for="cx-n">输入规模 n = <strong id="cx-n-val">32</strong>（拖动看不同复杂度步数差距！）</label>
+        <label for="cx-n">输入规模 n = <strong id="cx-n-val">32</strong>（拖动观察不同复杂度步数差距）</label>
         <input id="cx-n" type="range" min="4" max="64" step="4" value="32" aria-label="调整算法输入规模 n">
       </div>
       <button type="button" class="btn secondary" id="cx-reset">重置 n = 32</button>
@@ -526,7 +1075,11 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <div class="card">
-    <h2>港大 6 大高频复杂度真题代码解剖器（逐个点开看穿！）</h2>
+    <h2>交互实验 B：6 段港大高频复杂度真题代码逐行解剖</h2>
+    <div class="lab-guide">
+      <strong>动手观察指南：</strong>依次切换下拉列表中的 6 段港大真题代码，<strong>先看着左侧代码自己判断步长与求和方式</strong>，再核对右侧解析；<br>
+      重点留意真题 2（调和级数 <code>j += i</code>）和真题 3（<code>if i == j</code> 条件判断陷阱），它们是笔试里最爱考的变体！
+    </div>
     <div class="controls-row">
       <label for="code-case" style="font-size:0.86rem;font-weight:600;">选择港大真题代码：</label>
       <select id="code-case" aria-label="选择港大时间复杂度真题代码">
@@ -553,30 +1106,112 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB MATH (Dual Track: Linear Algebra Part 1) -->
 <section id="t-math" class="tab-panel">
   <div class="card">
-    <h2>📐 数学双轨（线代上）：矩阵乘法、转置与 2×2 / 3×3 行列式</h2>
-    <p>港大线上 SEB 场与数学综合卷常考基础线代，其实全靠 <strong>3 条铁律</strong> 就能无计算器秒杀：</p>
-    <div class="grid-3">
-      <div class="mini-card">
-        <strong>1. 矩阵乘法：行 × 列</strong>
-        形状 <code>(m × k)</code> 乘 <code>(k × n)</code> 才能相乘（<strong>中间维度 k 必须相等</strong>！），结果形状是 <code>m × n</code>。<br>
-        ⚠️ <strong>不满足交换律</strong>：一般 <code>AB ≠ BA</code>！
+    <h2>4. 📐 数学双轨（线代上）：矩阵乘法与行列式</h2>
+    <p>矩阵乘法和行列式看起来一堆数字排成方块，其实只要从「逐项配对相加」和「面积缩放倍数」两个生活画面入手，手算起来非常踏实。</p>
+
+    <div class="step-ladder">
+      <div class="step-item revealed" data-step="1" data-step-type="intuition">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>矩阵乘法 =「左手行 × 右手列」配对求和；行列式 = 面积/体积缩放倍数</h3>
+        <ul>
+          <li><strong>矩阵乘法直觉（点积配对）</strong>：把左矩阵 <code>A</code> 的每一行看成「采购清单（苹果数量、香蕉数量）」，把右矩阵 <code>B</code> 的每一列看成「某超市的单价表（苹果单价、香蕉单价）」。算这一行在对应超市的总花销，就是<strong>左手按住一行、右手按住一列，逐项相乘再加总</strong>！也正因此，清单里有 <code>k</code> 种商品，单价表也必须有 <code>k</code> 种商品（中间维度必须相等）才能配对。</li>
+          <li><strong>行列式 <code>det(A)</code> 直觉（几何缩放）</strong>：把 <code>2×2</code> 方阵看作对平面图形做拉伸或旋转，<strong><code>|det(A)|</code> 就是变换后的面积缩放倍数</strong>（<code>3×3</code> 就是体积缩放倍数）。一旦 <code>det(A) = 0</code>，说明整个二维平面被压扁成了一条线甚至一个点（面积归零），信息彻底压碎还原不回去——这就是<strong>不可逆（Singular）</strong>的几何含义！</li>
+        </ul>
       </div>
-      <div class="mini-card">
-        <strong>2. 转置（Transpose）</strong>
-        把矩阵的行和列互换（记作 <code>Aᵀ</code>）。考场必考反序律：<br>
-        <strong><code>(A · B)ᵀ = Bᵀ · Aᵀ</code></strong>（穿鞋脱鞋顺序相反！）。
+
+      <div class="step-item" data-step="2" data-step-type="walkthrough">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <h3>绝不跳步：手算一对 2×2 矩阵乘积，再按含 0 最多的行展开 3×3 行列式</h3>
+        <p><strong>第一小步：完整手算 2×2 矩阵乘法与维度匹配</strong></p>
+        <p>形状口诀：<code>(m × k) · (k × n) → (m × n)</code>（中间两个 <code>k</code> 相等才能乘，乘完后「中间消掉、留下两头」）。下面拿 <code>A = [[1, 2], [3, 4]]</code> 和 <code>B = [[2, 0], [1, 5]]</code> 把结果的 4 个格子逐一算清：</p>
+        <div class="trace-box">
+          • <strong>C₁₁</strong>（A 第 1 行 [1, 2] · B 第 1 列 [2, 1]）= <code>1×2 + 2×1 = 2 + 2 = 4</code><br>
+          • <strong>C₁₂</strong>（A 第 1 行 [1, 2] · B 第 2 列 [0, 5]）= <code>1×0 + 2×5 = 0 + 10 = 10</code><br>
+          • <strong>C₂₁</strong>（A 第 2 行 [3, 4] · B 第 1 列 [2, 1]）= <code>3×2 + 4×1 = 6 + 4 = 10</code><br>
+          • <strong>C₂₂</strong>（A 第 2 行 [3, 4] · B 第 2 列 [0, 5]）= <code>3×0 + 4×5 = 0 + 20 = 20</code><br>
+          ⇒ 合并结果：<strong><code>A × B = [[4, 10], [10, 20]]</code></strong>。<br>
+          （顺带核对非方阵：<code>A(3×2) · B(2×5)</code> 中间 <code>2 = 2</code> 匹配 → 结果 <code>3×5</code>；反过来 <code>B(2×5) · A(3×2)</code> 中间 <code>5 ≠ 3</code> 无法相乘！）
+        </div>
+        <p><strong>第二小步：手算 2×2 与 3×3 行列式（利用棋盘正负号 + 挑含 0 最多的行）</strong></p>
+        <p>先记住 <code>2×2</code> 基准公式：<code>det([[a, b], [c, d]]) = ad − bc</code>（主对角线 − 副对角线）。再看这个 <code>3×3</code> 矩阵：<code>M = [[1, 2, 3], [0, 4, 0], [5, 6, 7]]</code>。</p>
+        <pre class="trace-box">3×3 棋盘符号阵 (-1)^(i+j)：       目标矩阵 M（一眼看到第 2 行有两个 0！）：
+   +   -   +                        1   2   3
+   -   +   -                       [0   4   0]  ← 挑这一行展开最省力！
+   +   -   +                        5   6   7</pre>
+        <div class="trace-box">
+          按<strong>第 2 行 <code>[0, 4, 0]</code></strong>（对应棋盘符号 <code>−, +, −</code>）逐项展开：<br>
+          ① 第 (2,1) 格是 <code>0</code>（符号 <code>−</code>）：<code>−0 × (...) = 0</code>，直接跳过！<br>
+          ② 第 (2,2) 格是 <code>4</code>（符号 <strong><code>+</code></strong>，因 <code>(−1)^(2+2) = +1</code>）：划掉第 2 行与第 2 列，剩下 <code>2×2</code> 矩阵 <code>[[1, 3], [5, 7]]</code>：<br>
+             &nbsp;&nbsp;&nbsp;<code>+4 × det([[1, 3], [5, 7]]) = +4 × (1×7 − 3×5) = +4 × (7 − 15) = +4 × (−8) = −32</code><br>
+          ③ 第 (2,3) 格是 <code>0</code>（符号 <code>−</code>）：<code>−0 × (...) = 0</code>，直接跳过！<br>
+          ⇒ 三项相加：<code>0 + (−32) + 0 = <strong>−32</strong></code>（≠ 0，故矩阵可逆）。
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>3. 行列式 det(A) 的核心意义</strong>
-        2×2：<strong>主对角线 − 副对角线</strong> <code>ad − bc</code>。<br>
-        核心结论：<strong><code>det(A) ≠ 0 ⟺ A 可逆</code></strong>；若某行全为 0 或两行成比例，立刻 <code>det = 0</code>！
+
+      <div class="step-item" data-step="3" data-step-type="trap">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>线代手算里最容易丢分的两个误区</h3>
+        <div class="danger-box">
+          <strong>错坑 1：算 3×3 余子式展开时，漏乘棋盘符号位 <code>(−1)^(i+j)</code></strong><br>
+          例如按第 1 行 <code>[a, b, c]</code> 展开时，第 2 项 <code>b</code> 位于 <code>(1, 2)</code>，符号必须是<strong>负号 <code>−</code></strong>（不是 <code>+</code>！）；按第 2 行展开时，三个位置符号依次是 <code>−, +, −</code>。动笔前先顺手在草稿纸角画出 <code>+-+ / -+- / +-+</code> 棋盘，就能彻底杜绝正负号翻车。
+        </div>
+        <div class="alert-box">
+          <strong>错坑 2：误以为 <code>AB = BA</code>，或误以为 <code>(AB)ᵀ = AᵀBᵀ</code></strong><br>
+          • 拿刚才的 <code>A, B</code> 倒过来算 <code>B × A</code>：左上角 <code>(B×A)₁₁ = 2×1 + 0×3 = 2 ≠ 4</code>，所以矩阵乘法<strong>一般不满足交换律</strong>（<code>AB ≠ BA</code>）！<br>
+          • 转置更是必须<strong>反序</strong>：若 <code>A</code> 是 <code>3×2</code>、<code>B</code> 是 <code>2×5</code>，那么 <code>AB</code> 是 <code>3×5</code>，转置 <code>(AB)ᵀ</code> 是 <code>5×3</code>。如果错写成 <code>Aᵀ(2×3) · Bᵀ(5×2)</code>，中间 <code>3 ≠ 5</code> 连乘都乘不了！只有反过来写 <strong><code>Bᵀ(5×2) · Aᵀ(2×3)</code></strong> 才能相乘并得到 <code>5×3</code>（就像穿袜子再穿鞋，脱的时候必须先脱鞋再脱袜子）。
+        </div>
       </div>
+
+      <div class="step-item" data-step="4" data-step-type="formal">
+        <span class="step-badge">Step 4 · 核心性质总结</span>
+        <h3>自然长出矩阵与行列式的 4 条核心性质</h3>
+        <div class="formula-box">
+          ① <strong>转置反序律：</strong><code>(A · B)ᵀ = Bᵀ · Aᵀ</code><br>
+          ② <strong>行列式乘积律：</strong><code>det(A · B) = det(A) · det(B)</code>（对同阶方阵），且 <code>det(Aᵀ) = det(A)</code><br>
+          ③ <strong>行列式数乘律（高频易错！）：</strong>对 <code>n × n</code> 方阵，<strong><code>det(k · A) = kⁿ · det(A)</code></strong><br>
+          &nbsp;&nbsp;&nbsp;（因为 <code>kA</code> 是给 <code>n</code> 行的<strong>每一行</strong>都乘了 <code>k</code>，从每行各提一个 <code>k</code> 出来，共提出 <code>kⁿ</code>！）<br>
+          ④ <strong>可逆性与特殊结构：</strong><code>det(A) ≠ 0 ⟺ A 可逆</code>；某行全 0 或两行成比例 ⇒ <code>det(A) = 0</code>；上/下三角矩阵的 <code>det</code> 等于<strong>主对角线元素连乘</strong>。
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5" data-step-type="shortcut">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>理解透之后，线代选择题按这个顺序稳准解题</h3>
+        <ul>
+          <li><strong>乘法题先验「中间维」</strong>：看到 <code>A(m×k)</code> 与 <code>B(p×n)</code> 先看 <code>k == p</code>，不等立刻选 <code>undefined</code>；问 <code>(AB)ᵀ</code> 条件反射反序写 <code>BᵀAᵀ</code>。</li>
+          <li><strong>算 3×3 行列式先扫结构再动笔</strong>：先看有无全 0 行或成比例的两行（直接 <code>det = 0</code>）→ 再看是否上/下三角矩阵（主对角线直接连乘）→ 最后才挑含 <code>0</code> 最多的行/列配棋盘符号展开。</li>
+          <li><strong>见到 <code>det(kA)</code> 立刻盯住阶数 <code>n</code></strong>：<code>2×2</code> 提 <code>k²</code>，<code>3×3</code> 提 <code>k³</code>，绝不把 <code>kⁿ</code> 漏成 <code>k</code>！</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress">当前进度：已解锁 1 / 5 步</span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next">听懂了，看下一步 →</button>
+          <button type="button" class="ladder-show-all">本节全展开</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="micro-check-title">✨ 零压力小测（检测行列式数乘性质，不计分）</div>
+      <div class="micro-check-q">已知 <code>A</code> 是一个 <strong><code>3×3</code></strong> 方阵，且 <code>det(A) = 5</code>。请问 <code>det(2A)</code> 等于多少？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="小心常见误区！2A 是给 3×3 矩阵的「每一行」都乘了 2，一共有 3 行，每行都要提一个因子 2 出来，不是只乘一次 2 哦！">A. 10</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="20 = 2² × 5，这是当 A 为 2×2 方阵时的答案。题干里 A 是 3×3 方阵，应该乘 2³ 哟！">B. 20</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="对 n×n 方阵有 det(kA) = kⁿ · det(A)。这里 n = 3、k = 2，所以 det(2A) = 2³ × 5 = 8 × 5 = 40！">C. 40</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="25 是 det(A²) = det(A)² = 5² 的值，本题问的是数乘 det(2A) = 2³ · det(A) 哦。">D. 25</button>
+      </div>
+      <div class="mc-fb"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>交互实验 A：2×2 矩阵乘法点积透视器（点击结果格子看「哪行 × 哪列」！）</h2>
-    <p>点下面结果矩阵 <strong>C = A × B</strong> 的任意一个格子，立刻用颜色框出 <code>A</code> 的对应行和 <code>B</code> 的对应列，一步步看清怎么算出来的！</p>
+    <h2>交互实验 A：2×2 矩阵乘法点积透视器（点击结果格子看「哪行 × 哪列」）</h2>
+    <div class="lab-guide">
+      <strong>动手观察指南：</strong>依次点击 <code>C₁₁ ~ C₂₂</code>，对照 Step 2 手算过程观察蓝色行与青色列如何逐项配对求和；<br>
+      再点击「切换顺序算 <code>B × A</code>」，直观对比左右交换顺序后每个格子的变化，亲眼证实 <code>AB ≠ BA</code>！
+    </div>
     <div class="controls-row">
       <button type="button" class="btn secondary m8-cell active-mode" data-r="0" data-c="0">算 C₁₁（第1行×第1列）</button>
       <button type="button" class="btn secondary m8-cell" data-r="0" data-c="1">算 C₁₂（第1行×第2列）</button>
@@ -590,14 +1225,18 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <div class="card">
-    <h2>交互实验 B：2×2 &amp; 3×3 行列式速算器（找 0 最多的行展开！）</h2>
+    <h2>交互实验 B：2×2 &amp; 3×3 行列式分步解析器（观察如何利用 0 与结构化简）</h2>
+    <div class="lab-guide">
+      <strong>动手观察指南：</strong>按顺序切换 4 个代表性矩阵（标准 2×2 → 上三角 → 含零行展开 → 两行成比例），先自己在纸上口算结果；<br>
+      重点体会「先看结构（零行/比例/三角）再选含 0 最多的行展开」如何把 3×3 计算量减到最少。
+    </div>
     <div class="controls-row">
-      <label for="m8-det-case" style="font-size:0.86rem;font-weight:600;">选择港大常见矩阵：</label>
+      <label for="m8-det-case" style="font-size:0.86rem;font-weight:600;">选择代表性矩阵：</label>
       <select id="m8-det-case" aria-label="选择行列式计算案例">
-        <option value="d2">案例 1 · 标准 2×2 矩阵（ad − bc）</option>
-        <option value="d3_tri">案例 2 · 上三角 3×3 矩阵（1 秒秒杀：主对角线连乘！）</option>
-        <option value="d3_zero">案例 3 · 含零多的 3×3 矩阵（按含 0 最多的行展开！）</option>
-        <option value="d3_sing">案例 4 · 两行成比例的 3×3 矩阵（一眼判 det = 0 不可逆！）</option>
+        <option value="d2">案例 1 · 标准 2×2 矩阵（主对角线 − 副对角线）</option>
+        <option value="d3_tri">案例 2 · 上三角 3×3 矩阵（主对角线连乘）</option>
+        <option value="d3_zero">案例 3 · 含零较多的 3×3 矩阵（按含 0 最多的行展开）</option>
+        <option value="d3_sing">案例 4 · 两行成比例的 3×3 矩阵（判定 det = 0 不可逆）</option>
       </select>
     </div>
     <div class="grid-2">
@@ -655,7 +1294,9 @@ footer a:hover { text-decoration: underline; }
   <strong>一手参考资料（Primary Sources）：</strong>
   <a href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Jeff Erickson — Algorithms</a> ·
   <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener">MIT 6.006 Introduction to Algorithms</a><br>
-  <strong>刷完 6 题把得分和错题号发给我！</strong>有任何一步没看懂直接问，验收通过后继续解锁 <a href="./0009-algorithm-paradigms.html">Lesson 0009（算法范式辨析）</a>！
+  <strong>课程导航：</strong><a href="./0007-math-review-and-graph-theory.html">← 上一课 Lesson 0007（数学复盘与图论核心）</a> ·
+  <a href="./0009-algorithm-paradigms.html">下一课 Lesson 0009（算法范式与线代下）→</a><br>
+  <strong>刷完 8 题把得分和错题号发给我！</strong>有任何一步没看懂直接问，验收通过后继续解锁下一课！
 </footer>
 
 <script>
@@ -847,7 +1488,7 @@ footer a:hover { text-decoration: underline; }
       seqs:
         '<div><strong>最终后序 Post-order（左 → 右 → 根）：</strong></div>' +
         '<div class="seq-strip"><span class="seq-chip done">1. D</span><span class="seq-chip done">2. E</span><span class="seq-chip done">3. B</span><span class="seq-chip done">4. C</span><span class="seq-chip root">5. A (压轴!)</span></div>',
-      exp: '<strong>第 5 步（收尾秒杀）：</strong>对画好的树读「左→右→根」：先读左子树 <code>D, E, B</code>，再读右子树 <code>C</code>，最后总根 <code>A</code> 压轴 → <strong><code>D, E, B, C, A</code></strong>（HKU 2026.11.23 原题满分答案）！'
+      exp: '<strong>第 5 步（收尾读出后序）：</strong>对画好的树读「左→右→根」：先读左子树 <code>D, E, B</code>，再读右子树 <code>C</code>，最后总根 <code>A</code> 压轴 → <strong><code>D, E, B, C, A</code></strong>（HKU 2026.11.23 原题满分答案）！'
     }
   ];
 
@@ -1275,17 +1916,17 @@ footer a:hover { text-decoration: underline; }
     d3_tri: {
       M: [[2, 5, 9], [0, -3, 7], [0, 0, 4]],
       ans: 'det(A) = 2 × (−3) × 4 = −24 ≠ 0（可逆 ✓）',
-      why: '<strong>考场 1 秒秒杀技：</strong>只要是上三角或下三角矩阵（对角线一侧全为 0），行列式直接等于<strong>主对角线所有数连乘</strong>！'
+      why: '<strong>上/下三角矩阵规律：</strong>只要是上三角或下三角矩阵（对角线一侧全为 0），按含 0 最多的行/列逐次展开即可推得：行列式直接等于<strong>主对角线所有数连乘</strong>！'
     },
     d3_zero: {
       M: [[1, 2, 3], [0, 4, 0], [5, 6, 7]],
       ans: 'det(A) = +4 × (1×7 − 3×5) = 4 × (−8) = −32',
-      why: '<strong>找 0 最多的行展开！</strong>第 2 行是 <code>[0, 4, 0]</code>，只有正中间的 <code>4</code>（位置 (2,2)，符号 <code>(−1)^(2+2) = +1</code>）非零！划掉第 2 行和第 2 列，剩下 2×2 矩阵 <code>[[1,3],[5,7]]</code>，瞬间算出 <code>4 × (7 − 15) = −32</code>！'
+      why: '<strong>找 0 最多的行展开！</strong>第 2 行是 <code>[0, 4, 0]</code>，只有正中间的 <code>4</code>（位置 (2,2)，符号 <code>(−1)^(2+2) = +1</code>）非零！划掉第 2 行和第 2 列，剩下 2×2 矩阵 <code>[[1,3],[5,7]]</code>，立刻算出 <code>4 × (7 − 15) = −32</code>！'
     },
     d3_sing: {
       M: [[1, 2, 3], [2, 4, 6], [7, 8, 9]],
       ans: 'det(A) = 0（奇异矩阵，不可逆 ✗）',
-      why: '<strong>一眼秒杀：</strong>第 2 行 <code>[2, 4, 6]</code> 正好是第 1 行 <code>[1, 2, 3]</code> 的 2 倍！两行成比例时消元必出全零行，所以 <strong>det 必然为 0</strong>，绝对不可逆！'
+      why: '<strong>线性相关判定：</strong>第 2 行 <code>[2, 4, 6]</code> 正好是第 1 行 <code>[1, 2, 3]</code> 的 2 倍！两行成比例时消元必出全零行，所以 <strong>det 必然为 0</strong>，绝对不可逆！'
     }
   };
   function renderDet() {
@@ -1296,6 +1937,106 @@ footer a:hover { text-decoration: underline; }
   }
   detSel.addEventListener('change', renderDet);
   renderDet();
+})();
+
+/* 6. Guided Reading Mode, Step Ladders & Zero-Pressure Micro-Checks */
+(() => {
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+  const ladders = Array.from(document.querySelectorAll('.step-ladder'));
+
+  function syncLadderUI(ladder) {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+    const progEl = ladder.querySelector('.ladder-progress');
+    const globalAll = document.body.classList.contains('expand-all-steps');
+    const revealedCount = items.filter((el) => el.classList.contains('revealed')).length;
+    const allOpen = globalAll || ladder.classList.contains('all-revealed') || revealedCount >= items.length;
+
+    if (progEl) {
+      progEl.textContent = globalAll
+        ? '📚 全部展开复盘模式：本节 ' + items.length + ' 步推导已全部展开'
+        : '当前进度：已解锁 ' + (allOpen ? items.length : revealedCount) + ' / ' + items.length + ' 步';
+    }
+    if (nextBtn) {
+      if (allOpen) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '✓ 本节全部 ' + items.length + ' 步已看完';
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.textContent = '听懂了，看下一步 →';
+      }
+    }
+    if (showAllBtn) {
+      showAllBtn.textContent = allOpen ? '收回到第 1 步' : '本节全展开';
+    }
+  }
+
+  function syncAllLadders() {
+    ladders.forEach(syncLadderUI);
+  }
+
+  ladders.forEach((ladder) => {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const hidden = items.find((el) => !el.classList.contains('revealed'));
+        if (hidden) {
+          hidden.classList.add('revealed');
+          if (items.every((el) => el.classList.contains('revealed'))) {
+            ladder.classList.add('all-revealed');
+          }
+          syncLadderUI(ladder);
+          hidden.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', () => {
+        const allOpen = ladder.classList.contains('all-revealed') || items.every((el) => el.classList.contains('revealed'));
+        if (allOpen) {
+          ladder.classList.remove('all-revealed');
+          items.forEach((el, idx) => el.classList.toggle('revealed', idx === 0));
+        } else {
+          ladder.classList.add('all-revealed');
+          items.forEach((el) => el.classList.add('revealed'));
+        }
+        syncLadderUI(ladder);
+      });
+    }
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = document.body.classList.toggle('expand-all-steps');
+      toggleBtn.textContent = expanded
+        ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+        : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      syncAllLadders();
+    });
+  }
+
+  document.querySelectorAll('.micro-check').forEach((card) => {
+    const opts = Array.from(card.querySelectorAll('.mc-opt'));
+    const fb = card.querySelector('.mc-fb');
+    opts.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isCorrect = btn.dataset.correct === 'true';
+        opts.forEach((o) => o.classList.remove('mc-right', 'mc-hint'));
+        btn.classList.add(isCorrect ? 'mc-right' : 'mc-hint');
+        if (fb) {
+          fb.className = 'mc-fb show ' + (isCorrect ? 'mc-fb-ok' : 'mc-fb-try');
+          fb.innerHTML = (isCorrect ? '<strong>✓ 答对了，直觉很稳！</strong> ' : '<strong>💡 差一点点，没关系我们一起看：</strong> ') + (btn.dataset.feedback || '');
+        }
+      });
+    });
+  });
+
+  syncAllLadders();
 })();
 </script>
 </body>

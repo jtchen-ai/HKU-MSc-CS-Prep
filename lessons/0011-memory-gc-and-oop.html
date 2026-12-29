@@ -348,22 +348,270 @@ footer {
 }
 footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
 footer a:hover { text-decoration: underline; }
+
+/* Pedagogical Reading Mode, Step Ladders, Trace Boxes & Micro-Checks */
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.mode-toggle-btn {
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-light);
+  color: #0369a1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mode-toggle-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+body.expand-all-steps .mode-toggle-btn {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: #115e59;
+}
+body.expand-all-steps .mode-toggle-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.step-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.step-item {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.step-item.revealed,
+body.expand-all-steps .step-item,
+.step-ladder.all-revealed .step-item {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}
+.step-item[data-step-type="intuition"] { border-left-color: var(--primary); }
+.step-item[data-step-type="walkthrough"] { border-left-color: var(--accent); }
+.step-item[data-step-type="trap"] { border-left-color: var(--danger); background: #fffafb; }
+.step-item[data-step-type="formal"] { border-left-color: #0369a1; }
+.step-item[data-step-type="shortcut"] { border-left-color: var(--warning); background: #fffdf5; }
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-item[data-step-type="walkthrough"] .step-badge { background: var(--accent-light); color: #115e59; }
+.step-item[data-step-type="trap"] .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-item[data-step-type="formal"] .step-badge { background: var(--primary-light); color: #0369a1; }
+.step-item[data-step-type="shortcut"] .step-badge { background: var(--warning-light); color: #92400e; }
+
+.step-item h3 {
+  margin: 4px 0 10px 0;
+  font-size: 1.04rem;
+  color: #0f172a;
+}
+.step-item ul, .step-item ol {
+  margin: 6px 0 10px 20px;
+}
+.step-item li {
+  margin-bottom: 6px;
+}
+
+.trace-box {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 15px;
+  margin: 10px 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.trace-box strong { color: #0f172a; }
+.trace-box ol, .trace-box ul { margin: 6px 0 4px 18px; }
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f1f5f9;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  margin-top: 2px;
+}
+.ladder-progress {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ladder-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ladder-next {
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.ladder-next:hover { opacity: 0.9; }
+.ladder-next:disabled {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  cursor: default;
+  opacity: 1;
+}
+.ladder-show-all {
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ladder-show-all:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+body.expand-all-steps .ladder-controls {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+body.expand-all-steps .ladder-next,
+body.expand-all-steps .ladder-show-all {
+  display: none;
+}
+
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 11px 15px;
+  margin: 10px 0 14px 0;
+  font-size: 0.9rem;
+  color: #134e4a;
+}
+.lab-guide strong { color: #0f766e; }
+
+.micro-check {
+  background: #ffffff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px 0 4px 0;
+}
+.micro-check-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+.micro-check-q {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+.mc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mc-opt {
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mc-opt:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.mc-opt.mc-right {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+}
+.mc-opt.mc-hint {
+  background: var(--warning-light);
+  border-color: var(--warning);
+  color: #92400e;
+}
+.mc-fb {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.mc-fb.show { display: block; }
+.mc-fb.mc-fb-ok {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  color: #064e3b;
+}
+.mc-fb.mc-fb-try {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  color: #78350f;
+}
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <span class="badge badge-hk">双轨课 · CS 内存/OOP + 数学概率分布</span>
-    <span class="badge badge-tip">Lesson 0011 · 目标日程 12/06</span>
-    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+    <span class="badge badge-hk">双轨课 · CS 内存/GC/OOP + 数学概率分布</span>
+    <span class="badge badge-tip">Lesson 0011 · 港大高频核心精讲</span>
+    <span class="badge badge-zero">零基础循序渐进 · 从直觉到考场</span>
   </div>
   <h1>内存管理 / GC / OOP ＋ 离散概率分布（二项 / 几何 / 泊松）</h1>
-  <p class="subtitle">一边秒清内存泄漏、悬空指针、Mark-and-Sweep GC 与抽象类接口，一边彻底拿下港大统计三大离散分布公式与直觉！</p>
+  <p class="subtitle">不靠死记硬背、不跳过任何一步推演：先用生活画面和极小代码/算例把栈堆内存、标记清除 GC、面向对象多态与三大离散概率分布彻底揉碎讲懂，再自然长出对照规律与考场提速卡。</p>
   <div class="top-links">
-    <a href="./0010-hashing-and-probing.html">← Lesson 0010: 哈希表 + 数论级数</a>
-    <a href="./0009-algorithm-paradigms.html">Lesson 0009: 算法范式 + 线代下</a>
+    <a href="./0010-hashing-and-probing.html">← 上一课：Lesson 0010 哈希表底层与数论级数</a>
     <a href="../reference/probability-cheatsheet.html">概率速查表</a>
+    <a href="./0012-bitwise-and-limits.html">下一课：Lesson 0012 位运算与极限进阶 →</a>
+    <a href="../comics/lesson11-gc-interactive/index.html" style="background:#fef08a; padding:4px 12px; border-radius:12px; color:#b45309; border:1px solid #fde047;">🎨 哆啦A梦可互动漫画版（点我边玩边学 GC 与内存）</a>
+    <a href="../question-bank/index.html" style="background:#e0e7ff; padding:4px 12px; border-radius:12px; color:#3730a3; border:1px solid #c7d2fe;">📝 进入 670 题专题题库</a>
+  </div>
+  <div class="reading-mode-bar">
+    <button type="button" id="toggleAllStepsBtn" class="mode-toggle-btn">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
   </div>
 </header>
 
@@ -377,36 +625,165 @@ footer a:hover { text-decoration: underline; }
 
 <!-- TAB 1 -->
 <section id="m1" class="tab-panel active">
-  <div class="card">
-    <h2>1. 先把栈（Stack）和堆（Heap）讲成人话</h2>
-    <div class="grid-2">
-      <div class="mini-card">
-        <strong>栈（Stack）= 桌面便签纸（自动管）</strong>
-        存函数里的局部变量和指针（门禁卡）。函数一结束，整张便签纸<strong>自动撕掉回收</strong>，不需要你操心。
+  <div class="card" style="background:#fffbeb; border-color:#fde047;">
+    <h2 style="color:#b45309;">🚨 高频考点精讲对比卡（针对 T08 四大错题）</h2>
+    <div class="grid-3">
+      <div class="mini-card" style="background:#fff;">
+        <strong>1. Heap vs Stack (T08-Q12)</strong>
+        new/malloc 的对象活在 <b>Heap</b>（需要手动/GC清理）；局部变量（原始类型、对象引用指针）和调用栈帧活在 <b>Stack</b>（自动弹栈清理）。
       </div>
-      <div class="mini-card">
-        <strong>堆（Heap）= 租来的大仓库（手动/GC 管）</strong>
-        用 <code>malloc</code> / <code>new</code> 租下来的大块内存。在 C/C++ 里你不手动 <code>free</code> / <code>delete</code> 退租，它就<strong>一直占着地盘</strong>！
+      <div class="mini-card" style="background:#fff;">
+        <strong>2. 内存泄漏 vs 悬空指针 (T08-Q07)</strong>
+        <b>内存泄漏</b>：Heap 上分配的内存不再被引用，却没被 free。<br><b>悬空指针</b>：指向已经被 free 掉的内存。
+      </div>
+      <div class="mini-card" style="background:#fff;">
+        <strong>3. OOP 封装 (T08-Q03)</strong>
+        将数据和方法捆绑，并用 private 隐藏内部状态，只暴露 public 接口，防止外部破坏！
       </div>
     </div>
+  </div>
+  <div class="card">
+    <h2>1. 栈与堆、内存泄漏与悬空指针：五步看清内存的生老病死</h2>
+    <p>刚接触 C/C++ 指针时，很多同学会把「内存泄漏」和「悬空指针」混成一团浆糊。别急着背英文定义，我们先用「住酒店 vs 租仓库」的日常画面，一步一步把这两件完全相反的事彻底拆开。</p>
 
-    <div class="grid-2" style="margin-top:12px;">
-      <div class="danger-box" style="margin:0;">
-        <strong>💧 内存泄漏（Memory Leak · HKU 高频）</strong><br>
-        <strong>「门禁卡丢了，仓库还没退租！」</strong><br>
-        堆上申请了内存，但指向它的所有指针都被覆盖或销毁了 → 谁也找不到这块内存来用、也没法 <code>free</code> 它，内存越漏越少！
+    <div class="step-ladder" data-ladder="mem">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step="1" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>栈像「自动退房的小隔间」，堆像「自己签合同租的大仓库」</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <strong>栈（Stack）= 酒店自动退房小隔间</strong>
+            用来放函数里的局部变量，以及<strong>指针变量本身</strong>（手里握着的那把钥匙）。函数一调用就自动划格子，函数一结束，保洁阿姨<strong>自动整块收回</strong>，你完全不用操心。
+          </div>
+          <div class="mini-card">
+            <strong>堆（Heap）= 前台手动租的大仓库（<code>malloc</code> / <code>new</code>）</strong>
+            用来放需要长期存活或体积较大的动态数据。只要你不亲自去前台办退房（<code>free</code> / <code>delete</code>），仓库就会<strong>一直挂在你名下占着地盘</strong>。
+          </div>
+        </div>
+        <p style="margin-top:10px;">你向堆申请一块仓库时，前台会递给你一把写着门牌号（内存地址，比如 <code>0x100</code>）的<strong>钥匙——这就是指针 <code>p</code></strong>。顺着「钥匙 + 仓库」的配对关系，两种最常见的事故一眼就能分清：</p>
+        <ul>
+          <li><strong>① 钥匙丢了，却忘了退房 = 内存泄漏（Memory Leak）</strong>：仓库还锁着、一直占着堆空间，但你弄丢了唯一写着门牌号的钥匙，谁也找不到它来用、更没法去前台退房！</li>
+          <li><strong>② 已经退完房了，手里却还攥着旧钥匙硬闯 = 悬空指针（Dangling Pointer）</strong>：仓库早还给系统（甚至租给新住户了），但你指针变量里还留着旧门牌号 <code>0x100</code>；再拿着它去读写，就会改坏别人的数据甚至直接崩溃！</li>
+        </ul>
       </div>
-      <div class="alert-box" style="margin:0;">
-        <strong>⚠️ 悬空指针（Dangling Pointer · HKU 2026.11.22）</strong><br>
-        <strong>「仓库早退租了，手里还留着旧门禁卡！」</strong><br>
-        指向的内存已经被 <code>free</code> 释放了，但指针变量里还留着旧地址！再拿去读写 <code>*p</code> 就会直接读脏数据或崩溃！<br>
-        → <strong>防坑标准动作：</strong><code>free(p); p = NULL;</code>
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>逐行追踪两段 4 行 C 代码：亲眼看地址与堆块怎么一步步出事</h3>
+        <p>下面不跳任何一行，我们同时盯着<strong>栈上的钥匙 <code>p</code></strong> 和<strong>堆上地址 <code>0x100</code> 处的 4 字节仓库</strong>：</p>
+
+        <div class="grid-2">
+          <div>
+            <pre class="code-block"><span class="cm">// 代码 A：制造 Memory Leak</span>
+<span class="kw">int</span> *p = malloc(4); <span class="cm">// 1. 租下 0x100</span>
+*p = 42;            <span class="cm">// 2. 往仓库写 42</span>
+<span class="hi">p = NULL;</span>           <span class="cm">// 3. 钥匙涂白，没 free!</span>
+<span class="cm">// 4. 0x100 彻底变成孤岛!</span></pre>
+            <div class="trace-box">
+              <strong>🔍 代码 A 逐行追踪（Memory Leak）：</strong>
+              <ol>
+                <li><code>malloc(4)</code>：堆划出 4 字节（地址 <code>0x100</code>，状态：<strong>已分配</strong>），栈上 <code>p</code> 记下 <code>0x100</code>。</li>
+                <li><code>*p = 42</code>：顺着 <code>0x100</code> 找到仓库，安全写入整数 <code>42</code>。</li>
+                <li><code>p = NULL</code>：<strong>关键失误！</strong>在没调 <code>free(p)</code> 前，直接把栈里的钥匙抹成了 <code>NULL</code>（如果写成 <code>p = malloc(4)</code> 覆盖成新地址 <code>0x200</code>，结果完全一样）。</li>
+                <li>结果：堆上 <code>0x100</code> 仍标着「占用中」，却再也没有任何指针保存 <code>0x100</code> → 无法使用、无法 <code>free</code> → <strong>内存泄漏</strong>！</li>
+              </ol>
+            </div>
+          </div>
+
+          <div>
+            <pre class="code-block"><span class="cm">// 代码 B：制造 Dangling Pointer</span>
+<span class="kw">int</span> *p = malloc(4); <span class="cm">// 1. 租下 0x100</span>
+free(p);            <span class="cm">// 2. 退掉 0x100 仓库</span>
+<span class="hi">*p = 10;</span>            <span class="cm">// 3. 旧钥匙硬闯! 危险!</span>
+<span class="cm">// 正确止损：free(p); p = NULL;</span></pre>
+            <div class="trace-box">
+              <strong>🔍 代码 B 逐行追踪（Dangling Pointer）：</strong>
+              <ol>
+                <li><code>malloc(4)</code>：栈上 <code>p = 0x100</code>，堆上 <code>0x100</code> 状态为<strong>已分配</strong>。</li>
+                <li><code>free(p)</code>：前台把 <code>0x100</code> 退租回收（状态变为<strong>已释放</strong>，随时可能分给其他变量）。<strong>注意：<code>free(p)</code> 绝不会自动清空栈变量 <code>p</code> 里的旧数字！</strong></li>
+                <li><code>*p = 10</code>：此刻 <code>p</code> 里仍然攥着作废的 <code>0x100</code>（即<strong>悬空指针</strong>），强行解引用写入属于未定义行为（Use-After-Free），可能破坏新住户数据或触发崩溃！</li>
+                <li><strong>如何彻底堵坑？</strong>退房后立刻补一句 <code>p = NULL;</code>，把作废钥匙亲手折断，后续检查 <code>if (p != NULL)</code> 就能安全拦住误用。</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>为什么考场上老把 Memory Leak 和 Dangling Pointer 记反？</h3>
+        <div class="danger-box">
+          <strong>🚨 典型翻车想法：</strong>看到题干里同时出现 <code>pointer</code> 和 <code>freed memory</code>，一紧张就把「指针指向已释放内存」选成了 Memory Leak——<strong>正好完全记反了！</strong>
+        </div>
+        <p><strong>用一个画面永远钉死方向：</strong></p>
+        <ul>
+          <li><strong>Memory Leak（漏）</strong>：英文 <em>Leak</em> 是「水漏出去收不回来了」——堆内存<strong>还没 <code>free</code></strong>，但所有指针都丢了，内存越漏越少（<strong>丢钥匙、忘退房</strong>）。</li>
+          <li><strong>Dangling Pointer（悬空）</strong>：英文 <em>Dangling</em> 是「脚底下悬在半空踩空了」——底下的堆内存<strong>已经被 <code>free</code> 抽走了</strong>，指针还指着那块空地（<strong>退了房、留旧钥匙乱捅</strong>）。</li>
+        </ul>
+        <p><strong>顺手排掉衍生坑 —— Double Free（重复释放）：</strong>如果 <code>free(p)</code> 后没写 <code>p = NULL;</code>，后面代码一不小心又执行一次 <code>free(p)</code>，相当于拿着旧钥匙再去退一次可能已经住了新客人的房间，会直接破坏堆管理器数据结构导致崩溃；而 C 标准明确规定 <code>free(NULL)</code> 是安全的空操作，所以 <code>free(p); p = NULL;</code> 一次动作同时防住悬空指针和重复释放！</p>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4" data-step-type="formal" data-step-label="内存生命周期对照表">
+        <span class="step-badge">Step 4 · 自然长出内存生命周期对照表</span>
+        <h3>一张表看清 Stack / Heap 与三大典型内存故障</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>概念 / 故障</th><th>核心动作与状态</th><th>栈指针状态</th><th>堆内存状态</th><th>规范做法 / 后果</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Stack 栈区</strong></td><td>函数进入自动分配、返回自动回收</td><td>随栈帧自动弹出</td><td>不涉及堆</td><td>速度快，切勿返回局部变量地址 <code>&amp;x</code>（否则也造悬空指针）</td></tr>
+            <tr><td><strong>Heap 堆区</strong></td><td><code>malloc / new</code> 手动租用，<code>free / delete</code> 归还</td><td>栈上指针保存其地址</td><td>按需存活</td><td>谁申请、谁负责归还（或交由 GC）</td></tr>
+            <tr><td><strong>Memory Leak</strong></td><td>未调用 <code>free</code> 就丢失/覆盖最后指针</td><td>已改指别处或销毁</td><td><strong>仍占着堆但不可达</strong></td><td>可用内存越来越少，长期运行导致 OOM</td></tr>
+            <tr><td><strong>Dangling Pointer</strong></td><td><code>free(p)</code> 退房后没置 <code>NULL</code></td><td><strong>仍存作废旧地址</strong></td><td>已归还系统/另作他用</td><td>解引用 <code>*p</code> 读脏数据或崩溃；规范：<code>free(p); p = NULL;</code></td></tr>
+            <tr><td><strong>Double Free</strong></td><td>对同一未置空地址连续两次 <code>free(p)</code></td><td>仍存同一旧地址</td><td>已被释放却再释放一次</td><td>破坏堆空闲链表，触发严重崩溃或安全漏洞</td></tr>
+          </tbody>
+        </table>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 1（Memory Leak vs Dangling Pointer · 随便点着试）</div>
+          <div class="micro-check-q">阅读这 4 行 C 代码：<code>int *p = malloc(sizeof(int)); *p = 7; free(p); printf("%d", *p);</code>。第 4 行读取 <code>*p</code> 时，<code>p</code> 属于哪种典型问题？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="再仔细看第 3 行：代码已经调用了 free(p) 把堆内存还给系统啦！没有『忘退房』，所以不是内存泄漏，而是『退完房还攥着旧钥匙硬闯』！">A. Memory Leak（内存泄漏）</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="答得真准！第 3 行 free(p) 把堆内存退租了，但没有把 p 置为 NULL；第 4 行拿还留着旧地址的 p 去解引用 *p，正是典型的 Dangling Pointer（悬空指针 / Use-After-Free）！">B. Dangling Pointer（悬空指针）</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="Stack Overflow 是函数递归层数太深把栈空间撑爆了，这里只有单个指针变量 p，问题出在访问已经 free 掉的堆地址上哦。">C. Stack Overflow（栈溢出）</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="千万别被『有时碰巧打印出 7』骗了！内存一旦 free，那块地址已归还系统随时会被覆写，再去读 *p 是未定义行为（Undefined Behavior），属于严重 Bug。">D. 完全安全，保证输出 7</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>真正吃透原理之后，英文考题关键词对号入座</h3>
+        <ol>
+          <li>看到 <code>heap memory is unreachable and never freed</code> / <code>lost all references</code> → <strong>Memory Leak</strong>（忘退房、丢钥匙）。</li>
+          <li>看到 <code>pointer still refers/points to already freed/deallocated memory</code> → <strong>Dangling Pointer</strong>（已退房、留旧钥匙）。</li>
+          <li>看到 <code>how to prevent dangling pointer after free(p)</code> → 直接找 <strong><code>p = NULL;</code></strong>（折断旧钥匙）。</li>
+          <li>看到 <code>local variable goes out of scope</code> → 这是 <strong>Stack 正常自动回收</strong>，绝对不是内存泄漏！</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互解剖台：切换 3 种 C 语言内存场景，亲眼看清泄漏与悬空！</h2>
+    <div class="lab-guide">
+      <strong>💡 怎么玩这个实验台：</strong>先选「场景 1（Memory Leak）」点「下一步」，盯着堆块 #1 变成红色孤岛却没有箭头指向它；<br>
+      再切到「场景 2（Dangling Pointer）」与「场景 3（安全释放）」，亲眼对比 <code>p</code> 里留着旧地址 <code>0x100</code> 与置为 <code>NULL</code> 的本质区别！
+    </div>
     <div class="controls-row">
       <label for="mem-mode" style="font-size:0.86rem;font-weight:600;">选择场景：</label>
       <select id="mem-mode" aria-label="选择内存管理演示场景">
@@ -428,29 +805,251 @@ footer a:hover { text-decoration: underline; }
 
 <!-- TAB 2 -->
 <section id="m2" class="tab-panel">
-  <div class="card">
-    <h2>2. Mark-and-Sweep 垃圾回收（HKU 2026.11.23 / 26fall 必考！）</h2>
-    <p>Python、Java 等语言不用你手动 <code>free</code>，靠的是自动<strong>垃圾回收器（GC）</strong>。最经典的 <strong>Mark-and-Sweep（标记-清除）</strong>就干两件事：</p>
+  <div class="card" style="border:2px solid #0284c7; background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 40%);">
+    <h2>⚡ 互动实验室：Reference Counting vs Mark-and-Sweep（并排同屏动态对决！）</h2>
+    <p style="font-size:0.9rem;color:#334155;">下面左右两边是<strong>完全相同的一张内存图</strong>：栈上 <code>Root</code> 牵着 <code>A</code>，<code>A</code> 指向两个互相拉手的堆对象 <code>E ↔ F</code>（循环引用）。按顺序点击按钮，亲眼看 <strong>Reference Counting 怎么被循环引用卡死泄漏</strong>，而 <strong>Mark-and-Sweep 怎么一锅端完美回收</strong>！</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;">
+      <button type="button" class="btn" id="rcms-s0" onclick="window.rcmsStep(0)">Step 0 · 初始状态 (Root→A→E↔F)</button>
+      <button type="button" class="btn secondary" id="rcms-s1" onclick="window.rcmsStep(1)">Step 1 · 剪断 A→E (产生孤立环)</button>
+      <button type="button" class="btn" style="background:#059669;" id="rcms-s2" onclick="window.rcmsStep(2)">Step 2 · 执行 Mark 标记</button>
+      <button type="button" class="btn" style="background:#dc2626;" id="rcms-s3" onclick="window.rcmsStep(3)">Step 3 · 执行 Sweep / 对比最终结局</button>
+    </div>
     <div class="grid-2">
-      <div class="success-box" style="margin:0;">
-        <strong>第 1 步 · Mark（标记阶段）</strong><br>
-        从 <strong>Root Set（栈上局部变量、全局变量、CPU 寄存器）</strong>出发，顺着引用箭头一路遍历（DFS/BFS），<strong>能走到的所有堆对象全打上绿勾（Marked / Reachable）</strong>！
+      <div style="border:1.5px solid #fca5a5; padding:12px; border-radius:10px; background:#fffafa;">
+        <h3 style="color:#b91c1c; margin-top:0;">🔴 左边：Reference Counting（引用计数）</h3>
+        <svg id="rcms-left-svg" viewBox="0 0 320 175" style="width:100%;height:auto;background:#fff;border:1px solid #fecaca;border-radius:8px;display:block;"></svg>
+        <div id="rcms-left-msg" style="margin-top:8px;font-size:0.86rem;padding:8px 10px;border-radius:6px;background:#fee2e2;color:#7f1d1d;"></div>
       </div>
-      <div class="danger-box" style="margin:0;">
-        <strong>第 2 步 · Sweep（清除阶段）★ 港大考题核心！</strong><br>
-        从头到尾扫一遍<strong>整个堆（Heap）</strong>，把所有<strong>没被打勾（Unmarked / Unreachable）的堆对象</strong>统统回收释放！
+      <div style="border:1.5px solid #86efac; padding:12px; border-radius:10px; background:#f7fef9;">
+        <h3 style="color:#15803d; margin-top:0;">🟢 右边：Mark-and-Sweep（标记-清除）</h3>
+        <svg id="rcms-right-svg" viewBox="0 0 320 175" style="width:100%;height:auto;background:#fff;border:1px solid #bbf7d0;border-radius:8px;display:block;"></svg>
+        <div id="rcms-right-msg" style="margin-top:8px;font-size:0.86rem;padding:8px 10px;border-radius:6px;background:#dcfce7;color:#14532d;"></div>
       </div>
     </div>
+    <table class="data-table" style="margin-top:16px;">
+      <thead>
+        <tr><th>对比维度（考场高频）</th><th>Reference Counting（引用计数）</th><th>Mark-and-Sweep（标记-清除）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>工作原理</strong></td><td>每个对象挂计数器，多一个指针 <code>+1</code>，断开 <code>−1</code>，归 <code>0</code> 立刻释放</td><td>分两步：① <strong>Mark</strong> 从 Stack/Global Roots 沿引用标绿；② <strong>Sweep</strong> 扫整个 <strong>Heap</strong>，回收全部未标绿对象</td></tr>
+        <tr><td><strong>孤立循环引用 <code>E ↔ F</code></strong></td><td>❌ <strong>致命死穴！</strong>两者计数永远卡在 <code>1</code>，造成<strong>内存泄漏</strong></td><td>✅ <strong>完美回收！</strong>Root 走不到 → Unmarked → Sweep 当场清除（<strong>T08 高频考点</strong>）</td></tr>
+        <tr><td><strong>是否碰 Stack 栈帧？</strong></td><td>不碰栈（只管堆对象计数）</td><td>❌ <strong>绝不回收 Stack！</strong>Stack 只当 Root 起点，Sweep <strong>只清 Heap</strong></td></tr>
+        <tr><td><strong>停顿与实时性</strong></td><td>即时回收、停顿分散（但每次赋值都要改计数，开销大）</td><td>周期性集中触发，可能引起 <strong>Stop-the-World (STW)</strong> 停顿</td></tr>
+        <tr><td><strong>代表语言（考场定位）</strong></td><td>Python（RefCount + 额外循环 GC 兜底）、Swift (ARC)</td><td>Java、JavaScript (V8)、Go（现代追踪式 GC 基石）</td></tr>
+      </tbody>
+    </table>
+    <script>
+    (function(){
+      function renderRCMS(step){
+        var lSvg = document.getElementById('rcms-left-svg');
+        var rSvg = document.getElementById('rcms-right-svg');
+        var lMsg = document.getElementById('rcms-left-msg');
+        var rMsg = document.getElementById('rcms-right-msg');
+        var broken = step >= 1;
+        var marked = step >= 2;
+        var swept  = step >= 3;
 
-    <div class="alert-box">
-      <strong>港大两大经典陷阱（考场 1 秒排雷）：</strong><br>
-      ① <strong>回收的是堆（Heap）对象，不是栈（Stack）对象！</strong>（栈随函数返回自动弹掉，不用 GC 扫）；<br>
-      ② <strong>孤立的循环引用（如 <code>E ↔ F</code> 互相指着，但 Root 走不到它们）会被 Mark-and-Sweep 完美回收！</strong>（只有简单的「引用计数 Reference Counting」才会被循环引用坑死导致泄漏！）。
+        // Left: Reference Counting
+        var refA = 1, refE = broken ? 1 : 2, refF = 1;
+        var efFillL = broken ? '#fee2e2' : '#e0f2fe';
+        var efStrokeL = broken ? '#dc2626' : '#0284c7';
+        lSvg.innerHTML =
+          '<defs><marker id="arrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>' +
+          '<rect x="10" y="18" width="62" height="36" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>' +
+          '<text x="41" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Stack</text>' +
+          '<text x="41" y="47" text-anchor="middle" font-size="10" fill="#92400e">Root</text>' +
+          '<line x1="72" y1="36" x2="104" y2="36" stroke="#475569" stroke-width="2" marker-end="url(#arrL)"/>' +
+          '<rect x="108" y="16" width="54" height="40" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>' +
+          '<text x="135" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">A</text>' +
+          '<text x="135" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">rc=' + refA + '</text>' +
+          (broken
+            ? '<line x1="162" y1="44" x2="188" y2="96" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 4"/><text x="165" y="76" font-size="11" font-weight="700" fill="#dc2626">✂ 断开</text>'
+            : '<line x1="162" y1="44" x2="188" y2="96" stroke="#475569" stroke-width="2" marker-end="url(#arrL)"/>') +
+          '<rect x="155" y="100" width="60" height="48" rx="8" fill="' + efFillL + '" stroke="' + efStrokeL + '" stroke-width="2"/>' +
+          '<text x="185" y="121" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">E</text>' +
+          '<text x="185" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="' + (broken ? '#b91c1c' : '#0369a1') + '">rc=' + refE + '</text>' +
+          '<rect x="246" y="100" width="60" height="48" rx="8" fill="' + efFillL + '" stroke="' + efStrokeL + '" stroke-width="2"/>' +
+          '<text x="276" y="121" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">F</text>' +
+          '<text x="276" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="' + (broken ? '#b91c1c' : '#0369a1') + '">rc=' + refF + '</text>' +
+          '<path d="M215,114 Q230,100 245,114" fill="none" stroke="' + efStrokeL + '" stroke-width="2" marker-end="url(#arrL)"/>' +
+          '<path d="M245,134 Q230,148 215,134" fill="none" stroke="' + efStrokeL + '" stroke-width="2" marker-end="url(#arrL)"/>' +
+          (swept ? '<text x="230" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">⚠ rc 仍为 1 ≠ 0 → 永久泄漏！</text>' : '');
+
+        // Right: Mark-and-Sweep
+        var aFillR = marked ? '#bbf7d0' : '#dbeafe';
+        var aStrR  = marked ? '#15803d' : '#2563eb';
+        var efHtmlR = swept
+          ? '<rect x="155" y="100" width="151" height="48" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+            '<text x="230" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">🧹 E &amp; F 已彻底回收！</text>' +
+            '<text x="230" y="139" text-anchor="middle" font-size="10" fill="#475569">Heap 空闲空间已归还（Stack 原封不动）</text>'
+          : '<rect x="155" y="100" width="60" height="48" rx="8" fill="' + (marked ? '#e2e8f0' : '#e0f2fe') + '" stroke="' + (marked ? '#64748b' : '#0284c7') + '" stroke-width="2"/>' +
+            '<text x="185" y="121" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">E</text>' +
+            '<text x="185" y="139" text-anchor="middle" font-size="10" font-weight="700" fill="' + (marked ? '#dc2626' : '#0369a1') + '">' + (marked ? 'Unmarked' : 'Heap') + '</text>' +
+            '<rect x="246" y="100" width="60" height="48" rx="8" fill="' + (marked ? '#e2e8f0' : '#e0f2fe') + '" stroke="' + (marked ? '#64748b' : '#0284c7') + '" stroke-width="2"/>' +
+            '<text x="276" y="121" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">F</text>' +
+            '<text x="276" y="139" text-anchor="middle" font-size="10" font-weight="700" fill="' + (marked ? '#dc2626' : '#0369a1') + '">' + (marked ? 'Unmarked' : 'Heap') + '</text>' +
+            '<path d="M215,114 Q230,100 245,114" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrR)"/>' +
+            '<path d="M245,134 Q230,148 215,134" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrR)"/>';
+        rSvg.innerHTML =
+          '<defs><marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>' +
+          '<rect x="10" y="18" width="62" height="36" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>' +
+          '<text x="41" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Stack</text>' +
+          '<text x="41" y="47" text-anchor="middle" font-size="10" fill="#92400e">Root🔦</text>' +
+          '<line x1="72" y1="36" x2="104" y2="36" stroke="' + (marked ? '#16a34a' : '#475569') + '" stroke-width="2.5" marker-end="url(#arrR)"/>' +
+          '<rect x="108" y="16" width="54" height="40" rx="8" fill="' + aFillR + '" stroke="' + aStrR + '" stroke-width="2"/>' +
+          '<text x="135" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">A</text>' +
+          '<text x="135" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="' + (marked ? '#15803d' : '#1d4ed8') + '">' + (marked ? '✓ Marked' : 'Heap') + '</text>' +
+          (broken
+            ? '<line x1="162" y1="44" x2="188" y2="96" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 4"/><text x="165" y="76" font-size="11" font-weight="700" fill="#dc2626">✂ 断开</text>'
+            : '<line x1="162" y1="44" x2="188" y2="96" stroke="#475569" stroke-width="2" marker-end="url(#arrR)"/>') +
+          efHtmlR;
+
+        var leftTexts = [
+          '<strong>Step 0：</strong><code>A</code> 被 Root 指向 (<code>rc=1</code>)；<code>E</code> 同时被 <code>A</code> 和 <code>F</code> 指向 (<code>rc=2</code>)；<code>F</code> 被 <code>E</code> 指向 (<code>rc=1</code>)。',
+          '<strong>Step 1（剪断 A→E）：</strong><code>rc(E)</code> 从 <code>2</code> 降为 <code>1</code>，<code>rc(F)</code> 仍为 <code>1</code>。两者都不为 0，<strong>不会触发释放</strong>！',
+          '<strong>Step 2（无标记阶段）：</strong>引用计数根本不从 Root 出发追踪，只盯着局部计数器 <code>rc=1, rc=1</code>，误以为它们还有人用！',
+          '<strong>Step 3（最终结局 · 失败❌）：</strong>程序再也访问不到 <code>E</code> 和 <code>F</code>，但它们互指导致 <code>rc</code> 永远卡在 <code>1</code> → <strong>循环引用内存泄漏（Circular Reference Leak）！</strong>'
+        ];
+        var rightTexts = [
+          '<strong>Step 0：</strong>Mark-and-Sweep 不维护引用计数器，只认一个起点：<strong>Stack/Global GC Roots</strong>。',
+          '<strong>Step 1（剪断 A→E）：</strong>此时 <code>E ↔ F</code> 与 Root 彻底失联，变成堆里的孤立岛屿（但暂时还未触发 GC）。',
+          '<strong>Step 2（Mark 阶段🔦）：</strong>从 Stack Root 顺着箭头照亮 <code>A</code>（贴上 <strong>Marked 绿标</strong>）；因为 <code>A→E</code> 已断，手电筒照不到 <code>E</code> 和 <code>F</code>，二者保持 <strong>Unmarked（黑灯）</strong>！',
+          '<strong>Step 3（Sweep 阶段🧹 · 完美✅）：</strong>清道夫扫描整个 <strong>Heap</strong>，把所有 <strong>Unmarked</strong> 对象（<code>E</code> 与 <code>F</code>）一锅端回收！<strong>Stack 栈帧完全不动</strong>——这就是 <code>T08-Q10</code> 的核心考点！'
+        ];
+        lMsg.innerHTML = leftTexts[step];
+        rMsg.innerHTML = rightTexts[step];
+      }
+      window.rcmsStep = renderRCMS;
+      renderRCMS(0);
+    })();
+    </script>
+  </div>
+  <div class="card">
+    <h2>2. Mark-and-Sweep 垃圾回收：五步看透「怎么抓孤岛，又为什么不怕循环引用」</h2>
+    <p>Python、Java 等语言不用你手动写 <code>free</code>，背后靠的是自动<strong>垃圾回收器（Garbage Collector, GC）</strong>。这一节我们从最直观的「数数法」为什么失灵说起，一步步看清 Mark-and-Sweep 如何用两步搞定全堆清理。</p>
+
+    <div class="step-ladder" data-ladder="gc">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step="1" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>为什么「数有几个人指着我」治不了孤岛？Mark-and-Sweep 换了个高明视角！</h3>
+        <div style="background:#f0fdf4; padding:12px; border-radius:8px; border-left:4px solid #16a34a; margin-bottom:12px;">
+        <strong>形象比喻：</strong><br>
+        <b>Stack（栈）</b> = 桌面上的手电筒/牵引绳起点（Root Set）。<br>
+        <b>Heap（堆）</b> = 巨大的仓库房间（装满 new/malloc 造出来的积木对象）。
+        </div>
+        <p>如果你自己动手设计一个自动回收器，最自然的念头往往是<strong>引用计数（Reference Counting）</strong>：在每个堆对象身上挂一个计数器，多一个指针指着它就 <code>+1</code>，少一个就 <code>−1</code>，减到 <code>0</code> 就立刻扔掉。</p>
+        <p>听起来很省事，但它有一个致命死穴：假如堆里有两个对象 <code>D</code> 和 <code>E</code>，主程序早就把它们忘光了，可偏偏 <strong><code>D</code> 指着 <code>E</code>、<code>E</code> 又指回 <code>D</code></strong>（孤立循环引用，Circular Reference）。你去数它们的引用计数：<code>D</code> 是 <code>1</code>，<code>E</code> 也是 <code>1</code>——谁也不归零，于是它们像抱团的孤岛一样永远烂在堆里！</p>
+        <p><strong>Mark-and-Sweep（标记-清除）</strong>换了一种完全不同的聪明问法：<strong>不再数「谁指着我」，而是看「从大厅正门出发，到底能不能走到我」！</strong></p>
+        <div class="grid-2">
+          <div class="success-box" style="margin:0;">
+            <strong>第 1 阶段 · Mark（顺藤摸瓜贴绿标签）</strong><br>
+            把<strong>栈上局部变量、全局变量、CPU 寄存器</strong>当作大厅入口（合称 <strong>GC Roots / Root Set</strong>），从入口出发顺着引用箭头做图遍历（DFS/BFS），凡是<strong>能走到（Reachable）</strong>的堆对象全部贴上绿标签（Marked）。
+          </div>
+          <div class="danger-box" style="margin:0;">
+            <strong>第 2 阶段 · Sweep（全场清扫没标签的）</strong><br>
+            遍历结束后，从头到尾线性扫一遍<strong>整个堆（Heap）</strong>：凡是<strong>没贴绿标签（Unmarked / Unreachable）</strong>的堆对象，不管它内部怎么互相牵手，统统扫进垃圾桶回收！
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>5 个堆对象（<code>A, B, C</code> 连通 Root，孤岛 <code>D ↔ E</code> 互指）手把手跑一轮 GC</h3>
+        <p>假设此时堆里有 5 个对象：栈上变量 <code>root → A</code>，对象内部有引用 <code>A → B</code>、<code>A → C</code>；同时堆的角落里还有一对互相引用的孤岛 <code>D → E</code> 与 <code>E → D</code>（没有任何路径能从 <code>root</code> 走到 <code>D</code> 或 <code>E</code>）。我们一步一步走完 Mark 与 Sweep：</p>
+
+        <div class="trace-box">
+          <strong>🔍 逐阶段状态追踪表（初始所有对象的 <code>mark</code> 位均为 <code>0</code>）：</strong>
+          <ol>
+            <li><strong>Mark 第 1 步（从 Root 起步）：</strong>检查栈变量 <code>root</code>，发现它指向 <code>A</code> → 跳到 <code>A</code>，把 <code>A.mark</code> 设为 <code>1 ✓</code>。</li>
+            <li><strong>Mark 第 2 步（顺藤摸瓜 DFS/BFS）：</strong>扫描 <code>A</code> 的所有引用字段，发现指向 <code>B</code> 和 <code>C</code> → 访问 <code>B</code>（<code>B.mark = 1 ✓</code>）与 <code>C</code>（<code>C.mark = 1 ✓</code>）。</li>
+            <li><strong>Mark 结束快照：</strong><code>B</code> 和 <code>C</code> 没有新的未标记邻居，标记阶段结束。此时全堆标签状态：
+              <code>A:✓</code>、<code>B:✓</code>、<code>C:✓</code>、<strong><code>D:✗</code>、<code>E:✗</code></strong>（虽然 <code>D</code> 和 <code>E</code> 彼此各指着对方，但因为入口走不到，它们的标签纹丝不动都是 <code>0</code>！）。</li>
+            <li><strong>Sweep 阶段（线性扫全堆）：</strong>按内存地址逐个检查 <code>A, B, C, D, E</code>：
+              <ul>
+                <li>遇到 <code>A, B, C</code>（<code>mark == 1</code>）：确认存活，<strong>保留对象</strong>，顺手把 <code>mark</code> 擦回 <code>0</code>，方便下一轮 GC；</li>
+                <li>遇到 <code>D</code>（<code>mark == 0</code>）和 <code>E</code>（<code>mark == 0</code>）：判定不可达，<strong>立刻释放回收</strong>，空间放回空闲链表！</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+        <p>你看，根本不需要额外写专门的「破环算法」，只要判断标准换成<strong>「从 GC Roots 是否可达」</strong>，孤立循环引用自然而然就被连根拔起！</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>两大常见误区：别混淆回收范围，也别忘了它的真实代价</h3>
+        <div class="danger-box">
+          <strong>🚨 误区 1：误以为 Mark-and-Sweep 处理不了循环引用，或者会去回收栈上变量！</strong><br>
+          • <strong>纠偏 A（循环引用）：</strong>会被孤立环卡死的是<strong>纯引用计数（Reference Counting）</strong>，不是 Mark-and-Sweep！只要环与 Root 断开，Mark-and-Sweep 照收不误。<br>
+          • <strong>纠偏 B（栈 vs 堆）：</strong>栈（Stack）里的局部变量随着函数结束自动弹出销毁，它们在 GC 里扮演的是「出发点（Root Set）」，<strong>Sweep 阶段只回收堆（Heap）上的未标记对象，绝不碰栈变量！</strong>
+        </div>
+        <div class="alert-box">
+          <strong>⚠️ 误区 2：以为 Mark-and-Sweep 完美无缺，忽略它的两个真实工程代价！</strong><br>
+          1. <strong>Stop-The-World（STW 停顿）：</strong>如果在 Mark 顺藤摸瓜的过程中，用户程序还在不停修改指针引用，就可能漏标活着的对象。因此基础版 Mark-and-Sweep 必须先暂停业务线程（STW），堆越大停顿越明显。<br>
+          2. <strong>内存碎片（Memory Fragmentation）：</strong>Sweep 只是在原地把死掉的对象挖空，并不挪动存活对象的位置。清完之后堆里布满零散小空洞，可能总剩余空间很大，却塞不进一个需要连续空间的大数组！（这也是现代 JVM 引入 Mark-Compact 压缩整理或分代复制算法的原因。）
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4" data-step-type="formal" data-step-label="对比框架">
+        <span class="step-badge">Step 4 · 自然长出 Mark-and-Sweep vs Reference Counting 对比框架</span>
+        <h3>两种经典 GC 思路全面对比</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>对比维度</th><th>Mark-and-Sweep（标记-清除）</th><th>Reference Counting（引用计数）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>存活判定依据</strong></td><td>从 <strong>GC Roots（栈/全局/寄存器）是否可达</strong></td><td>对象自身入度（被几个指针指着）是否 <code>&gt; 0</code></td></tr>
+            <tr><td><strong>孤立循环引用（<code>D ↔ E</code>）</strong></td><td><strong>✅ 天然完美回收</strong>（Root 走不到即未标记）</td><td><strong>❌ 无法回收（导致泄漏）</strong>，需配合周期性环检测</td></tr>
+            <tr><td><strong>回收时机与停顿</strong></td><td>内存紧张时集中触发，存在 <strong>Stop-The-World</strong> 停顿</td><td>计数归零立刻回收，停顿分散、即时性强</td></tr>
+            <tr><td><strong>堆内存碎片</strong></td><td><strong>会留下内存碎片</strong>（原地挖空不搬移存活对象）</td><td>同样可能产生碎片</td></tr>
+            <tr><td><strong>额外维护开销</strong></td><td>平时赋值无额外开销，GC 扫描时需遍历活对象与全堆</td><td>每次指针赋值/销毁都要增减计数器（有写入与并发开销）</td></tr>
+          </tbody>
+        </table>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 2（Mark-and-Sweep 判定直觉 · 随便点着试）</div>
+          <div class="micro-check-q">堆上有 4 个对象：栈上变量 <code>x</code> 指向 <code>P</code>，<code>P</code> 指向 <code>Q</code>；另有两个对象 <code>R</code> 和 <code>S</code> 互相指向对方（<code>R ↔ S</code>），但与 <code>x</code> 没有任何连接。跑完一轮 Mark-and-Sweep 后会发生什么？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="那是纯『引用计数』才会栽的跟头！Mark-and-Sweep 根本不数 R 和 S 的入度，它只看从栈变量 x 出发能不能走到它们——走不到就照清不误。">A. R 和 S 互相引用计数为 1，都无法回收</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="非常稳！Mark 阶段从 Root(x) 出发只能标活 P 和 Q；Sweep 阶段扫全堆，没被标记的 R 和 S（哪怕互相指着成环）统统回收释放！">B. 保留 P、Q，直接回收孤立环 R 和 S</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="方向刚好说反啦！Mark 阶段给可达对象 P、Q 贴的是『保命绿标签』，Sweep 回收的是没贴标签（不可达）的对象，绝不是把活对象删掉。">C. 回收已标记的 P 和 Q，保留 R 和 S</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="栈上的变量 x 属于 Root Set（GC 的出发点），函数结束时由栈自动弹出，Sweep 阶段只清扫堆（Heap）区域，不会回收栈变量。">D. 回收 R、S 以及栈上的局部变量 x</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>理解底层机制后，考场稳准筛选项的三条准绳</h3>
+        <ol>
+          <li>问「Sweep 阶段回收哪些对象」→ 紧扣 <strong><code>all unmarked heap objects unreachable from roots</code></strong>（看到 <code>marked</code>、<code>stack variables</code>、<code>only non-cyclic</code> 一律排除）。</li>
+          <li>问「Mark-and-Sweep 相比 Reference Counting 的最大优势」→ <strong>天然回收不可达的循环引用（Cyclic / Circular References）</strong>。</li>
+          <li>问「Mark-and-Sweep 的主要缺点」→ <strong>Stop-The-World 停顿</strong> + <strong>堆内存碎片（Fragmentation）</strong>。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互演示：Mark-and-Sweep 4 步实景演练（看它如何清掉循环引用！）</h2>
+    <div class="lab-guide">
+      <strong>💡 怎么玩这个实验台：</strong>按「下一步」逐帧走完 4 步，特别盯着右下角互相拉手的红箭头 <code>E ↔ F</code>；<br>
+      看清楚第 2 步 Mark 为什么完全走不到它们、第 3 步 Sweep 又如何把 <code>D, E, F</code> 一起清空，同时左边蓝框 Root Set（栈）纹丝不动！
+    </div>
     <div class="controls-row">
       <button type="button" class="btn neutral" id="gc-prev">← 上一步</button>
       <button type="button" class="btn" id="gc-next">下一步 (Next) →</button>
@@ -472,38 +1071,143 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB 3 -->
 <section id="m3" class="tab-panel">
   <div class="card">
-    <h2>3. OOP 面向对象三大考场必背点（HKU 2026.11.15 / 11.23 / 2026.5.3）</h2>
-    <div class="grid-3">
-      <div class="mini-card">
-        <strong>封装（Encapsulation）</strong>
-        把<strong>数据（private 字段）</strong>和<strong>操作数据的方法</strong>打包进同一个类里，对外隐藏内部细节，只提供受控的 public 接口（就像 ATM 机不让你直接伸手摸钞箱，只能按按钮取款）。
+    <h2>3. OOP 面向对象核心：五步搞懂抽象类、接口与运行时多态</h2>
+    <p>面向对象最常考的不是死背「封装、继承、多态」六个字，而是让你看懂：<strong>为什么抽象类不能直接 <code>new</code>、接口和抽象类到底怎么分工，以及父类引用指向子类对象时到底调谁的方法</strong>。我们一步一步拆开看。</p>
+
+    <div class="step-ladder" data-ladder="oop">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step="1" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>封装是 ATM 机，抽象类是「半成品房型图纸」，接口是「通用插座合同」</h3>
+        <div class="grid-3">
+          <div class="mini-card">
+            <strong>封装（Encapsulation）= ATM 机</strong>
+            把<strong>内部数据（<code>private</code> 字段）</strong>和<strong>操作数据的方法</strong>打包进同一个类，对外隐藏钞箱内部构造，只暴露安全的 <code>public</code> 按钮入口，防止外部随意乱改数据。
+          </div>
+          <div class="mini-card">
+            <strong>抽象类（Abstract Class）= 半成品房型图纸</strong>
+            带好了公共水电管线和承重墙（<strong>已实现的普通方法、实例字段、构造器</strong>），但故意留出几个毛坯房（<strong>抽象方法</strong>）交给具体子类自己装修。图纸本身还没完工，自然<strong>不能直接拎包入住（不能 <code>new</code>）</strong>！
+          </div>
+          <div class="mini-card">
+            <strong>接口（Interface）= 能力合同 / 插座标准</strong>
+            比如「可充电（<code>Chargeable</code>）」「可飞行（<code>Flyable</code>）」。手机、台灯、电车血缘毫无关系，但只要按合同做出合规插头就能签这份协议，而且一个类可以<strong>同时签多份合同（多实现）</strong>！
+          </div>
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>抽象类（Abstract Class）</strong>
-        <strong>「半成品图纸」</strong>！里面可以有已经写好的方法和属性，但只要含有一个没写实现的<strong>抽象/纯虚方法</strong>，就<strong>绝对不能直接 <code>new</code> 实例化</strong>，必须由子类继承补全后才能 <code>new</code> 子类！
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>逐行读懂 3 段短 Java 代码：编译器拦什么，JVM 运行时又怎么选方法？</h3>
+
+        <div class="trace-box">
+          <strong>🔍 例 1：直接 <code>new</code> 抽象类 → 为什么编译器直接拒绝对话？</strong>
+          <pre class="code-block"><span class="kw">abstract class</span> Shape {
+    String color = "blue";      <span class="cm">// 公共字段：已写好</span>
+    <span class="kw">abstract double</span> area();     <span class="cm">// 毛坯方法：只有签名，没有 { ... } 实现!</span>
+}
+<span class="hi">Shape s = new Shape();</span>          <span class="cm">// ❌ 编译报错!</span></pre>
+          <p style="margin:6px 0 0 0;">逐行分析：第 3 行 <code>area()</code> 根本没有函数体。假如编译器糊涂放行了第 5 行，下一行你写 <code>s.area()</code> 时 CPU 根本不知道该跳去执行哪段指令！为了彻底杜绝这种空壳对象，Java / C++ 都在编译期直接禁止实例化抽象类。</p>
+        </div>
+
+        <div class="trace-box">
+          <strong>🔍 例 2：子类继承抽象类，却漏写抽象方法 → 照样报错！</strong>
+          <pre class="code-block"><span class="kw">class</span> HalfCircle <span class="kw">extends</span> Shape { <span class="cm">/* 忘了实现 area() */</span> } <span class="cm">// ❌ 编译报错!</span>
+<span class="kw">class</span> Circle <span class="kw">extends</span> Shape {
+    <span class="kw">double</span> area() { <span class="kw">return</span> 3.14 * 9; }              <span class="cm">// ✅ 把毛坯装修补齐!</span>
+}
+<span class="hi">Shape s = new Circle();</span>                              <span class="cm">// ✅ 合法!</span></pre>
+          <p style="margin:6px 0 0 0;">逐行分析：<code>HalfCircle</code> 没补齐 <code>area()</code>，依然是半成品（除非把 <code>HalfCircle</code> 也标成 <code>abstract</code>）。而 <code>Circle</code> 补全了全部抽象方法，变成具体类后，既可以直接 <code>new Circle()</code>，也能用父类类型 <code>Shape s</code> 来接住它！</p>
+        </div>
+
+        <div class="trace-box">
+          <strong>🔍 例 3：<code>Animal a = new Dog(); a.speak();</code> → 运行时动态派发（Dynamic Dispatch）</strong>
+          <pre class="code-block"><span class="kw">class</span> Animal { <span class="kw">void</span> speak() { System.out.println("..."); } }
+<span class="kw">class</span> Dog <span class="kw">extends</span> Animal {
+    @Override <span class="kw">void</span> speak() { System.out.println("Woof"); }
+}
+<span class="hi">Animal a = new Dog();</span>  <span class="cm">// 声明类型(编译期)=Animal，真实对象(运行期)=Dog</span>
+a.speak();             <span class="cm">// 输出 "Woof"!</span></pre>
+          <ol>
+            <li><strong>编译期检查（看左边声明类型 <code>Animal</code>）：</strong>编译器只问一件事——「<code>Animal</code> 类里有没有 <code>speak()</code> 方法？」查到了，编译通过！</li>
+            <li><strong>运行期派发（看右边堆上真实对象 <code>Dog</code>）：</strong>程序真正跑到 <code>a.speak()</code> 时，JVM 顺着引用 <code>a</code> 看清堆里装的其实是 <code>Dog</code>，于是查 <code>Dog</code> 的方法表，动态跳转到 <code>Dog.speak()</code>，打印 <code>"Woof"</code>！这就是<strong>方法重写（Overriding）带来的运行时多态</strong>。</li>
+          </ol>
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>接口（Interface）</strong>
-        <strong>「纯能力契约 / 插座标准」</strong>！只规定“必须会哪些行为”（如 <code>Flyable</code> 会飞），不存实例状态；一个类只能继承 1 个父类，但可以同时实现<strong>多个接口</strong>！
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>OOP 两大经典混淆坑：重载 vs 重写，以及单继承 vs 多实现</h3>
+        <div class="danger-box">
+          <strong>🚨 坑 1：把 Method Overloading（重载）和 Method Overriding（重写）混为一谈！</strong><br>
+          • <strong>Overloading（重载）：</strong>发生在<strong>同一个类</strong>里，方法名相同、<strong>参数列表不同</strong>（如 <code>print(int)</code> 与 <code>print(String)</code>）→ 在<strong>编译期（静态绑定）</strong>就已经根据传入参数类型定死调哪一个！<br>
+          • <strong>Overriding（重写）：</strong>发生在<strong>父子类继承链</strong>上，方法名和参数列表<strong>完全相同</strong>（如 <code>Dog.speak()</code> 覆盖 <code>Animal.speak()</code>）→ 在<strong>运行期（动态派发）</strong>根据真实对象类型决定调哪一个！
+        </div>
+        <div class="alert-box">
+          <strong>⚠️ 坑 2：把单继承 <code>extends</code> 和多实现 <code>implements</code> 记反，或以为「抽象类不能有字段/构造器」！</strong><br>
+          • Java / C# 里一个类只能 <code>extends</code> <strong>1 个</strong>父类（避免菱形继承字段冲突），但可以 <code>implements</code> <strong>多个</strong>接口（自由拼装多种能力）。<br>
+          • 抽象类虽然不能被直接 <code>new</code>，但它<strong>完全可以有实例字段、普通已实现方法，甚至构造器</strong>（专门给子类通过 <code>super(...)</code> 初始化共享字段用）！
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4" data-step-type="formal" data-step-label="完整对照与多态铁律">
+        <span class="step-badge">Step 4 · 自然长出 Abstract Class vs Interface 对照与多态绑定铁律</span>
+        <h3>抽象类 vs 接口完整对照表</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>对比维度</th><th>Abstract Class（抽象类）</th><th>Interface（接口）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>语义定位</strong></td><td>「是什么」（<code>is-a</code>，共享骨架与状态，如 <code>Animal</code>）</td><td>「能干嘛」（<code>can-do</code>，行为能力契约，如 <code>Comparable</code>）</td></tr>
+            <tr><td><strong>能否直接 <code>new</code>？</strong></td><td><strong>不能！</strong>（可能含未实现的抽象方法）</td><td><strong>不能！</strong>（仅声明契约，无具体实例）</td></tr>
+            <tr><td><strong>继承 / 实现数量（Java/C#）</strong></td><td>单继承（<code>extends</code> 最多 1 个）</td><td>多实现（<code>implements</code> 可同时接任意多个）</td></tr>
+            <tr><td><strong>字段、构造器与方法体</strong></td><td>可有实例字段、构造器、普通已实现方法与抽象方法</td><td>无实例字段、无构造器（仅常量与方法契约；Java 8+ 可含 <code>default</code> 方法）</td></tr>
+            <tr><td><strong>多态绑定铁律</strong></td><td colspan="2"><strong>Overloading（重载）</strong>看参数、<strong>编译期绑定</strong>；<strong>Overriding（重写）</strong>看真实对象、<strong>运行期动态派发</strong>。</td></tr>
+          </tbody>
+        </table>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 3（抽象类、接口与多态编译判断 · 随便点着试）</div>
+          <div class="micro-check-q">已知 <code>abstract class Animal { abstract void speak(); }</code>，且具体子类 <code>class Cat extends Animal { void speak() { ... } }</code>。以下哪段 Java 代码能正常通过编译并运行？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="Animal 是抽象类，里面还有未实现的 speak()，直接 new Animal() 会在编译期就被编译器拦下来！">A. Animal a = new Animal();</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！虽然不能 new Animal()，但完全可以用抽象类 Animal 作为父类引用类型指向具体子类对象 new Cat()，运行时动态派发调用 Cat.speak()！">B. Animal a = new Cat(); a.speak();</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="具体子类 Dog 继承了抽象类 Animal，却漏写了抽象方法 speak() 的实现，编译器会报错（除非把 Dog 也声明为 abstract class）。">C. class Dog extends Animal {}</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="Java 只支持单继承，一个类不能同时 extends 两个父类！如果要组合多种能力，应当用 implements 实现多个接口。">D. class Bird extends Animal, Cat {}</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>搞懂原理之后，OOP 考题三句话稳拿分</h3>
+        <ol>
+          <li>问「为什么不能直接 <code>new</code> 抽象类」→ 锁定 <strong><code>may contain unimplemented (abstract / pure virtual) methods</code></strong>（绝不是因为不能写字段或不能有子类）。</li>
+          <li>问「什么是封装 Encapsulation」→ 锁定 <strong><code>bundling data and methods while hiding internal details</code></strong>。</li>
+          <li>看多态代码 <code>Parent p = new Child(); p.m();</code> → <strong>编译看左边有没有这个方法，运行（被重写时）看右边堆里真正是谁</strong>！</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
       </div>
     </div>
-
-    <h3>抽象类 vs 接口 考场速查对比</h3>
-    <table class="data-table">
-      <thead>
-        <tr><th>对比维度</th><th>Abstract Class（抽象类）</th><th>Interface（接口）</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>语义定位</strong></td><td>「是什么」（is-a，共享骨架代码，如 <code>Animal</code>）</td><td>「能干嘛」（can-do，行为契约，如 <code>Comparable</code>）</td></tr>
-        <tr><td><strong>能否直接 <code>new</code>？</strong></td><td><strong>不能！</strong>（可能含未实现的抽象方法）</td><td><strong>不能！</strong>（只有契约声明，无具体实现）</td></tr>
-        <tr><td><strong>继承数量（Java/C#）</strong></td><td>单继承（<code>extends</code> 只能 1 个）</td><td>多实现（<code>implements</code> 可同时接多个）</td></tr>
-        <tr><td><strong>字段与构造器</strong></td><td>可以有实例字段、构造器、普通已实现方法</td><td>无实例字段、无构造器（仅常量与方法契约）</td></tr>
-      </tbody>
-    </table>
   </div>
 
   <div class="card">
-    <h2>交互编译检测：哪段代码会报错？点开 1 秒验明真身！</h2>
+    <h2>交互编译检测：动手切换 3 段 Java 代码，看清编译器的判断依据</h2>
+    <div class="lab-guide">
+      <strong>💡 怎么玩这个实验台：</strong>依次点击「代码 1 → 代码 2 → 代码 3」，先别看右边结论，自己当一次编译器判断会不会报错；<br>
+      重点体会「代码 1 报错但代码 2 合法」的微妙差别：<strong>抽象类不能 <code>new</code>，却完全可以当多态的父类引用类型！</strong>
+    </div>
     <div class="controls-row">
       <button type="button" class="btn secondary oop-btn active-mode" data-oop="c1">代码 1：直接 new 抽象类</button>
       <button type="button" class="btn secondary oop-btn" data-oop="c2">代码 2：子类补全后 new 子类</button>
@@ -523,32 +1227,159 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB MATH (Dual Track: Discrete Probability Distributions) -->
 <section id="m-math" class="tab-panel">
   <div class="card">
-    <h2>📐 数学双轨（统计分布）：三大高频离散分布（二项 / 几何 / 泊松）</h2>
-    <p>港大官方考纲里 <strong>Statistics</strong> 占重头！记住下面 3 张「人话故事卡」，看到题目关键词 3 秒对号入座：</p>
-    <div class="grid-3">
-      <div class="mini-card">
-        <strong>1. 二项分布 Binomial(n, p) ★</strong>
-        <em>故事</em>：独立抛 <code>n</code> 次硬币（每次正面概率 <code>p</code>），<strong>恰好出现 k 次正面</strong>的概率：<br>
-        <code>P(X=k) = C(n,k) · pᵏ · (1−p)ⁿ⁻ᵏ</code><br>
-        <strong>E[X] = np</strong> · <strong>Var(X) = np(1−p)</strong>
+    <h2>📐 数学双轨（统计分布）：五步从零吃透二项 / 几何 / 泊松三大离散分布</h2>
+    <p>港大官方考纲里 <strong>Statistics</strong> 占相当比重。其实二项、几何、泊松这三个名字听起来学术，背后只是在回答生活中<strong>三种完全不同的计数故事</strong>。我们一步一步自己把公式算出来，以后想忘都忘不掉。</p>
+
+    <div class="step-ladder" data-ladder="dist">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step="1" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>三种完全不同的「数数故事」：限次累计、死磕首胜、定时数稀有事件</h3>
+        <div class="grid-3">
+          <div class="mini-card">
+            <strong>1. 二项分布 Binomial(n, p)</strong>
+            <em>故事</em>：<strong>提前定好抛 <code>n</code> 次硬币</strong>（每次独立、成功概率 <code>p</code>），数「<strong>一共中了 <code>k</code> 次</strong>」。比如生 5 个孩子里有几个男孩、抛 10 次硬币有几次正面。
+          </div>
+          <div class="mini-card">
+            <strong>2. 几何分布 Geometric(p)</strong>
+            <em>故事</em>：<strong>不限次数一直抛</strong>，直到首次成功立刻停手，数「<strong>第 <code>k</code> 次才第一次中</strong>」。比如 API 重试第几次才通、抽卡第几次首出金。
+          </div>
+          <div class="mini-card">
+            <strong>3. 泊松分布 Poisson(λ)</strong>
+            <em>故事</em>：在<strong>固定时间或空间里</strong>，只知道稀有事件平均发生 <strong><code>λ</code> 次</strong>，数「<strong>刚好撞见 <code>k</code> 次</strong>」。比如每小时平均来 <code>λ</code> 个报错，问这一小时恰好来 <code>k</code> 个的概率。
+          </div>
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>2. 几何分布 Geometric(p)</strong>
-        <em>故事</em>：一直抛直到<strong>第 k 次才首次成功</strong>（前 k−1 次全失败）：<br>
-        <code>P(X=k) = (1−p)ᵏ⁻¹ · p</code><br>
-        <strong>E[X] = 1/p</strong> · <strong>无记忆性！</strong>
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>三个极小算例亲手算到底：每一项因子从哪来一目了然</h3>
+
+        <div class="trace-box">
+          <strong>🔍 算例 1 · 二项分布 <code>Binomial(n = 5, p = 0.5)</code>：5 个孩子恰好 3 个男孩的概率 <code>P(X = 3)</code></strong>
+          <ol>
+            <li><strong>先算某一种指定排列的概率：</strong>比如「男、男、男、女、女」，5 次独立生娃相乘 = <code>(1/2)³ · (1/2)² = 1/32</code>。</li>
+            <li><strong>再数一共有多少种不同排法：</strong>「3 个男孩」可以坐在 5 个位置里的任意 3 个，共有组合数 <code>C(5, 3) = (5 × 4 × 3) / (3 × 2 × 1) = <strong>10</strong></code> 种等概率排法。</li>
+            <li><strong>两者相乘得出最终概率：</strong><code>P(X = 3) = C(5, 3) · (1/2)³ · (1/2)² = 10 × (1/32) = <strong>10/32 = 5/16</strong></code>（<code>31.25%</code>）！<br>
+              （同理，算港大真题原型「5 个孩子恰好 1 个女孩」：<code>P(X = 1) = C(5, 1) · (1/2)¹ · (1/2)⁴ = 5 / 32</code>。）</li>
+          </ol>
+        </div>
+
+        <div class="trace-box">
+          <strong>🔍 算例 2 · 几何分布 <code>Geometric(p = 0.2)</code>：第 3 次才首次成功的概率与期望</strong>
+          <ol>
+            <li><strong>看清事件结构：</strong>要想「第 3 次<strong>才</strong>第一次成功」，前 2 次必须全部失败（每次概率 <code>1 − 0.2 = 0.8</code>），第 3 次必须成功（概率 <code>0.2</code>）。</li>
+            <li><strong>为什么不乘组合数？</strong>因为「败 → 败 → 胜」顺序完全固定，只有唯一 1 条路径！</li>
+            <li><strong>直接连乘：</strong><code>P(X = 3) = (0.8)² × 0.2 = 0.64 × 0.2 = <strong>0.128</strong></code>。</li>
+            <li><strong>直觉看期望 <code>E[X] = 1/p</code>：</strong>每次成功率 <code>p = 0.2 = 1/5</code>，相当于平均每 5 次里中 1 次，所以平均要试 <code>1 / 0.2 = <strong>5 次</strong></code>才迎来首次成功！</li>
+          </ol>
+        </div>
+
+        <div class="trace-box">
+          <strong>🔍 算例 3 · 泊松分布 <code>Poisson(λ = 2)</code>：1 分钟内恰好来 0 次或 1 次请求</strong>
+          <ol>
+            <li>回忆阶乘约定 <code>0! = 1</code>、<code>1! = 1</code> 以及 <code>2⁰ = 1</code>，代入 PMF 公式 <code>P(X = k) = (λᵏ · e⁻λ) / k!</code>：</li>
+            <li><code>k = 0</code>：<code>P(X = 0) = (2⁰ · e⁻²) / 0! = (1 · e⁻²) / 1 = <strong>e⁻²</strong></code>（约 <code>0.1353</code>）；</li>
+            <li><code>k = 1</code>：<code>P(X = 1) = (2¹ · e⁻²) / 1! = (2 · e⁻²) / 1 = <strong>2e⁻²</strong></code>（约 <code>0.2707</code>）。</li>
+          </ol>
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>3. 泊松分布 Poisson(λ)</strong>
-        <em>故事</em>：单位时间内平均发生 <code>λ</code> 次（如每小时来 λ 个请求），<strong>恰好发生 k 次</strong>：<br>
-        <code>P(X=k) = (λᵏ · e⁻λ) / k!</code><br>
-        <strong>E[X] = Var(X) = λ</strong>（均值方差相等！）
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>统计考题三大经典失分坑：提前踩一遍，考场绕着走</h3>
+        <ol>
+          <li><strong>坑 1 · 算二项分布漏乘组合数 <code>C(n, k)</code>：</strong>比如抛 5 次硬币恰好 1 次正面，很多同学只写 <code>(1/2)¹(1/2)⁴ = 1/32</code>——那只是「第 1 次正、后 4 次反」单条路径的概率！忘了正面可以在第 1~5 次任意一次出现，少乘 <code>C(5, 1) = 5</code> 直接错选 A（<code>1/32</code>）而不是正解 B（<code>5/32</code>）！</li>
+          <li><strong>坑 2 · 搞混几何分布的两种定义：</strong>
+            <ul>
+              <li><strong>定义 A（含首次成功的总试验次数，港大考题最常见）：</strong><code>X ∈ {1, 2, 3, …}</code>，<code>P(X=k) = (1−p)ᵏ⁻¹ p</code>，期望 <strong><code>E[X] = 1/p</code></strong>；</li>
+              <li><strong>定义 B（首次成功前的纯失败次数）：</strong><code>Y = X − 1 ∈ {0, 1, 2, …}</code>，<code>P(Y=k) = (1−p)ᵏ p</code>，期望 <strong><code>E[Y] = (1−p)/p</code></strong>。</li>
+            </ul>
+            读英文题干务必看清问的是 <em>trials until first success</em>（用 <code>1/p</code>）还是 <em>failures before first success</em>（用 <code>(1−p)/p</code>）！
+          </li>
+          <li><strong>坑 3 · 忘了泊松分布「均值 = 方差 = λ」：</strong>二项分布方差 <code>np(1−p)</code> 比均值 <code>np</code> 小；而泊松分布可看作 <code>n → ∞, p → 0, np = λ</code> 的极限，<code>(1−p) → 1</code>，因此 <strong><code>E[X] = Var(X) = λ</code></strong>！（注意标准差才是 <code>√λ</code>，别把方差和标准差看混！）</li>
+        </ol>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4" data-step-type="formal" data-step-label="三大分布统一框架">
+        <span class="step-badge">Step 4 · 自然长出三大分布 PMF、期望与方差统一框架</span>
+        <h3>三大离散概率分布核心公式总表</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>分布名称</th><th>核心问题</th><th>取值范围</th><th>概率质量函数 PMF <code>P(X = k)</code></th><th>期望 <code>E[X]</code></th><th>方差 <code>Var(X)</code></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>二项分布</strong><br><code>Binomial(n, p)</code></td>
+              <td>固定 <code>n</code> 次独立试验，恰好成功 <code>k</code> 次</td>
+              <td><code>0, 1, …, n</code></td>
+              <td><code>C(n, k) · pᵏ · (1−p)ⁿ⁻ᵏ</code></td>
+              <td><strong><code>np</code></strong></td>
+              <td><strong><code>np(1−p)</code></strong></td>
+            </tr>
+            <tr>
+              <td><strong>几何分布</strong><br><code>Geometric(p)</code></td>
+              <td>独立重复试验，第 <code>k</code> 次才首次成功</td>
+              <td><code>1, 2, 3, …</code></td>
+              <td><code>(1−p)ᵏ⁻¹ · p</code></td>
+              <td><strong><code>1 / p</code></strong></td>
+              <td><strong><code>(1−p) / p²</code></strong></td>
+            </tr>
+            <tr>
+              <td><strong>泊松分布</strong><br><code>Poisson(λ)</code></td>
+              <td>固定时间/空间平均发生 <code>λ</code> 次，恰好 <code>k</code> 次</td>
+              <td><code>0, 1, 2, …</code></td>
+              <td><code>(λᵏ · e⁻λ) / k!</code></td>
+              <td><strong><code>λ</code></strong></td>
+              <td><strong><code>λ</code></strong>（均值 = 方差！）</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.9rem;color:var(--text-muted);">补充直觉：几何分布是唯一具有<strong>无记忆性（Memoryless Property）</strong>的离散分布——前面已经连续失败 10 次，下一次成功的概率依然是 <code>p</code>，过去不影响未来！</p>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 4（泊松分布均值方差与 PMF · 随便点着试）</div>
+          <div class="micro-check-q">某服务器平均每小时收到 <code>λ = 3</code> 条告警日志（服从泊松分布 <code>Poisson(3)</code>）。每小时告警数的方差 <code>Var(X)</code> 以及「某 1 小时恰好收到 0 条告警」的概率 <code>P(X = 0)</code> 分别是？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！泊松分布的标志性质是 E[X] = Var(X) = λ = 3；代入 k = 0 得 P(X=0) = (3⁰ · e⁻³) / 0! = e⁻³！">A. Var(X) = 3，P(X = 0) = e⁻³</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="P(X = 0) = e⁻³ 算对了！不过 √3 是『标准差（Standard Deviation）』，题目问的是『方差 Var(X)』，泊松分布的方差直接等于 λ = 3 哦。">B. Var(X) = √3，P(X = 0) = e⁻³</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="方差 Var(X) = 3 没错，但代入 k = 0 时 3⁰ = 1 而不是 3（3e⁻³ 其实是 k = 1 的概率 P(X=1)）！">C. Var(X) = 3，P(X = 0) = 3e⁻³</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="别用 λ² 当方差，也别把 0! 误算成 0！记住泊松分布均值和方差都是 λ = 3，且 0! = 1、3⁰ = 1，所以 P(X=0) = e⁻³ ≠ 0。">D. Var(X) = 9，P(X = 0) = 0</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>真正理解模型之后，读英文题干三步精准选公式</h3>
+        <ol>
+          <li>看到 <code>n independent trials</code> + <code>exactly k successes</code> → <strong>Binomial(n, p)</strong>，先写组合数 <code>C(n, k)</code> 再乘 <code>pᵏ(1−p)ⁿ⁻ᵏ</code>；均值 <code>np</code>、方差 <code>np(1−p)</code>。</li>
+          <li>看到 <code>until the FIRST success</code> → <strong>Geometric(p)</strong>，记住只有 1 条路径 <code>(1−p)ᵏ⁻¹p</code>；平均试验次数直接倒数 <code>E[X] = 1/p</code>。</li>
+          <li>看到 <code>average rate λ per hour/minute</code> + <code>k events</code> → <strong>Poisson(λ)</strong>，记住 <code>P(X=0) = e⁻λ</code>、<code>P(X=1) = λe⁻λ</code>，以及 <code>E[X] = Var(X) = λ</code>！</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互实验：二项分布 Binomial(n, p) 动态柱状图（HKU 5 孩/抛硬币真题模型）</h2>
+    <div class="lab-guide">
+      <strong>💡 怎么玩这个实验台：</strong>先保持默认的 <code>n = 5, p = 0.5</code>，盯住绿色柱子 <code>k = 1</code>（正好是港大真题 <code>5/32 = 15.6%</code>）；<br>
+      再把 <code>p</code> 分别拉到 <code>0.20</code> 和 <code>0.80</code>，观察柱状图从右偏、对称变成左偏，并验证最高峰始终紧贴期望 <code>E[X] = np</code>！
+    </div>
     <p>拖动总次数 <strong>n</strong> 和单次成功概率 <strong>p</strong>，观察分布形状、期望 <code>E[X]=np</code> 与方差 <code>Var(X)=np(1−p)</code> 怎么实时变化！（默认即港大真题原型：<code>n=5, p=0.5</code>，5 个孩子里恰好有 1 个女孩的概率！）</p>
     <div class="controls-row">
       <div style="flex:1 1 180px;">
@@ -618,7 +1449,10 @@ footer a:hover { text-decoration: underline; }
   <strong>一手参考资料（Primary Sources）：</strong>
   <a href="https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html" target="_blank" rel="noopener">Oracle Java Tutorial: Abstract Methods &amp; Interfaces</a> ·
   <a href="https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/" target="_blank" rel="noopener">MIT Memory &amp; GC Foundations</a><br>
-  <strong>刷完把 6 题得分发给我！</strong>下一站 Module 4 收官课：<strong>Lesson 0012（Python/C 代码陷阱、递归越界 Bug 与位运算）</strong>！
+  <strong>课程导航：</strong>
+  <a href="./0010-hashing-and-probing.html">← 上一课：Lesson 0010 哈希表底层与数论级数</a> ·
+  <a href="../reference/probability-cheatsheet.html">概率速查表</a> ·
+  <a href="./0012-bitwise-and-limits.html">下一课：Lesson 0012 位运算与极限进阶 →</a>
 </footer>
 
 <script>
@@ -1165,6 +1999,108 @@ footer a:hover { text-decoration: underline; }
   pEl.addEventListener('input', renderBinom);
   document.getElementById('m11-reset').addEventListener('click', function () { nEl.value = '5'; pEl.value = '0.5'; renderBinom(); });
   renderBinom();
+})();
+
+/* 6. Step Ladders, Reading-Mode Toggle & Zero-Pressure Micro-Checks */
+(() => {
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+  const ladders = Array.from(document.querySelectorAll('.step-ladder'));
+
+  function syncLadderUI(ladder) {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+    const progEl = ladder.querySelector('.ladder-progress');
+    const globalAll = document.body.classList.contains('expand-all-steps');
+    const revealedCount = items.filter((el) => el.classList.contains('revealed')).length;
+    const allOpen = globalAll || ladder.classList.contains('all-revealed') || revealedCount >= items.length;
+
+    if (progEl) {
+      progEl.textContent = globalAll
+        ? '📚 全部展开复盘模式：本节 ' + items.length + ' 步推导已全部展开'
+        : '当前进度：已解锁 ' + (allOpen ? items.length : revealedCount) + ' / ' + items.length + ' 步';
+    }
+    if (nextBtn) {
+      if (allOpen) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '✓ 本节全部 ' + items.length + ' 步已解锁';
+      } else {
+        nextBtn.disabled = false;
+        const nextItem = items[revealedCount];
+        const nextLabel = nextItem && nextItem.dataset.stepLabel ? ('：' + nextItem.dataset.stepLabel) : '';
+        nextBtn.textContent = '继续下一步（Step ' + (revealedCount + 1) + ' / ' + items.length + nextLabel + '）→';
+      }
+    }
+    if (showAllBtn) {
+      showAllBtn.textContent = allOpen ? '收回到 Step 1 重新精读' : '一键展开本节全部 ' + items.length + ' 步';
+    }
+  }
+
+  function syncAllLadders() {
+    ladders.forEach(syncLadderUI);
+  }
+
+  ladders.forEach((ladder) => {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const hidden = items.find((el) => !el.classList.contains('revealed'));
+        if (hidden) {
+          hidden.classList.add('revealed');
+          if (items.every((el) => el.classList.contains('revealed'))) {
+            ladder.classList.add('all-revealed');
+          }
+          syncLadderUI(ladder);
+          hidden.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', () => {
+        const allOpen = ladder.classList.contains('all-revealed') || items.every((el) => el.classList.contains('revealed'));
+        if (allOpen) {
+          ladder.classList.remove('all-revealed');
+          items.forEach((el, idx) => el.classList.toggle('revealed', idx === 0));
+        } else {
+          ladder.classList.add('all-revealed');
+          items.forEach((el) => el.classList.add('revealed'));
+        }
+        syncLadderUI(ladder);
+      });
+    }
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = document.body.classList.toggle('expand-all-steps');
+      toggleBtn.textContent = expanded
+        ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+        : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      syncAllLadders();
+    });
+  }
+
+  document.querySelectorAll('.micro-check').forEach((card) => {
+    const opts = Array.from(card.querySelectorAll('.mc-opt'));
+    const fb = card.querySelector('.mc-fb');
+    opts.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isCorrect = btn.dataset.correct === 'true';
+        opts.forEach((o) => o.classList.remove('mc-right', 'mc-hint'));
+        btn.classList.add(isCorrect ? 'mc-right' : 'mc-hint');
+        if (fb) {
+          fb.className = 'mc-fb show ' + (isCorrect ? 'mc-fb-ok' : 'mc-fb-try');
+          fb.innerHTML = (isCorrect ? '<strong>✓ 答对了，直觉很稳！</strong> ' : '<strong>💡 差一点点，没关系我们一起看：</strong> ') + (btn.dataset.feedback || '');
+        }
+      });
+    });
+  });
+
+  syncAllLadders();
 })();
 </script>
 </body>

@@ -77,11 +77,22 @@
           <li><strong>等价链</strong>：能排出拓扑序 ⟺ DAG 无环 ⟺ DFS 无 Back Edge ⟺ Kahn 弹出全部 <code>|V|</code> 点。</li>
         </ul>
       </div>
+
+      <div class="sheet-card" style="grid-column: 1 / -1;">
+        <h3>5. 完全无向图 K<sub>n</sub> vs 无向树（27fall 沪/深高频秒杀）</h3>
+        <div class="formula-box" style="margin:0.5rem 0;padding:0.55rem;">
+          <span class="math">完全图 K<sub>n</sub>：|E| = n(n−1)/2，∑deg = n(n−1) &nbsp;|&nbsp; 无向树：|E| = n−1，∑deg = 2(n−1)</span>
+        </div>
+        <ul>
+          <li><strong>完全图反推顶点数</strong>：给边数 <code>|E|</code> → <strong>先乘 2</strong> 得 <code>n(n−1) = 2|E|</code> → 拆成相邻两数乘积，<strong>取较大数</strong>（例：<code>36 边 ⇒ 72 = 9×8 ⇒ n = 9</code>，勿忘乘 2 也勿错选 8）。</li>
+          <li><strong>树度数和防坑</strong>：问「所有顶点度数之和」= <code>2 × 边数 = 2(n−1)</code>，绝不是 <code>n−1</code>！考场 3 秒用 <code>n=2</code>（<code>A—B</code>，度数和 <code>2</code>）与 <code>n=3</code>（<code>A—B—C</code>，度数和 <code>4</code>）代入排雷。</li>
+        </ul>
+      </div>
     </div>
 
     <div class="callout tip">
       <strong class="label">10 秒考场识别口诀</strong>
-      给度数问边数 → <strong>求和除以 2</strong>；给二分图 <code>|U|, |V|</code> 问最大边 → <strong>直接相乘</strong>；问有向图 DFS 判环边 → <strong>Back Edge（撞 GRAY）</strong>；问“反复删入度 0 顶点” → <strong>Kahn's Algorithm</strong>。
+      给度数问边数 → <strong>求和除以 2</strong>；给完全图边数问顶点数 → <strong>乘 2 拆相邻积取大数</strong>；问树所有顶点度数和 → <strong><code>2(n−1)</code>（代 <code>n=2,3</code> 验算）</strong>；给二分图 <code>|U|, |V|</code> 问最大边 → <strong>直接相乘</strong>；问有向图 DFS 判环边 → <strong>Back Edge（撞 GRAY）</strong>；问“反复删入度 0 顶点” → <strong>Kahn's Algorithm</strong>。
     </div>
   </main>
 </body>

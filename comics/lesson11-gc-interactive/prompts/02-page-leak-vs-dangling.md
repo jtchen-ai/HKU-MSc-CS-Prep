@@ -1,0 +1,1 @@
+Split panel. Left: Nobita crying because he lost the string to a toy buried in the pile (Memory Leak). Right: Nobita holding a broken tag while the toy is gone (Dangling Pointer).

@@ -452,22 +452,284 @@ footer {
 }
 footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
 footer a:hover { text-decoration: underline; }
+
+/* Pedagogical Overhaul: Reading Mode, 5-Step Ladders, Trace Boxes, Lab Guides & Micro-Checks */
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.mode-toggle-btn {
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-light);
+  color: #0369a1;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mode-toggle-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+body.expand-all-steps .mode-toggle-btn {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: #115e59;
+}
+body.expand-all-steps .mode-toggle-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.step-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.step-item {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+  padding: 15px 18px;
+}
+.step-item.revealed,
+body.expand-all-steps .step-item,
+.step-ladder.all-revealed .step-item {
+  display: block;
+  animation: fadeIn 0.24s ease;
+}
+.step-item[data-step="1"] { border-left-color: var(--primary); background: #f8fafc; }
+.step-item[data-step="2"] { border-left-color: var(--accent); background: #f8fafc; }
+.step-item[data-step="3"] { border-left-color: var(--danger); background: #fffafb; }
+.step-item[data-step="4"] { border-left-color: var(--success); background: #f7fdf9; }
+.step-item[data-step="5"] { border-left-color: var(--warning); background: #fffdf5; }
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 9999px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-item[data-step="2"] .step-badge { background: var(--accent-light); color: #115e59; }
+.step-item[data-step="3"] .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-item[data-step="4"] .step-badge { background: var(--success-light); color: #065f46; }
+.step-item[data-step="5"] .step-badge { background: var(--warning-light); color: #92400e; }
+
+.step-item h3 {
+  margin: 2px 0 10px 0;
+  font-size: 1.03rem;
+  color: #0f172a;
+}
+.step-item p { margin-bottom: 9px; font-size: 0.94rem; }
+.step-item p:last-child { margin-bottom: 0; }
+.step-item ul, .step-item ol { margin: 6px 0 10px 20px; font-size: 0.93rem; }
+.step-item li { margin-bottom: 6px; }
+
+.trace-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 15px;
+  margin: 10px 0;
+  font-size: 0.91rem;
+  line-height: 1.72;
+}
+.trace-box .trace-title {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+  font-size: 0.93rem;
+}
+.trace-box .trace-mono {
+  font-family: var(--font-mono);
+  font-size: 0.87rem;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  overflow-x: auto;
+}
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  background: #f1f5f9;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  margin-top: 2px;
+}
+.ladder-progress {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ladder-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ladder-next {
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.ladder-next:hover:not(:disabled) { opacity: 0.9; }
+.ladder-next:disabled {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  cursor: default;
+  opacity: 1;
+}
+.ladder-show-all {
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ladder-show-all:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+body.expand-all-steps .ladder-controls {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+body.expand-all-steps .ladder-next,
+body.expand-all-steps .ladder-show-all {
+  display: none;
+}
+
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin: 8px 0 12px 0;
+  font-size: 0.89rem;
+  color: #134e4a;
+  line-height: 1.6;
+}
+.lab-guide strong { color: #0f766e; }
+
+.micro-check {
+  background: #ffffff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 16px;
+}
+.micro-check-title {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+.micro-check-q {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+.mc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mc-opt {
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+.mc-opt:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.mc-opt.mc-right {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+}
+.mc-opt.mc-hint {
+  background: var(--warning-light);
+  border-color: var(--warning);
+  color: #92400e;
+}
+.mc-fb {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.mc-fb.show { display: block; }
+.mc-fb.mc-fb-ok {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  color: #064e3b;
+}
+.mc-fb.mc-fb-try {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  color: #78350f;
+}
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <span class="badge badge-hk">双轨课 · CS 哈希 + 数学数论与级数</span>
+    <span class="badge badge-hk">双轨课 · CS 哈希底层 + 数学数论与级数</span>
     <span class="badge badge-tip">Lesson 0010 · 目标日程 12/05</span>
-    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+    <span class="badge badge-zero">零基础循序渐进 · 从直觉到考场</span>
   </div>
   <h1>哈希表底层全套 ＋ 数论与级数（模运算、GCD 与复利）</h1>
-  <p class="subtitle">哈希本身就是模运算！一边吃透线性探测、墓碑删除与 Rehash，一边打通模算术、欧几里得求 GCD、等差等比求和与复利真题！</p>
+  <p class="subtitle">哈希表里的取模本质上就是数论里的模算术！不甩抽象公式、不跳步：先从生活直觉和极小手算把线性探测、墓碑删除、扩容 Rehash 与 GCD、等比求和、复利彻底推通，再自然长出公式与考场核对卡。</p>
   <div class="top-links">
-    <a href="./0009-algorithm-paradigms.html">← Lesson 0009: 算法范式 + 线代下</a>
-    <a href="./0011-memory-gc-and-oop.html">下一课 Lesson 0011: 内存/OOP + 概率分布 →</a>
+    <a href="./0009-algorithm-paradigms.html">← 上一课 Lesson 0009: 算法范式 + 线代下</a>
     <a href="../reference/logic-recurrence-cheatsheet.html">逻辑 &amp; 数列速查表</a>
+    <a href="../comics/lesson09-10-algo-hash-interactive/index.html">🎨 哆啦A梦可互动漫画版：哈希墓碑 × 算法范式与复杂度</a>
+    <a href="../question-bank/index.html">📝 去题库刷 T07</a>
+    <a href="./0011-memory-gc-and-oop.html">下一课 Lesson 0011: 内存/OOP + 概率分布 →</a>
+  </div>
+  <div class="reading-mode-bar">
+    <button type="button" id="toggleAllStepsBtn" class="mode-toggle-btn">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
   </div>
 </header>
 
@@ -482,26 +744,98 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB 1 -->
 <section id="h1" class="tab-panel active">
   <div class="card">
-    <h2>1. 哈希表（Hash Table）是什么？——「按门牌号直达储物柜」</h2>
-    <p>如果在数组里挨个找一个数，最坏要扫完整个数组 <code>O(n)</code>；<strong>哈希表</strong>直接算一个公式（比如 <code>h(k) = k mod m</code>），1 秒算出你该放进<strong>几号储物柜（槽位 / Bucket）</strong>，所以平均查找和插入只要 <strong>O(1)</strong>！</p>
-    <div class="grid-3">
-      <div class="mini-card">
-        <strong>哈希冲突（Collision）</strong>
-        两个不同的数算出了同一个柜号！比如表长 <code>m = 11</code> 时，<code>14 mod 11 = 3</code>，<code>25 mod 11 = 3</code>——撞柜了！
+    <h2>1. 哈希表（Hash Table）与线性探测（Linear Probing）：五步推通冲突与落槽</h2>
+    <p>很多同学只背过「哈希表查找平均 O(1)」，可一遇到碰撞、顺延探测或数组末尾绕回就容易算乱。我们用五个循序渐进的步骤，从储物柜门牌号出发，把港大原题一步不跳地算明白。</p>
+
+    <div class="step-ladder" data-ladder="h1-probing">
+      <div class="step-item revealed" data-step="1" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>按门牌号直达储物柜：算一次余数直奔目标，撞柜就往右顺延</h3>
+        <p>如果把东西随便塞进普通数组，找一件东西只能从 0 号柜挨个翻到最后，最坏要翻 <code>n</code> 次（<code>O(n)</code>）。</p>
+        <p><strong>哈希表（Hash Table）</strong>换了一个聪明的办法：事先约定一条算门牌号的规则——最常用的是对总柜数 <code>m</code> 取余数 <code>h(k) = k mod m</code>。存东西时直接按算出的柜号开门放入；找东西时再算一遍 <code>k mod m</code> 直奔那扇门，根本不用从 0 号挨个翻找！</p>
+        <p>可如果两件不同的东西算出了同一个柜号，就发生了<strong>哈希冲突（Collision）</strong>。<strong>线性探测（Linear Probing）</strong>的做法非常朴素：发现门被别人占了，就顺着走廊往右看下一格空柜子（<code>+1, +2, ...</code>）；如果一直走到最末尾的 <code>m − 1</code> 号柜还是满的，就<strong>绕回 0 号柜</strong>继续往右找，见到第一个空柜就塞进去！</p>
       </div>
-      <div class="mini-card">
-        <strong>线性探测（Linear Probing）★</strong>
-        开放寻址（Open Addressing）最经典办法：<strong>本号柜被占了？顺手往右挪 1 格</strong>（<code>(h(k) + i) mod m</code>），遇到第一个空柜就塞进去！
+
+      <div class="step-item" data-step="2" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <h3>绝不跳步！手算 HKU 2026.11.22 原题：m = 11，依次插入 14, 25, 36</h3>
+        <p>空表共有 <code>0</code> 到 <code>10</code> 共 11 个空槽，哈希函数 <code>h(k) = k mod 11</code>。我们把每一步除法余数、探查序列与槽位变化全部摊开：</p>
+        <div class="trace-box">
+          <div class="trace-title">逐步落槽演算记录（m = 11）</div>
+          <strong>① 插入 <code>14</code>：</strong>先算 <code>14 = 1 × 11 + 3</code> → <code>h(14) = 14 mod 11 = 3</code>。<br>
+          看 <strong>槽 3</strong>（空）→ 直接放入！探查序列：<code>3</code>（0 次冲突）。
+          <div class="trace-mono">槽位状态：... 槽2:[空] | 槽3:[14] | 槽4:[空] | 槽5:[空] ...</div>
+          <strong>② 插入 <code>25</code>：</strong>先算 <code>25 = 2 × 11 + 3</code> → <code>h(25) = 25 mod 11 = 3</code>。<br>
+          第 1 探看 <strong>槽 3</strong>（已有 14，冲突！）→ 往右移 1 格看 <code>(3 + 1) mod 11 = 4</code>（空）→ 放入 <code>25</code>！探查序列：<code>3 → 4</code>（1 次冲突）。
+          <div class="trace-mono">槽位状态：... 槽2:[空] | 槽3:[14] | 槽4:[25] | 槽5:[空] ...</div>
+          <strong>③ 插入 <code>36</code>：</strong>先算 <code>36 = 3 × 11 + 3</code> → <code>h(36) = 36 mod 11 = 3</code>。<br>
+          第 1 探看 <strong>槽 3</strong>（已有 14，冲突！）→ 第 2 探看 <strong>槽 4</strong>（已有 25，冲突！）→ 第 3 探看 <code>(3 + 2) mod 11 = 5</code>（空）→ 放入 <code>36</code>！探查序列：<code>3 → 4 → 5</code>（2 次冲突）。
+          <div class="trace-mono">槽位状态：... 槽2:[空] | 槽3:[14] | 槽4:[25] | 槽5:[36] ...</div>
+        </div>
+        <p>结果一目了然：三个键余数都是 <code>3</code>，依次顺延排成一条 <code>3 → 4 → 5</code> 的连续占格小队，所以最终 <code>36</code> 存在 <strong>Index 5</strong>。</p>
       </div>
-      <div class="mini-card">
-        <strong>一次聚集（Primary Clustering）</strong>
-        线性探测的缺点：连续占用的柜子越连越长形成“堵车长龙”，后面来的数要连续跳过整条长龙，最坏退化成 <strong>O(n)</strong>！
+
+      <div class="step-item" data-step="3" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>新手最容易踩的两颗雷：末尾忘绕回 + 搞混线性探测与拉链法</h3>
+        <ul>
+          <li><strong>雷区 ① 撞到数组末尾 <code>m − 1</code> 时，忘了取模绕回 <code>0</code>：</strong>假设表长 <code>m = 7</code>（槽 <code>0..6</code>），先插 <code>6</code> 进槽 6，再插 <code>13</code>（<code>13 mod 7 = 6</code>）撞车！下一格不是“越界去槽 7”，而是 <code>(6 + 1) mod 7 = 0</code>，必须<strong>绕回槽 0</strong>；再插 <code>20</code>（余 6）则会沿 <code>6 → 0 → 1</code> 落到槽 1。</li>
+          <li><strong>雷区 ② 把「一次聚集（Primary Clustering）」和「拉链法（Separate Chaining）」混为一谈：</strong>
+            线性探测属于<strong>开放寻址（Open Addressing）</strong>，所有键全挤在原数组格子里，冲突后顺延会把相邻被占槽越连越长，形成堵车长龙（<strong>一次聚集</strong>），连本来哈希值不同、只是恰好落进堵车带的键也要跟着排队；而<strong>拉链法</strong>是在每个槽后面挂一条独立链表，撞了只挂在自己槽的链表里，不会抢占邻居槽位。</li>
+        </ul>
       </div>
+
+      <div class="step-item" data-step="4" data-step-label="自然长出公式与复杂度">
+        <span class="step-badge">Step 4 · 自然长出公式与复杂度</span>
+        <h3>线性探测公式，以及理想 O(1) vs 最坏 O(n) 的根源</h3>
+        <div class="formula-box">
+          线性探测第 i 次探查位置：h(k, i) = (h(k) + i) mod m &nbsp;&nbsp;（i = 0, 1, 2, ..., m − 1）
+        </div>
+        <ul>
+          <li><strong>理想 / 平均情况 <code>O(1)</code>：</strong>只要哈希函数分布均匀、空位充足，每次插入与查找只需常量次探查，与总元素数 <code>n</code> 无关。</li>
+          <li><strong>最坏情况 <code>O(n)</code>：</strong>如果哈希函数太差或遇到刻意构造的输入，使全部 <code>n</code> 个键全部撞到同一个哈希值，线性探测会连成一条长度为 <code>n</code> 的连续长龙（拉链法会挂成一条长为 <code>n</code> 的单链表），查找最后一个元素必须扫完所有 <code>n</code> 项，退化成 <strong><code>O(n)</code></strong>。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="5" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>线性探测做题四步核对清单</h3>
+        <ol>
+          <li>先看清表长 <code>m</code>，槽位范围永远是 <code>0 .. m − 1</code>，逐个写出初始余数 <code>k mod m</code>；</li>
+          <li>严格按<strong>题目给的先后顺序</strong>落槽，冲突就 <code>+1</code>，到 <code>m − 1</code> 后立刻 <code>mod m</code> 绕回 <code>0</code>；</li>
+          <li>看到“连续占格越滚越大 / 堵车长龙”→ 认准线性探测的典型缺点 <strong>Primary Clustering（一次聚集）</strong>；</li>
+          <li>问哈希表最坏查找复杂度 → 无论开放寻址还是拉链法，答案都是 <strong><code>O(n)</code></strong>。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="micro-check-title">✅ 零压力小自测 1（不计分，测测回绕直觉）</div>
+      <div class="micro-check-q">表长 <code>m = 7</code>（槽 <code>0..6</code>），使用 <code>h(k) = k mod 7</code> 与线性探测。向空表依次插入 <code>5, 12, 19</code> 后，最后一个键 <code>19</code> 会落在哪个槽？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="槽 5 已经被第一个键 5（5 mod 7 = 5）占住了，后面的 12 和 19 都会碰撞并往右顺延。">槽 5</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="槽 6 是第二个键 12（12 mod 7 = 5，撞槽 5 顺延到槽 6）占下的位置，19 还要再往右移并绕回表头！">槽 6</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！5 进槽 5；12 撞槽 5 落槽 6；19 撞槽 5、撞槽 6 后，按 (6 + 1) mod 7 = 0 绕回并落入槽 0！">槽 0</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="线性探测公式自带 mod m：走到最末尾槽 6 后，下一格 (6 + 1) mod 7 = 0 会自动绕回槽 0，不会越界报错。">越界报错</button>
+      </div>
+      <div class="mc-fb"></div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互模拟器：HKU 2026.11.22 原题（h(k) = k mod 11，依次插 14, 25, 36）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验操作指引：</strong>先连续点 3 次「下一步」，盯着黄色冲突槽与绿色落槽格核对刚刚手算的 <code>3 → 4 → 5</code> 探测链；<br>
+      再试试在右侧输入框填一个余数为 10 的数（比如 <code>10</code>、<code>21</code>）连续插入，亲眼验证走到槽 10 后绕回槽 0 的过程！
+    </div>
     <div class="controls-row">
       <button type="button" class="btn neutral" id="lp-prev">← 上一步</button>
       <button type="button" class="btn" id="lp-next">下一步 (Next) →</button>
@@ -523,11 +857,158 @@ footer a:hover { text-decoration: underline; }
   </div>
 </section>
 
+
+<div class="card" style="border:2px solid var(--danger);background:#fff8f8;">
+  <h2 style="color:var(--danger)">🔥 哈希开放寻址核心实验：Tombstone 墓碑探测模拟器 &amp; 开放寻址 α ≤ 1</h2>
+  <div class="lab-guide">
+    <strong>🎯 场景：</strong>7 槽线性探测哈希表（<code>m = 7</code>），键 <code>10, 17, 24</code> 的余数全是 <code>3</code>（依次落槽 <code>[3]=10, [4]=17, [5]=24</code>）。现在要<strong>删除 <code>17</code></strong>，再<strong>查找 <code>24</code></strong>，点按钮亲眼看清为何不能直接清空！
+  </div>
+  <div class="controls-row" style="margin-bottom:10px;">
+    <button type="button" class="btn neutral" onclick="window.tomb10Action('init')">① 恢复初始状态</button>
+    <button type="button" class="btn danger-btn" onclick="window.tomb10Action('empty')">❌ 危险：把 [4] 设为 EMPTY</button>
+    <button type="button" class="btn" onclick="window.tomb10Action('tomb')">✅ 正确：把 [4] 标为 🪦 DELETED</button>
+    <button type="button" class="btn secondary" onclick="window.tomb10Action('search')">🔍 立刻查找 24！</button>
+  </div>
+  <div id="tomb10-slots" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0;"></div>
+  <div id="tomb10-msg" class="step-box">👆 先选一种删除方式（❌ 设 EMPTY 或 ✅ 标 DELETED），再点「🔍 立刻查找 24」！</div>
+  <div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:#e0f2fe;border-left:4px solid #0284c7;font-size:0.88rem;">
+    <strong>📌 T07-Q05 顺手秒杀（Load Factor 上限）：</strong>开放寻址（Open Addressing）每个数组槽位<strong>最多只能装 1 个键</strong>，所以不扩容时 <code>α = n / m ≤ 1</code>（理论上限就是 <strong>1</strong>）；只有拉链法（Separate Chaining，每格挂链表）才允许 <code>α &gt; 1</code>！
+  </div>
+  <script>
+  (function(){
+    var state = 'init';
+    function draw(highlightIdx, hitStatus){
+      var vals = ['EMPTY','EMPTY','EMPTY','10', state==='empty'?'EMPTY':(state==='tomb'?'🪦 DEL':'17'), '24','EMPTY'];
+      var html = '';
+      for(var i=0;i<7;i++){
+        var bg = '#ffffff', bd = '#cbd5e1', col = '#334155';
+        if(vals[i]==='10'||vals[i]==='17'||vals[i]==='24'){ bg='#dbeafe'; bd='#2563eb'; col='#1e3a8a'; }
+        if(vals[i]==='🪦 DEL'){ bg='#fef3c7'; bd='#d97706'; col='#92400e'; }
+        if(highlightIdx && highlightIdx.indexOf(i)!==-1){
+          bd = hitStatus==='ok' ? '#059669' : '#dc2626';
+          bg = hitStatus==='ok' ? '#d1fae5' : '#fee2e2';
+        }
+        html += '<div style="border:2px solid '+bd+';background:'+bg+';color:'+col+';border-radius:8px;padding:8px 4px;text-align:center;font-family:monospace;">' +
+          '<div style="font-size:0.72rem;color:#64748b;">['+i+']</div>' +
+          '<div style="font-weight:700;font-size:0.9rem;">'+vals[i]+'</div></div>';
+      }
+      document.getElementById('tomb10-slots').innerHTML = html;
+    }
+    window.tomb10Action = function(act){
+      var msg = document.getElementById('tomb10-msg');
+      if(act==='init'){ state='init'; draw([], ''); msg.innerHTML='初始状态：<code>10→[3]</code>, <code>17→[4]</code>, <code>24→[5]</code>，形成连续探测链。'; }
+      else if(act==='empty'){ state='empty'; draw([4], 'err'); msg.innerHTML='⚠ 你把 <code>[4]</code> 直接抹成了 <strong>EMPTY</strong>！探测链中间断了一个洞，现在点「🔍 立刻查找 24」看看会发生什么！'; }
+      else if(act==='tomb'){ state='tomb'; draw([4], 'ok'); msg.innerHTML='🪦 你把 <code>[4]</code> 标成了 <strong>DELETED（墓碑）</strong>！它告诉查找程序：“这里以前有车，别停，继续往右找！” 点「🔍 立刻查找 24」验证！'; }
+      else if(act==='search'){
+        if(state==='init'){ draw([3,4,5],'ok'); msg.innerHTML='✅ 探测路径：<code>[3](10) → [4](17) → [5](24 命中！)</code>。请先试试删除 17！'; }
+        else if(state==='empty'){ draw([3,4],'err'); msg.innerHTML='❌ <strong>惨烈 Bug（T07-Q03 考点）！</strong>查找 24 从 <code>24 mod 7 = 3</code> 出发：<code>[3](10) → [4](EMPTY!)</code> → 算法以为后面不可能有 24，<strong>提前停下并误报「找不到 24」</strong>！明明 24 就在 <code>[5]</code>！'; }
+        else if(state==='tomb'){ draw([3,4,5],'ok'); msg.innerHTML='✅ <strong>完美命中！</strong>探测路径：<code>[3](10) → [4](🪦跳过不停止!) → [5](24 找到！)</code> —— 这就是开放寻址删除必须留 Tombstone 墓碑的唯一核心原因！'; }
+      }
+    };
+    draw([], '');
+  })();
+  </script>
+</div>
+
 <!-- TAB 2 -->
 <section id="h2" class="tab-panel">
   <div class="card">
-    <h2>2. 开放寻址删除的头号大坑：为什么不能直接清空，必须插「墓碑」？（HKU 2026.11.15 真题）</h2>
-    <p>接上刚刚的表：<code>14</code> 在槽 3，<code>25</code> 撞车挪到了槽 4，<code>36</code> 连撞两次挪到了槽 5（一条探测链 <code>3 → 4 → 5</code>）。现在假如我们要<strong>删除 <code>25</code>（槽 4）</strong>，然后马上<strong>查找 <code>36</code></strong>——亲手点一下下面两种删法，立刻看穿事故现场！</p>
+    <h2>2. 开放寻址删除陷阱与「墓碑」惰性删除（Tombstone / Lazy Deletion）：五步看清断链事故</h2>
+    <p>线性探测插入和查找都很顺手，但一旦删除中间某个元素，就会冒出一个经典隐蔽 Bug（HKU 2026.11.15 真题考点）。下面分五步还原现场，再自然引出三态槽位模型。</p>
+
+    <div class="step-ladder" data-ladder="h2-tombstone">
+      <div class="step-item revealed" data-step="1" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>停车场顺延停了三辆同号车：把中间车位直接清成「从未停过」，后面的车就找不到了</h3>
+        <p>想象三辆同号车依次进场，因为冲突顺延停在了 3 号、4 号、5 号车位。查找规则是：“从 3 号位起往右挨个看，<strong>只要遇到一个从来没停过车的空位，就说明后面肯定没车了，直接放弃返回 Not Found</strong>。”</p>
+        <p>现在把中间 4 号位的车开走。如果你把 4 号位直接恢复成<strong>「从未停过车（EMPTY）」</strong>，等 5 号车的主人来找车时，走到 4 号位看到空位，就会误以为“后面根本没车”而提前掉头——明明他的车就停在 5 号位！</p>
+        <p>解决办法很简单：把 4 号车挪走后，不要还原成普通空位，而是在原地立一块<strong>「这里曾经停过车、刚被删掉（TOMBSTONE 墓碑）」</strong>的提示牌，提醒后来找车的人：<strong>别停下，跨过去继续往右找！</strong></p>
+      </div>
+
+      <div class="step-item" data-step="2" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <h3>绝不跳步！接上 14(槽3), 25(槽4), 36(槽5)，逐格对比两种删除方案</h3>
+        <p>当前表长 <code>m = 11</code>，槽 3 放着 <code>14</code>、槽 4 放着 <code>25</code>、槽 5 放着 <code>36</code>、槽 6 为 <code>EMPTY</code>。现在执行 <strong>删除 <code>25</code></strong>，接着马上执行 <strong>查找 <code>36</code></strong>（先算 <code>36 mod 11 = 3</code>）：</p>
+        <div class="trace-box">
+          <div class="trace-title">❌ 对比方案 A：直接把槽 4 清空成 EMPTY</div>
+          <div class="trace-mono">删后槽位：槽3:[14] | 槽4:[EMPTY] | 槽5:[36] | 槽6:[EMPTY]</div>
+          1. 查槽 3：是 <code>14 ≠ 36</code>，继续右移；<br>
+          2. 查槽 4：撞见 <strong><code>EMPTY</code></strong> → 探测戛然而止，直接返回 <strong>Not Found</strong>！<br>
+          <strong>惨案结论：</strong>探测链在槽 4 被拦腰截断，槽 5 里的 <code>36</code> 明明还在表里，却再也搜不到了！
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">✅ 对比方案 B：在槽 4 放置 🪦 TOMBSTONE（墓碑）</div>
+          <div class="trace-mono">删后槽位：槽3:[14] | 槽4:[🪦 TOMBSTONE] | 槽5:[36] | 槽6:[EMPTY]</div>
+          1. 查槽 3：是 <code>14 ≠ 36</code>，继续右移；<br>
+          2. 查槽 4：遇到 <strong><code>🪦 TOMBSTONE</code></strong> → 知道这里曾删过元素，<strong>跳过墓碑继续右移</strong>；<br>
+          3. 查槽 5：正好是 <strong><code>36</code></strong> → 成功命中，返回 <strong>Found（槽 5）</strong>！<br>
+          <strong>顺带验证新插入 <code>47</code>（<code>47 mod 11 = 3</code>）：</strong>槽 3 被占 → 槽 4 是墓碑 → 确认后面无重复键后，<strong>直接把 <code>47</code> 复写进槽 4</strong>，空间丝毫不浪费！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>新手最容易混的两句话：查找遇到墓碑停不停？插入能不能复写墓碑？</h3>
+        <ul>
+          <li><strong>误区 ① 以为「墓碑在查找时也要停下」：</strong>❌ 绝对不行！查找时如果遇到墓碑就停，那就和直接置空没有任何区别，依然会漏查后面顺延的元素。查找必须<strong>越过墓碑继续往后找</strong>，直到命中目标或撞到真正的 <code>EMPTY</code>。</li>
+          <li><strong>误区 ② 以为「墓碑槽位作废了，新插入不能再用」：</strong>❌ 错！如果墓碑不能复用，反复删除很快就会占满整张表。新插入时<strong>可以把墓碑当空位复写</strong>（严谨实现会记下沿途第一个墓碑槽位，先继续探查到真正的 <code>EMPTY</code> 确认表里没有重复键，再把新键写回那个墓碑槽）。</li>
+          <li><strong>附带知识：</strong>如果表里长期只删不插导致墓碑越积越多、拉长探测链，可以在合适时机做一次 <strong>Rehash</strong>，把所有墓碑彻底清空。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4" data-step-label="自然长出三态槽位模型">
+        <span class="step-badge">Step 4 · 自然长出三态槽位模型</span>
+        <h3>开放寻址的完整三态槽位行为对照表</h3>
+        <p>因此，开放寻址哈希表的每个槽位不能只有“空 / 满”两种状态，而必须维护<strong>三种状态</strong>：</p>
+        <table class="data-table">
+          <thead>
+            <tr><th>槽位状态</th><th>查找（Search）遇到时</th><th>插入（Insert）遇到时</th><th>删除（Delete）遇到时</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong><code>EMPTY</code>（从未占用）</strong></td><td><strong>立刻停止</strong>，判定 Not Found</td><td>确认无重复后，写入此槽</td><td>说明键不在表里，停止</td></tr>
+            <tr><td><strong><code>OCCUPIED</code>（存有元素）</strong></td><td>比对键值：相同则命中，不同则右移</td><td>键相同则更新；不同则冲突右移</td><td>命中目标后改标为 <code>DELETED</code></td></tr>
+            <tr><td><strong><code>DELETED</code>（🪦 Tombstone）</strong></td><td><strong>绝不停下，跨过去继续右移！</strong></td><td><strong>可复用覆盖</strong>（确认无重复后写入）</td><td>跨过去继续右移找目标</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="step-item" data-step="5" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>墓碑惰性删除考场三条必验清单</h3>
+        <ol>
+          <li>考题问“开放寻址删除为什么必须插墓碑而不是置空”→ 认准核心英文表述 <strong><code>breaks probe sequences</code></strong>（截断探测链）；</li>
+          <li>牢记两条动作铁规：<strong>Search 跨过墓碑不停，Insert 复用墓碑覆盖</strong>；</li>
+          <li>对比考点：<strong>拉链法（Separate Chaining）</strong>直接从对应槽的链表里删节点，完全不需要墓碑！</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="micro-check-title">✅ 零压力小自测 2（不计分，测测三态规则）</div>
+      <div class="micro-check-q">在采用线性探测 + 墓碑删除的哈希表中执行 <code>Search(k)</code>，探查路径依次遇到：<code>OCCUPIED(≠k) → TOMBSTONE → EMPTY</code>。算法会在哪一格停下来判定 <code>k</code> 不存在？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="不能在 TOMBSTONE 停下！墓碑说明那里曾经有元素被删掉，后面可能还有顺延存放的 k，所以查找必须跨过去。">在 TOMBSTONE 就停下</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！查找会越过 OCCUPIED(≠k) 和 TOMBSTONE，直到撞见真正的 EMPTY 才能确认探测链已结束、安全返回 Not Found。">越过 TOMBSTONE，撞到 EMPTY 才停下</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="不需要扫描整张表。只要遇到真正的 EMPTY（从未存过元素的槽），当初插入 k 时若走到这里早就落槽了，所以到此即可停下。">绕完整张表 m 格后才停下</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互模拟器：亲手对比「直接清空」与「插墓碑」的查找与复用现场（HKU 2026.11.15 真题）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验操作指引：</strong>先在默认的「❌ 错误删法」下点「▶ 查找 36」，亲眼看探测链如何在槽 4 撞空断掉；<br>
+      再切换到「✅ 正确删法（插墓碑）」，依次点「▶ 查找 36」和「＋ 插入 47」，验证“查找跨过去、插入能复用”两条铁规！
+    </div>
 
     <div class="controls-row">
       <button type="button" class="btn secondary tb-mode active-mode" data-mode="naive">❌ 错误删法：直接把槽 4 置空 (EMPTY)</button>
@@ -548,14 +1029,107 @@ footer a:hover { text-decoration: underline; }
   </div>
 </section>
 
+
+<div class="card" style="border: 2px solid var(--primary); background: #fefce8;">
+  <h2>「Open Addressing α ≤ 1 vs Chaining α > 1」1 秒辨析卡 (T07-Q05 定向急救)</h2>
+  <p><strong>Open Addressing (开放寻址)：</strong>每个数组槽位只能停 1 辆车（像停车场 1 car/spot）。如果没有 resizing，最大装满也就是 n = m，所以理论最大 load factor <strong>α ≤ 1</strong>！</p>
+  <p><strong>Separate Chaining (拉链法)：</strong>数组槽位下面可以挂无限长的链表（像 stacked bunk beds 上下铺！）。因此可以存比槽位多得多的元素，<strong>α 可以 > 1</strong>！</p>
+</div>
+
 <!-- TAB 3 -->
 <section id="h3" class="tab-panel">
   <div class="card">
-    <h2>3. 负载因子超阈值扩容翻倍：为什么必须全部 Rehash？（HKU 2026.11.23 真题）</h2>
-    <p><strong>负载因子（Load Factor）</strong>定义为 <code>α = 已存元素个数 n / 总槽位数 m</code>。当 <code>α</code> 超过阈值（例如 0.7 或 0.75）时，柜子太挤、碰撞暴增，哈希表会把数组扩容为 <strong>2 倍大小（m → 2m）</strong>。</p>
-    <div class="danger-box">
-      <strong>为什么不能直接把旧数组原封不动抄进新数组前半段？</strong><br>
-      因为查找永远是按<strong>新表长 <code>2m</code></strong> 来算下标 <code>hash(key) mod 2m</code>！同一个键，对 <code>m</code> 取模和对 <code>2m</code> 取模的结果常常<strong>完全不同</strong>——不重新算位置（<strong>Rehash</strong>），旧数据就永远找不到了！
+    <h2>3. 负载因子（Load Factor α = n/m）、扩容翻倍与全量 Rehash：五步看懂为什么必须搬家</h2>
+    <p>表越来越满时碰撞会暴增，所以必须扩容翻倍（HKU 2026.11.23 真题）。为什么不能直接把旧数组原样抄过去？单次全量搬家明明要 <code>O(n)</code>，为什么插入均摊还是 <code>O(1)</code>？五步一步步拆清楚。</p>
+
+    <div class="step-ladder" data-ladder="h3-rehash">
+      <div class="step-item revealed" data-step="1" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>停车场停满 90% 时转十圈都找不到位；扩建一倍后，原来的车也必须按新门牌重停</h3>
+        <p>一个 100 车位的停车场，只停 20 辆车时几乎一眼就能停好；可一旦停满 90 辆车，空位稀稀拉拉，顺着找车位动不动要绕十几圈——这种“拥挤程度”就是<strong>负载因子 <code>α = n / m</code></strong>。</p>
+        <p>当拥挤度超过警戒阈值（例如 <code>0.7</code> 或 <code>0.75</code>），干脆把停车场<strong>扩建一倍（<code>m → 2m</code>）</strong>。但别忘了：扩建以后，所有人的门牌计算规则也从 <code>mod m</code> 换成了 <strong><code>mod 2m</code></strong>！如果不把原来停好的车按新门牌重新搬到对应车位，以后车主按 <code>mod 2m</code> 来找车，就会直接走去空车位扑个空！</p>
+      </div>
+
+      <div class="step-item" data-step="2" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <h3>绝不跳步！手算 m = 5 → 10 的搬家过程，再算翻倍扩容的均摊账单</h3>
+        <div class="trace-box">
+          <div class="trace-title">第一段：容量 m = 5 扩成 m′ = 10，看键 14 与键 9 的命运</div>
+          <strong>旧表（<code>m = 5</code>，槽 <code>0..4</code>）</strong>依次存入 <code>14</code> 和 <code>9</code>：<br>
+          • <code>14 mod 5 = 4</code> → 进 <strong>槽 4</strong>；<br>
+          • <code>9 mod 5 = 4</code> → 撞槽 4，顺延绕回 <code>(4 + 1) mod 5 = 0</code> → 进 <strong>槽 0</strong>。
+          <div class="trace-mono">旧表状态 (m=5)：[0: 9] | [1: 空] | [2: 空] | [3: 空] | [4: 14]</div>
+          <strong>现在扩容翻倍到 <code>m′ = 10</code>（槽 <code>0..9</code>）：</strong><br>
+          • <strong>若偷懒直接抄到前半段：</strong><code>9</code> 留在槽 0、<code>14</code> 留在槽 4，槽 5..9 全空。现在查 <code>9</code>：新表只认新规则 <code>9 mod 10 = 9</code>，直奔空槽 9 → <strong>报错 Not Found！</strong><br>
+          • <strong>若正确全量 Rehash（按 <code>k mod 10</code> 重算）：</strong><code>14 mod 10 = 4</code> 留在槽 4，而 <code>9 mod 10 = 9</code> <strong>必须搬去槽 9</strong>！查 <code>9</code> 一次命中，连旧冲突也消失了！
+          <div class="trace-mono">Rehash 后 (m′=10)：... [4: 14] ... [9: 9]（零碰撞、查 9 直达！）</div>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">第二段：每次扩容要搬全部老元素，为什么均摊插入仍是 O(1)？</div>
+          假设从容量 1 开始，每次满时翻倍（<code>1 → 2 → 4 → 8 → ... → n</code>），总共插入 <code>n</code> 个元素：<br>
+          • 每次正常写入本身一共花 <strong><code>n</code></strong> 次操作；<br>
+          • 历次扩容搬家复制的元素总数 = <code>1 + 2 + 4 + 8 + ... + n/2</code>（如果是满 <code>n</code> 时再搬一次，最多到 <code>+ n</code>）<br>
+          &nbsp;&nbsp;= <code>2n − 1 &lt; 2n</code>（等比数列求和，下一节数学双轨还会证明它！）。<br>
+          • 总账单 <code>n + (2n − 1) &lt; 3n</code>，平摊到 <code>n</code> 次插入上，平均每次仅 <strong><code>&lt; 3</code></strong> 次操作 → <strong>均摊 <code>Amortized O(1)</code></strong>！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>扩容与复杂度最常踩的两颗雷：偷懒 memcpy + 混淆单次最坏与均摊</h3>
+        <ul>
+          <li><strong>雷区 ① 以为扩容只需 <code>memcpy</code> 把旧数组原封不动拷到新数组前半段：</strong>❌ 绝对不行！只要 <code>k ≥ m</code>，<code>k mod m</code> 和 <code>k mod 2m</code> 常常完全不同（例如 <code>9 mod 5 = 4</code> vs <code>9 mod 10 = 9</code>），不 Rehash 就会让老元素在查找时彻底失联。</li>
+          <li><strong>雷区 ② 把「单次触发 Rehash 的最坏 <code>O(n)</code>」和「长期均摊 <code>Amortized O(1)</code>」混为一谈：</strong>触发扩容的那<strong>单次</strong>插入确实要花 <code>O(n)</code> 把全部元素搬家，所以单次最坏是 <code>O(n)</code>；但因为容量翻倍后要很久才会再扩容，把成本摊到所有插入上，均摊仍是 <code>O(1)</code>。做题务必看清题干问的是 <code>worst-case</code> 还是 <code>amortized</code>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4" data-step-label="自然长出公式与均摊分析">
+        <span class="step-badge">Step 4 · 自然长出公式与均摊分析</span>
+        <h3>负载因子公式与动态翻倍扩容的数学结论</h3>
+        <div class="formula-box">
+          负载因子（Load Factor）：α = n / m &nbsp;&nbsp;（n = 已存元素数，m = 总槽位数）<br>
+          翻倍扩容总搬家成本：1 + 2 + 4 + ... + n/2 &lt; n &nbsp;（含本次最多 &lt; 2n）⇒ 均摊插入时间 = O(1)
+        </div>
+        <p><strong>为什么必须“乘 2 倍增”而不是“每次加固定常数（如 +10 槽）”？</strong>因为如果每次只加 10 个槽，插入 <code>n</code> 个元素要扩容 <code>n/10</code> 次，搬家总数变成等差数列 <code>10 + 20 + ... + n = Θ(n²)</code>，平摊到每次插入就会退化成 <code>O(n)</code>！几何倍增才是保住均摊 <code>O(1)</code> 的关键。</p>
+      </div>
+
+      <div class="step-item" data-step="5" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>负载因子与 Rehash 考场四条核对清单</h3>
+        <ol>
+          <li>开放寻址必须满足 <strong><code>α ≤ 1</code></strong>（通常超过 <code>0.7~0.75</code> 就扩容）；拉链法允许 <strong><code>α &gt; 1</code></strong>；</li>
+          <li>问“扩容翻倍为什么要全部 Rehash”→ 认准英文关键句 <strong><code>bucket indices depend on capacity m</code></strong>；</li>
+          <li>区分复杂度：单次触发 Rehash 最坏 <strong><code>O(n)</code></strong>，翻倍扩容策略下长期插入均摊 <strong><code>Amortized O(1)</code></strong>；</li>
+          <li>Rehash 顺带好处：把有效元素搬到新表时，所有旧 <strong>Tombstone 墓碑会被一次性彻底清除</strong>！</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="micro-check-title">✅ 零压力小自测 3（不计分，测测 Rehash 直觉）</div>
+      <div class="micro-check-q">原哈希表容量 <code>m = 7</code>，键 <code>10</code> 存在槽 3（<code>10 mod 7 = 3</code>）。扩容翻倍到 <code>m′ = 14</code> 时若偷懒直接把旧数组拷进前半段而不 Rehash，接着查找键 <code>10</code> 会发生什么？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="新表的表长已经是 14，查找程序会统一算 10 mod 14 = 10，根本不会再去查看旧槽 3！">在槽 3 正常找到 10，没有影响</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="抓得非常准！新表查找按 10 mod 14 = 10 直奔槽 10，看到空槽就返回 Not Found，而 10 还躲在旧槽 3 里彻底失联，所以必须全量 Rehash！">按 10 mod 14 = 10 去查空槽 10，误判 Not Found</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="哈希表不会给每个键单独记录历史容量，所有查找都只使用当前表长 m′ = 14，必须靠全量 Rehash 把老键搬到新位置。">自动回退按 mod 7 再查一遍</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互模拟器：扩容前后对比（m = 7 → 14，HKU 2026.11.23 真题现场）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验操作指引：</strong>先看默认「❌ 偷懒直接拷贝」里红色报错槽 10 与黄色孤岛槽 3，感受为什么键 10 会彻底失联；<br>
+      再点「✅ 正确 Rehash」对比新表每个元素如何按 <code>k mod 14</code> 重新安家，同时把负载因子从 <code>0.71</code> 直接腰斩到 <code>0.36</code>！
     </div>
 
     <div class="controls-row">
@@ -586,31 +1160,106 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB MATH (Dual Track: Number Theory, Modular Arithmetic & Series) -->
 <section id="h-math" class="tab-panel">
   <div class="card">
-    <h2>📐 数学双轨（数论与级数）：模运算、欧几里得 GCD、等差等比与复利</h2>
-    <p>哈希表里的 <code>k mod m</code> 本质就是数论的<strong>模算术</strong>！港大 26fall 与线上场把这 4 块考得很频繁：</p>
-    <div class="grid-3">
-      <div class="mini-card">
-        <strong>1. 模运算（边算边取模！）</strong>
-        <code>(a + b) mod m = ((a mod m) + (b mod m)) mod m</code><br>
-        <code>(a · b) mod m = ((a mod m) · (b mod m)) mod m</code><br>
-        算大幂次如 <code>2¹⁰ mod 7</code>：发现 <code>2³ = 8 ≡ 1 (mod 7)</code>，立刻降幂成 <code>1³ · 2 = 2</code>！
+    <h2>📐 数学双轨（数论与级数）：五步打通模运算、欧几里得 GCD、等比求和与复利</h2>
+    <p>哈希表里的 <code>k mod m</code> 本质就是数论的<strong>模算术</strong>，而翻倍扩容均摊分析用到的正是<strong>等比求和</strong>！下面用五个步骤，从生活画面与不跳步手算出发，把港大高频的这四块数学工具一次理顺。</p>
+
+    <div class="step-ladder" data-ladder="h-math-num">
+      <div class="step-item revealed" data-step="1" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>时钟绕圈、地板切正方形瓷砖、利滚利滚雪球——三个画面看懂四套数学工具</h3>
+        <ul>
+          <li><strong>模运算（Modular Arithmetic）= 时钟绕圈：</strong>12 小时制表盘上，10 点再过 5 小时是 <code>(10 + 5) mod 12 = 3</code> 点。凑满整圈的 <code>m</code> 随时可以直接丢掉，只保留余数，因此做大数加法、乘法、乘方时可以<strong>边算边取模</strong>，完全不必硬算天文数字！</li>
+          <li><strong>欧几里得 GCD = 用最大正方形瓷砖铺长方形地板：</strong>给长 <code>a</code>、宽 <code>b</code> 的地板无缝铺满同一种最大正方形瓷砖时，先从一侧切掉尽可能多的 <code>b × b</code> 大正方形。凡是能铺满短边 <code>b</code> 的瓷砖，必然也能严丝合缝铺满这些大正方形，所以<strong>剩下那块 <code>b × (a mod b)</code> 小长方形所需的完美瓷砖边长，和原地板一模一样</strong>！</li>
+          <li><strong>复利（Compound Interest）= 利滚利每期乘 <code>(1 + r)</code>：</strong>每一期长出的利息都会并入本金继续生息，于是每经过一个计息周期，余额就整体乘一次固定倍率 <code>(1 + 每期利率)</code>，本质就是一个等比数列！</li>
+        </ul>
       </div>
-      <div class="mini-card">
-        <strong>2. 欧几里得 GCD（铺地砖切方块！）</strong>
-        把 <code>gcd(a, b)</code> 想成给 <code>a × b</code> 客厅铺<strong>最大正方形地砖</strong>：先铺满尽可能多的 <code>b × b</code> 大块，剩下的边角料长 <code>a mod b</code>，问题瞬间缩小成 <code>gcd(b, a mod b)</code>！<br>
-        最小公倍数公式：<strong><code>lcm(a,b) = a · b / gcd(a,b)</code></strong>
+
+      <div class="step-item" data-step="2" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <h3>绝不跳步！手走欧几里得 GCD、推无穷等比求和、比按年 vs 按半年复利</h3>
+        <div class="trace-box">
+          <div class="trace-title">① 手走欧几里得算法：求 gcd(48, 18)</div>
+          • 第 1 步：<code>48 ÷ 18 = 2</code> 余 <strong><code>12</code></strong> → <code>gcd(48, 18) = gcd(18, 12)</code><br>
+          • 第 2 步：<code>18 ÷ 12 = 1</code> 余 <strong><code>6</code></strong> → <code>gcd(18, 12) = gcd(12, 6)</code><br>
+          • 第 3 步：<code>12 ÷ 6 = 2</code> 余 <strong><code>0</code></strong> → <code>gcd(12, 6) = gcd(6, 0)</code><br>
+          • 右边出现 <code>0</code> 立刻收工 → <strong><code>gcd(48, 18) = 6</code></strong>！（顺带验算最小公倍数：<code>lcm(48, 18) = (48 ÷ 6) × 18 = 8 × 18 = 144</code>。）
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">② 错位相减：一步推导无穷等比级数 S = a / (1 − r)（当 |r| &lt; 1）</div>
+          设 <code>S = a + ar + ar² + ar³ + ...</code>（式 1）；两边同乘公比 <code>r</code> 得 <code>r·S = ar + ar² + ar³ + ...</code>（式 2）。<br>
+          用（式 1）减去（式 2），右边从 <code>ar</code> 往后的无穷多项两两完全抵消，只剩首项 <code>a</code>：
+          <div class="trace-mono">S − r·S = a  ⇒  (1 − r)·S = a  ⇒  S = a / (1 − r)   （条件：|r| &lt; 1）</div>
+          代入极小例子 <code>1 + 1/2 + 1/4 + 1/8 + ...</code>：<code>a = 1, r = 1/2</code> → <code>S = 1 / (1 − 1/2) = 2</code>。
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">③ 复利演算：本金 P = 1000、名义年利率 r = 10%、存 t = 2 年（按年 vs 按半年）</div>
+          • <strong>按年复利（每年计息 <code>k = 1</code> 次）：</strong>每期利率 <code>0.10</code>，共 <code>1 × 2 = 2</code> 期：<br>
+          &nbsp;&nbsp;<code>FV = 1000 × (1 + 0.10)² = 1000 × 1.21 = 1210.00</code><br>
+          • <strong>按半年复利（每年计息 <code>k = 2</code> 次）：</strong>每期利率折半为 <code>0.10 / 2 = 0.05</code>，共 <code>2 × 2 = 4</code> 期：<br>
+          &nbsp;&nbsp;<code>FV = 1000 × (1 + 0.10 / 2)<sup>2×2</sup> = 1000 × (1.05)⁴ ≈ 1215.51</code><br>
+          因为上半年长出的利息在下半年就开始生息，所以半年复利最终余额更高！
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>3. 等差/等比求和 &amp; 复利真题</strong>
-        等差：<code>Sₙ = n(a₁ + aₙ) / 2</code><br>
-        等比：<code>Sₙ = a₁(1 − rⁿ) / (1 − r)</code>（<code>|r|&lt;1</code> 无穷和 = <code>a₁/(1−r)</code>）<br>
-        复利（HKU 26fall）：<code>FV = P · (1 + r)ᵗ</code>！
+
+      <div class="step-item" data-step="3" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>数论与级数题最容易栽跟头的三颗暗雷</h3>
+        <ul>
+          <li><strong>雷区 ① <code>|r| ≥ 1</code> 时乱套无穷等比公式：</strong>如果公比 <code>r = 2</code>（如 <code>1 + 2 + 4 + 8 + ...</code>），强套 <code>1 / (1 − 2) = −1</code> 是彻底错误的——级数其实发散到 <code>+∞</code>！<strong>只有严格满足 <code>|r| &lt; 1</code> 时，无穷等比公式才成立</strong>。</li>
+          <li><strong>雷区 ② 按月 / 按半年复利时，忘了把年利率除以 <code>k</code> 且把期数乘以 <code>k</code>：</strong>题目给“年利率 <code>r</code>、每年复利 <code>k</code> 次、存 <code>t</code> 年”，每期利率必须是 <code>r / k</code>，总期数是 <code>k·t</code>；若中途取款，别忘了取款后剩下余额还要整体乘后续年份的复利因子。</li>
+          <li><strong>雷区 ③ 负数的模运算符号搞错：</strong>数论与 Python 中取模结果要求落在非负区间 <code>[0, m − 1]</code>，比如 <code>−2 mod 7 = 5</code>（因为 <code>−2 = (−1)×7 + 5</code>），而不是 <code>−2</code>！在 C/Java 里写哈希下标防负数越界要写成 <code>((k % m) + m) % m</code>。</li>
+        </ul>
       </div>
+
+      <div class="step-item" data-step="4" data-step-label="自然长出四大公式族">
+        <span class="step-badge">Step 4 · 自然长出四大公式族</span>
+        <h3>一页收齐本节四大数论与级数公式族</h3>
+        <div class="formula-box">
+          <strong>1. 模运算（边算边取模）：</strong><code>(a + b) mod m = ((a mod m) + (b mod m)) mod m</code>；<code>(a·b) mod m = ((a mod m)·(b mod m)) mod m</code><br>
+          <strong>2. 欧几里得 GCD 与 LCM：</strong><code>gcd(a, b) = gcd(b, a mod b)</code>（<code>b = 0</code> 返回 <code>a</code>，耗时 <code>O(log min(a, b))</code>）；<code>lcm(a, b) = (a / gcd(a, b)) · b</code><br>
+          <strong>3. 等差 / 等比 / 无穷等比：</strong>等差 <code>Sₙ = n(a₁ + aₙ) / 2</code>；有限等比 <code>Sₙ = a₁(1 − rⁿ) / (1 − r)</code>；无穷等比 <code>S∞ = a₁ / (1 − r)</code>（仅 <code>|r| &lt; 1</code>）<br>
+          <strong>4. 复利通式：</strong><code>FV = P · (1 + r / k)<sup>k·t</sup></code>（按年复利 <code>k = 1</code> 时简化为 <code>FV = P · (1 + r)ᵗ</code>）
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>数论与级数考场四条核对卡</h3>
+        <ol>
+          <li><strong>大幂次取模：</strong>绝不硬算乘方！从小幂次往后列，找到 <code>aᵖ ≡ 1 (mod m)</code> 的最小周期 <code>p</code>，再把大指数对 <code>p</code> 取余；</li>
+          <li><strong>GCD 与 LCM：</strong>手算写两列 <code>(a, b) → (b, a mod b)</code> 直到余数为 <code>0</code>；求 LCM 先除后乘 <code>(a ÷ g) × b</code> 防算错；</li>
+          <li><strong>无穷等比两确认：</strong>先查 <code>|r| &lt; 1</code> 是否满足，再看清首项 <code>a₁</code> 是 <code>1</code> 还是 <code>r</code>；</li>
+          <li><strong>复利分段括括号：</strong>按期数把利率除 <code>k</code>、时间乘 <code>k</code>；中途存取款按时间节点分段乘复利因子。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="micro-check-title">✅ 零压力小自测 4（不计分，测测 GCD 与分期复利）</div>
+      <div class="micro-check-q">用欧几里得算法心算 <code>gcd(36, 15)</code>，并选出「本金 1000、名义年利率 8%、按半年复利存 1 年（<code>k = 2, t = 1</code>）」的正确余额表达式：</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="gcd(36, 15) = gcd(15, 6) = gcd(6, 3) = 3 算对啦！但按半年复利（k = 2）时，每半年的利率必须除以 2 变成 0.04，不能继续用 0.08。">gcd = 3；余额 = 1000 × (1 + 0.08)²</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="两问全中！36 → 15 余 6 → 6 余 3 → 余 0 得 gcd = 3；半年复利每期利率 0.08/2 = 0.04，1 年滚 2 期，即 1000 × (1.04)² = 1081.6！">gcd = 3；余额 = 1000 × (1 + 0.04)²</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="复利式子完全正确！不过 15 不能被 6 整除（15 = 2×6 + 3），还要再往下切一刀 gcd(6, 3) = 3。">gcd = 6；余额 = 1000 × (1 + 0.04)²</button>
+      </div>
+      <div class="mc-fb"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>交互实验 A：欧几里得算法「铺地砖」可视化步进器（10 秒看懂为什么可以辗转相除！）</h2>
+    <h2>交互实验 A：欧几里得算法「铺地砖」可视化步进器（亲眼看懂为什么可以辗转相除）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验操作指引：</strong>先点快捷预设「心算 (48, 18)」，配合「下一步：切大方块」把刚才 Step 2 的手算搬到几何图上，观察右侧 Python 代码行如何同步高亮；<br>
+      切到余数为 0 后，点「🔍 验证：用最终瓷砖铺满整间房」，确认最终地砖真的能严丝合缝铺满最初整间客厅！
+    </div>
     <div class="success-box" style="margin-top:4px;">
       <strong>先忘掉抽象公式！想象你在装修客厅：</strong><br>
       你有一间 <strong>长 <code>a</code> 米 × 宽 <code>b</code> 米</strong> 的长方形客厅，想买<strong>同一种正方形大地砖</strong>，<strong>不切砖、无缝隙</strong>把整个地面铺满——<strong>地砖边长最大能买几米？</strong>这个最大边长就是 <strong><code>gcd(a, b)</code></strong>！<br>
@@ -673,11 +1322,15 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <div class="card">
-    <h2>交互实验 B：HKU 26fall 复利真题 + 无穷等比求和速算台</h2>
+    <h2>交互实验 B：HKU 26fall 复利真题 + 无穷等比求和与大数取模推演台</h2>
+    <div class="lab-guide">
+      <strong>💡 实验操作指引：</strong>依次点开下方 3 个高频真题案例，先自己在草稿纸上写一遍表达式，再对照公式框里的拆解步骤；<br>
+      重点留意案例 1 中途取款后的括号位置，以及案例 3 里如何找到 <code>3⁶ ≡ 1 (mod 7)</code> 把指数 100 降成 4！
+    </div>
     <div class="controls-row">
       <button type="button" class="btn secondary m10-ser active-mode" data-ser="compound">案例 1 · HKU 26fall 复利原题（存1600→10年取1000→再存10年）</button>
       <button type="button" class="btn secondary m10-ser" data-ser="geom">案例 2 · 无穷等比级数 1 + 1/2 + 1/4 + ...（算法分析高频！）</button>
-      <button type="button" class="btn secondary m10-ser" data-ser="modpow">案例 3 · 大数取模速算 3¹⁰⁰ mod 7（找周期 1 秒出答案！）</button>
+      <button type="button" class="btn secondary m10-ser" data-ser="modpow">案例 3 · 大数取模 3¹⁰⁰ mod 7（找周期一步步降幂）</button>
       <button type="button" class="btn neutral" id="m10-ser-reset">重置 (Reset)</button>
     </div>
     <div class="formula-box" id="m10-ser-formula"></div>
@@ -730,7 +1383,7 @@ footer a:hover { text-decoration: underline; }
   <strong>一手参考资料（Primary Sources）：</strong>
   <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener">MIT 6.006 Hashing</a> ·
   <a href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Jeff Erickson — Hashing Notes</a><br>
-  <strong>刷完把 6 题得分发给我！</strong>下一课无缝进入 <a href="./0011-memory-gc-and-oop.html">Lesson 0011（内存泄漏、悬空指针、Mark-and-Sweep GC 与 OOP）</a>！
+  <strong>刷完把 8 题得分发给我！</strong>回看上一课：<a href="./0009-algorithm-paradigms.html">Lesson 0009（算法范式与线性代数下）</a> · 下一课无缝进入 <a href="./0011-memory-gc-and-oop.html">Lesson 0011（内存泄漏、悬空指针、Mark-and-Sweep GC 与 OOP）</a>！
 </footer>
 
 <script>
@@ -1474,6 +2127,109 @@ footer a:hover { text-decoration: underline; }
   document.getElementById('m10-ser-reset').addEventListener('click', function () { curSer = 'compound'; renderSer(); });
   renderSer();
 })();
+
+/* 6. Pedagogical Step Ladders, Reading-Mode Toggle & Zero-Pressure Micro-Checks */
+(() => {
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+  const ladders = Array.from(document.querySelectorAll('.step-ladder'));
+
+  function syncLadderUI(ladder) {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+    const progEl = ladder.querySelector('.ladder-progress');
+    const globalAll = document.body.classList.contains('expand-all-steps');
+    const revealedCount = items.filter((el) => el.classList.contains('revealed')).length;
+    const allOpen = globalAll || ladder.classList.contains('all-revealed') || revealedCount >= items.length;
+
+    if (progEl) {
+      progEl.textContent = globalAll
+        ? '📚 全部展开复盘模式：本节 ' + items.length + ' 步推导已全部展开'
+        : '当前进度：已解锁 ' + (allOpen ? items.length : revealedCount) + ' / ' + items.length + ' 步';
+    }
+    if (nextBtn) {
+      if (allOpen) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '✓ 本节全部 ' + items.length + ' 步已解锁';
+      } else {
+        nextBtn.disabled = false;
+        const nextItem = items[revealedCount];
+        const nextLabel = nextItem && nextItem.dataset.stepLabel ? ('：' + nextItem.dataset.stepLabel) : '';
+        nextBtn.textContent = '继续下一步（Step ' + (revealedCount + 1) + ' / ' + items.length + nextLabel + '）→';
+      }
+    }
+    if (showAllBtn) {
+      showAllBtn.textContent = allOpen ? '收回到 Step 1 重新精读' : '一键展开本节全部 ' + items.length + ' 步';
+    }
+  }
+
+  function syncAllLadders() {
+    ladders.forEach(syncLadderUI);
+  }
+
+  ladders.forEach((ladder) => {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const hidden = items.find((el) => !el.classList.contains('revealed'));
+        if (hidden) {
+          hidden.classList.add('revealed');
+          if (items.every((el) => el.classList.contains('revealed'))) {
+            ladder.classList.add('all-revealed');
+          }
+          syncLadderUI(ladder);
+          hidden.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', () => {
+        const allOpen = ladder.classList.contains('all-revealed') || items.every((el) => el.classList.contains('revealed'));
+        if (allOpen) {
+          ladder.classList.remove('all-revealed');
+          items.forEach((el, idx) => el.classList.toggle('revealed', idx === 0));
+        } else {
+          ladder.classList.add('all-revealed');
+          items.forEach((el) => el.classList.add('revealed'));
+        }
+        syncLadderUI(ladder);
+      });
+    }
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = document.body.classList.toggle('expand-all-steps');
+      toggleBtn.textContent = expanded
+        ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+        : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      syncAllLadders();
+    });
+  }
+
+  document.querySelectorAll('.micro-check').forEach((card) => {
+    const opts = Array.from(card.querySelectorAll('.mc-opt'));
+    const fb = card.querySelector('.mc-fb');
+    opts.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isCorrect = btn.dataset.correct === 'true';
+        opts.forEach((o) => o.classList.remove('mc-right', 'mc-hint'));
+        btn.classList.add(isCorrect ? 'mc-right' : 'mc-hint');
+        if (fb) {
+          fb.className = 'mc-fb show ' + (isCorrect ? 'mc-fb-ok' : 'mc-fb-try');
+          fb.innerHTML = (isCorrect ? '<strong>✓ 答对了，直觉很稳！</strong> ' : '<strong>💡 差一点点，没关系我们一起看：</strong> ') + (btn.dataset.feedback || '');
+        }
+      });
+    });
+  });
+
+  syncAllLadders();
+})();
 </script>
 </body>
 </html>
+

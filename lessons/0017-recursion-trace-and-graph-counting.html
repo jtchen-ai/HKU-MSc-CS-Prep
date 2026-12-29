@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lesson 0017: 递归短代码追踪（Q23–Q25）× 图树快算与棋盘不变量（Q10）— HKU MSc(CS)</title>
+<title>Lesson 0017: 递归短代码追踪（Q23–Q25）× 图树计数与棋盘不变量（Q10）— HKU MSc(CS)</title>
 <style>
 :root {
   --bg: #f8fafc;
@@ -510,70 +510,325 @@ footer {
 }
 footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
 footer a:hover { text-decoration: underline; }
+
+/* Pedagogical Overhaul: Reading Mode, 5-Step Ladders, Lab Guides & Micro-Checks */
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.reading-mode-bar .btn {
+  border-radius: 9999px;
+  padding: 7px 18px;
+  font-size: 0.86rem;
+}
+
+.step-ladder {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 14px 0 18px 0;
+}
+.ladder-intro {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ladder-intro strong { color: #0f172a; }
+.step-item {
+  display: none;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.step-item.revealed,
+body.expand-all-steps .step-item,
+.step-ladder.all-revealed .step-item {
+  display: block;
+  animation: fadeIn 0.22s ease;
+}
+.step-item.step-intuition { border-left-color: var(--primary); }
+.step-item.step-trace { border-left-color: var(--accent); }
+.step-item.step-pitfall { border-left-color: var(--danger); background: #fffafa; }
+.step-item.step-formula { border-left-color: var(--success); background: #f7fefb; }
+.step-item.step-speed { border-left-color: var(--warning); background: #fffdf5; }
+
+.step-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-trace .step-badge { background: var(--accent-light); color: #115e59; }
+.step-pitfall .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-formula .step-badge { background: var(--success-light); color: #065f46; }
+.step-speed .step-badge { background: var(--warning-light); color: #92400e; }
+
+.step-item p:last-child,
+.step-item ul:last-child { margin-bottom: 0; }
+.step-item ul, .step-item ol { padding-left: 20px; margin: 6px 0 10px 0; }
+.step-item li { margin-bottom: 5px; }
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+}
+.ladder-controls .ladder-next:disabled {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  cursor: default;
+  opacity: 1;
+}
+.ladder-progress {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin: 10px 0 12px 0;
+  font-size: 0.9rem;
+  color: #134e4a;
+}
+.lab-guide strong { color: #0f766e; }
+
+.micro-check {
+  background: #f0f9ff;
+  border: 1.5px dashed #38bdf8;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px 0 18px 0;
+}
+.micro-check.mc-solved {
+  background: #f0fdf4;
+  border-color: var(--success);
+}
+.mc-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0369a1;
+  text-transform: none;
+  margin-bottom: 6px;
+}
+.micro-check.mc-solved .mc-title { color: #065f46; }
+.mc-q {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+.mc-opts {
+  display: grid;
+  gap: 8px;
+}
+.mc-opt {
+  text-align: left;
+  padding: 9px 13px;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mc-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+.mc-opt.mc-correct { background: var(--success-light); border-color: var(--success); color: #065f46; font-weight: 600; }
+.mc-opt.mc-wrong { background: var(--warning-light); border-color: var(--warning); color: #92400e; }
+.mc-fb {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.89rem;
+}
+.mc-fb.show { display: block; animation: fadeIn 0.2s ease; }
+.mc-fb.mc-ok { background: var(--success-light); border-left: 4px solid var(--success); color: #065f46; }
+.mc-fb.mc-hint { background: var(--warning-light); border-left: 4px solid var(--warning); color: #78350f; }
+
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 0.88rem;
+  font-family: var(--font-mono);
+}
+.mini-table th, .mini-table td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: center;
+}
+.mini-table th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+.mini-table td.hi-cell { background: var(--accent-light); color: #0f766e; font-weight: 700; }
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <span class="badge badge-hk">双轨课 · Q23–Q25 递归短代码 + Q10 图树棋盘数学</span>
-    <span class="badge badge-tip">Lesson 0017 · HKU 26fall 真题特攻</span>
-    <span class="badge badge-zero">秒杀公式 · 零失误手推台</span>
+    <span class="badge badge-hk">双轨课 · Q23–Q25 递归短代码 + Q10 图论/树与不变量</span>
+    <span class="badge badge-tip">Lesson 0017 · HKU 26fall 真题精讲</span>
+    <span class="badge badge-zero">零基础循序渐进 · 从直觉推导到考场提速</span>
   </div>
-  <h1>递归短代码追踪（阿克曼 / 网格路径 / next_permutation）× 图树快算与棋盘不变量</h1>
-  <p class="subtitle">用 4 条阿克曼口诀、杨辉三角路径表与 3 步字典序步进器秒杀 Q23–Q25 代码题，同步打通 Q10 完全图、树度数与 8×8 棋盘着色不变量！</p>
+  <h1>递归短代码追踪（阿克曼 / 网格路径 / next_permutation）× 图树计数与棋盘不变量</h1>
+  <p class="subtitle">拒绝死记硬背！先用最小例子一步步亲手推出阿克曼函数、网格路径 DP 与字典序排列的来龙去脉，再从「握手与修桥」「黑白格不变量」「最倒霉分配」看透图论与鸽巢原理，彻底悟透后再收下考场提速卡。</p>
   <div class="top-links">
-    <a href="./0011-memory-gc-and-oop.html">← 回看 Lesson 0011: 内存管理 / GC / OOP</a>
+    <a href="#wb-rescue-1212" data-wb-1212-top="1">🔥 12/12晚 T10-Q06/10/13 三合一追踪急救台</a>
+    <a href="./0016-off-by-one-and-recurrences.html">← 上一课：Lesson 0016 代码找 Bug 与递推</a>
     <a href="../reference/graph-theory-cheatsheet.html">📐 打开图论速查表 (Graph Cheatsheet)</a>
+  </div>
+  <div class="reading-mode-bar">
+    <button type="button" class="btn secondary" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
   </div>
 </header>
 
 <nav class="nav-tabs" aria-label="课程模块切换">
   <button type="button" class="tab-btn active" data-tab="t1">1. 阿克曼函数 &amp; 网格路径 DP</button>
-  <button type="button" class="tab-btn" data-tab="t2">2. next_permutation &amp; 短代码速览</button>
-  <button type="button" class="tab-btn" data-tab="t3">3. 📐 图树快算 &amp; 棋盘不变量</button>
+  <button type="button" class="tab-btn" data-tab="t2">2. next_permutation &amp; 短代码手推</button>
+  <button type="button" class="tab-btn" data-tab="t3">3. 📐 图论/树计数 &amp; 棋盘不变量</button>
   <button type="button" class="tab-btn" data-tab="t4">4. 闪卡检验 &amp; 8 题混合实战</button>
 </nav>
 
 <!-- ===================== TAB 1 ===================== -->
 <section id="t1" class="tab-panel active">
   <div class="card">
-    <h2>1. 阿克曼函数 Ackermann（HKU 2026.11.15 京 Set B 原题！）</h2>
-    <p>考场遇到嵌套递归 <code>cal(m - 1, cal(m, n - 1))</code>，千万别傻傻把 44 层调用树全画在草稿纸上！认出它是<strong>阿克曼函数（Ackermann Function）</strong>，直接套 4 行闭式口诀 3 秒出答案！</p>
+    <h2>1. 阿克曼函数（Ackermann Function）— 凭什么能一层层推出 <code>n+1</code>, <code>n+2</code>, <code>2n+3</code>？</h2>
+    <p>先看这道 HKU 2026.11.15 京 Set B 真题代码。很多人第一次见到 <code>cal(m - 1, cal(m, n - 1))</code> 这种「函数括号里再套自己」的双重嵌套递归（Nested Recursion）都会发懵——<strong>先别急着背公式</strong>！我们像搭积木一样，先彻底看懂第 0 层，再站在第 0 层肩膀上算出第 1 层，再算出第 2 层，你会发现后面的规律全是你自己亲手推出来的！</p>
 
-    <div class="grid-2">
-      <div>
-        <pre class="code-block"><span class="cm"># HKU 2026.11.15 京 Set B 原题代码</span>
+    <pre class="code-block"><span class="cm"># HKU 2026.11.15 京 Set B 原题代码：求 cal(2, 3) 的返回值</span>
 <span class="kw">def</span> cal(m, n):
     <span class="kw">if</span> m == 0:
         <span class="kw">return</span> n + 1
     <span class="kw">if</span> n == 0:
         <span class="kw">return</span> cal(m - 1, 1)
     <span class="kw">return</span> <span class="hi">cal(m - 1, cal(m, n - 1))</span></pre>
+
+    <div class="step-ladder" data-ladder="ackermann">
+      <div class="ladder-intro">
+        <span><strong>🧱 5 步拆解阿克曼函数</strong>（建议一步一步点开，每步只消化一个想法）</span>
       </div>
-      <div>
-        <div class="grid-2" style="gap:8px;">
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 生活直觉：把 m 当成「楼层」，一层站在下一层的肩膀上</span>
+        <p>把 <code>cal(m, n)</code> 想象成一座分层加工厂：<strong>第一个参数 <code>m</code> 决定你在几号楼层（用几号机器）</strong>，<strong>第二个参数 <code>n</code> 是你放进机器里的数字</strong>。</p>
+        <ul>
+          <li><strong>规则 1（<code>m == 0</code>）</strong>：0 号机器是最底层的地基，干活极简单——丢进去任何数 <code>n</code>，直接吐出 <code>n + 1</code>。我们可以给它起个外号叫<strong>「+1 机器」</strong>。</li>
+          <li><strong>规则 2（<code>n == 0</code>）</strong>：当手里的 <code>n</code> 减到 0 时，没法再往左减了，就下到低一层的 <code>m - 1</code> 号机器，丢一个 <code>1</code> 进去当作起步值：<code>cal(m, 0) = cal(m - 1, 1)</code>。</li>
+          <li><strong>规则 3（一般情况）</strong>：<code>cal(m, n) = cal(m - 1, cal(m, n - 1))</code>。翻译成大白话就是：<strong><code>n</code> 每比前一个多 1，外面就多套一台低一层的 <code>m - 1</code> 号机器！</strong></li>
+        </ul>
+      </div>
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步！逐层代入 n = 0, 1, 2, 3）</span>
+        <p><strong>① 先确认第 0 层（<code>m = 0</code>）：</strong>代码写死 <code>A(0, n) = n + 1</code>，也就是<strong>0 号机器 =「+1 机器」</strong>（例：<code>A(0,1)=2</code>, <code>A(0,2)=3</code>）。</p>
+        <p><strong>② 站到第 0 层肩膀上，手推第 1 层（<code>m = 1</code>）：</strong>把 <code>n = 0, 1, 2</code> 老老实实代入代码：</p>
+        <ul>
+          <li><code>A(1, 0)</code>：命中 <code>n == 0</code> → 等于 <code>A(0, 1)</code> → 丢进「+1 机器」= <code>1 + 1 = <strong>2</strong></code>。</li>
+          <li><code>A(1, 1)</code>：进入第 3 条 → <code>A(0, A(1, 0))</code> → 把刚算出的 <code>2</code> 代入 → <code>A(0, 2) = 2 + 1 = <strong>3</strong></code>。</li>
+          <li><code>A(1, 2)</code>：进入第 3 条 → <code>A(0, A(1, 1))</code> → 把刚算出的 <code>3</code> 代入 → <code>A(0, 3) = 3 + 1 = <strong>4</strong></code>。</li>
+        </ul>
+        <p>看出来了吗？起点 <code>n=0</code> 时是 <code>2</code>，以后 <code>n</code> 每多 1，外面就多套一层「+1 机器」，结果依次是 <code>2, 3, 4, 5…</code> → 所以 <strong><code>A(1, n) = n + 2</code></strong>！也就是说：<strong>1 号机器 =「+2 机器」</strong>！</p>
+        <p><strong>③ 再站到第 1 层肩膀上，手推第 2 层（<code>m = 2</code>，港大真题层！）：</strong>直接把 <code>A(1, x)</code> 当成「+2 机器」，代入 <code>n = 0, 1, 2, 3</code>：</p>
+        <ul>
+          <li><code>A(2, 0)</code>：命中 <code>n == 0</code> → 等于 <code>A(1, 1)</code> → 套「+2 机器」= <code>1 + 2 = <strong>3</strong></code>。</li>
+          <li><code>A(2, 1)</code>：<code>A(1, A(2, 0))</code> = <code>A(1, 3)</code> → 套「+2 机器」= <code>3 + 2 = <strong>5</strong></code>。</li>
+          <li><code>A(2, 2)</code>：<code>A(1, A(2, 1))</code> = <code>A(1, 5)</code> → 套「+2 机器」= <code>5 + 2 = <strong>7</strong></code>。</li>
+          <li><code>A(2, 3)</code>：<code>A(1, A(2, 2))</code> = <code>A(1, 7)</code> → 套「+2 机器」= <code>7 + 2 = <strong>9</strong></code>！</li>
+        </ul>
+        <p>起点 <code>n=0</code> 是 <code>3</code>，以后 <code>n</code> 每多 1，外面就多套一台「+2 机器」，每次稳稳加 2：<code>3, 5, 7, 9…</code> —— 这就是 <code>cal(2, 3) = 9</code> 的全部来历！</p>
+      </div>
+
+      <div class="step-item step-pitfall">
+        <span class="step-badge">Step 3 · 故意踩一次坑：两个最容易在草稿纸翻车的地方</span>
+        <ul>
+          <li><strong>坑 1（死画完整调用树导致抄错）：</strong>如果不先抽象出「1 号 = +2 机器」，硬把 <code>cal(2, 3)</code> 全拆到底层 <code>m = 0</code>，计算机实际要递归调用 <strong>44 次</strong>！手画满纸括号，漏写一层就会算成 7 或 11。</li>
+          <li><strong>坑 2（看错 <code>n == 0</code> 的第二个参数）：</strong>很多同学下意识把 <code>cal(1, 0)</code> 写成 <code>cal(0, 0) = 1</code>，忘了代码写的是 <code>cal(m - 1, <strong>1</strong>)</code>！起点错成 1，整层就会全部少 1！</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-formula">
+        <span class="step-badge">Step 4 · 自然长出闭式规律（Closed-Form Formula）</span>
+        <p>把刚才一步步算出来的数列排在一起，规律根本不用死背：</p>
+        <ul>
+          <li><strong>第 0 层</strong>：每步加 1 → <code>A(0, n) = n + 1</code></li>
+          <li><strong>第 1 层</strong>：起点 <code>2</code>，每次套「+1」→ <code>A(1, n) = 2 + n = n + 2</code></li>
+          <li><strong>第 2 层</strong>：起点 <code>3</code>，每次套「+2」→ <code>A(2, n) = 3 + 2n = 2n + 3</code></li>
+          <li><strong>第 3 层（顺带推一眼）</strong>：起点 <code>A(3,0) = A(2,1) = 5</code>，每次套「<code>2x + 3</code>」得到 <code>5 → 13 → 29 → 61</code>，刚好比 <code>8, 16, 32, 64</code> 都小 3 → <code>A(3, n) = 2<sup>n+3</sup> − 3</code>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡（先核对代码没魔改，再用！）</span>
+        <div class="grid-2" style="gap:8px;margin-top:6px;">
           <div class="mini-card">
             <strong>第 0 层 · m = 0</strong>
-            <code>A(0, n) = n + 1</code><br>直接加 1
+            <code>A(0, n) = n + 1</code><br>基础「+1 机器」
           </div>
           <div class="mini-card">
             <strong>第 1 层 · m = 1</strong>
-            <code>A(1, n) = n + 2</code><br>每降 1 加 1，基准 2
+            <code>A(1, n) = n + 2</code><br>从 2 起步，每次 +1
           </div>
           <div class="mini-card highlight">
-            <strong>★ 第 2 层 · m = 2（必考！）</strong>
-            <code>A(2, n) = 2n + 3</code><br>例：<code>A(2, 3) = 9</code>
+            <strong>★ 第 2 层 · m = 2（港大高频）</strong>
+            <code>A(2, n) = 2n + 3</code><br>例：<code>A(2, 3) = 9</code>，<code>A(2, 5) = 13</code>
           </div>
           <div class="mini-card">
             <strong>第 3 层 · m = 3</strong>
             <code>A(3, n) = 2<sup>n+3</sup> − 3</code><br>例：<code>A(3, 2) = 29</code>
           </div>
         </div>
+        <p style="margin-top:8px;font-size:0.86rem;color:#78350f;"><strong>⚠️ 考场防魔改检查：</strong>动笔前用 3 秒核对三行代码是否分别是 <code>n + 1</code>、<code>cal(m-1, 1)</code>、<code>cal(m-1, cal(m, n-1))</code>。哪怕考官改成了 <code>n + 2</code>，用 Step 2 的顺推法 15 秒也能现推出来，绝不慌！</p>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 5)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已解锁 1 / 5 步</span>
       </div>
     </div>
 
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 1（零压力，检验阿克曼函数的分层思路）</div>
+      <div class="mc-q">假设你在考场忘记了 <code>A(2, n)</code> 的闭式，想用「逐层搭积木」现推 <code>cal(2, 0)</code>（即 Ackermann function 的 <code>m=2, n=0</code>），哪条推导链完全正确？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="踩中 Step 3 的小坑啦！看代码第 4 行：当 n == 0 时返回的是 cal(m - 1, 1)，第二个参数会变成 1 而不是 0 哦！">A. <code>cal(2, 0) = cal(1, 0) = cal(0, 0) = 1</code></button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="完全正确！命中 n == 0 先降层变成 cal(1, 1)，再套「1 号是 +2 机器」（或继续拆成 cal(0, cal(1, 0)) = cal(0, 2) = 3），稳稳得到 3！">B. <code>cal(2, 0) = cal(1, 1) = cal(0, cal(1, 0)) = cal(0, 2) = 3</code></button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="把第 1 层和第 2 层弄混啦！cal(1, 0) = cal(0, 1) = 2，而 cal(2, 0) 会跳到 cal(1, 1)，还要多走一步！">C. <code>cal(2, 0) = 2 + 0 = 2</code></button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+
     <h3>交互式阿克曼逐步展开器（Interactive Ackermann Unfolder）</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 先把 <code>m</code> 选成 <code>1</code>、<code>n</code> 选成 <code>2</code>，一路点「下一步」，亲眼看外面怎么一层层套出「+1 机器」；<br>
+      2. 再切回港大原题 <code>m = 2, n = 3</code>，重点盯住触底变成 <code>3</code> 之后「每次回代正好 +2」的节奏，顺便看看右上角为什么底层实际要调用 <strong>44 次</strong>！
+    </div>
     <div class="controls-row">
       <label for="ack-m" style="font-size:0.86rem;font-weight:600;">选择 m：</label>
       <select id="ack-m" aria-label="选择阿克曼参数 m">
@@ -598,7 +853,7 @@ footer a:hover { text-decoration: underline; }
 
     <div class="stat-bar">
       <div class="stat-pill"><span class="lbl">目标调用</span><span class="val" id="ack-target">cal(2, 3)</span></div>
-      <div class="stat-pill"><span class="lbl">秒杀公式 → 最终答案</span><span class="val" id="ack-formula" style="color:var(--success);">2×3 + 3 = 9</span></div>
+      <div class="stat-pill"><span class="lbl">推导闭式 → 最终答案</span><span class="val" id="ack-formula" style="color:var(--success);">2×3 + 3 = 9</span></div>
       <div class="stat-pill"><span class="lbl">底层实际递归总调用数</span><span class="val" id="ack-calls" style="color:var(--primary);">44 次</span></div>
     </div>
 
@@ -608,29 +863,111 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <div class="card">
-    <h2>2. 网格路径递归与杨辉三角 DP 表（HKU 2026.11.23 深原题！）</h2>
-    <p>每次只能<strong>向下或向右</strong>走一步，到达第 <code>r</code> 行第 <code>c</code> 列有多少条路径？代码写的是递归，本质就是把<strong>杨辉三角（Pascal's Triangle）</strong>斜着填进表格！</p>
+    <h2>2. 网格路径（Grid Paths / Dynamic Programming）与组合数为什么一模一样？</h2>
+    <p>下面这道 HKU 2026.11.23 深原题只有 5 行：每次只能<strong>向下（↓）或向右（→）</strong>走一步，求走到第 <code>r</code> 行第 <code>c</code> 列有多少条路径。代码明明在做加法，为什么答案偏偏和组合数 <code>C(n, k)</code> 完全一样？我们用一张极小的 <code>3×3</code> 格子纸，把<strong>递推视角</strong>和<strong>抽卡片排列视角</strong>摆在一起一次看懂！</p>
 
-    <div class="grid-2">
-      <pre class="code-block"><span class="cm"># HKU 2026.11.23 深原题</span>
+    <pre class="code-block"><span class="cm"># HKU 2026.11.23 深原题：求 count_paths(3, 3) 的返回值</span>
 <span class="kw">def</span> count_paths(r, c):
     <span class="kw">if</span> r == 1 <span class="kw">or</span> c == 1:
         <span class="kw">return</span> 1
     <span class="kw">return</span> <span class="hi">count_paths(r - 1, c) + count_paths(r, c - 1)</span></pre>
-      <div>
-        <div class="formula-box" style="margin-top:8px;">
-          <strong>1-indexed 组合数秒杀公式：</strong><br>
+
+    <div class="step-ladder" data-ladder="grid-dp">
+      <div class="ladder-intro">
+        <span><strong>🗺️ 5 步打通网格路径 DP 与组合数</strong>（双视角互证，彻底告别死背公式）</span>
+      </div>
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 生活直觉：十字路口走迷宫，先看贴着墙的边界</span>
+        <p>想象你从棋盘左上角 <code>(1, 1)</code> 出发，只能<strong>往下 ↓</strong> 或 <strong>往右 →</strong>，不能回头：</p>
+        <ul>
+          <li>如果你要去<strong>第一行</strong>的任意格子 <code>(1, c)</code>：头顶是墙，只能一路往右直走，没有任何分叉 → 永远只有 <strong>1 条路</strong>。</li>
+          <li>如果你要去<strong>第一列</strong>的任意格子 <code>(r, 1)</code>：左手是墙，只能一路往下直走 → 也永远只有 <strong>1 条路</strong>。</li>
+        </ul>
+        <p>这就是代码里 <code>if r == 1 or c == 1: return 1</code> 的全部含义——它根本不是什么神秘规定，只是在说「贴着边走只有一条路」！</p>
+      </div>
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步！2×2 与 3×3 网格双视角并排看）</span>
+        <div class="grid-2" style="margin-top:6px;">
+          <div class="mini-card">
+            <strong>视角 A · 递推加法（Dynamic Programming）</strong>
+            问自己一个最朴素的问题：<strong>「走到 <code>(i, j)</code> 的最后一步，只能从哪来？」</strong><br>
+            因为只能往下或往右，你只可能来自<strong>正上方 <code>(i-1, j)</code></strong> 或 <strong>正左方 <code>(i, j-1)</code></strong>！两批路线互不重合，所以：<strong>路数 = 上 + 左</strong>！
+            <table class="mini-table">
+              <tr><th>r \ c</th><th>c=1</th><th>c=2</th><th>c=3</th></tr>
+              <tr><th>r=1</th><td>1</td><td>1</td><td>1</td></tr>
+              <tr><th>r=2</th><td>1</td><td class="hi-cell">1+1=2</td><td>1+2=3</td></tr>
+              <tr><th>r=3</th><td>1</td><td>2+1=3</td><td class="hi-cell">3+3=6</td></tr>
+            </table>
+            看 <code>(2,2)</code>：只有「↓→」和「→↓」<strong>2 条</strong>；接着 <code>(2,3)=3</code>、<code>(3,2)=3</code>，于是 <code>(3,3) = 3 + 3 = <strong>6</strong></code>！
+          </div>
+          <div class="mini-card">
+            <strong>视角 B · 排卡片组合（Combinatorics）</strong>
+            再看从 <code>(1,1)</code> 走到 <code>(3,3)</code> 的每一条路线：行号要从 1 变 3（必须走 <strong>2 步 ↓</strong>），列号要从 1 变 3（必须走 <strong>2 步 →</strong>）！<br>
+            总共恰走 <code>2 + 2 = 4</code> 步！每一条合法路线，本质上就是把<strong>2 张「↓」卡片</strong>和<strong>2 张「→」卡片</strong>排成一排：<br>
+            <code>↓↓→→</code> · <code>↓→↓→</code> · <code>↓→→↓</code> · <code>→↓↓→</code> · <code>→↓→↓</code> · <code>→→↓↓</code><br>
+            在 4 个空位里挑出「哪 2 个位置放 ↓」（其余自动填 →），选法就是 <strong><code>C(4, 2) = 4×3 / 2 = 6</code></strong>！
+          </div>
+        </div>
+        <p style="margin-top:8px;">两种视角数的是<strong>完全同一批路径</strong>，所以「上 + 左」递推填出的表（其实就是斜着放的杨辉三角 <em>Pascal's Triangle</em>）和组合数必然完全相等！</p>
+      </div>
+
+      <div class="step-item step-pitfall">
+        <span class="step-badge">Step 3 · 故意踩一次坑：1-indexed 与 0-indexed 差 1 的致命陷阱</span>
+        <p>最常见的翻车不是不会算组合数，而是<strong>没看清代码里的 <code>base case</code> 是 1 还是 0</strong>！</p>
+        <ul>
+          <li><strong>若代码写 <code>if r == 1 or c == 1: return 1</code>（1-indexed，HKU 11.23 原题）：</strong>起点是 <code>(1, 1)</code>，走到 <code>(3, 3)</code> 只需要走 <code>3−1 = 2</code> 步↓ 和 <code>3−1 = 2</code> 步→，共 4 步 → <code>C(4, 2) = <strong>6</strong></code>！（如果死套 <code>C(3+3, 3) = 20</code> 就大错特错！）</li>
+          <li><strong>若代码写 <code>if r == 0 or c == 0: return 1</code>（0-indexed）：</strong>起点是 <code>(0, 0)</code>，走到 <code>(3, 3)</code> 才真的需要走 <code>3</code> 步↓ + <code>3</code> 步→ = 6 步 → 此时才是 <code>C(6, 3) = <strong>20</strong></code>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-formula">
+        <span class="step-badge">Step 4 · 自然长出双视角统一公式</span>
+        <p>无论坐标从 0 开始还是从 1 开始，只抓本质：先算出总共要往下走 <strong><code>D</code> 步</strong>、往右走 <strong><code>R</code> 步</strong>，把 <code>D</code> 张 ↓ 卡和 <code>R</code> 张 → 卡排成一排，路数恒为 <strong><code>C(D + R, D)</code></strong>：</p>
+        <ul>
+          <li><strong>1-indexed</strong>（<code>r == 1 or c == 1</code>）：<code>D = r − 1</code>，<code>R = c − 1</code> ⇒ <strong><code>C(r + c − 2, r − 1)</code></strong></li>
+          <li><strong>0-indexed</strong>（<code>r == 0 or c == 0</code>）：<code>D = r</code>，<code>R = c</code> ⇒ <strong><code>C(r + c, r)</code></strong></li>
+        </ul>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="formula-box" style="margin-top:4px;">
+          <strong>1-indexed 网格路径快算（确认 <code>if r == 1 or c == 1</code>）：</strong><br>
           count_paths(r, c) = C((r − 1) + (c − 1), r − 1) = <strong>C(r + c − 2, r − 1)</strong><br>
-          • (3, 3) → C(4, 2) = 4×3 / 2 = <strong>6</strong>（11.23 原题！）<br>
+          • (3, 3) → C(4, 2) = 4×3 / 2 = <strong>6</strong>（HKU 11.23 原题）<br>
           • (4, 3) → C(5, 2) = 5×4 / 2 = <strong>10</strong>
         </div>
         <div class="alert-box" style="margin-bottom:0;">
-          <strong>⚠️ 审题防坑：</strong>先盯紧 <code>base case</code>！若写 <code>r == 1 or c == 1</code>（1-indexed），要走 <code>(r−1)</code> 步下 + <code>(c−1)</code> 步右，套 <code>C(r+c−2, r−1)</code>；若写 <code>r == 0 or c == 0</code>（0-indexed），则是 <code>C(r+c, r)</code>！
+          <strong>⚠️ 考场 2 秒自检法：</strong>拿极小例子 <code>(2, 2)</code> 验一次！若基准是 1，<code>(2,2)</code> 必等于 <code>1+1 = 2</code>，只有 <code>C(2,1)=2</code> 对得上，绝不会搞混 0/1 下标！
         </div>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 5)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已解锁 1 / 5 步</span>
       </div>
     </div>
 
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 2（零压力，检验 0-indexed vs 1-indexed 防坑意识）</div>
+      <div class="mc-q">如果考题把基准条件改成了 0-indexed：<code>if r == 0 or c == 0: return 1</code>，那么 <code>count_paths(2, 3)</code>（Grid Paths / Dynamic Programming）一共要走几步下、几步右，返回值是多少？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="差一点！走 1 步下、2 步右是从 (1,1) 出发（1-indexed）时的步数；现在基准是 0，起点在 (0,0)，到 (2,3) 需要迈 2 步下和 3 步右哦！">A. 走 1 步下、2 步右，答案 <code>C(3, 1) = 3</code></button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="完美避坑！从 (0,0) 走到 (2,3) 恰需 2 步↓ + 3 步→ = 共 5 步，选哪 2 步往下走就是 C(5, 2) = 5×4 / 2 = 10！">B. 走 2 步下、3 步右，答案 <code>C(5, 2) = 10</code></button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="步数算对了，但别把「排卡片的组合数」和「长乘宽面积」弄混啦！把 2 张↓和 3 张→排一排是 C(5, 2) = 10 种，不是 2×3=6。">C. 走 2 步下、3 步右，答案 <code>2 × 3 = 6</code></button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+
     <h3>交互式可点击网格 DP 表（点任意格子查看递推来源与组合数）</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 从 <code>(2, 2)</code> 一路点到 <code>(3, 3)</code>、<code>(4, 3)</code>，亲眼观察深青色格子如何永远等于「上方橙格 + 左方橙格」；<br>
+      2. 同时看底部最右侧的组合数 <code>C(D+R, D)</code>，斜着扫视整张表，感受它正是歪着放的杨辉三角！
+    </div>
     <div class="controls-row">
       <span style="font-size:0.86rem;font-weight:600;">快捷真题定位：</span>
       <button type="button" class="btn active-mode" id="dp-preset-33">HKU 原题 (3, 3) = 6</button>
@@ -646,7 +983,7 @@ footer a:hover { text-decoration: underline; }
     <div class="stat-bar">
       <div class="stat-pill"><span class="lbl">当前选中坐标</span><span class="val" id="dp-cur">count_paths(3, 3)</span></div>
       <div class="stat-pill"><span class="lbl">递推来源（上 + 左）</span><span class="val" id="dp-sum" style="color:var(--warning);">3 + 3 = 6</span></div>
-      <div class="stat-pill"><span class="lbl">组合数秒杀</span><span class="val" id="dp-comb" style="color:var(--success);">C(4, 2) = 6</span></div>
+      <div class="stat-pill"><span class="lbl">等价组合数 C(D+R, D)</span><span class="val" id="dp-comb" style="color:var(--success);">C(4, 2) = 6</span></div>
     </div>
     <div class="step-box" id="dp-explain"></div>
   </div>
@@ -655,29 +992,100 @@ footer a:hover { text-decoration: underline; }
 <!-- ===================== TAB 2 ===================== -->
 <section id="t2" class="tab-panel">
   <div class="card">
-    <h2>3. <code>next_permutation</code> 三步曲步进器（HKU 25.11.29 &amp; 24.12.4 真题！）</h2>
-    <p>C++ STL 的 <code>std::next_permutation</code> 是港大最爱考的手动模拟题！想找到比当前排列<strong>刚好大一点点</strong>的下一个字典序，只要死记「<strong>一找爬坡、二换微大、三转后缀</strong>」3 步：</p>
+    <h2>3. <code>next_permutation</code> 下一个字典序排列（Lexicographical Order）— 为什么恰好是这三步？</h2>
+    <p>C++ STL 的 <code>std::next_permutation</code> 是 HKU 25.11.29 &amp; 24.12.4 的高频手动模拟题。很多人死记「找点、交换、反转」三步，结果考场一紧张就忘了反转！其实只要把数组看成一个<strong>多位数</strong>（比如把 <code>1 3 5 4 2</code> 看成整数 <code>13542</code>），我们只做一件事：<strong>用同样的这几个数字，拼出比它严格更大、但大得最少（最贴近它）的下一个数！</strong></p>
 
-    <div class="grid-3">
-      <div class="mini-card">
-        <strong>① 从右找爬坡点（Pivot）</strong>
-        从右往左扫描，找到第一个满足 <code>a[i] &lt; a[i+1]</code> 的位置 <code>i</code>（它右边已经是降序最大了，不动它就没法变大！）。
+    <div class="step-ladder" data-ladder="next-perm">
+      <div class="ladder-intro">
+        <span><strong>🔢 5 步悟透 <code>next_permutation</code> 的底层逻辑</strong>（想明白「大得最少」，一辈子不会忘第 3 步）</span>
       </div>
-      <div class="mini-card">
-        <strong>② 右侧换最小大于者</strong>
-        在 <code>i</code> 右边的降序后缀里，从右往左找第一个 <code>a[j] &gt; a[i]</code>（这就是大于 <code>a[i]</code> 的最小数！），执行 <code>swap(a[i], a[j])</code>。
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 生活直觉：像翻字典 / 拨数字锁，想让数字「刚好大一点点」该动哪一位？</span>
+        <p>给你 <code>13542</code>，想换一种排法让它变大，但要<strong>大得尽可能少</strong>：</p>
+        <ul>
+          <li>如果你把最左边的万位 <code>1</code> 改成 <code>2</code>，数字直接跳到 <code>2xxxx</code>，跨度太大了，中间漏掉了一大堆比它更近的数！</li>
+          <li>所以核心直觉极其朴素：<strong>高位能不动就不动，越靠右边改越好！</strong>就像查字典或汽车里程表，先把个位、十位翻到头，实在翻不动了才往左进一位。</li>
+        </ul>
       </div>
-      <div class="mini-card highlight">
-        <strong>③ 反转右侧后缀（最易忘！）</strong>
-        把 <code>a[i+1 .. end]</code> 整体 <strong>reverse</strong> 成升序，让后面变得尽量小！忘了这步必掉陷阱选项！
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（拿 1 3 5 4 2 推出为什么必须是这三步！）</span>
+        <p>我们手把手找 <code>1 3 5 4 2</code> 的下一个字典序排列（Lexicographical Order）：</p>
+        <ol>
+          <li><strong>为什么要从右往左找第一个「下降/爬坡点」<code>a[i] &lt; a[i+1]</code>？</strong><br>
+          从最右边往前看：尾巴 <code>5 4 2</code> 已经是<strong>从大到小（降序）</strong>排到极限了！只拿 <code>5, 4, 2</code> 随便换位置，绝对拼不出比 <code>542</code> 更大的三位数！<br>
+          所以必须再往左迈一步——看到了 <strong><code>3</code></strong>，发现 <code>3 &lt; 5</code>！这说明「从 <code>3</code> 这里开始还有变大的空间」，于是锁定最靠右的可改动位置 <strong><code>pivot = 3</code></strong>！</li>
+          <li><strong>拿右边谁来替换 <code>3</code>？为什么换 <code>4</code> 而不换 <code>5</code>？</strong><br>
+          <code>3</code> 右边的数字是 <code>5, 4, 2</code>，比 <code>3</code> 大的有 <code>5</code> 和 <code>4</code>。因为想让新数字<strong>大得最少</strong>，当然要选比 <code>3</code> 大里面<strong>最小</strong>的那个——<strong><code>4</code></strong>（因为 <code>14xxx &lt; 15xxx</code>）！<br>
+          而且因为右边 <code>5 4 2</code> 是降序的，<strong>从右往左看第一个大于 <code>3</code> 的数</strong>自动就是 <code>4</code>！交换 <code>3</code> 和 <code>4</code>，数组变成 <code>1 4 <strong>5 3 2</strong></code>。</li>
+          <li><strong>为什么换完后必须把后缀 <code>5 3 2</code> 反转（reverse）成 <code>2 3 5</code>？</strong><br>
+          现在前缀已经从 <code>1 3</code> 升级成 <code>1 4</code> 了，无论后三位怎么排都肯定大于 <code>13542</code>！为了让它「最贴近 <code>13542</code>」，后三位必须排成<strong>最小的升序 <code>2 3 5</code></strong>！<br>
+          妙就妙在：把 <code>4</code> 和 <code>3</code> 互换后，后缀 <code>5 3 2</code> <strong>依然保持从大到小降序</strong>（<code>5 &gt; 3 &gt; 2</code>），所以根本不用重新排序，直接首尾对调<strong>反转（reverse）</strong>成 <code>2 3 5</code> 就能在 <code>O(n)</code> 内得到最小升序！<br>
+          最终答案：<strong><code>1 4 2 3 5</code></strong>！</li>
+        </ol>
+      </div>
+
+      <div class="step-item step-pitfall">
+        <span class="step-badge">Step 3 · 故意踩一次坑：80% 同学都会掉进的「漏掉反转」选项陷阱</span>
+        <ul>
+          <li><strong>高危真题 <code>{1, 2, 4, 3}</code>：</strong>① 从右找到 <code>2 &lt; 4</code>（pivot = <code>2</code>）；② 把 <code>2</code> 与右边大于它的最小数 <code>3</code> 交换，变成 <strong><code>{1, 3, 4, 2}</code></strong>。考官一定会把半成品 <code>{1, 3, 4, 2}</code> 放进选项 A 诱捕你！记住：必须把尾巴 <code>[4, 2]</code> 反转成 <code>[2, 4]</code>，真答案是 <strong><code>{1, 3, 2, 4}</code></strong>（<code>1324 &lt; 1342</code>）！</li>
+          <li><strong>全降序边界：</strong>如果整个数组已经是最大的降序排列（如 <code>{5, 4, 3, 2, 1}</code>），从右往左根本找不到 <code>a[i] &lt; a[i+1]</code>，这时 <code>std::next_permutation</code> 会把整个数组直接反转回最小升序 <code>{1, 2, 3, 4, 5}</code> 并返回 <code>false</code>。</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-formula">
+        <span class="step-badge">Step 4 · 自然长出 O(n) 原地算法骨架</span>
+        <p>三步全都是单趟线性扫描或双指针翻转：<strong>找 pivot <code>i</code>（<code>O(n)</code>） → 从右找微大数 <code>j</code> 并交换（<code>O(n)</code>） → 双指针反转 <code>[i+1 .. end]</code>（<code>O(n)</code>）</strong>。全程不需要排序，时间复杂度严格 <strong><code>O(n)</code></strong>，额外空间 <strong><code>O(1)</code></strong>！</p>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡（三步对照清单）</span>
+        <div class="grid-3" style="margin-top:6px;">
+          <div class="mini-card">
+            <strong>① 从右找爬坡点（Pivot）</strong>
+            从右往左找第一个 <code>a[i] &lt; a[i+1]</code>（它右边已是最大降序，不动它就变不大）。
+          </div>
+          <div class="mini-card">
+            <strong>② 右侧换最小大于者</strong>
+            在降序后缀里从右往左找第一个 <code>a[j] &gt; a[i]</code>，执行 <code>swap(a[i], a[j])</code>。
+          </div>
+          <div class="mini-card highlight">
+            <strong>③ 反转右侧后缀（必查！）</strong>
+            把 <code>a[i+1 .. end]</code> 整体 <strong>reverse</strong> 成升序，让尾巴变成最小！
+          </div>
+        </div>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 5)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已解锁 1 / 5 步</span>
       </div>
     </div>
 
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 3（零压力，检验是否真的懂了第 3 步反转）</div>
+      <div class="mc-q">对 <code>{1, 3, 5, 4, 2}</code> 执行完第 2 步「把 3 和 4 互换」得到 <code>{1, 4, 5, 3, 2}</code> 后，为什么直接 <code>reverse</code> 尾巴 <code>[5, 3, 2]</code> 就一定能得到最小的升序后缀，而不需要重新 <code>sort</code>？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="true" data-fb="彻底悟透啦！原后缀 [5, 4, 2] 降序，且 4 是其中大于 3 的最小数，所以 4 左边的数都 > 4 > 3，右边的数都 <= 3；换完后 [5, 3, 2] 必然仍保持降序，O(n) 反转即最小升序！">A. 因为换完后后缀 <code>[5, 3, 2]</code> 依然严格保持降序，直接反转降序就是升序</button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="不是碰巧哦！想想 4 是怎么挑出来的：它是降序后缀里大于 3 的最小数，所以它左边全都比 3 大、右边全都比 3 小，把 3 塞到 4 原来的位置，降序秩序丝毫不会被打乱！">B. 只是这组数字碰巧保持了降序，一般情况还是必须用 <code>sort</code> 排序</button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="千万别掉进 Step 3 的陷阱！14532 虽然比 13542 大，但它远远不是紧挨着的下一个——14235 比 14532 更小也更贴近 13542！">C. 其实不需要反转尾巴，只要把支点位从 3 变大成 4 就已经完成了</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+
+    <h3>交互式 <code>next_permutation</code> 三步步进器</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 默认加载的是经典三步案例 <code>{1, 2, 5, 4, 3}</code>，连按「下一步」，重点盯住第 2 步到第 3 步蓝色尾巴 <code>[5, 4, 2]</code> 如何翻转成升序 <code>[2, 4, 5]</code>；<br>
+      2. 再切到「案例 1」和「案例 3」，对比一下当后缀只有 1 个数 vs 有多个数时第 3 步的变化！
+    </div>
     <div class="controls-row">
       <label for="perm-case" style="font-size:0.86rem;font-weight:600;">选择真题数组：</label>
       <select id="perm-case" aria-label="选择 next_permutation 演示案例">
         <option value="p1">案例 1（HKU 25.11.29）：{4, 3, 1, 2, 5} → {4, 3, 1, 5, 2}</option>
-        <option value="p2" selected>案例 2（必考三步反转）：{1, 2, 5, 4, 3} → {1, 3, 2, 4, 5}</option>
+        <option value="p2" selected>案例 2（高频常考三步反转）：{1, 2, 5, 4, 3} → {1, 3, 2, 4, 5}</option>
         <option value="p3">案例 3（高频短数组）：{1, 2, 4, 3} → {1, 3, 2, 4}</option>
       </select>
       <button type="button" class="btn neutral" id="perm-prev">← 上一步</button>
@@ -691,18 +1099,18 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <div class="card">
-    <h2>4. 短代码秒杀两连击（大整数位数 &amp; 递推心算）</h2>
+    <h2>4. 短代码手推两连击（大整数十进制位数 &amp; 经典小参数递推）</h2>
     <div class="grid-2">
       <div>
         <h3>连击 A · 整数十进制位数（HKU 25.11.16）</h3>
         <pre class="code-block"><span class="kw">int</span> cnt = 0;
 <span class="kw">while</span> (num != 0) {
-    num /= 10;   <span class="cm">// 每轮砍掉个位数字</span>
+    num /= 10;   <span class="cm">// 每轮整数除法砍掉最右边的个位数字</span>
     cnt++;
 }</pre>
         <div class="success-box">
-          <strong>1 秒结论：</strong>只要输入是正整数（如 <code>123456789</code>），循环每执行一次就抹掉十进制最右边 1 位，所以结束时 <code>cnt</code> = <strong>十进制总位数（9）</strong>！<br>
-          <span style="color:#475569;font-size:0.86rem;">小坑提示：若输入恰好是 <code>num = 0</code>，<code>while (num != 0)</code> 一次也不进，<code>cnt = 0</code>；若改成 <code>num /= 2</code>，则数的是二进制位数！</span>
+          <strong>用小例子先推一遍：</strong>拿 4 位数 <code>1234</code> 走一遍循环：<code>1234 → 123 → 12 → 1 → 0</code>，一共砍了 4 次归零，<code>cnt = 4</code>！所以对正整数 <code>123456789</code>（共 9 位），循环恰执行 9 次，最终 <code>cnt = <strong>9</strong></code>。<br>
+          <span style="color:#475569;font-size:0.86rem;">小坑提示：若输入恰好是 <code>num = 0</code>，<code>while (num != 0)</code> 一次也不进，<code>cnt = 0</code>；若把 <code>/= 10</code> 改成 <code>/= 2</code>，每次砍掉最右 1 个二进制位，数的就是二进制位数！</span>
         </div>
       </div>
       <div>
@@ -712,9 +1120,9 @@ footer a:hover { text-decoration: underline; }
         <span class="kw">return</span> 0
     <span class="kw">return</span> <span class="hi">2 * f(n - 1) + 1</span></pre>
         <div class="formula-box">
-          <strong>小参数防错铁律：从 Base Case 顺推填表！</strong><br>
-          f(0) = 0 → f(1) = 1 → f(2) = 3 → <strong>f(3) = 7</strong><br>
-          闭式通项：<strong>f(n) = 2<sup>n</sup> − 1</strong>（正是汉诺塔最少移动步数！）
+          <strong>小参数防错铁律：从 Base Case 一行行顺推！</strong><br>
+          f(0) = 0 → f(1) = 2×0+1 = 1 → f(2) = 2×1+1 = 3 → <strong>f(3) = 2×3+1 = 7</strong><br>
+          看数字 <code>0, 1, 3, 7, 15…</code> 自然认出通项：<strong>f(n) = 2<sup>n</sup> − 1</strong>（正是汉诺塔最少移动步数！）
         </div>
       </div>
     </div>
@@ -779,26 +1187,108 @@ footer a:hover { text-decoration: underline; }
 <!-- ===================== TAB 3 ===================== -->
 <section id="t3" class="tab-panel">
   <div class="card">
-    <h2>6. 📐 图与树快算神器（HKU 11.29 沪 / 11.21 深 / 11.22 深三连原题！）</h2>
-    <div class="grid-3">
-      <div class="mini-card highlight">
-        <strong>① 完全无向图 K<sub>n</sub>（11.29 沪）</strong>
-        边数 <code>|E| = n(n − 1) / 2</code><br>
-        已知 36 条边：<code>n(n−1) = 72</code> ⇒ <strong><code>n = 9</code></strong>！
+    <h2>6. 📐 图论与树计数（完全图 K<sub>n</sub> · 树边数 · 握手定理）</h2>
+    <p>HKU 数学双轨 Q10 连续考了 3 次图与树公式（11.29 沪 / 11.21 深 / 11.22 深）。千万别把 <code>n(n−1)/2</code>、<code>n−1</code>、<code>2|E|</code> 当成枯燥的符号硬背——把「顶点」想成<strong>人或孤岛</strong>，把「边」想成<strong>握手或修桥</strong>，每条公式用 4 个人、4 座岛就能当场推明白！</p>
+
+    <div class="step-ladder" data-ladder="graph-tree">
+      <div class="ladder-intro">
+        <span><strong>🤝 5 步推透图论与树计数三大铁律</strong>（握手定理 Handshaking Lemma · 树 Spanning Tree · 完全图 K<sub>n</sub>）</span>
       </div>
-      <div class="mini-card">
-        <strong>② 树 Tree 必背 3 条（11.21 深）</strong>
-        <code>n</code> 个顶点 ⇔ <strong><code>n − 1</code> 条边</strong> ⇔<br>
-        全图度数和 <strong><code>∑deg(v) = 2(n − 1)</code></strong>！
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 生活直觉：把图论翻译成「人、握手和修桥」</span>
+        <ul>
+          <li><strong>顶点（Vertex, 数量 <code>n</code> 或 <code>|V|</code>）</strong> = 聚会里的<strong>一个人</strong>，或者海面上的<strong>一座孤岛</strong>。</li>
+          <li><strong>边（Edge, 数量 <code>|E|</code>）</strong> = 两个人之间的<strong>一次握手</strong>，或者两座岛之间的<strong>一座桥</strong>。</li>
+          <li><strong>度数（Degree, <code>deg(v)</code>）</strong> = 这个人一共<strong>握了几次手</strong>（也就是连到这个点上的边数）。</li>
+        </ul>
       </div>
-      <div class="mini-card">
-        <strong>③ 握手定理缺度反推（11.22 深）</strong>
-        总度数 <code>∑deg(v) = 2|E|</code>（必为偶数！）<br>
-        8 点 11 边：<code>22 − 18 = <strong>4</strong></code>！
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步！三条公式逐一推出）</span>
+        <ol>
+          <li><strong>完全无向图 <code>K<sub>n</sub></code>（所有人都两两握一次手）有多少条边？</strong><br>
+          先拿 <strong>4 个人</strong>（A, B, C, D）试一次：每个人都要和除自己以外的 <strong>3 个人</strong>握手，粗略一乘是 <code>4 × 3 = 12</code> 人次。<br>
+          等等！A 和 B 握这一次手，在 A 那里数了一次，在 B 那里<strong>又数了一次</strong>！每场握手都被重复算了 <strong>2 遍</strong>！<br>
+          所以必须除以 2 消重：<code>4 × 3 / 2 = <strong>6</strong></code> 条边（手数验证：AB, AC, AD, BC, BD, CD 刚好 6 条！）。<br>
+          推广到 <code>n</code> 个人，每人握 <code>n − 1</code> 次再除以 2 ⇒ <strong><code>|E| = n(n − 1) / 2</code></strong>！</li>
+
+          <li><strong>树（Tree / Spanning Tree）为什么永远恰好有 <code>n − 1</code> 条边？</strong><br>
+          树就是「所有岛互相都能走到（连通）、且不修多余成环的桥（无环）」的图。想象海面上有 <strong>4 座孤岛</strong>（4 个独立连通块）：<br>
+          • 修第 1 座桥：把两座孤岛合二为一 → 剩下 <strong>3 块</strong>；<br>
+          • 修第 2 座桥：再把两块合二为一 → 剩下 <strong>2 块</strong>；<br>
+          • 修第 3 座桥：最后两块合并成 <strong>1 整块</strong>（全图连通）！<br>
+          每修 1 座不成环的桥，独立岛块就<strong>严格少 1</strong>！从 <code>n</code> 座孤岛连成 <code>1</code> 个整体，最少且恰好需要 <strong><code>n − 1</code> 座桥（条边）</strong>！多修 1 条必成环，少修 1 条必断开！</li>
+
+          <li><strong>握手定理（Handshaking Lemma）<code>∑deg(v) = 2|E|</code> 凭什么永远成立？</strong><br>
+          把每条边想象成<strong>一根绳子</strong>：无论这根绳子连谁，每根绳子天生都有 <strong>2 个绳头（端点）</strong>！每多拉 1 条边，两头顶点的度数各 <code>+1</code>，全图度数总和必定 <code>+2</code>！<br>
+          例如一张图有 3 条边，3 根绳子一共 <code>3 × 2 = 6</code> 个绳头 ⇒ 所有顶点度数之和必为 <strong><code>∑deg(v) = 2|E|</code></strong>！<br>
+          顺带得一个高频常考推论：因为 <code>2|E|</code> 永远是<strong>偶数</strong>，所以任意无向图里，<strong>度数为奇数的顶点个数必定是偶数个</strong>（如果只有 1 个或 3 个奇数度顶点，全图总度数就会变奇数，绝不可能！）。</li>
+        </ol>
+      </div>
+
+      <div class="step-item step-pitfall">
+        <span class="step-badge">Step 3 · 故意踩一次坑：考场最容易搞混的两个陷阱</span>
+        <ul>
+          <li><strong>坑 1（完全图反推 <code>n</code> 忘了先乘 2）：</strong>已知完全无向图有 36 条边，千万别解 <code>n(n−1) = 36</code>！因为公式里除以了 2，所以必须先乘 2 得 <code>n(n−1) = 72 = 9 × 8</code> ⇒ <strong><code>n = 9</code></strong>！（注：只有「有向完全图」A→B 和 B→A 算两条边时，才不除以 2。）</li>
+          <li><strong>坑 2（把树的「边数」和「度数和」看串）：</strong>HKU 11.21 深问的是 <code>n</code> 个顶点的树<strong>所有顶点度数之和（sum of degrees）</strong>是多少？别条件反射选 <code>n − 1</code>（那是边数！），每条边贡献 2 度，度数和是 <strong><code>2(n − 1)</code></strong>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-formula">
+        <span class="step-badge">Step 4 · 自然长出三条等价公式链</span>
+        <ul>
+          <li><strong>完全无向图 <code>K<sub>n</sub></code>：</strong><code>|E| = n(n − 1) / 2</code>（已知 <code>|E|</code> 反推 <code>n</code>：把 <code>2|E|</code> 拆成两个相邻整数相乘，取较大的那个！）</li>
+          <li><strong>握手定理（Handshaking Lemma）：</strong><code>∑deg(v) = 2|E|</code>（必为偶数；求缺省第 <code>V</code> 个点度数：<code>d = 2|E| − 其余 V−1 点度数和</code>）</li>
+          <li><strong>树（Tree）：</strong><code>n</code> 个顶点 ⇔ <code>|E| = n − 1</code> 条边 ⇔ <code>∑deg(v) = 2(n − 1)</code></li>
+        </ul>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="grid-3" style="margin-top:6px;">
+          <div class="mini-card highlight">
+            <strong>① 完全无向图 K<sub>n</sub>（11.29 沪）</strong>
+            边数 <code>|E| = n(n − 1) / 2</code><br>
+            已知 36 条边：<code>n(n−1) = 72</code> ⇒ <strong><code>n = 9</code></strong>
+          </div>
+          <div class="mini-card">
+            <strong>② 树 Tree 三条铁律（11.21 深）</strong>
+            <code>n</code> 个顶点 ⇔ <strong><code>n − 1</code> 条边</strong> ⇔<br>
+            全图度数和 <strong><code>∑deg(v) = 2(n − 1)</code></strong>
+          </div>
+          <div class="mini-card">
+            <strong>③ 握手定理缺度反推（11.22 深）</strong>
+            总度数 <code>∑deg(v) = 2|E|</code>（必为偶数）<br>
+            8 点 11 边：<code>22 − 18 = <strong>4</strong></code>
+          </div>
+        </div>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 5)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已解锁 1 / 5 步</span>
       </div>
     </div>
 
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 4（零压力，检验握手定理 Handshaking Lemma 直觉）</div>
+      <div class="mc-q">同学声称自己画了一张有 5 个顶点的简单无向图，每个顶点的度数分别是 <code>[3, 3, 2, 2, 1]</code>。不用真的去画图，凭什么立刻就能断定这张图不可能存在？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="5 个顶点的图每个点最多可以连 4 条边，所以度数为 3 完全没有问题！试试把这 5 个度数加起来看看？">A. 因为 5 个顶点的简单图里不可能出现度数为 3 的点</button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="一针见血！每根绳子有 2 个绳头，全图度数之和必须等于 2|E|（偶数）；这里 3+3+2+2+1 = 11 是奇数（奇数度顶点有 3 个，不是偶数个），违背握手定理！">B. 因为度数总和 <code>3+3+2+2+1 = 11</code> 是奇数，违背了握手定理 <code>∑deg(v) = 2|E|</code> 必为偶数的铁律</button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="题目并没有要求这张图必须是一棵树（普通无向图可以不连通也可以有环），真正的硬伤是所有度数加起来居然是奇数 11！">C. 因为它没有满足树（Tree）必须有 <code>n − 1</code> 条边的条件</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+
     <h3>交互式图/树公式求解与可视化台</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 在「完全图 K<sub>n</sub>」把滑块从 <code>n=4</code> 拖到 <code>n=9</code>，盯住青色点 1 连出的 <code>(n−1)</code> 条蓝线，直观体会为什么总边数是 <code>n(n−1)/2</code>；<br>
+      2. 切到「树」把所有绿色 <code>d=...</code> 加起来验证它永远等于 <code>2(n−1)</code>，再切到「握手定理」改改边数和已知和，看天平怎么瞬间反推出缺失度数！
+    </div>
     <div class="controls-row">
       <span style="font-size:0.86rem;font-weight:600;">切换题型：</span>
       <button type="button" class="btn active-mode" data-gmode="kn">① 完全图 K<sub>n</sub>（36 边 → 9 点）</button>
@@ -822,9 +1312,67 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <div class="card">
-    <h2>7. 📐 8×8 棋盘覆盖不变量可视化（HKU 2025.01 真题！）</h2>
-    <p>港大超爱考<strong>「能否用骨牌无缝铺满残缺棋盘」</strong>——别去硬拼！只要找一个<strong>不变量（Invariant）</strong>（面积整除性 / 奇偶性 / 黑白格数量差），10 秒直接证明「不可能」！</p>
+    <h2>7. 📐 8×8 棋盘覆盖与着色不变量（Coloring Invariant · HKU 2025.01 真题！）</h2>
+    <p>HKU 极爱考<strong>「挖掉几个角后，能不能用 <code>1×2</code> 多米诺骨牌无缝铺满 <code>8×8</code> 棋盘？」</strong>。靠手试几百种摆法永远证不出「不可能」——我们用数学里最优雅的武器<strong>不变量（Invariant）</strong>，从黑白棋盘染色一步步看出真相！</p>
 
+    <div class="step-ladder" data-ladder="chessboard">
+      <div class="ladder-intro">
+        <span><strong>♟️ 5 步看透棋盘着色不变量（Coloring Invariant）</strong></span>
+      </div>
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 生活直觉：证明「不可能」，不能靠穷举，要找「绝不会变的铁规律」</span>
+        <p>想证明一件事情<strong>「能做到」</strong>，只要举出 1 个成功摆法就够了；但想证明<strong>「绝对不可能做到」</strong>，几千万种摆法根本试不完！</p>
+        <p>数学家的思路极其聪明：找一个<strong>不管你怎么放骨牌都绝对不会改变的守恒性质（不变量 Invariant）</strong>。只要目标残缺棋盘打破了这个守恒，就能一锤定音宣布「绝无可能」！</p>
+      </div>
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（先看 4×4 迷你棋盘，再秒懂 8×8 真题！）</span>
+        <ol>
+          <li><strong>给棋盘黑白交替染色：</strong>把行号 + 列号 <code>(r + c)</code> 为偶数的格子涂<strong>黑</strong>，奇数的涂<strong>白</strong>。
+          先看 <code>4×4</code> 棋盘：共 16 格，正好 <strong>8 黑 + 8 白</strong>；左上角 <code>(0,0)</code>（<code>0+0=0</code> 偶 → 黑）和右下角 <code>(3,3)</code>（<code>3+3=6</code> 偶 → 黑）<strong>颜色完全相同</strong>！</li>
+          <li><strong>盯紧一块 <code>1×2</code> 多米诺骨牌的不变量：</strong>
+          • <strong>横着放</strong>：盖住左右相邻两格，列号差 1 ⇒ <code>r + c</code> 一奇一偶 ⇒ <strong>必定盖住 1 黑 + 1 白</strong>！<br>
+          • <strong>竖着放</strong>：盖住上下相邻两格，行号差 1 ⇒ <code>r + c</code> 一奇一偶 ⇒ <strong>也必定盖住 1 黑 + 1 白</strong>！<br>
+          结论：无论你把 <code>k</code> 块 <code>1×2</code> 骨牌怎么旋转、怎么拼接，它们盖住的<strong>黑格数永远严格等于白格数</strong>（<code>k 黑 + k 白</code>）！</li>
+          <li><strong>回到 <code>8×8</code> 真题棋盘：</strong>原来 64 格 = <strong>32 黑 + 32 白</strong>。挖掉左上角 <code>(0,0)</code>（黑）和右下角 <code>(7,7)</code>（黑）——因为都是黑格，棋盘瞬间变成 <strong>30 黑 + 32 白</strong>！<br>
+          31 块 <code>1×2</code> 骨牌必须吃掉 <code>31 黑 + 31 白</code>，而棋盘只有 30 个黑格，怎么拼到最后都必定剩 2 个白格孤零零露在外面，<strong>绝对不可能铺满</strong>！</li>
+        </ol>
+      </div>
+
+      <div class="step-item step-pitfall">
+        <span class="step-badge">Step 3 · 故意踩一次坑：「62 是偶数，所以肯定能被 1×2 铺满」的错觉</span>
+        <p>这正是 HKU 2025.01 真题里最诱人的干扰项 A（<em>"Yes, because 62 remaining squares is an even number"</em>）！记住：<strong>剩余总格数是 2 的倍数只是「必要条件」，不是「充分条件」</strong>！面积整除过关之后，一定要继续查「黑白格是否相等」！</p>
+      </div>
+
+      <div class="step-item step-formula">
+        <span class="step-badge">Step 4 · 自然长出「棋盘覆盖三层排查阶梯」</span>
+        <ul>
+          <li><strong>第 1 层 · 面积整除性：</strong>剩余格数能不能被单块骨牌格数整除？（例：<code>1×3</code> 铺完整 <code>8×8</code>，<code>64 % 3 = 1 ≠ 0</code> ⇒ 直接不可能）</li>
+          <li><strong>第 2 层 · 奇偶性：</strong>用 <code>1×2</code> 骨牌时，剩余格数是不是偶数？（例：挖掉 3 角剩 61 格是奇数 ⇒ 直接不可能）</li>
+          <li><strong>第 3 层 · 黑白着色不变量（Coloring Invariant）：</strong>每块 <code>1×2</code> 必盖 <strong>1 黑 + 1 白</strong> ⇒ 剩余黑格数必须严格等于白格数！（挖掉对角 2 角 → 30 黑 ≠ 32 白 ⇒ 绝对不可能！）</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡（含变式追问）</span>
+        <p>遇到残缺棋盘覆盖题，按「<strong>① 面积能整除吗？ → ② 奇偶对吗？ → ③ 黑白格相等吗？</strong>」三关顺检！</p>
+        <p style="font-size:0.87rem;color:#78350f;"><strong>💡 举一反三：</strong>如果考官改成挖掉<strong>同一条边上的两个相邻角</strong>（例如左上角黑格 <code>(0,0)</code> 和右上角白格 <code>(0,7)</code>），一黑一白各少 1 个变成 <code>31 黑 + 31 白</code>，那就<strong>真的能铺满</strong>！（事实上 Gomory 定理证明：只要从 <code>8×8</code> 棋盘里任挖 1 黑 1 白，永远都能用 <code>1×2</code> 铺满！）</p>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 5)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已解锁 1 / 5 步</span>
+      </div>
+    </div>
+
+    <h3>交互式 8×8 棋盘不变量可视化台</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 依次点击下方 3 个棋盘真题按钮，盯住棋盘中央的青色示范骨牌，感受「整除性 → 奇偶性 → 黑白着色」三层不变量如何逐级生效；<br>
+      2. 在第 ③ 题看清左上角与右下角两个红叉原本都是黑格，再对照右侧统计里的 <code>32 白 vs 30 黑</code>！
+    </div>
     <div class="controls-row">
       <span style="font-size:0.86rem;font-weight:600;">切换棋盘真题：</span>
       <button type="button" class="btn secondary" data-bmode="tri">① 1×3 三格骨牌铺满 8×8</button>
@@ -851,23 +1399,93 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <div class="card">
-    <h2>8. 📐 鸽巢原理 Pigeonhole Principle（<code>⌈N / k⌉</code> 必考快算）</h2>
-    <div class="grid-2">
-      <div class="formula-box" style="margin:0;">
-        <strong>两大高频问法：</strong><br>
-        ① <strong>已知鸽数 N、笼数 k</strong>：至少有一个笼子装了 <strong>⌈N / k⌉</strong> 只鸽子！<br>
-        ② <strong>反问最少抽几个才能保证某类 ≥ m 个</strong>：最坏情况每类先塞满 <code>m − 1</code> 个，再多抽 1 个 ⇒ <strong>k(m − 1) + 1</strong>！
+    <h2>8. 📐 鸽巢原理（Pigeonhole Principle）— 用反证法彻底讲透 <code>⌈N / k⌉</code></h2>
+    <p>鸽巢原理（Pigeonhole Principle，又称抽屉原理）看着只有一句废话，却是离散数学和港大笔试里反复考的「保底最坏情况」推理工具。我们用「10 只鸽子飞进 3 个窝」的极小反证法，把它正反两种问法一次讲透！</p>
+
+    <div class="step-ladder" data-ladder="pigeonhole">
+      <div class="ladder-intro">
+        <span><strong>🕊️ 5 步彻底吃透鸽巢原理（Pigeonhole Principle）</strong></span>
       </div>
-      <div class="controls-row" style="margin:0;flex-direction:column;align-items:stretch;">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <label for="ph-n" style="font-size:0.86rem;font-weight:600;">鸽子数 N：</label>
-          <input type="number" id="ph-n" min="1" max="500" value="13" style="width:80px;" aria-label="鸽子数量 N">
-          <label for="ph-k" style="font-size:0.86rem;font-weight:600;">笼子数 k：</label>
-          <input type="number" id="ph-k" min="1" max="100" value="12" style="width:80px;" aria-label="笼子数量 k">
-          <button type="button" class="btn neutral" id="ph-reset">重置 (Reset)</button>
+
+      <div class="step-item step-intuition revealed">
+        <span class="step-badge">Step 1 · 生活直觉：13 个人里，为什么一定至少有 2 个人同月生？</span>
+        <p>一年只有 <strong>12 个月</strong>（12 个「鸽子窝」），现在房间里来了 <strong>13 个人</strong>（13 只「鸽子」）。就算大家拼命错开生日月份，前 12 个人最多刚好把 1 月到 12 月各占 1 个；第 13 个人无论生在几月，都躲不开，必定要和前面某个人撞月！</p>
+      </div>
+
+      <div class="step-item step-trace">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步！10 只鸽子飞进 3 个窝）</span>
+        <p><strong>正向问法：10 只鸽子飞进 3 个窝，最平均（最倒霉）的情况下，最挤的那个窝里至少有几只鸽子？</strong></p>
+        <ul>
+          <li><strong>用反证法一步推穿：</strong>假设你想尽量避免拥挤，让<strong>每个窝最多只装 3 只</strong>鸽子。</li>
+          <li>那 3 个窝总共最多能装多少只？<code>3 个窝 × 每窝 3 只 = <strong>9 只</strong></code>！</li>
+          <li>可是我们一共有 <strong>10 只</strong>鸽子！<code>9 &lt; 10</code>，还多出 1 只鸽子没地方去——它无论飞进哪一个窝，那个窝立刻就会从 3 只涨到 <strong>4 只</strong>！</li>
+          <li>写成算式就是：<code>10 ÷ 3 = 3 余 1</code>，有余数就必须向上进 1 ⇒ <strong><code>⌈10 / 3⌉ = 4</code></strong>（<code>⌈x⌉</code> 叫向上取整 <em>ceiling</em>）！</li>
+        </ul>
+        <p><strong>反向问法：箱子里有红、蓝、绿 3 种颜色的袜子（<code>k = 3</code> 个窝），闭眼最少摸几只，才能绝对保证凑齐至少 4 只同色（<code>m = 4</code>）？</strong></p>
+        <ul>
+          <li>想象最背运的剧本：你一直凑不齐 4 只同色——最惨就是每种颜色都刚好摸到 <strong>3 只</strong>（<code>m − 1 = 3</code>），即 3 红 + 3 蓝 + 3 绿 = 共 <code>3 × (4 − 1) = <strong>9 只</strong></code>，每种都只差临门一脚！</li>
+          <li>但再多摸 <strong>1 只</strong>（第 10 只），不管是什么颜色，立刻让该颜色满 4 只！所以最少需要 <code>3 × (4 − 1) + 1 = <strong>10 只</strong></code>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-pitfall">
+        <span class="step-badge">Step 3 · 故意踩一次坑：两个最易丢分的边界失误</span>
+        <ul>
+          <li><strong>坑 1（算成向下取整 <code>⌊N / k⌋</code>）：</strong><code>10 / 3</code> 整数除法是 3，但只要多出哪怕 1 只鸽子（余数 ≥ 1），就必须向上进 1 到 <strong>4</strong>！只有刚好整除（如 <code>9 / 3 = 3</code>）时才不用加 1。</li>
+          <li><strong>坑 2（反向问题漏了 <code>+ 1</code> 或错乘成 <code>k × m</code>）：</strong>3 种颜色要保底 4 只同色，<code>3 × 3 = 9</code> 还没保底（可能刚好 3+3+3），而 <code>3 × 4 = 12</code> 又拿多了；精准的最少数量永远是「每窝先塞满 <code>m − 1</code> 个，再多加 1 个」= <strong><code>k(m − 1) + 1</code></strong>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-formula">
+        <span class="step-badge">Step 4 · 自然长出正反两大公式</span>
+        <ul>
+          <li><strong>正向（已知鸽数 <code>N</code>、窝数 <code>k</code>）：</strong>至少有一个窝装了 ≥ <strong><code>⌈N / k⌉</code></strong> 只鸽子。</li>
+          <li><strong>反向（已知窝数 <code>k</code>、目标每窝至少 <code>m</code> 只）：</strong>最少需要 <strong><code>k(m − 1) + 1</code></strong> 只鸽子才能绝对保证。</li>
+        </ul>
+      </div>
+
+      <div class="step-item step-speed">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="formula-box" style="margin:4px 0 0 0;">
+          <strong>审题先分清「谁是窝 k、谁是鸽子 N」：</strong><br>
+          ① <strong>正向求保底人数/鸽数</strong> ⇒ 直接算向上取整 <strong><code>⌈N / k⌉</code></strong>（有余数就 +1）！<br>
+          ② <strong>反向求最少抽几个才能保底 ≥ m 个同类</strong> ⇒ 最坏每类先拿 <code>m − 1</code> 个，再加 1 ⇒ <strong><code>k(m − 1) + 1</code></strong>！
         </div>
-        <div id="ph-out" style="font-size:0.9rem;background:#ffffff;border:1px solid var(--border);border-radius:7px;padding:8px 12px;"></div>
       </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👉 懂了，看下一步 (2 / 5)</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已解锁 1 / 5 步</span>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-title">💡 随堂小检验 5（零压力，检验鸽巢原理 Pigeonhole Principle 反向问法）</div>
+      <div class="mc-q">抽屉里有黑、白、灰、蓝 <strong>4 种颜色</strong>的袜子各很多只。闭着眼睛最少抽出几只，才能绝对保证凑出<strong>至少 3 只同色</strong>袜子？</div>
+      <div class="mc-opts">
+        <button type="button" class="mc-opt" data-ok="false" data-fb="还差最关键的 1 只！想想最背运的情况：抽 8 只可能刚好是 2 黑 + 2 白 + 2 灰 + 2 蓝，没有任何一种凑够 3 只！">A. 8 只（<code>4 × 2 = 8</code>）</button>
+        <button type="button" class="mc-opt" data-ok="true" data-fb="满分直觉！4 个颜色窝先各塞满 m−1 = 2 只（共 8 只还没凑齐），第 9 只无论摸到什么颜色，都会瞬间让那种颜色凑满 3 只！">B. 9 只（<code>4 × (3 − 1) + 1 = 9</code>）</button>
+        <button type="button" class="mc-opt" data-ok="false" data-fb="12 只当然一定能凑齐，但题目问的是「最少」哦！其实抽到第 9 只就已经绝对保证了！">C. 12 只（<code>4 × 3 = 12</code>）</button>
+      </div>
+      <div class="mc-fb"></div>
+    </div>
+
+    <h3>交互式鸽巢原理验算器</h3>
+    <div class="lab-guide">
+      <strong>🛠️ 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 先把鸽子数 <code>N</code> 改成 <code>10</code>、笼子数 <code>k</code> 改成 <code>3</code>，亲手核对刚才用反证法推出的 <code>⌈10 / 3⌉ = 4</code>；<br>
+      2. 再对比刚好整除的 <code>N = 9, k = 3</code> 和多 1 只的 <code>N = 10, k = 3</code>，体会「只要多出 1 只鸽子就瞬间向上进 1」的跳变！
+    </div>
+    <div class="controls-row" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <label for="ph-n" style="font-size:0.86rem;font-weight:600;">鸽子数 N：</label>
+        <input type="number" id="ph-n" min="1" max="500" value="13" style="width:80px;" aria-label="鸽子数量 N">
+        <label for="ph-k" style="font-size:0.86rem;font-weight:600;">笼子数 k：</label>
+        <input type="number" id="ph-k" min="1" max="100" value="12" style="width:80px;" aria-label="笼子数量 k">
+        <button type="button" class="btn neutral" id="ph-reset">重置 (Reset)</button>
+      </div>
+      <div id="ph-out" style="font-size:0.9rem;background:#ffffff;border:1px solid var(--border);border-radius:7px;padding:8px 12px;"></div>
     </div>
   </div>
 </section>
@@ -877,7 +1495,7 @@ footer a:hover { text-decoration: underline; }
   <div class="card">
     <h2>9. 费曼闪卡快检（先在脑中脱口而出，再翻牌核对！）</h2>
     <div class="recall-card">
-      <div class="recall-q">闪卡 1（阿克曼公式）：考场看到 <code>cal(m-1, cal(m, n-1))</code> 时，背出 <code>m = 0, 1, 2, 3</code> 的 4 条闭式秒杀公式，并口算 <code>A(2, 3)</code> 和 <code>A(2, 5)</code>！</div>
+      <div class="recall-q">闪卡 1（阿克曼分层规律）：考场看到 <code>cal(m-1, cal(m, n-1))</code> 时，讲清为什么 <code>m = 0, 1, 2, 3</code> 能逐层推出 4 条闭式规律，并口算 <code>A(2, 3)</code> 和 <code>A(2, 5)</code>！</div>
       <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
       <div class="recall-a">
         ① <code>A(0, n) = n + 1</code>；② <code>A(1, n) = n + 2</code>；③ <strong><code>A(2, n) = 2n + 3</code></strong>；④ <code>A(3, n) = 2<sup>n+3</sup> − 3</code>。<br>
@@ -923,6 +1541,220 @@ footer a:hover { text-decoration: underline; }
   </div>
 </section>
 
+
+<!-- WB-1212-START -->
+<style id="wb-rescue-1212-style">
+.wb-rescue-shell{max-width:1100px;margin:28px auto 24px;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.wb-rescue-card{background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 24px;box-shadow:0 6px 20px rgba(2,132,199,.07);margin-bottom:18px}
+.wb-rescue-card.warn{border-color:#fca5a5;background:linear-gradient(180deg,#fffbfb 0%,#ffffff 100%)}
+.wb-rescue-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+.wb-rescue-head h2{margin:0;font-size:1.18rem;color:#0f172a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-pill{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.wb-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.wb-pill.teal{background:#ccfbf1;color:#0f766e;border-color:#5eead4}
+.wb-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.wb-btn{appearance:none;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;padding:7px 13px;border-radius:9px;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.wb-btn:hover{border-color:#0284c7;color:#0284c7;background:#f0f9ff}
+.wb-btn.active{background:#0284c7;border-color:#0284c7;color:#ffffff}
+.wb-btn.teal.active{background:#0f766e;border-color:#0f766e;color:#ffffff}
+.wb-btn.red.active{background:#dc2626;border-color:#dc2626;color:#ffffff}
+.wb-stage{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:8px}
+.wb-code{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.86rem;line-height:1.55;overflow-x:auto;margin:8px 0;white-space:pre}
+.wb-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wb-box{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:12px 14px}
+.wb-box.ok{border-color:#86efac;background:#f0fdf4}
+.wb-box.err{border-color:#fca5a5;background:#fef2f2}
+.wb-box.info{border-color:#7dd3fc;background:#f0f9ff}
+.wb-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+.wb-table th,.wb-table td{border:1px solid #cbd5e1;padding:7px 10px;text-align:center}
+.wb-table th{background:#f1f5f9;color:#334155;font-weight:700}
+.wb-row-keep{background:#f0fdf4;color:#166534;font-weight:700}
+.wb-row-drop{background:#fef2f2;color:#991b1b;text-decoration:line-through;opacity:.75}
+.wb-bits{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.wb-bit{width:42px;height:44px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Consolas,monospace;cursor:pointer;user-select:none}
+.wb-bit .bval{font-size:1.05rem;font-weight:800;color:#0f172a}
+.wb-bit .bidx{font-size:.66rem;color:#64748b}
+.wb-bit.on{background:#e0f2fe;border-color:#0284c7}
+.wb-bit.on .bval{color:#0369a1}
+.wb-bit.target{box-shadow:0 0 0 2.5px #f59e0b;border-color:#d97706}
+.wb-bit.changed{background:#dcfce7;border-color:#16a34a}
+.wb-dp-grid{display:inline-grid;gap:6px;margin:8px 0}
+.wb-dp-cell{min-width:64px;padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;text-align:center;font-family:Consolas,monospace}
+.wb-dp-cell.base{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+.wb-dp-cell.active{background:#fef3c7;border-color:#f59e0b;font-weight:800}
+.wb-dp-cell.done{background:#f0fdf4;border-color:#86efac;color:#166534;font-weight:700}
+.wb-dp-cell.goal{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:800;box-shadow:0 0 0 2px #86efac}
+.wb-arr{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wb-arr-cell{min-width:48px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;text-align:center;font-family:Consolas,monospace;font-weight:800;font-size:1.05rem}
+.wb-arr-cell.pivot{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.wb-arr-cell.swap{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.wb-arr-cell.suffix{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+.wb-arr-cell.final{background:#dcfce7;border-color:#16a34a;color:#166534}
+.wb-note{font-size:.9rem;line-height:1.65;color:#334155;margin:8px 0 0}
+.wb-note strong{color:#0f172a}
+.wb-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wb-link{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;text-decoration:none;font-size:.84rem;font-weight:700}
+.wb-link:hover{background:#0284c7;color:#fff}
+</style>
+<section id="wb-rescue-1212" class="wb-rescue-shell">
+  <div class="wb-rescue-card warn">
+    <div class="wb-rescue-head">
+      <h2>🐞 12/12 20:58 实时错题定向急救：网格路径填表 × <code>prev/next_permutation</code> 不等号显微镜 × 阶梯换算 <span class="wb-pill red">精准狙击 T10-Q06 / Q10 / Q13</span></h2>
+      <div class="wb-links" style="margin:0;">
+        <a class="wb-link" href="../question-bank/index.html">📝 返回题库继续刷 T10</a>
+      </div>
+    </div>
+
+    <!-- Lab 1: T10-Q06 Grid Path Table Filler -->
+    <div class="wb-stage" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 6px;font-size:1.02rem;">1️⃣ T10-Q06 排雷：<code>count_paths(3, 3)</code> 别把「步数 4」当成「路径数 6」！10 秒填格零失误</h3>
+      <p class="wb-note">你上次首选了 <strong>A（4）</strong>——4 是从 <code>(1,1)</code> 走到 <code>(3,3)</code> 需要的总步数（2 下 + 2 右），而路径数是 <code>C(4, 2) = 6</code>！点下面按钮亲手一格格填满 3×3 表（每格 = 上格 + 左格）：</p>
+      <div class="wb-btn-row">
+        <button type="button" class="wb-btn active" id="wb17-dp-step">▶ 下一步填格</button>
+        <button type="button" class="wb-btn teal" id="wb17-dp-all">⚡ 一键填满全表</button>
+        <button type="button" class="wb-btn" id="wb17-dp-reset">↺ 重置</button>
+      </div>
+      <div class="wb-dp-grid" id="wb17-dp-grid" style="grid-template-columns:repeat(3,88px);"></div>
+      <p class="wb-note" id="wb17-dp-msg"></p>
+    </div>
+
+    <!-- Lab 2: T10-Q10 prev_permutation vs next_permutation Inequality Microscope -->
+    <div class="wb-stage" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 6px;font-size:1.02rem;">2️⃣ T10-Q10 排雷：看到 <code>swap + reverse</code> 绝不能盲猜 <code>next_permutation</code>！先盯紧第一个 <code>for</code> 的不等号方向！</h3>
+      <p class="wb-note">2024.12 真题 <code>F(A)</code> 写的是 <code>A[i-1] &lt; A[i]</code>（跳过<strong>递增</strong>尾部，停在<strong>下降</strong>拐点 <code>3 &gt; 1</code>）→ 这是 <strong><code>prev_permutation</code></strong>（前一个排列）！切换模式对比数组 <code>{4, 3, 1, 2, 5}</code> 的每一步：</p>
+      <div class="wb-btn-row" id="wb17-pm-mode">
+        <button type="button" class="wb-btn red active" data-pm="prev">🔎 T10-Q10 真题 F(A)：prev_permutation（A[i-1] &lt; A[i]）</button>
+        <button type="button" class="wb-btn" data-pm="next">🔁 对比：标准 next_permutation（A[i-1] &gt; A[i]）</button>
+      </div>
+      <div class="wb-btn-row" id="wb17-pm-steps"></div>
+      <div class="wb-arr" id="wb17-pm-arr"></div>
+      <div class="wb-box info" id="wb17-pm-msg" style="font-size:.9rem;"></div>
+    </div>
+
+    <!-- Lab 3: T10-Q13 Token Ladder + T10-Q07 Reminder -->
+    <div class="wb-stage">
+      <h3 style="margin:0 0 6px;font-size:1.02rem;">3️⃣ T10-Q13 排雷：阶梯奖励累计换算 + 金牌门槛必复算（你卡数全对，只差最后减法！）</h3>
+      <p class="wb-note">规则：<code>1 绿 = 10</code> → <code>1 黄 = 6 绿 = 60</code> → <code>1 白 = 2 黄 = 120</code> → <code>1 金 = 2 白 = <strong>240</strong> tokens</code>！选不同 token 数验证：</p>
+      <div class="wb-btn-row" id="wb17-tk-btns">
+        <button type="button" class="wb-btn active" data-tk="220">🎯 T10-Q13 原题：220 tokens</button>
+        <button type="button" class="wb-btn" data-tk="180">180 tokens</button>
+        <button type="button" class="wb-btn" data-tk="240">240 tokens（刚好金牌）</button>
+      </div>
+      <div class="wb-box ok" id="wb17-tk-out" style="font-size:.9rem;"></div>
+      <p class="wb-note" style="margin-top:8px;"><strong>✅ 防回弹（T10-Q07 · 已攻克）：</strong><code>f(n) = 2·f(n-1) + 1</code> 且 <code>f(1)=1</code> → 自底向上写全三行：<code>f(1)=1 → f(2)=3 → f(3)=7</code>（汉诺塔 <code>2ⁿ − 1</code>，切忌跳步心算成 6）。</p>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  // 1. DP Grid
+  const order = [
+    {r:0,c:0,v:1,txt:'基例 r==1 或 c==1 → (1,1) = 1'},
+    {r:0,c:1,v:1,txt:'基例 r==1 → (1,2) = 1'},
+    {r:0,c:2,v:1,txt:'基例 r==1 → (1,3) = 1'},
+    {r:1,c:0,v:1,txt:'基例 c==1 → (2,1) = 1'},
+    {r:2,c:0,v:1,txt:'基例 c==1 → (3,1) = 1'},
+    {r:1,c:1,v:2,txt:'(2,2) = 上(1,2) + 左(2,1) = 1 + 1 = 2'},
+    {r:1,c:2,v:3,txt:'(2,3) = 上(1,3) + 左(2,2) = 1 + 2 = 3'},
+    {r:2,c:1,v:3,txt:'(3,2) = 上(2,2) + 左(3,1) = 2 + 1 = 3'},
+    {r:2,c:2,v:6,txt:'🎯 (3,3) = 上(2,3) + 左(3,2) = 3 + 3 = 6！（组合公式 C(3+3-2, 3-1) = C(4,2) = 6）'}
+  ];
+  let dpIdx = 5;
+  function renderDp(){
+    const grid = document.getElementById('wb17-dp-grid');
+    if(!grid) return;
+    const mat = [[null,null,null],[null,null,null],[null,null,null]];
+    for(let i=0; i<dpIdx; i++) mat[order[i].r][order[i].c] = {v:order[i].v, idx:i};
+    grid.innerHTML = '';
+    for(let r=0; r<3; r++){
+      for(let c=0; c<3; c++){
+        const cell = document.createElement('div');
+        const info = mat[r][c];
+        let cls = 'wb-dp-cell';
+        if(info){
+          if(r===2 && c===2) cls += ' goal';
+          else if(info.idx === dpIdx - 1) cls += ' active';
+          else if(r===0 || c===0) cls += ' base';
+          else cls += ' done';
+        }
+        cell.className = cls;
+        cell.innerHTML = `<div style="font-size:.7rem;color:#64748b;">(${r+1},${c+1})</div><div style="font-size:1.1rem;">${info ? info.v : '?'}</div>`;
+        grid.appendChild(cell);
+      }
+    }
+    document.getElementById('wb17-dp-msg').innerHTML = dpIdx > 0
+      ? `<strong>当前进度（${dpIdx}/9 格）：</strong>${order[dpIdx-1].txt}`
+      : '点击「下一步填格」从基例第 1 行第 1 列开始手填！';
+  }
+  document.getElementById('wb17-dp-step').addEventListener('click', ()=>{ if(dpIdx < order.length){ dpIdx++; renderDp(); } });
+  document.getElementById('wb17-dp-all').addEventListener('click', ()=>{ dpIdx = order.length; renderDp(); });
+  document.getElementById('wb17-dp-reset').addEventListener('click', ()=>{ dpIdx = 5; renderDp(); });
+  renderDp();
+
+  // 2. prev_permutation vs next_permutation
+  const pmData = {
+    prev: [
+      {label:'Step 1: 找下降拐点', arr:[4,3,1,2,5], cls:['','pivot','suffix','suffix','suffix'],
+       msg:'<code>for (i=n-1; i&gt;0 &amp;&amp; A[i-1]&lt;A[i]; i--)</code>：从右向左跳过严格递增段 <code>1 &lt; 2 &lt; 5</code>，在 <code>3 &gt; 1</code> 处停下 → <code>i = 2</code>，<strong>拐点 pivot = A[1] = 3</strong>（想变小，必须把 3 换成一个更小的数！）。'},
+      {label:'Step 2: 找右侧小于 3 的最大数', arr:[4,3,1,2,5], cls:['','pivot','','swap',''],
+       msg:'<code>for (j=i+1; j&lt;n &amp;&amp; A[i-1]&gt;A[j]; j++)</code>：在递增后缀 <code>{1, 2, 5}</code> 里找小于 3 的最大数 → <code>j=3</code> 时 <code>3&gt;2</code> ✓，<code>j=4</code> 时 <code>3&gt;5</code> ✗ 停下 → 选定 <code>A[j-1] = A[3] = <strong>2</strong></code>！'},
+      {label:'Step 3: swap(3, 2)', arr:[4,2,1,3,5], cls:['','swap','suffix','swap','suffix'],
+       msg:'交换 <code>A[1]=3</code> 与 <code>A[3]=2</code> → 得到 <code>{4, 2, 1, 3, 5}</code>（⚠️ 如果漏了下一步 reverse 就会错选 B！）。'},
+      {label:'Step 4: reverse 后缀得正解 C', arr:[4,2,5,3,1], cls:['final','final','final','final','final'],
+       msg:'反转后缀 <code>A[2..4] = {1, 3, 5}</code> 为降序 <code>{5, 3, 1}</code>（紧挨着原排列的前一个最大后缀！）→ <strong><code>{4, 2, 5, 3, 1}</code>（prev_permutation，T10-Q10 正解 C！）</strong>'}
+    ],
+    next: [
+      {label:'Step 1: 找上升拐点', arr:[4,3,1,2,5], cls:['','','','pivot','suffix'],
+       msg:'标准 <code>next_permutation</code> 跳过的是<strong>递减</strong>尾部（<code>A[i-1] &gt; A[i]</code>），在最右边立刻遇到 <code>2 &lt; 5</code> → <strong>pivot = 2</strong>！'},
+      {label:'Step 2: 交换 2 与 5', arr:[4,3,1,5,2], cls:['final','final','final','swap','swap'],
+       msg:'右侧后缀只有一个 <code>5 &gt; 2</code>，直接交换并反转单元素后缀 → 得到 <code>{4, 3, 1, 5, 2}</code>（这才是你误选的 A 选项！）。'}
+    ]
+  };
+  let pmMode = 'prev', pmStep = 0;
+  function renderPm(){
+    const steps = pmData[pmMode];
+    if(pmStep >= steps.length) pmStep = 0;
+    const sb = document.getElementById('wb17-pm-steps');
+    sb.innerHTML = steps.map((s,i)=>`<button type="button" class="wb-btn ${i===pmStep?'active':''}" data-pi="${i}">${s.label}</button>`).join('');
+    sb.querySelectorAll('.wb-btn').forEach(b=>b.addEventListener('click', ()=>{ pmStep = Number(b.dataset.pi); renderPm(); }));
+    const st = steps[pmStep];
+    document.getElementById('wb17-pm-arr').innerHTML = st.arr.map((v,idx)=>`<div class="wb-arr-cell ${st.cls[idx]}"><div style="font-size:.66rem;color:#64748b;font-weight:500;">A[${idx}]</div>${v}</div>`).join('');
+    document.getElementById('wb17-pm-msg').innerHTML = st.msg;
+  }
+  document.querySelectorAll('#wb17-pm-mode .wb-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      pmMode = b.dataset.pm; pmStep = 0;
+      document.querySelectorAll('#wb17-pm-mode .wb-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      renderPm();
+    });
+  });
+  renderPm();
+
+  // 3. Token Ladder
+  function renderTk(tok){
+    const green = Math.floor(tok / 10);
+    const yellow = Math.floor(green / 6);
+    const white = Math.floor(yellow / 2);
+    const need = Math.max(0, 240 - tok);
+    document.getElementById('wb17-tk-out').innerHTML =
+      `输入 <strong>${tok} tokens</strong>（累计整除汇报，不扣余数）：<br>` +
+      `• 绿卡 = <code>${tok} // 10 = <strong>${green}</strong></code><br>` +
+      `• 黄卡 = <code>${green} // 6 = <strong>${yellow}</strong></code>（每张 60 tokens）<br>` +
+      `• 白卡 = <code>${yellow} // 2 = <strong>${white}</strong></code>（每张 120 tokens）<br>` +
+      `• 距离金牌（<code>2 白 = 2 × 120 = 240 tokens</code>）还差：<code>240 − ${tok} = <strong>${need}</strong> tokens</code>${need===0 ? ' 🏆 已达金牌！' : '（T10-Q13 正解 A：差 20，不是 40！）'}`;
+  }
+  document.querySelectorAll('#wb17-tk-btns .wb-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('#wb17-tk-btns .wb-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      renderTk(Number(b.dataset.tk));
+    });
+  });
+  renderTk(220);
+})();
+</script>
+<!-- WB-1212-END -->
 <footer>
   <strong>一手参考资料（Primary Sources）：</strong>
   <a href="https://en.cppreference.com/w/cpp/algorithm/next_permutation" target="_blank" rel="noopener">cppreference: std::next_permutation</a> ·
@@ -1031,7 +1863,7 @@ footer a:hover { text-decoration: underline; }
     steps.push({
       tag: '起点',
       expr: 'cal(2, ' + n + ')',
-      exp: '<strong>起点（HKU 必考层 m = 2）：</strong>' + (n === 0 ? '命中 <code>n == 0</code>，转成 <code>cal(1, 1)</code>！' : '既不满足 <code>m == 0</code> 也不满足 <code>n == 0</code>，进入 <code>cal(1, cal(2, ' + (n - 1) + '))</code>！')
+      exp: '<strong>起点（HKU 高频常考层 m = 2）：</strong>' + (n === 0 ? '命中 <code>n == 0</code>，转成 <code>cal(1, 1)</code>！' : '既不满足 <code>m == 0</code> 也不满足 <code>n == 0</code>，进入 <code>cal(1, cal(2, ' + (n - 1) + '))</code>！')
     });
     for (let d = 1; d <= n; d++) {
       steps.push({
@@ -1052,7 +1884,7 @@ footer a:hover { text-decoration: underline; }
         tag: rem === 0 ? '返回' : '回代',
         expr: wrap(rem + 1, String(curVal), '1') + '  →  ' + wrap(rem, String(nextVal), '1'),
         done: rem === 0,
-        exp: '<strong>用 A(1, x) = x + 2 向上回代：</strong>最内层 <code>cal(1, ' + curVal + ') = ' + curVal + ' + 2 = <strong>' + nextVal + '</strong></code>（这正是 <code>cal(2, ' + (n - rem) + ')</code> 的值）！' + (rem === 0 ? ' 完美吻合秒杀公式 <strong>A(2, ' + n + ') = 2×' + n + ' + 3 = ' + nextVal + '</strong>！' : '')
+        exp: '<strong>用 A(1, x) = x + 2 向上回代：</strong>最内层 <code>cal(1, ' + curVal + ') = ' + curVal + ' + 2 = <strong>' + nextVal + '</strong></code>（这正是 <code>cal(2, ' + (n - rem) + ')</code> 的值）！' + (rem === 0 ? ' 完美吻合推导出的闭式规律 <strong>A(2, ' + n + ') = 2×' + n + ' + 3 = ' + nextVal + '</strong>！' : '')
       });
       curVal = nextVal;
     }
@@ -1261,7 +2093,7 @@ footer a:hover { text-decoration: underline; }
         arr: [1, 2, 5, 4, 3],
         roles: ['', '', '', '', ''],
         cls: ['', '', '', '', ''],
-        exp: '<strong>原始排列（经典必考完整三步）：</strong><code>{1, 2, 5, 4, 3}</code>。注意右边 <code>5, 4, 3</code> 已经排到了最大降序，必须动到前面的 <code>2</code>！'
+        exp: '<strong>原始排列（经典高频常考完整三步）：</strong><code>{1, 2, 5, 4, 3}</code>。注意右边 <code>5, 4, 3</code> 已经排到了最大降序，必须动到前面的 <code>2</code>！'
       },
       {
         t: '① 找爬坡点 i',
@@ -1521,7 +2353,7 @@ footer a:hover { text-decoration: underline; }
       l1.textContent = '总度数预算 2|E|'; v1.textContent = String(totalDeg);
       l2.textContent = '已知 (V−1) 点之和'; v2.textContent = String(handKnown);
       l3.textContent = '反推缺省度数 d'; v3.textContent = String(missing);
-      expEl.innerHTML = '<strong>握手定理秒杀（HKU 11.22 深原题）：</strong>无向图每条边贡献两个端点各 1 度，所以全图总度数必为 <code>2|E| = ' + totalDeg + '</code>。已知其余 ' + (handV - 1) + ' 个顶点度数加起来是 <code>' + handKnown + '</code>（如原题 <code>[4,3,3,2,2,2,2]</code>），直接做减法 <code>' + totalDeg + ' − ' + handKnown + ' = <strong>' + missing + '</strong></code>！';
+      expEl.innerHTML = '<strong>握手定理反推（HKU 11.22 深原题）：</strong>无向图每条边像一根有两个绳头的绳子，给两个端点各加 1 度，所以全图总度数必为 <code>2|E| = ' + totalDeg + '</code>。已知其余 ' + (handV - 1) + ' 个顶点度数加起来是 <code>' + handKnown + '</code>（如原题 <code>[4,3,3,2,2,2,2]</code>），直接做减法 <code>' + totalDeg + ' − ' + handKnown + ' = <strong>' + missing + '</strong></code>！';
     }
   }
 
@@ -1562,13 +2394,13 @@ footer a:hover { text-decoration: underline; }
       removed: [],
       tile: '1×3 三格骨牌',
       verdict: '❌ 绝对不可能（Impossible）！不变量：面积整除性（64 mod 3 = 1 ≠ 0）',
-      explain: '<strong>秒杀理由：</strong>完整的 8×8 棋盘有 <code>64</code> 个格子。每块 <code>1×3</code> 三格骨牌恰好盖住 <code>3</code> 格，因此无论怎么摆，能覆盖的格子总数必须是 3 的倍数！因为 <code>64 = 3 × 21 + 1</code>，永远多出 1 格，直接秒杀「不可能」！'
+      explain: '<strong>不变量证明：</strong>完整的 8×8 棋盘有 <code>64</code> 个格子。每块 <code>1×3</code> 三格骨牌恰好盖住 <code>3</code> 格，因此无论怎么摆，能覆盖的格子总数必须是 3 的倍数！因为 <code>64 = 3 × 21 + 1</code>，永远多出 1 格，直接证明「不可能」！'
     },
     three: {
       removed: [[0, 0], [0, 7], [7, 7]],
       tile: '1×2 多米诺',
       verdict: '❌ 绝对不可能（Impossible）！不变量：奇偶面积（剩余 61 为奇数！）',
-      explain: '<strong>秒杀理由：</strong>挖掉 3 个角后剩下 <code>64 − 3 = <strong>61</strong></code> 个格子。每块 <code>1×2</code> 多米诺占 2 格，铺完后的总格数必定是<strong>偶数</strong>！61 是奇数，不可能被 2 整除，1 秒淘汰！'
+      explain: '<strong>不变量证明：</strong>挖掉 3 个角后剩下 <code>64 − 3 = <strong>61</strong></code> 个格子。每块 <code>1×2</code> 多米诺占 2 格，铺完后的总格数必定是<strong>偶数</strong>！61 是奇数，不可能被 2 整除，因此绝对无法铺满！'
     },
     opp: {
       removed: [[0, 0], [7, 7]],
@@ -1827,6 +2659,126 @@ footer a:hover { text-decoration: underline; }
 
   document.getElementById('q17-reset').addEventListener('click', renderQuiz);
   renderQuiz();
+})();
+
+/* 8. Progressive Step-Ladders, Global Reading-Mode Toggle & Zero-Pressure Micro-Checks */
+(() => {
+  const ladders = Array.from(document.querySelectorAll('.step-ladder'));
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+
+  function syncLadder(ladder) {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const allBtn = ladder.querySelector('.ladder-show-all');
+    const prog = ladder.querySelector('.ladder-progress');
+    const globalExpanded = document.body.classList.contains('expand-all-steps');
+    const localAll = ladder.classList.contains('all-revealed');
+    const revealedCount = (globalExpanded || localAll)
+      ? items.length
+      : items.filter((el) => el.classList.contains('revealed')).length;
+
+    if (prog) {
+      prog.textContent = revealedCount >= items.length
+        ? '已全部展开 (' + items.length + ' / ' + items.length + ' 步)'
+        : '已解锁 ' + revealedCount + ' / ' + items.length + ' 步';
+    }
+    if (nextBtn) {
+      if (revealedCount >= items.length) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '✅ 本节 ' + items.length + ' 步已全部展开';
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.textContent = '👉 懂了，看下一步 (' + (revealedCount + 1) + ' / ' + items.length + ')';
+      }
+    }
+    if (allBtn) {
+      if (globalExpanded) {
+        allBtn.disabled = true;
+        allBtn.textContent = '全局复盘模式已展开';
+      } else if (revealedCount >= items.length) {
+        allBtn.disabled = false;
+        allBtn.textContent = '收起为第 1 步（重新步进）';
+      } else {
+        allBtn.disabled = false;
+        allBtn.textContent = '展开本节全部 ' + items.length + ' 步';
+      }
+    }
+  }
+
+  ladders.forEach((ladder) => {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const allBtn = ladder.querySelector('.ladder-show-all');
+
+    if (items.length > 0 && !items.some((el) => el.classList.contains('revealed'))) {
+      items[0].classList.add('revealed');
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const nextHidden = items.find((el) => !el.classList.contains('revealed'));
+        if (nextHidden) nextHidden.classList.add('revealed');
+        if (items.every((el) => el.classList.contains('revealed'))) {
+          ladder.classList.add('all-revealed');
+        }
+        syncLadder(ladder);
+      });
+    }
+
+    if (allBtn) {
+      allBtn.addEventListener('click', () => {
+        const allOpen = ladder.classList.contains('all-revealed') || items.every((el) => el.classList.contains('revealed'));
+        if (allOpen) {
+          ladder.classList.remove('all-revealed');
+          items.forEach((el, i) => el.classList.toggle('revealed', i === 0));
+        } else {
+          ladder.classList.add('all-revealed');
+          items.forEach((el) => el.classList.add('revealed'));
+        }
+        syncLadder(ladder);
+      });
+    }
+
+    syncLadder(ladder);
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = document.body.classList.toggle('expand-all-steps');
+      toggleBtn.setAttribute('aria-pressed', String(expanded));
+      toggleBtn.textContent = expanded
+        ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+        : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      toggleBtn.classList.toggle('active-mode', expanded);
+      toggleBtn.classList.toggle('secondary', !expanded);
+      ladders.forEach(syncLadder);
+    });
+  }
+
+  document.querySelectorAll('.micro-check').forEach((card) => {
+    const opts = Array.from(card.querySelectorAll('.mc-opt'));
+    const fb = card.querySelector('.mc-fb');
+    opts.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isOk = btn.dataset.ok === 'true';
+        const msg = btn.dataset.fb || '';
+        if (isOk) {
+          btn.classList.add('mc-correct');
+          card.classList.add('mc-solved');
+          if (fb) {
+            fb.className = 'mc-fb show mc-ok';
+            fb.innerHTML = '<strong>🎉 答对啦！</strong>' + msg;
+          }
+        } else {
+          btn.classList.add('mc-wrong');
+          if (fb) {
+            fb.className = 'mc-fb show mc-hint';
+            fb.innerHTML = '<strong>💡 差点就对了，再想想：</strong>' + msg;
+          }
+        }
+      });
+    });
+  });
 })();
 </script>
 </body>

@@ -1,0 +1,1 @@
+Nobita cheering with a 100-point test paper. A glowing cheat sheet with 4 exam rules floats in the air.

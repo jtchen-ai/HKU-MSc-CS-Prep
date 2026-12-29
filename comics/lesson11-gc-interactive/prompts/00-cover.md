@@ -1,0 +1,1 @@
+Cover panel. Doraemon and Nobita in a big messy room (representing Heap) filled with blocks and toys. Doraemon holds a glowing flashlight. Title text: 大雄的内存仓库大扫除：Mark-and-Sweep vs 引用计数

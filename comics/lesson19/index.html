@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>港大 CS 备考漫画 · 第 19 课：概念排雷 × 概率悖论大揭秘</title>
+<style>
+  :root {
+    --bg: #fdf8ee;
+    --bg-card: #ffffff;
+    --bg-bar: rgba(255, 253, 247, 0.94);
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --blue: #2b95e0;
+    --blue-dark: #0369a1;
+    --blue-soft: #e0f2fe;
+    --gold: #f59e0b;
+    --gold-soft: #fef3c7;
+    --red: #e53935;
+    --border: #e5dfd2;
+    --shadow: 0 10px 28px rgba(30, 41, 59, 0.08);
+    --radius: 16px;
+  }
+
+  body.night {
+    --bg: #0f172a;
+    --bg-card: #1e293b;
+    --bg-bar: rgba(15, 23, 42, 0.92);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --blue: #38bdf8;
+    --blue-dark: #7dd3fc;
+    --blue-soft: rgba(56, 189, 248, 0.16);
+    --gold: #fbbf24;
+    --gold-soft: rgba(251, 191, 36, 0.16);
+    --border: #334155;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: background 0.25s ease, color 0.25s ease;
+    padding-bottom: 64px;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg-bar);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+  }
+  .topbar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(135deg, #2b95e0, #0284c7);
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 7px 14px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(43, 149, 224, 0.28);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .back-link:hover { transform: translateY(-1px); opacity: 0.94; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .bell-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--red);
+    display: inline-block;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .progress-pill {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    background: var(--blue-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .hero {
+    max-width: 820px;
+    margin: 22px auto 14px;
+    padding: 0 16px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .hero p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  .toc {
+    max-width: 860px;
+    margin: 14px auto 22px;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .toc-chip {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .toc-chip:hover, .toc-chip.current {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .reader {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .page-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .page-num {
+    display: inline-block;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-right: 8px;
+  }
+  .page-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .page-tag {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .page-img-wrap {
+    background: #ffffff;
+    cursor: zoom-in;
+    position: relative;
+  }
+  .page-img-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .page-note {
+    padding: 11px 16px;
+    font-size: 0.87rem;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+  }
+  .page-note strong { color: var(--text); }
+
+  /* Single-page pager mode */
+  body.single-mode .page-card { display: none; }
+  body.single-mode .page-card.active-page { display: block; }
+  .pager-bar {
+    display: none;
+    max-width: 780px;
+    margin: 18px auto 0;
+    padding: 0 14px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  body.single-mode .pager-bar { display: flex; }
+  .pager-btn {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .pager-btn:not(:disabled):hover { border-color: var(--blue); color: var(--blue); }
+
+  .extras {
+    max-width: 780px;
+    margin: 28px auto 0;
+    padding: 0 14px;
+  }
+  details.char-sheet {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  details.char-sheet summary {
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.94rem;
+  }
+  details.char-sheet img {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .footer-cta {
+    max-width: 780px;
+    margin: 24px auto 0;
+    padding: 18px 16px;
+    text-align: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .footer-cta p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 12px; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.92);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 96vw;
+    max-height: 94vh;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back-link" href="../../lessons/0019-oop-memory-sql-and-probability-paradoxes.html">← 返回 Lesson 0019 课件</a>
+    <div class="brand">
+      <span class="bell-dot" aria-hidden="true"></span>
+      <span>第 19 课 · 哆啦A梦备考漫画</span>
+      <span class="progress-pill" id="progressPill">1 / 9</span>
+    </div>
+    <div class="controls">
+      <button class="btn active" id="btnScroll" type="button">📜 条漫连看</button>
+      <button class="btn" id="btnSingle" type="button">📖 单页翻阅</button>
+      <button class="btn" id="btnTheme" type="button">🌙 晚间护眼</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>港大 CS 备考漫画 · 第 19 课：概念排雷 × 概率悖论大揭秘</h1>
+  <p>HKU MSc(CS) 27fall 晚间轻松排雷特别篇 · 点击任意漫画可放大查看高清原图 · 单页模式支持键盘 ← / → 翻页</p>
+</header>
+
+<div class="toc" id="toc"></div>
+
+<main class="reader" id="reader"></main>
+
+<div class="pager-bar" id="pagerBar">
+  <button class="pager-btn" id="btnPrev" type="button">← 上一页</button>
+  <button class="pager-btn" id="btnNext" type="button">下一页 →</button>
+</div>
+
+<section class="extras">
+  <details class="char-sheet">
+    <summary>🎨 展开查看本篇角色设定图（哆啦A梦 × 大雄 Character Sheet）</summary>
+    <img src="characters/characters.png" alt="哆啦A梦与大雄角色设定图" loading="lazy">
+  </details>
+</section>
+
+<footer class="footer-cta">
+  <p>🎉 晚间概念排雷 9 页全通关！回到互动课件刷几道快问快答，睡前再巩固 1 分钟就稳了！</p>
+  <a class="back-link" href="../../lessons/0019-oop-memory-sql-and-probability-paradoxes.html">🚀 回到 Lesson 0019 互动课件</a>
+</footer>
+
+<div class="lightbox" id="lightbox" title="点击任意处关闭">
+  <img id="lightboxImg" src="" alt="放大漫画页">
+</div>
+
+<script>
+const PAGES = [
+  {
+    id: 'p0',
+    short: '封面',
+    num: 'Cover',
+    title: '港大 CS 备考漫画 · 第 19 课：概念排雷 × 概率悖论大揭秘',
+    tag: 'HKU MSc(CS) 27fall',
+    src: '00-cover.png',
+    note: '<strong>本篇任务：</strong>用 8 个哆啦A梦道具，一口气扫清 OOP、SQL、C++/Java 内存、Bertrand 1/3、超几何 & 电梯 2/9、中位数单调性与 P1 微积分彩蛋！'
+  },
+  {
+    id: 'p1',
+    short: '1. 组合 vs 继承',
+    num: 'Page 1 / 8',
+    title: 'Composition (has-a) vs Inheritance (is-a)',
+    tag: '2026.11.28 上海张江',
+    src: '01-page-composition-vs-inheritance.png',
+    note: '<strong>秒杀要点：</strong>组合（<code>has-a</code>）通过持有成员对象实现低耦合与运行时可插拔；继承（<code>is-a</code>）强耦合父类实现 → <strong>Favor composition over inheritance</strong>！'
+  },
+  {
+    id: 'p2',
+    short: '2. SQL DISTINCT',
+    num: 'Page 2 / 8',
+    title: 'SQL DISTINCT 去重神器',
+    tag: '2025.11.29 沪/京',
+    src: '02-page-sql-distinct.png',
+    note: '<strong>秒杀要点：</strong>移除 SQL 查询结果集中的重复行只认 <code>SELECT DISTINCT</code>；别被 <code>ORDER BY</code>（排序）、<code>GROUP BY</code>（分组）、<code>HAVING</code>（筛组）带偏！'
+  },
+  {
+    id: 'p3',
+    short: '3. static 生命周期',
+    num: 'Page 3 / 8',
+    title: 'C++ / Java static 变量生命周期',
+    tag: '2025.11.23 深圳',
+    src: '03-page-static-lifetime.png',
+    note: '<strong>秒杀要点：</strong><code>static</code> 变量住在静态区，<strong>① 只初始化一次 ② 贯穿整个程序生命周期 ③ 类静态成员被所有实例共享</strong>，绝不像栈局部变量那样函数一结束就销毁。'
+  },
+  {
+    id: 'p4',
+    short: '4. Double Free',
+    num: 'Page 4 / 8',
+    title: '动态内存三大坑之 Double Free',
+    tag: '2025.11.30 北京真题',
+    src: '04-page-double-free.png',
+    note: '<strong>秒杀要点：</strong>同一指针 <code>delete</code> / <code>free</code> 两次 = <strong>Double Free（Undefined Behavior / 堆损坏崩溃）</strong>，绝不是“删得更干净”！释放后顺手 <code>p = nullptr;</code>。'
+  },
+  {
+    id: 'p5',
+    short: '5. Bertrand 1/3',
+    num: 'Page 5 / 8',
+    title: 'Bertrand 三抽屉悖论为什么是 1/3 绝不是 1/2！',
+    tag: '2026.01.18 沪/深',
+    src: '05-page-bertrand-paradox.png',
+    note: '<strong>秒杀要点：</strong>给 3 枚银币编号 <code>S1(配金)</code>、<code>S2(配银)</code>、<code>S3(配银)</code>；已知摸出银币时 3 枚等概率，仅 <code>S1</code> 的同伴是金币 → <strong>1/3</strong>！'
+  },
+  {
+    id: 'p6',
+    short: '6. 超几何 & 电梯 2/9',
+    num: 'Page 6 / 8',
+    title: '超几何抽样 × 经典电梯概率 2/9',
+    tag: '2026.01.18 & 2022 PDF',
+    src: '06-page-hypergeometric-elevator.png',
+    note: '<strong>秒杀要点：</strong>① 不放回抽样：<code>C(18,2)·C(12,1) / C(30,3)</code>；② 3 人坐 3 层电梯每层恰下 1 人：<code>3! / 3³ = 6/27 = 2/9</code>（一般为 <code>n!/nⁿ</code>）。'
+  },
+  {
+    id: 'p7',
+    short: '7. Median 单调性',
+    num: 'Page 7 / 8',
+    title: '加入新值后 Mean / Median / Mode 怎么变？',
+    tag: '2025.11.29 / 11.30 沪京',
+    src: '07-page-median-monotonicity.png',
+    note: '<strong>秒杀要点：</strong>往中位数为 <code>21</code> 的数组加入更大的 <code>24</code>，中心游标只能向右移或停在重复值上 → 新 Median <strong>只能增大或不变，绝不会变小</strong>！'
+  },
+  {
+    id: 'p8',
+    short: '8. 微积分彩蛋 & 通关',
+    num: 'Page 8 / 8',
+    title: '1 分钟微积分扫盲彩蛋 × 晚间排雷全通关！',
+    tag: 'P1 彩蛋 · 晚安收官',
+    src: '08-page-p1-calculus-wrapup.png',
+    note: '<strong>秒杀要点：</strong>① <code>y = x sin x + cos x</code> 先化简消掉 <code>sin x</code> 得 <code>y\' = x cos x ⇒ y\'\' = cos x − x sin x</code>；② <code>7/[(x−3)(2x+1)] = 1/(x−3) − 2/(2x+1)</code>。早点休息，考场稳赢！'
+  }
+];
+
+const readerEl = document.getElementById('reader');
+const tocEl = document.getElementById('toc');
+const progressPill = document.getElementById('progressPill');
+const btnScroll = document.getElementById('btnScroll');
+const btnSingle = document.getElementById('btnSingle');
+const btnTheme = document.getElementById('btnTheme');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+
+let currentIndex = 0;
+let isSingleMode = false;
+
+PAGES.forEach((p, idx) => {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'toc-chip' + (idx === 0 ? ' current' : '');
+  chip.textContent = p.short;
+  chip.addEventListener('click', () => {
+    setPage(idx);
+    if (!isSingleMode) {
+      document.getElementById(p.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+  tocEl.appendChild(chip);
+
+  const card = document.createElement('article');
+  card.className = 'page-card' + (idx === 0 ? ' active-page' : '');
+  card.id = p.id;
+  card.dataset.index = idx;
+  card.innerHTML = `
+    <div class="page-head">
+      <div><span class="page-num">${p.num}</span><span class="page-title">${p.title}</span></div>
+      <span class="page-tag">${p.tag}</span>
+    </div>
+    <div class="page-img-wrap">
+      <img src="${p.src}" alt="${p.title}" loading="${idx < 2 ? 'eager' : 'lazy'}">
+    </div>
+    <div class="page-note">${p.note}</div>
+  `;
+  card.querySelector('.page-img-wrap').addEventListener('click', () => {
+    lightboxImg.src = p.src;
+    lightboxImg.alt = p.title;
+    lightbox.classList.add('open');
+  });
+  readerEl.appendChild(card);
+});
+
+const cards = Array.from(document.querySelectorAll('.page-card'));
+const chips = Array.from(document.querySelectorAll('.toc-chip'));
+
+function setPage(idx) {
+  currentIndex = Math.max(0, Math.min(PAGES.length - 1, idx));
+  progressPill.textContent = `${currentIndex + 1} / ${PAGES.length}`;
+  cards.forEach((c, i) => c.classList.toggle('active-page', i === currentIndex));
+  chips.forEach((c, i) => c.classList.toggle('current', i === currentIndex));
+  btnPrev.disabled = currentIndex === 0;
+  btnNext.disabled = currentIndex === PAGES.length - 1;
+  if (isSingleMode) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+btnScroll.addEventListener('click', () => {
+  isSingleMode = false;
+  document.body.classList.remove('single-mode');
+  btnScroll.classList.add('active');
+  btnSingle.classList.remove('active');
+});
+
+btnSingle.addEventListener('click', () => {
+  isSingleMode = true;
+  document.body.classList.add('single-mode');
+  btnSingle.classList.add('active');
+  btnScroll.classList.remove('active');
+  setPage(currentIndex);
+});
+
+btnTheme.addEventListener('click', () => {
+  const night = document.body.classList.toggle('night');
+  btnTheme.textContent = night ? '☀️ 暖光纸感' : '🌙 晚间护眼';
+  btnTheme.classList.toggle('active', night);
+});
+
+btnPrev.addEventListener('click', () => setPage(currentIndex - 1));
+btnNext.addEventListener('click', () => setPage(currentIndex + 1));
+
+lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') lightbox.classList.remove('open');
+  if (!isSingleMode) return;
+  if (e.key === 'ArrowLeft') setPage(currentIndex - 1);
+  if (e.key === 'ArrowRight') setPage(currentIndex + 1);
+});
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => {
+    if (isSingleMode) return;
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const idx = Number(entry.target.dataset.index);
+        currentIndex = idx;
+        progressPill.textContent = `${idx + 1} / ${PAGES.length}`;
+        chips.forEach((c, i) => c.classList.toggle('current', i === idx));
+      }
+    });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  cards.forEach((c) => observer.observe(c));
+}
+</script>
+</body>
+</html>

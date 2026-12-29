@@ -5,6 +5,394 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lesson 0005: Calculus I — Limits, Second Derivatives &amp; Monotonicity — HKU MSc(CS)</title>
   <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    /* Harmonized Tufte progressive-disclosure pedagogy styles */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 1rem 0 1.6rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.9rem;
+      color: var(--muted, #5b5a52);
+    }
+
+    #toggleAllStepsBtn {
+      appearance: none;
+      cursor: pointer;
+      padding: 0.48rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid var(--accent, #8b1e24);
+      background: var(--bg, #fffff8);
+      color: var(--accent, #8b1e24);
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.35;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    #toggleAllStepsBtn:hover {
+      background: var(--accent, #8b1e24);
+      color: var(--bg, #fffff8);
+    }
+
+    body.expand-all-steps #toggleAllStepsBtn {
+      background: var(--accent, #8b1e24);
+      color: var(--bg, #fffff8);
+    }
+
+    .step-ladder {
+      margin: 1rem 0 1.5rem;
+      padding: 1rem 1.15rem 1.1rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 5px;
+    }
+
+    .step-item {
+      display: none;
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 0.85rem;
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--muted, #5b5a52);
+      border-radius: 4px;
+    }
+
+    .step-item[data-step="1"],
+    .step-item.is-revealed,
+    body.expand-all-steps .step-item {
+      display: block;
+      animation: stepFadeIn 0.22s ease;
+    }
+
+    .step-item[data-step="1"] {
+      border-left-color: var(--muted, #5b5a52);
+    }
+
+    .step-item[data-step="2"] {
+      border-left-color: var(--ink, #1a1a18);
+    }
+
+    .step-item[data-step="3"] {
+      border-left-color: var(--err, #9c1f24);
+      background: linear-gradient(90deg, var(--err-bg, #fcecec) 0%, var(--bg, #fffff8) 16%);
+    }
+
+    .step-item[data-step="4"] {
+      border-left-color: var(--ok, #1b6b3a);
+    }
+
+    .step-item[data-step="5"] {
+      border-left-color: var(--accent, #8b1e24);
+      background: linear-gradient(90deg, var(--surface, #f7f6ee) 0%, var(--bg, #fffff8) 28%);
+    }
+
+    .step-item > p:last-child,
+    .step-item > ul:last-child,
+    .step-item > ol:last-child,
+    .step-item > .trace-box:last-child,
+    .step-item > .formula-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-badge {
+      display: inline-block;
+      margin-bottom: 0.45rem;
+      padding: 0.16rem 0.56rem;
+      border-radius: 3px;
+      border: 1px solid var(--rule, #d8d5c5);
+      background: var(--surface, #f7f6ee);
+      color: var(--ink, #1a1a18);
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .step-item[data-step="3"] .step-badge {
+      background: var(--err-bg, #fcecec);
+      border-color: var(--err, #9c1f24);
+      color: var(--err, #9c1f24);
+    }
+
+    .step-item[data-step="4"] .step-badge {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+      color: var(--ok, #1b6b3a);
+    }
+
+    .step-item[data-step="5"] .step-badge {
+      background: var(--accent, #8b1e24);
+      border-color: var(--accent, #8b1e24);
+      color: var(--bg, #fffff8);
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--ink, #1a1a18);
+      margin: 0.1rem 0 0.5rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    }
+
+    .trace-box {
+      margin: 0.65rem 0 0.8rem;
+      padding: 0.75rem 0.95rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .trace-box .trace-head {
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-weight: 700;
+      color: var(--accent, #8b1e24);
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+
+    .trace-box ol {
+      margin: 0.3rem 0 0.2rem 1.2rem;
+      padding: 0;
+    }
+
+    .trace-box li {
+      margin-bottom: 0.32rem;
+    }
+
+    .pitfall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      margin: 0.65rem 0 0.4rem;
+    }
+
+    .pitfall-card {
+      padding: 0.72rem 0.85rem;
+      border-radius: 4px;
+      border: 1px solid var(--rule, #d8d5c5);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .pitfall-card.is-bad {
+      background: var(--err-bg, #fcecec);
+      border-color: var(--err, #9c1f24);
+    }
+
+    .pitfall-card.is-good {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+    }
+
+    .order-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.55rem;
+      font-size: 0.88rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    }
+
+    .order-table th,
+    .order-table td {
+      text-align: left;
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid var(--rule, #d8d5c5);
+    }
+
+    .order-table th {
+      color: var(--muted, #5b5a52);
+      font-weight: 600;
+      background: var(--surface, #f7f6ee);
+    }
+
+    .ladder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.3rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    }
+
+    body.expand-all-steps .ladder-controls {
+      display: none;
+    }
+
+    .ladder-next,
+    .ladder-show-all {
+      appearance: none;
+      cursor: pointer;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ladder-next {
+      background: var(--accent, #8b1e24);
+      border: 1px solid var(--accent, #8b1e24);
+      color: var(--bg, #fffff8);
+    }
+
+    .ladder-next:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .ladder-next:disabled {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+      color: var(--ok, #1b6b3a);
+      cursor: default;
+    }
+
+    .ladder-show-all {
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      color: var(--muted, #5b5a52);
+    }
+
+    .ladder-show-all:hover {
+      border-color: var(--ink, #1a1a18);
+      color: var(--ink, #1a1a18);
+    }
+
+    .ladder-status {
+      margin-left: auto;
+      font-size: 0.82rem;
+      color: var(--muted, #5b5a52);
+    }
+
+    .micro-check {
+      margin: 0.9rem 0 2rem;
+      padding: 0.95rem 1.1rem;
+      background: var(--bg, #fffff8);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-top: 3px solid var(--ok, #1b6b3a);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    }
+
+    .micro-check .mc-label {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ok, #1b6b3a);
+      background: var(--ok-bg, #eaf6ee);
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      margin-bottom: 0.45rem;
+    }
+
+    .micro-check .mc-question {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink, #1a1a18);
+      margin: 0 0 0.7rem;
+      line-height: 1.55;
+    }
+
+    .micro-check .mc-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .micro-check .mc-opt {
+      appearance: none;
+      text-align: left;
+      cursor: pointer;
+      padding: 0.55rem 0.8rem;
+      border-radius: 4px;
+      border: 1px solid var(--rule, #d8d5c5);
+      background: var(--surface, #f7f6ee);
+      color: var(--ink, #1a1a18);
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.89rem;
+      line-height: 1.48;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .micro-check .mc-opt:hover {
+      border-color: var(--ink, #1a1a18);
+      background: var(--bg, #fffff8);
+    }
+
+    .micro-check .mc-opt.is-correct {
+      border-color: var(--ok, #1b6b3a);
+      background: var(--ok-bg, #eaf6ee);
+      color: var(--ok, #1b6b3a);
+      font-weight: 600;
+    }
+
+    .micro-check .mc-opt.is-wrong {
+      border-color: var(--err, #9c1f24);
+      background: var(--err-bg, #fcecec);
+      color: var(--err, #9c1f24);
+    }
+
+    .micro-check .mc-feedback {
+      display: none;
+      margin-top: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .micro-check .mc-feedback.is-visible {
+      display: block;
+    }
+
+    .micro-check .mc-feedback.is-ok {
+      background: var(--ok-bg, #eaf6ee);
+      border-left: 3px solid var(--ok, #1b6b3a);
+      color: var(--ink, #1a1a18);
+    }
+
+    .micro-check .mc-feedback.is-err {
+      background: var(--err-bg, #fcecec);
+      border-left: 3px solid var(--err, #9c1f24);
+      color: var(--ink, #1a1a18);
+    }
+
+    .lab-guide {
+      margin: 1rem 0 0.65rem;
+      padding: 0.72rem 0.95rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--ok, #1b6b3a);
+      border-radius: 4px;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+      font-size: 0.88rem;
+      line-height: 1.58;
+      color: var(--ink, #1a1a18);
+    }
+
+    .lab-guide p {
+      margin: 0.15rem 0;
+    }
+
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
 <body>
   <main class="page">
@@ -20,61 +408,415 @@
 
     <div class="kicker">Module 2 · Calculus &amp; Analysis · Lesson 0005</div>
     <h1>Calculus I: Limits, Second Derivatives &amp; Monotonicity<br><span style="font-size:1.3rem;color:var(--muted);">无计算器微积分上：极限、链式二阶导与单调极值</span></h1>
-    <p class="subtitle">港大 2022–2026.11 几乎场场必考的微积分前半场——拿下 0/0 极限、不漏负号的二阶导与极大递减区间。</p>
+    <p class="subtitle">从直观图像与手算推演打通港大微积分前半场——看懂极限趋势与未定式、层层剥开复合二阶导，并用导数符号表稳准判定单调区间与局部极值。</p>
 
     <div class="meta-strip">
-      <span><strong>预计用时：</strong>15 分钟</span>
+      <span><strong>预计用时：</strong>15–20 分钟</span>
       <span><strong>目标进度：</strong>Day 5 / 14</span>
       <span><strong>真题锚点：</strong>2026.11.22 Q6 · 2026.11.23 Q9 &amp; Q10 · 2026.5.3 Q9 · 2024.12.4 Q4(a) · 2023.10 Q4</span>
     </div>
 
-    <h2>1. 这节课结束后你能秒杀哪 3 类题</h2>
-    <p>
-      在 2026.11.23（Q9 单调区间、Q10 分式极限）、2026.11.22（Q6 等价无穷小极限）以及 2023–2026.5 各场真题里，微分题从不考偏怪技巧，只考三件事：<strong>① 0/0 型极限速消</strong>、<strong>② 复合函数求二阶导不漏内层导数与乘积法则</strong>、<strong>③ 用导数符号表选出完整极大单调区间</strong>。
-    </p>
-
-    <h2>2. 核心知识（港大微分三大必杀）</h2>
-
-    <h3>2.1 0/0 型极限两板斧：因式分解 &amp; 等价无穷小</h3>
-    <p>
-      代入极限点发现变成 <code>0 / 0</code> 时，立刻按函数形态二选一
-      <a class="cite" href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">[Paul's Notes, Calc I]</a>：
-    </p>
-    <ul>
-      <li><strong>多项式分式（2026.11.23 Q10）</strong>：把分子分母因式分解，约掉造成零的因子 <code>(x − a)</code> 后直接代入。例：<span class="math">(x² − 5x + 6)/(x² − 4) = (x−2)(x−3) / [(x−2)(x+2)] → −1/4</span>。</li>
-      <li><strong>x → 0 的超越函数（2026.11.22 Q6）</strong>：乘除结构里直接用<strong>等价无穷小</strong>（等价于一次洛必达，但快 3 倍！）：</li>
-    </ul>
-
-    <div class="formula-box">
-      <span class="formula-label">Equivalent Infinitesimals as x → 0（乘除直接替换）</span>
-      <span class="math">sin(ax) ~ ax &nbsp;|&nbsp; tan(ax) ~ ax &nbsp;|&nbsp; ln(1 + ax) ~ ax &nbsp;|&nbsp; e<sup>ax</sup> − 1 ~ ax &nbsp;|&nbsp; 1 − cos(ax) ~ (ax)²/2</span>
+    <div class="mode-bar">
+      <span><strong>阅读节奏可切换：</strong>默认每次只亮出一步推导，避免一上来被大段公式淹没；考前复盘可一键全部展开。</span>
+      <button type="button" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
     </div>
 
-    <h3>2.2 复合函数二阶导的“双保险”防错法</h3>
+    <h2>1. 这节课你会真正搞懂哪 3 件事</h2>
     <p>
-      港大 2023.10、2024.12、2025.1、2026.5 连续四年考<strong>二阶导</strong>（如 <span class="math">e<sup>x²</sup></span>、<span class="math">4x + √(1−x)</span>、<span class="math">sin(cos 5x)</span>）。90% 的失分只来自两个疏忽
-      <a class="cite" href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">[Paul's Notes, Chain Rule]</a>：
+      在 2026.11.23（Q9 单调区间、Q10 分式极限）、2026.11.22（Q6 极限计算）以及 2023–2026.5 各场港大笔试真题里，微分题从不考冷僻技巧，始终围绕三条清晰的思维主线：<strong>① 辨认极限是否真为未定式，再按结构约零因子、套切线斜率或比最高阶</strong>、<strong>② 用链式法则与乘积法则一步步求复合函数的二阶导，不漏内层导数与符号</strong>、<strong>③ 用导数符号表区分“真正变号的极值点”与“平地歇脚点”，并锁定完整极大单调区间</strong>。
     </p>
-    <ol>
-      <li><strong>漏乘内层导数（特别是负号！）</strong>：求 <span class="math">(1 − x)<sup>1/2</sup></span> 导数时，<strong>每一次求导都要乘一次 <code>(1 − x)' = −1</code></strong>！
-        <ul>
-          <li>一阶：<span class="math">y' = (1/2)(1−x)<sup>−1/2</sup> · (−1) = −(1/2)(1−x)<sup>−1/2</sup></span></li>
-          <li>二阶：<span class="math">y'' = −(1/2)(−1/2)(1−x)<sup>−3/2</sup> · (−1) = <strong>−(1/4)(1−x)<sup>−3/2</sup></strong></span>（注意这里有三个负号相乘，最终仍是负号！）</li>
-        </ul>
-      </li>
-      <li><strong>一阶导变成乘积后，二阶导必须用乘积法则 <code>(uv)' = u'v + uv'</code></strong>：
-        例如 <span class="math">f(x) = e<sup>x²</sup></span> → 一阶 <span class="math">f'(x) = 2x · e<sup>x²</sup></span> → 二阶 <span class="math">f''(x) = 2·e<sup>x²</sup> + 2x·(2x e<sup>x²</sup>) = <strong>(2 + 4x²) e<sup>x²</sup></strong></span>。
-      </li>
-    </ol>
 
-    <h3>2.3 导数判单调性与“极大区间”陷阱（HKU 2026.11.23 Q9）</h3>
-    <p>
-      对三次函数 <span class="math">f(x) = x³ + ax² + bx + c</span>：先求一阶导 <span class="math">f'(x)</span> 并因式分解成 <span class="math">3(x − r₁)(x − r₂)</span>。因为开口向上，两根之间 <span class="math">f'(x) &lt; 0</span>（严格递减），两根之外 <span class="math">f'(x) &gt; 0</span>（严格递增）。
-    </p>
+    <h2>2. 循序渐进推导：从直觉到考场工具的 3 组阶梯</h2>
+
+    <!-- ================= LADDER 1 ================= -->
+    <h3>2.1 极限（Limits）与未定式（Indeterminate Forms 0/0, ∞/∞）</h3>
+
+    <div class="step-ladder" data-ladder="1">
+      <div class="step-item is-revealed" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">极限不是问“站在坑里有多高”，而是问“贴近坑边时脚下的趋势指向哪”</div>
+        <p>
+          假设山路上在 <span class="math">x = a</span> 处恰好塌出一个针眼大小的坑，导致函数在 <span class="math">x = a</span> 这一单点没有定义（比如分母变成 <code>0</code>）。极限 <span class="math">lim<sub>x→a</sub> f(x)</span> 压根不在乎坑底填了什么——它只问：<strong>当你从左右两侧无限贴近 <span class="math">x = a</span>（始终保持 <span class="math">x ≠ a</span>）时，脚下路面的高度稳稳指向哪个数字？</strong>
+        </p>
+        <p>
+          那为什么 <code>0 / 0</code> 叫<strong>未定式（Indeterminate Form）</strong>？想象两辆车同时冲向终点 <code>0</code>：分子趋向 <code>0</code> 想把比值往 <code>0</code> 拉，分母趋向 <code>0</code> 又想把比值往 <code>∞</code> 拽。拔河结果可以是 <code>0</code>、<code>∞</code>，也可以是 <code>−1/4</code> 或 <code>3/2</code>——<strong>谁缩得更快，谁决定最终比值</strong>。同理，<code>∞ / ∞</code> 是两辆冲向无穷大的车比加速，必须拆开结构比较它们的“增长速率”。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <div class="step-title">三种核心形态，一步不跳完整手算</div>
+
+        <div class="trace-box">
+          <div class="trace-head">① 代数约分消零因子：计算 lim<sub>x→2</sub> (x² − 4) / (x − 2)</div>
+          <ol>
+            <li><strong>先试代入</strong>：把 <code>x = 2</code> 代入，分子 <code>2² − 4 = 0</code>，分母 <code>2 − 2 = 0</code>，确认是 <code>0/0</code> 未定式。</li>
+            <li><strong>分解暴露共同零因子</strong>：把分子拆成平方差 <code>x² − 4 = (x − 2)(x + 2)</code>，原式变为 <code>[(x − 2)(x + 2)] / (x − 2)</code>。</li>
+            <li><strong>合法约分</strong>：因为极限只看 <code>x → 2</code> 附近且 <strong><code>x ≠ 2</code></strong>，所以 <code>x − 2 ≠ 0</code>，分子分母直接约去 <code>(x − 2)</code>，剩下 <code>x + 2</code>。</li>
+            <li><strong>安全代入</strong>：现在没有任何零分母，把 <code>x = 2</code> 代入 <code>x + 2</code>，得到 <strong><code>4</code></strong>。（同理，港大 2026.11.23 Q10 的 <code>(x² − 5x + 6)/(x² − 4)</code> 也是先拆出共同零因子 <code>(x − 2)</code> 再约分。）</li>
+          </ol>
+        </div>
+
+        <div class="trace-box">
+          <div class="trace-head">② 为什么洛必达法则（L'Hôpital's Rule）有效？——切线斜率之比！</div>
+          <p style="margin:0 0 0.45rem;">
+            当 <code>f(a) = 0</code> 且 <code>g(a) = 0</code> 时，两条曲线都穿过 <code>(a, 0)</code>。拿高倍放大镜紧盯 <code>x = a</code> 极小邻域，光滑曲线几乎和它的切线重合：
+            <span class="math">f(x) ≈ f'(a)·(x − a)</span>，<span class="math">g(x) ≈ g'(a)·(x − a)</span>。两式相除时共同因子 <code>(x − a)</code> 自动消掉，剩下<strong>两条切线的斜率之比 <span class="math">f'(a) / g'(a)</span></strong>！
+          </p>
+          <ol>
+            <li><strong>例 A：lim<sub>x→0</sub> [ sin(3x) / x ]</strong>
+              → 先检：<code>sin(0) / 0 = 0/0</code>（合法）
+              → 上下分别求导：分子 <code>[sin(3x)]' = 3·cos(3x)</code>，分母 <code>[x]' = 1</code>
+              → 代入 <code>x = 0</code>：<code>3·cos(0) / 1 = 3·1 / 1 = <strong>3</strong></code>。
+            </li>
+            <li><strong>例 B：lim<sub>x→0</sub> [ (e<sup>2x</sup> − 1) / x ]</strong>
+              → 先检：<code>(e<sup>0</sup> − 1) / 0 = (1 − 1) / 0 = 0/0</code>（合法）
+              → 上下分别求导：分子 <code>[e<sup>2x</sup> − 1]' = 2·e<sup>2x</sup></code>，分母 <code>[x]' = 1</code>
+              → 代入 <code>x = 0</code>：<code>2·e<sup>0</sup> / 1 = 2·1 / 1 = <strong>2</strong></code>。
+            </li>
+          </ol>
+        </div>
+
+        <div class="trace-box">
+          <div class="trace-head">③ x → ∞ 时的最高次项主导原理：计算 lim<sub>x→∞</sub> (3x² + 5x − 1) / (2x² − 7)</div>
+          <ol>
+            <li><strong>先看形态</strong>：当 <code>x → ∞</code> 时，分子分母都奔向 <code>∞</code>，是 <code>∞/∞</code> 未定式。</li>
+            <li><strong>同除以最高次幂 <code>x²</code></strong>：原式改写为 <code>(3 + 5/x − 1/x²) / (2 − 7/x²)</code>。</li>
+            <li><strong>低次项归零</strong>：当 <code>x → ∞</code>，<code>5/x → 0</code>、<code>1/x² → 0</code>、<code>7/x² → 0</code>，低次项全部沦为尘埃，最终只剩最高次项系数比 <strong><code>3/2</code></strong>。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">最大死穴：看到分式不查是不是 0/0 或 ∞/∞，直接套洛必达！</div>
+        <p>
+          来看一道看起来极其无害的题：计算 <span class="math">lim<sub>x→0</sub> (x + 1) / (x + 2)</span>。如果你一见分数就条件反射上下求导，立刻就会翻车：
+        </p>
+        <div class="pitfall-grid">
+          <div class="pitfall-card is-bad">
+            <strong>❌ 错误做法（盲目洛必达）</strong><br>
+            没先代入检查，直接对分子分母各自求导：<br>
+            <code>(x + 1)' / (x + 2)' = 1 / 1 = 1</code>。<br>
+            <span style="color:var(--err, #9c1f24);">彻底算错！</span>
+          </div>
+          <div class="pitfall-card is-good">
+            <strong>✅ 正确做法（先直接代入）</strong><br>
+            先把 <code>x = 0</code> 代进去看看：<br>
+            <code>(0 + 1) / (0 + 2) = <strong>1/2</strong></code>。<br>
+            分母本来就是 <code>2 ≠ 0</code>，压根不是未定式，直接收工！
+          </div>
+        </div>
+        <p>
+          <strong>为什么盲用洛必达会错？</strong> 回到 Step 2 的几何直觉：只有当两条曲线都在 <code>x = a</code> 处高度归零（<code>0/0</code>）时，比值才由切线斜率接管。在这里，<code>x = 0</code> 处两函数高度本身就是 <code>1</code> 和 <code>2</code>，比值早就被高度定死了，跟它们的斜率毫无关系！
+        </p>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出三步诊断流</span>
+        <div class="step-title">以后遇见任何极限题，按这 3 步顺序走，绝不走偏</div>
+        <ol>
+          <li><strong>第一步：永远先直接代入</strong>——如果算出有限数（如 <code>1/2</code>），立刻结束；如果算出 <code>非零 / 0</code>，则极限趋于无穷或不存在，同样不能用洛必达。</li>
+          <li><strong>第二步：拿到“未定式入场券”</strong>——只有确认代入后是 <strong><code>0/0</code></strong> 或 <strong><code>∞/∞</code></strong>（其他如 <code>0·∞</code>、<code>∞−∞</code> 需先通分改写为分式），才允许使用化简或洛必达。</li>
+          <li><strong>第三步：按函数形态挑最轻的工具</strong>——
+            <ul>
+              <li>多项式分式（<code>x → a</code>）：<strong>因式分解约去零因子 <code>(x − a)</code></strong>；</li>
+              <li><code>x → 0</code> 的三角 / 指数 / 对数乘除式：<strong>一次洛必达</strong> 或 <strong>等价无穷小替换</strong>；</li>
+              <li><code>x → ∞</code> 的分式或增长率比较：<strong>分子分母同除最高阶，直接抓老大</strong>。</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="step-title">无计算器考场速查：等价无穷小 &amp; x → +∞ 增长阶数表</div>
+        <p>
+          看懂“切线斜率之比”后，下面这组 <code>x → 0</code> 常用替换其实就是把“求一次导再代入”的结果提前算好——<strong>注意：只用于纯乘除因子替换</strong>，遇到加减抵消（如 <code>sin x − x</code>）请老老实实用洛必达或泰勒展开
+          <a class="cite" href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">[Paul's Notes, Calc I]</a>：
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Equivalent Infinitesimals as x → 0（仅限乘除因子直接替换）</span>
+          <span class="math">sin(ax) ~ ax &nbsp;|&nbsp; tan(ax) ~ ax &nbsp;|&nbsp; ln(1 + ax) ~ ax &nbsp;|&nbsp; e<sup>ax</sup> − 1 ~ ax &nbsp;|&nbsp; 1 − cos(ax) ~ (ax)²/2</span>
+        </div>
+        <table class="order-table" aria-label="Growth order hierarchy as x approaches infinity">
+          <thead>
+            <tr>
+              <th>x → +∞ 增长阶数排序（由慢到快）</th>
+              <th>常见代表</th>
+              <th>比值极限口诀（分子 / 分母）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. 对数阶（最慢）</td>
+              <td><code>ln(x)</code>、<code>(ln x)<sup>k</sup></code></td>
+              <td>分子阶 &lt; 分母阶 ⇒ <strong>0</strong></td>
+            </tr>
+            <tr>
+              <td>2. 多项式 / 幂函数阶</td>
+              <td><code>x<sup>1/2</sup></code>、<code>x</code>、<code>x²</code>、<code>x<sup>p</sup> (p &gt; 0)</code></td>
+              <td>分子阶 = 分母阶 ⇒ <strong>最高阶系数之比</strong></td>
+            </tr>
+            <tr>
+              <td>3. 指数阶</td>
+              <td><code>2<sup>x</sup></code>、<code>e<sup>x</sup></code>、<code>a<sup>x</sup> (a &gt; 1)</code></td>
+              <td>分子阶 &gt; 分母阶 ⇒ <strong>∞（发散）</strong></td>
+            </tr>
+            <tr>
+              <td>4. 阶乘与超指数阶（最快）</td>
+              <td><code>x!</code> ≪ <code>x<sup>x</sup></code></td>
+              <td>例如 <code>x<sup>100</sup> / e<sup>x</sup> → 0</code>（指数永远压倒多项式）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">展开第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">本组全部展开</button>
+        <span class="ladder-status">已看 1 / 5 步</span>
+      </div>
+    </div>
+
+    <div class="micro-check" data-check="1">
+      <span class="mc-label">小测 1 · 零压力即时自检</span>
+      <p class="mc-question">计算 <span class="math">lim<sub>x→0</sub> [ (2x + 3) / (x + 6) ]</span> 时，下面哪一种做法最准确？</p>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="刚好踩进 Step 3 的经典陷阱啦！在动手求导前一定要先直接代入：把 x = 0 代入得 (0 + 3)/(0 + 6) = 3/6，它压根不是 0/0 未定式，不能套用洛必达法则。">A. 看到分式直接上下求导（洛必达法则），得到 2 / 1 = 2</button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="非常稳！求极限第一反射永远是先直接代入：分子是 3、分母是 6 ≠ 0，不存在未定式，答案直接就是 3/6 = 1/2。">B. 先直接代入 x = 0，得到 (0 + 3) / (0 + 6) = 3/6 = 1/2，直接收工</button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="“抓最高次项系数之比”只适用于 x → ∞ 的 ∞/∞ 型极限哦！这里是 x → 0，x 项会直接归零，常数项 3 和 6 才是主角，结果是 3/6 = 1/2。">C. 分子分母同除以 x，取最高次项系数之比 2 / 1 = 2</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <!-- ================= LADDER 2 ================= -->
+    <h3>2.2 链式法则（Chain Rule）与二阶导（Second Derivative）</h3>
+
+    <div class="step-ladder" data-ladder="2">
+      <div class="step-item is-revealed" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">套娃齿轮传动：一层带一层，总变化率是每一层传动比相乘</div>
+        <p>
+          把复合函数 <span class="math">y = f(g(x))</span> 想象成一组相互咬合的齿轮：你把最里层的手柄 <span class="math">x</span> 转动 1 小格，中间齿轮 <span class="math">u = g(x)</span> 会跟着转 <span class="math">g'(x)</span> 格；中间齿轮每转 1 格，又带动最外层的指针 <span class="math">y = f(u)</span> 转 <span class="math">f'(u)</span> 格。那么最外层指针相对于最里层手柄的总传动比，自然就是<strong>两层传动比相乘</strong>：<span class="math">dy/dx = (dy/du) · (du/dx)</span>。
+        </p>
+        <p>
+          <strong>那为什么港大特别爱考二阶导？</strong>因为很多看似只有一块的复合函数（比如 <span class="math">e<sup>x²</sup></span>），剥完第一层求出一阶导后，内层导数乘在了外面，变成了“<strong>两块含 x 的表达式相乘</strong>”（<span class="math">2x · e<sup>x²</sup></span>）。求二阶导时，你必须换上<strong>乘积法则（Product Rule）</strong>把这两块拆开分别求导，这正好一步同时考了链式法则和乘积法则！
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <div class="step-title">拆出内层名 u 与乘积 U·V，绝不跳步算出二阶导</div>
+
+        <div class="trace-box">
+          <div class="trace-head">例 1（港大 2023.10 Q4 原型）：求 f(x) = e<sup>x²</sup> 的一阶导 f'(x) 与二阶导 f''(x)</div>
+          <ol>
+            <li><strong>给内层起名</strong>：令内层 <code>u = x²</code>，则外层是 <code>f = e<sup>u</sup></code>。先分别算出两层各自的导数：<code>df/du = e<sup>u</sup></code>，<code>du/dx = 2x</code>。</li>
+            <li><strong>两层传动比相乘，得一阶导</strong>：<code>f'(x) = e<sup>u</sup> · 2x</code>，把 <code>u = x²</code> 换回，得到 <strong><code>f'(x) = 2x · e<sup>x²</sup></code></strong>。</li>
+            <li><strong>求二阶导前先停半秒，标出乘积两块 U 与 V</strong>：看清 <code>f'(x)</code> 现在是两块都含 <code>x</code> 的因子相乘！显式拆出来：
+              <br>· <code>U = 2x</code> ⇒ <code>U' = 2</code>
+              <br>· <code>V = e<sup>x²</sup></code> ⇒ <code>V' = 2x · e<sup>x²</sup></code>（刚才第 2 步已经算过，直接复用！）
+            </li>
+            <li><strong>严格套入乘积法则 <code>(U·V)' = U'V + UV'</code></strong>：
+              <br><code>f''(x) = (2)·(e<sup>x²</sup>) + (2x)·(2x · e<sup>x²</sup>)</code>
+              <br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 2e<sup>x²</sup> + 4x²e<sup>x²</sup></code>
+              <br>提取公因式 <code>e<sup>x²</sup></code>，得 <strong><code>f''(x) = (2 + 4x²) e<sup>x²</sup></code></strong>。
+            </li>
+          </ol>
+        </div>
+
+        <div class="trace-box">
+          <div class="trace-head">例 2（港大 2024.12 Q4 原型 · 负号内层）：求 y = √(1 − x) 的二阶导 y''</div>
+          <ol>
+            <li><strong>改写为幂形式并标出内层</strong>：<code>y = (1 − x)<sup>1/2</sup></code>，令内层 <code>u = 1 − x</code>，记住它的内层导数永远是 <strong><code>u' = −1</code></strong>。</li>
+            <li><strong>求一阶导（第 1 次乘 <code>−1</code>）</strong>：外层幂次 <code>1/2</code> 落下来、指数减 1 变 <code>−1/2</code>，再乘内层导 <code>−1</code>：
+              <br><code>y' = (1/2)(1 − x)<sup>−1/2</sup> · (−1) = −(1/2)(1 − x)<sup>−1/2</sup></code>。
+            </li>
+            <li><strong>求二阶导（第 2 次乘 <code>−1</code>）</strong>：前面系数 <code>−1/2</code> 是常数（不含 <code>x</code>，无需乘积法则），把新幂次 <code>−1/2</code> 落下来、指数再减 1 变 <code>−3/2</code>，<strong>再乘一次内层导 <code>−1</code></strong>：
+              <br><code>y'' = −(1/2) · (−1/2) · (1 − x)<sup>−3/2</sup> · (−1) = <strong>−(1/4)(1 − x)<sup>−3/2</sup></strong></code>。
+              <br>数清负号：原有 <code>−</code>、落下的 <code>−1/2</code>、内层导 <code>−1</code>，共 <strong>3 个负号</strong>相乘，最终仍是负号！
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">二阶导 90% 的失分，全部集中在这两个漏项上</div>
+        <div class="pitfall-grid">
+          <div class="pitfall-card is-bad">
+            <strong>❌ 坑 1：求完外层导，忘了乘内层导 <code>u'</code></strong><br>
+            例如对 <code>−(1/2)(1 − x)<sup>−1/2</sup></code> 再求导时，落下了 <code>−1/2</code> 却忘了最后再乘一次 <code>(1 − x)' = −1</code>，把答案算成 <code>+(1/4)(1 − x)<sup>−3/2</sup></code>——正负号刚好反了，而港大选项里必然埋着 <code>+1/4</code> 等着你！
+          </div>
+          <div class="pitfall-card is-bad">
+            <strong>❌ 坑 2：二阶导忘了 <code>f'(x)</code> 已经是乘积，漏用 Product Rule</strong><br>
+            面对 <code>f'(x) = 2x · e<sup>x²</sup></code>，只对后面的 <code>e<sup>x²</sup></code> 求导，把前面 <code>2x</code> 当成普通常数照抄成 <code>2x · (2x e<sup>x²</sup>) = 4x² e<sup>x²</sup></code>，硬生生丢掉 <code>2e<sup>x²</sup></code> 这一项，代入 <code>x = 1</code> 时就会错选 <code>4e</code> 而非 <code>6e</code>！
+          </div>
+        </div>
+        <p>
+          <strong>一条防错肌肉记忆：</strong>每求一次复合导数，先在纸上点出 <code>· ( &nbsp; )</code> 留给内层导；每次准备求二阶导前，先扫一眼 <code>f'(x)</code> 里有几处出现了 <code>x</code>——只要有两个因子都含 <code>x</code>，立刻动笔写 <code>U'V + UV'</code>。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出剥洋葱公式与乘积法则</span>
+        <div class="step-title">两条底层规则，撑起几乎全部复合求导题</div>
+        <div class="formula-box">
+          <span class="formula-label">Chain Rule &amp; Product Rule（港大高频核心公式）</span>
+          <span class="math">d/dx [ f(g(x)) ] = f'(g(x)) · g'(x)</span> &nbsp;&nbsp;|&nbsp;&nbsp;
+          <span class="math">(U · V)' = U'V + UV'</span>
+        </div>
+        <p style="margin-top:0.55rem;">
+          顺带记住一个高频推论——对数复合求导：<span class="math">d/dx [ ln(g(x)) ] = g'(x) / g(x)</span>（例如 <span class="math">[ln(x² + 1)]' = 2x / (x² + 1)</span>，本质仍是外层 <code>1/u</code> 乘内层导 <code>u'</code>）
+          <a class="cite" href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">[Paul's Notes, Chain Rule]</a>。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="step-title">无计算器二阶导 3 步稳算流程</div>
+        <ol>
+          <li><strong>先改写形态，避开复杂商法则</strong>：看到根号先写成 <code>(·)<sup>1/2</sup></code>，看到常数在分子的分式写成 <code>(·)<sup>−1</sup></code>，全程只用幂法则 + 链式法则。</li>
+          <li><strong>算完一阶导先判结构</strong>：如果 <code>f'(x)</code> 只是“常数 × 单块复合函数”（如 <code>−(1/2)(1−x)<sup>−1/2</sup></code>），直接再剥一次；如果出现“含 <code>x</code> 因子 × 含 <code>x</code> 因子”（如 <code>2x · e<sup>x²</sup></code>），立刻拆 <code>U, V</code> 写 <code>U'V + UV'</code>。</li>
+          <li><strong>最后一步再代数字，负号单独数奇偶</strong>：千万不要在一阶导时就把 <code>x = 0</code> 或 <code>x = 1</code> 代进去（先代数字再求导永远等于 0！），一定要化出完整的 <code>f''(x)</code>，数清负号个数，最后再把给定数值代进去。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">展开第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">本组全部展开</button>
+        <span class="ladder-status">已看 1 / 5 步</span>
+      </div>
+    </div>
+
+    <div class="micro-check" data-check="2">
+      <span class="mc-label">小测 2 · 零压力即时自检</span>
+      <p class="mc-question">假设我们已经算出某函数的一阶导是 <span class="math">f'(x) = 3x · e<sup>x²</sup></span>。接下来继续求二阶导 <span class="math">f''(x)</span> 时，哪一步拆解完全没有漏项？</p>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="这里漏用了乘积法则！3x 和 e^(x²) 两块都含有 x，不能把 3x 当成常数不动——拆成 U = 3x, V = e^(x²) 后，还必须加上 U'·V = 3·e^(x²) 这一项。">A. f''(x) = 3x · (2x · e<sup>x²</sup>) = 6x² e<sup>x²</sup></button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="记得用乘积法则拆成两项非常棒！不过第二项对 V = e^(x²) 求导时漏乘了内层导数 (x²)' = 2x，应该是 3x · (2x · e^(x²))。">B. f''(x) = 3 · e<sup>x²</sup> + 3x · e<sup>x²</sup> = (3 + 3x) e<sup>x²</sup></button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="完全正确！你同时守住了两条防线：既用乘积法则写出 U'V + UV' 两项，又在算 V' = (e^(x²))' 时乘上了内层导数 2x。">C. f''(x) = 3 · e<sup>x²</sup> + 3x · (2x · e<sup>x²</sup>) = (3 + 6x²) e<sup>x²</sup></button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <!-- ================= LADDER 3 ================= -->
+    <h3>2.3 单调性（Monotonicity）与局部极值（Local Extrema）</h3>
+
+    <div class="step-ladder" data-ladder="3">
+      <div class="step-item is-revealed" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">爬山看脚下坡度：平地不一定是山顶，变号才是真正的拐弯</div>
+        <p>
+          把函数图像 <span class="math">y = f(x)</span> 当成一条从左往右攀登的山路，一阶导数 <span class="math">f'(x)</span> 就是你脚下的<strong>瞬时坡度</strong>：
+        </p>
+        <ul>
+          <li><strong><span class="math">f'(x) &gt; 0</span></strong>：坡度朝上，正在爬坡（函数严格递增 ↗）；</li>
+          <li><strong><span class="math">f'(x) &lt; 0</span></strong>：坡度朝下，正在下坡（函数严格递减 ↘）；</li>
+          <li><strong><span class="math">f'(x) = 0</span></strong>：坡度归零，踩到了一块水平平地（驻点 Stationary / Critical Point）。</li>
+        </ul>
+        <p>
+          但请想一想：<strong>踩到平地时，你一定站在山顶或谷底吗？不一定！</strong>只有左边在上坡、右边在下坡（<code>+ → 0 → −</code>），这块平地才是<strong>局部山顶（Local Maximum）</strong>；左边在下坡、右边在上坡（<code>− → 0 → +</code>），才是<strong>局部谷底（Local Minimum）</strong>。如果左右两边都在上坡，那块平地只不过是半山腰的一块歇脚平台！
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+        <div class="step-title">拿 f(x) = x³ − 3x 走一遍完整的“切数轴 → 测符号 → 双法印证”</div>
+
+        <div class="trace-box">
+          <div class="trace-head">完整手算：分析 f(x) = x³ − 3x 的单调区间与局部极值</div>
+          <ol>
+            <li><strong>求一阶导并因式分解</strong>：<code>f'(x) = 3x² − 3 = 3(x² − 1) = 3(x + 1)(x − 1)</code>。</li>
+            <li><strong>令 f'(x) = 0 找驻点，切分数轴</strong>：解得驻点 <strong><code>x = −1</code></strong> 与 <strong><code>x = 1</code></strong>。它们把整条实数轴切成三段互不重叠的开区间：<code>(−∞, −1)</code>、<code>(−1, 1)</code>、<code>(1, +∞)</code>。</li>
+            <li><strong>在每段挑一个最简单的测试点，算 f'(x) 的正负号</strong>：
+              <br>· <code>(−∞, −1)</code> 取 <code>x = −2</code>：<code>f'(−2) = 3(−2 + 1)(−2 − 1) = 3(−1)(−3) = +9 &gt; 0</code> ⇒ <strong>递增 ↗</strong>
+              <br>· <code>(−1, 1)</code> 取 <code>x = 0</code>：<code>f'(0) = 3(0 + 1)(0 − 1) = 3(1)(−1) = −3 &lt; 0</code> ⇒ <strong>递减 ↘</strong>
+              <br>· <code>(1, +∞)</code> 取 <code>x = 2</code>：<code>f'(2) = 3(2 + 1)(2 − 1) = 3(3)(1) = +9 &gt; 0</code> ⇒ <strong>递增 ↗</strong>
+            </li>
+            <li><strong>顺着箭头锁定极大 / 极小</strong>：
+              <br><code>(−∞, −1) ↗</code> → <strong><code>x = −1</code>（先增后减 ⇒ 局部极大值点，<code>f(−1) = 2</code>）</strong> → <code>(−1, 1) ↘</code> → <strong><code>x = 1</code>（先减后增 ⇒ 局部极小值点，<code>f(1) = −2</code>）</strong> → <code>(1, +∞) ↗</code>。
+            </li>
+            <li><strong>用二阶导 <code>f''(x) = 6x</code> 交叉印证</strong>：
+              <br>· 在 <code>x = −1</code>：<code>f''(−1) = −6 &lt; 0</code>（图像向下凹，像倒扣的碗 ∩，顶部是<strong>极大值</strong>，印证一致！）；
+              <br>· 在 <code>x = 1</code>：<code>f''(1) = +6 &gt; 0</code>（图像向上凹，像盛水的碗 ∪，底部是<strong>极小值</strong>，印证一致！）。
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">踩一遍 f(x) = x³ 的“半山腰平台”与港大“真子区间”暗坑</div>
+        <div class="pitfall-grid">
+          <div class="pitfall-card is-bad">
+            <strong>❌ 坑 1：把 f'(c) = 0 当成“必然有极值”</strong><br>
+            看反例 <strong><code>f(x) = x³</code></strong>：求导得 <code>f'(x) = 3x²</code>，在 <code>x = 0</code> 处确实有 <code>f'(0) = 0</code>。但取左右测试点：<code>f'(−1) = +3 &gt; 0</code>（上坡 ↗），<code>f'(+1) = +3 &gt; 0</code>（还是上坡 ↗）！左右<strong>根本没有变号</strong>——<code>x = 0</code> 只是半山腰歇脚平台，不是极值点！这说明 <code>f'(c) = 0</code> 只是<strong>必要条件，不是充分条件</strong>。
+          </div>
+          <div class="pitfall-card is-bad">
+            <strong>❌ 坑 2：只选了递减区间的一部分（HKU 2026.11.23 Q9）</strong><br>
+            如果 <code>f'(x) &lt; 0</code> 的完整解集是 <code>(−1, 3)</code>，港大选项会同时放进 <code>(−1, 2)</code> 和 <code>(−1, 3)</code>。虽然函数在 <code>(−1, 2)</code> 上确实也递减，但题目问的是<strong>极大开区间（maximal open interval）</strong>，必须把边界完整拉满到导数变号的驻点 <code>(−1, 3)</code>！
+          </div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出两套极值判定法则</span>
+        <div class="step-title">一阶导变号法（通用保底）与二阶导凹凸判定（快速复核）</div>
+        <div class="formula-box">
+          <span class="formula-label">First Derivative Test（在驻点 c 两侧看 f'(x) 符号变化）</span>
+          <span class="math">+ → −</span> ⇒ 局部极大（Local Max） &nbsp;|&nbsp;
+          <span class="math">− → +</span> ⇒ 局部极小（Local Min） &nbsp;|&nbsp;
+          <span class="math">+ → + 或 − → −</span> ⇒ 非极值
+        </div>
+        <div class="formula-box" style="margin-top:0.6rem;">
+          <span class="formula-label">Second Derivative Test（已知 f'(c) = 0 时，看 f''(c) 凹凸性）</span>
+          <span class="math">f''(c) &lt; 0</span>（向下凹 ∩）⇒ 局部极大 &nbsp;|&nbsp;
+          <span class="math">f''(c) &gt; 0</span>（向上凹 ∪）⇒ 局部极小 &nbsp;|&nbsp;
+          <span class="math">f''(c) = 0</span> ⇒ 判定失效，退回一阶导变号法！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <div class="step-title">港大最高频三次多项式：抛物线符号表一眼定位</div>
+        <p>
+          对三次函数 <span class="math">f(x) = x³ + ax² + bx + c</span>（首项系数为正）：先求一阶导并因式分解为 <span class="math">f'(x) = 3(x − r₁)(x − r₂)</span>（设 <span class="math">r₁ &lt; r₂</span>）。因为这是开口向上的抛物线：
+        </p>
+        <ul>
+          <li><strong>两根之外 <span class="math">f'(x) &gt; 0</span></strong>：在 <code>(−∞, r₁)</code> 与 <code>(r₂, +∞)</code> 上严格递增；</li>
+          <li><strong>两根之间 <span class="math">f'(x) &lt; 0</span></strong>：完整极大严格递减开区间就是 <strong><code>(r₁, r₂)</code></strong>；</li>
+          <li><strong>极值位置立判</strong>：左根 <code>r₁</code> 处由正变负（极大值点），右根 <code>r₂</code> 处由负变正（极小值点）；若两根重合 <code>r₁ = r₂</code>，则 <code>f'(x) = 3(x − r₁)² ≥ 0</code> 恒不变号，全程单调递增，没有递减区间也没有局部极值。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">展开第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">本组全部展开</button>
+        <span class="ladder-status">已看 1 / 5 步</span>
+      </div>
+    </div>
+
+    <div class="micro-check" data-check="3">
+      <span class="mc-label">小测 3 · 零压力即时自检</span>
+      <p class="mc-question">已知某多项式的导数已经因式分解为 <span class="math">f'(x) = 3(x − 1)²(x − 4)</span>。关于驻点 <span class="math">x = 1</span> 与 <span class="math">x = 4</span>，下面哪句判断完全准确？</p>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-explain="小心 Step 3 的“平地歇脚点”陷阱！因为 (x − 1)² 是平方项，在 x = 1 左右都大于 0，而 (x − 4) 在 x = 1 附近始终是负的，所以 f'(x) 在 x = 1 两侧都是负数、没有变号，x = 1 不是极值点。">A. 因为 f'(1) = 0 且 f'(4) = 0，所以 x = 1 和 x = 4 都是局部极值点</button>
+        <button type="button" class="mc-opt" data-correct="true" data-explain="洞察非常准！在 x = 1 左右，(x − 1)² &gt; 0 且 (x − 4) &lt; 0，导数从负到零再到负，没有变号（不是极值）；在 x = 4 处，导数由负变正（− → +），是真正的局部极小值点！">B. x = 1 两侧 f'(x) 均为负（不变号，不是极值点）；x = 4 处由负变正，是局部极小值点</button>
+        <button type="button" class="mc-opt" data-correct="false" data-explain="别凭“两个根必是一极大一极小”直接套用哦！代入测试点 x = 0 和 x = 2 试试：f'(0) = 3(1)(−4) = −12 &lt; 0，f'(2) = 3(1)(−2) = −6 &lt; 0，两侧都在下坡，所以 x = 1 不是极大值点。">C. x = 1 是局部极大值点，x = 4 是局部极小值点</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
 
     <div class="callout">
       <strong class="label">HKU 2026.11.23 Q9 真题暗坑：真子区间干扰项</strong>
       如果完整递减区间是 <code>(-1, 3)</code>，港大选项里可能同时给出 <code>(-1, 2)</code> 和 <code>(-1, 3)</code>！虽然 <code>(-1, 2)</code> 上确实也递减，但标准答案永远选<strong>完整的极大开区间（maximal open interval）</strong> <code>(-1, 3)</code>。
+    </div>
+
+    <div class="lab-guide">
+      <p><strong>实验引导 ①：</strong>先保持默认 <code>r₁ = −1, r₂ = 3</code>（还原 HKU 2026.11.23 Q9），观察两根之间 <code>f'(x) &lt; 0</code> 如何撑出完整极大递减开区间 <code>(-1, 3)</code>。</p>
+      <p><strong>实验引导 ②：</strong>再把两个滑块拖到重合（如 <code>r₁ = 1, r₂ = 1</code>），亲眼验证重根 <code>3(x − 1)² ≥ 0</code> 不变号时，严格递减区间与局部极值如何一起消失。</p>
     </div>
 
     <div class="sandbox">
@@ -224,5 +966,94 @@
       ]
     });
   </script>
+  <script>(() => {
+    const toggleAllBtn = document.getElementById('toggleAllStepsBtn');
+    const STEP_MODE_LABEL = '📖 当前：循序渐进模式（点击一键展开全部推导）';
+    const ALL_MODE_LABEL = '📚 当前：全部展开复盘模式（点击切回逐步引导）';
+
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener('click', () => {
+        const expanded = document.body.classList.toggle('expand-all-steps');
+        toggleAllBtn.textContent = expanded ? ALL_MODE_LABEL : STEP_MODE_LABEL;
+        toggleAllBtn.setAttribute('aria-pressed', String(expanded));
+      });
+    }
+
+    document.querySelectorAll('.step-ladder').forEach((ladder) => {
+      const items = Array.from(ladder.querySelectorAll('.step-item'));
+      const nextBtn = ladder.querySelector('.ladder-next');
+      const showAllBtn = ladder.querySelector('.ladder-show-all');
+      const statusEl = ladder.querySelector('.ladder-status');
+      let revealed = 1;
+
+      const sync = () => {
+        items.forEach((item, index) => {
+          item.classList.toggle('is-revealed', index < revealed);
+        });
+        const allDone = revealed >= items.length;
+        if (nextBtn) {
+          if (allDone) {
+            nextBtn.textContent = '✓ 本组 5 步已全部展开';
+            nextBtn.disabled = true;
+          } else {
+            nextBtn.textContent = `展开第 ${revealed + 1} 步（共 ${items.length} 步）→`;
+            nextBtn.disabled = false;
+          }
+        }
+        if (showAllBtn) {
+          showAllBtn.style.display = allDone ? 'none' : '';
+        }
+        if (statusEl) {
+          statusEl.textContent = `已看 ${revealed} / ${items.length} 步`;
+        }
+      };
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (revealed < items.length) {
+            revealed += 1;
+            sync();
+            const newest = items[revealed - 1];
+            if (newest && typeof newest.scrollIntoView === 'function') {
+              newest.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        });
+      }
+
+      if (showAllBtn) {
+        showAllBtn.addEventListener('click', () => {
+          revealed = items.length;
+          sync();
+        });
+      }
+
+      sync();
+    });
+
+    document.querySelectorAll('.micro-check').forEach((box) => {
+      const options = Array.from(box.querySelectorAll('.mc-opt'));
+      const feedback = box.querySelector('.mc-feedback');
+
+      options.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isCorrect = btn.dataset.correct === 'true';
+          options.forEach((opt) => {
+            opt.classList.remove('is-selected', 'is-correct', 'is-wrong');
+            opt.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('is-selected', isCorrect ? 'is-correct' : 'is-wrong');
+          btn.setAttribute('aria-pressed', 'true');
+          if (feedback) {
+            feedback.classList.remove('is-ok', 'is-err');
+            feedback.classList.add('is-visible', isCorrect ? 'is-ok' : 'is-err');
+            feedback.innerHTML =
+              '<strong>' + (isCorrect ? '✓ 思路很稳：' : '💡 差一点点，别有压力：') + '</strong>' +
+              (btn.dataset.explain || '');
+          }
+        });
+      });
+    });
+  })();</script>
 </body>
 </html>

@@ -1,0 +1,1 @@
+Nobita's desk (Stack) with temporary sticky notes and plates stacked up. Next to it is a huge warehouse (Heap) full of toys. Doraemon is explaining the difference.

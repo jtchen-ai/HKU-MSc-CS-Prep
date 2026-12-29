@@ -135,6 +135,269 @@
       padding-left: 1.2rem;
     }
     .dt-mini-list li { margin-bottom: 0.45rem; }
+
+    /* Progressive-Disclosure Pedagogical Overhaul (Tufte Palette) */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1rem;
+      margin: 1rem 0 1.4rem;
+      padding: 0.7rem 0.9rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+    }
+    #toggleAllStepsBtn {
+      appearance: none;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 4px;
+      border: 1px solid var(--accent, #8b1e24);
+      background: #ffffff;
+      color: var(--accent, #8b1e24);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    #toggleAllStepsBtn:hover {
+      background: var(--accent, #8b1e24);
+      color: #ffffff;
+    }
+    body.expand-all-steps #toggleAllStepsBtn {
+      background: var(--accent, #8b1e24);
+      color: #ffffff;
+    }
+    .mode-hint {
+      font-size: 0.82rem;
+      color: var(--muted, #5b5a52);
+      line-height: 1.45;
+    }
+    .step-ladder {
+      margin: 1rem 0 1.35rem;
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 5px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .step-item {
+      display: none;
+      padding: 0.95rem 1.1rem;
+      border-bottom: 1px solid var(--rule, #e5e2d5);
+    }
+    .step-item:last-of-type {
+      border-bottom: none;
+    }
+    .step-item.is-open,
+    .step-item[data-step="1"],
+    body.expand-all-steps .step-item {
+      display: block;
+      animation: stepReveal 0.2s ease-out;
+    }
+    @keyframes stepReveal {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-item[data-step="3"] {
+      background: #fffcf7;
+    }
+    .step-item[data-step="5"] {
+      background: #f7fbf8;
+    }
+    .step-badge {
+      display: inline-block;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+      background: var(--surface, #f7f6ee);
+      color: var(--accent, #8b1e24);
+      border: 1px solid var(--rule, #d8d5c5);
+    }
+    .step-item[data-step="3"] .step-badge {
+      background: var(--err-bg, #fcecec);
+      color: var(--err, #9c1f24);
+      border-color: #e8bcbc;
+    }
+    .step-item[data-step="4"] .step-badge {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+    .step-item[data-step="5"] .step-badge {
+      background: var(--ok-bg, #eaf6ee);
+      color: var(--ok, #1b6b3a);
+      border-color: #b9d8c3;
+    }
+    .step-item h4 {
+      margin: 0.1rem 0 0.5rem;
+      font-size: 1.02rem;
+      color: var(--ink, #1a1a18);
+    }
+    .step-item p {
+      margin: 0.35rem 0 0.55rem;
+    }
+    .step-item p:last-child {
+      margin-bottom: 0;
+    }
+    .trace-box {
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--muted, #5b5a52);
+      border-radius: 4px;
+      padding: 0.75rem 0.95rem;
+      margin: 0.55rem 0 0.7rem;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.89rem;
+      line-height: 1.65;
+    }
+    .trace-box code {
+      font-family: var(--mono, ui-monospace, SFMono-Regular, monospace);
+      font-size: 0.85em;
+    }
+    .trace-box .trace-title {
+      display: block;
+      font-weight: 700;
+      color: var(--ink, #1a1a18);
+      margin-bottom: 0.3rem;
+    }
+    .ladder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      padding: 0.7rem 1.05rem;
+      background: var(--surface, #f7f6ee);
+      border-top: 1px solid var(--rule, #d8d5c5);
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+    }
+    .ladder-next,
+    .ladder-show-all {
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .ladder-next {
+      background: var(--accent, #8b1e24);
+      color: #ffffff;
+      border: 1px solid var(--accent, #8b1e24);
+    }
+    .ladder-next:disabled {
+      background: var(--ok-bg, #eaf6ee);
+      color: var(--ok, #1b6b3a);
+      border-color: #b9d8c3;
+      cursor: default;
+    }
+    .ladder-show-all {
+      background: #ffffff;
+      color: var(--ink, #1a1a18);
+      border: 1px solid var(--rule, #d8d5c5);
+    }
+    .ladder-show-all:hover:not(:disabled) {
+      border-color: var(--muted, #5b5a52);
+      background: #faf9f4;
+    }
+    .ladder-show-all:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+    .micro-check {
+      margin: 0.9rem 0 1.65rem;
+      padding: 0.9rem 1.05rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-top: 3px solid var(--accent, #8b1e24);
+      border-radius: 5px;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+    }
+    .micro-check-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent, #8b1e24);
+      letter-spacing: 0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .micro-check-stem {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink, #1a1a18);
+      margin-bottom: 0.65rem;
+      line-height: 1.5;
+    }
+    .mc-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.45rem;
+    }
+    .mc-opt {
+      text-align: left;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      padding: 0.52rem 0.75rem;
+      background: #ffffff;
+      color: var(--ink, #1a1a18);
+      border: 1px solid var(--rule, #d8d5c5);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .mc-opt:hover {
+      border-color: var(--accent, #8b1e24);
+      background: #fffdfb;
+    }
+    .mc-opt.is-right {
+      background: var(--ok-bg, #eaf6ee);
+      border-color: var(--ok, #1b6b3a);
+      color: var(--ok, #1b6b3a);
+      font-weight: 600;
+    }
+    .mc-opt.is-gentle {
+      background: #fff7ed;
+      border-color: #d97706;
+      color: #9a3412;
+    }
+    .mc-feedback {
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.87rem;
+      line-height: 1.55;
+    }
+    .mc-feedback.is-ok {
+      background: var(--ok-bg, #eaf6ee);
+      border: 1px solid #b9d8c3;
+      color: #14532d;
+    }
+    .mc-feedback.is-hint {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+    }
+    .lab-guide {
+      margin: 1.1rem 0 0.55rem;
+      padding: 0.65rem 0.9rem;
+      background: #faf9f3;
+      border: 1px solid var(--rule, #d8d5c5);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--ink, #1a1a18);
+    }
+    .lab-guide strong {
+      color: var(--accent, #8b1e24);
+    }
   </style>
 </head>
 <body>
@@ -145,45 +408,298 @@
         <a href="./0006-integrals-and-linear-algebra.html">← Lesson 0006</a>
         <a href="../reference/graph-theory-cheatsheet.html">图论高频速查表</a>
         <a href="../reference/calculus-linalg-cheatsheet.html">微积分速查表</a>
+        <a href="../comics/lesson07-graph-interactive/index.html" style="font-weight:bold;color:#8b1e24;">🎨 哆啦A梦图论可互动漫画版（边玩边攻克 Dijkstra 与树/二分图）</a>
+        <a href="../question-bank/index.html" style="font-weight:bold;color:#1b6b3a;">📝 进入 670 题专题题库</a>
+        <a href="./0008-trees-and-complexity.html">下一课：Lesson 0008 二叉树与复杂度 →</a>
         <a href="#drill">直达 6 题实战</a>
       </div>
     </nav>
 
     <div class="kicker">Module 3 · CS Core: Graph Theory + Math Interleaved Review · Lesson 0007</div>
     <h1>Graph Theory High-Frequency Core<br><span style="font-size:1.3rem;color:var(--muted);">握手定理、二分图最大边数、DFS 回边判环与 Kahn 拓扑排序（含数学总复测）</span></h1>
-    <p class="subtitle">正式切入占分 24% 的 DSA 专业课模块！用 4 道 2026.11 刚考过的图论真题模型，顺手把数学板块唯二薄弱点彻底闭环。</p>
+    <p class="subtitle">正式切入占分 24% 的 DSA 专业课模块：从生活直觉与极小图手算出发，一步不跳拆透 4 个 2026.11 港大图论高频模型，并完成数学板块两处留存点的闭环复测。</p>
 
     <div class="meta-strip">
-      <span><strong>预计用时：</strong>18 分钟</span>
+      <span><strong>预计用时：</strong>20 分钟</span>
       <span><strong>目标定位：</strong>CS 核心第一课 + 数学长期留存验收</span>
       <span><strong>真题锚点：</strong>HKU 2026.11.22（握手定理、Kahn 拓扑）· HKU 2026.11.23（二分图最大边、DFS 回边判环）</span>
     </div>
 
-    <h2>1. 这节课结束后你能秒杀哪 4 类港大图论真题</h2>
+    <div class="mode-bar">
+      <button type="button" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
+      <span class="mode-hint">每块推导默认从第 1 步生活直觉开始，按节奏点击「展开下一步」；考前复盘可随时一键展开全部。</span>
+    </div>
+
+    <h2>1. 本课学习地图：真正学透这 4 个图论底层机制</h2>
     <p>
-      在 2026.11.22 和 2026.11.23 两份最新 27fall 现行卷中，图论几乎场场贡献 2–3 道“10 秒送分题”，全部集中在四个核心机制：① <strong>握手定理</strong>由度数秒算边数；② <strong>完全二分图</strong>最大边数；③ <strong>有向图 DFS 三色标记与回边（Back Edge）判环</strong>；④ <strong>Kahn 入度剥壳拓扑排序</strong>。
+      在 2026.11.22 和 2026.11.23 两份最新 27fall 现行卷中，图论几乎场场贡献 2–3 道概念扎实的基础题，全部落在四个底层机制上：① <strong>握手定理</strong>（从端点计数推出度数和与边数的关系）；② <strong>二分图与最大边数</strong>（理解“严禁组内连边”带来的边数上界）；③ <strong>有向图 DFS 三色标记与回边（Back Edge）判环</strong>；④ <strong>Kahn 入度剥壳拓扑排序</strong>。下面我们每个机制都按「生活直觉 → 极小例子手算 → 故意踩坑 → 长出公式 → 考场提速卡」5 步走通。
     </p>
 
-    <h2>2. 计数模型一 &amp; 二：握手定理与完全二分图（交互机制图）</h2>
+    <div class="micro-check" style="border-top: 4px solid #ff5722; background: #fffcf5; margin-bottom: 2rem;">
+      <h2 style="color: #d84315; margin-top:0; border-bottom: 1px solid #ffcc80; padding-bottom: 10px;">🚨 高频考点定向精讲：树度数和 · 二分图极值 · Dijkstra 负权翻车与复杂度</h2>
+      
+      <div class="step-ladder" data-ladder="急救1">
+        <div class="step-item is-open" data-step="1" style="background:#ffffff;">
+          <span class="step-badge" style="background:#ffcc80;color:#e65100;">Module 1: 树的边数与度数总和（两步串联绝不漏 ×2）</span>
+          <p>错题 T06-Q02：一棵无向树 n 个顶点，必有 <strong>n - 1</strong> 条边。根据握手定理，度数和为边的两倍，即 <strong>Σ deg(v) = 2(n - 1)</strong>。</p>
+          <svg viewBox="0 0 400 100" style="width:100%;max-width:300px;margin-bottom:10px;">
+            <line x1="50" y1="50" x2="100" y2="50" stroke="#8b1e24" stroke-width="3"/>
+            <line x1="100" y1="50" x2="150" y2="50" stroke="#8b1e24" stroke-width="3"/>
+            <line x1="150" y1="50" x2="200" y2="50" stroke="#8b1e24" stroke-width="3"/>
+            <line x1="200" y1="50" x2="250" y2="50" stroke="#8b1e24" stroke-width="3"/>
+            <circle cx="50" cy="50" r="10" fill="#1b6b3a"/><text x="50" y="54" text-anchor="middle" fill="#ffffff" font-size="10">1</text>
+            <circle cx="100" cy="50" r="10" fill="#1b6b3a"/><text x="100" y="54" text-anchor="middle" fill="#ffffff" font-size="10">2</text>
+            <circle cx="150" cy="50" r="10" fill="#1b6b3a"/><text x="150" y="54" text-anchor="middle" fill="#ffffff" font-size="10">3</text>
+            <circle cx="200" cy="50" r="10" fill="#1b6b3a"/><text x="200" y="54" text-anchor="middle" fill="#ffffff" font-size="10">4</text>
+            <circle cx="250" cy="50" r="10" fill="#1b6b3a"/><text x="250" y="54" text-anchor="middle" fill="#ffffff" font-size="10">5</text>
+          </svg>
+          <div style="padding:10px;background:#f5f5f5;border-radius:4px;">
+            <label>互动 Slider: 顶点数 n = <span id="mod1-n-val">5</span></label>
+            <input type="range" min="2" max="12" value="5" oninput="document.getElementById('mod1-n-val').innerText=this.value; document.getElementById('mod1-e-val').innerText=this.value-1; document.getElementById('mod1-deg-val').innerText=2*(this.value-1);">
+            <p><strong>|V| = n = <span id="mod1-n-val-2">5</span>, |E| = n - 1 = <span id="mod1-e-val">4</span>, Σ deg(v) = 2(n - 1) = <span id="mod1-deg-val">8</span></strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-ladder" data-ladder="急救2">
+        <div class="step-item is-open" data-step="1" style="background:#ffffff;">
+          <span class="step-badge" style="background:#ffcc80;color:#e65100;">Module 2: 二分图最大边数（左派 × 右派联谊会模型）</span>
+          <p>错题 T06-Q04：二分图严禁组内连边！|U|=5, |V|=6，最大边数 = <strong>|U| × |V| = 30</strong>，绝不是 C(11,2) = 55。</p>
+          <svg viewBox="0 0 300 100" style="width:100%;max-width:300px;margin-bottom:10px;">
+            <rect x="10" y="10" width="100" height="80" fill="#fcecec" stroke="#9c1f24"/>
+            <text x="60" y="55" text-anchor="middle" font-size="14" fill="#9c1f24">U(5)</text>
+            <rect x="190" y="10" width="100" height="80" fill="#eaf6ee" stroke="#1b6b3a"/>
+            <text x="240" y="55" text-anchor="middle" font-size="14" fill="#1b6b3a">V(6)</text>
+            <line x1="110" y1="50" x2="190" y2="50" stroke="#555" stroke-width="2" stroke-dasharray="4,2"/>
+            <text x="150" y="45" text-anchor="middle" font-size="12">跨越连边</text>
+          </svg>
+          <div style="padding:10px;background:#f5f5f5;border-radius:4px;">
+            <label>|U| = <span id="mod2-u-val">5</span></label>
+            <input type="range" min="1" max="10" value="5" oninput="updateMod2(this.value, document.getElementById('mod2-v-input').value)" id="mod2-u-input">
+            <br>
+            <label>|V| = <span id="mod2-v-val">6</span></label>
+            <input type="range" min="1" max="10" value="6" oninput="updateMod2(document.getElementById('mod2-u-input').value, this.value)" id="mod2-v-input">
+            <p><strong>最大边数 = <span id="mod2-ans">30</span></strong> (对半分最大 ⌊n²/4⌋)</p>
+          </div>
+          <script>function updateMod2(u,v){ document.getElementById('mod2-u-val').innerText=u; document.getElementById('mod2-v-val').innerText=v; document.getElementById('mod2-ans').innerText=u*v; }</script>
+        </div>
+      </div>
+
+      <div class="step-ladder" data-ladder="急救3">
+        <div class="step-item is-open" data-step="1" style="background:#ffffff;">
+          <span class="step-badge" style="background:#ffcc80;color:#e65100;">Module 3: Interactive Dijkstra Negative-Weight Crash Simulator（手把手看贪心怎么翻车！）</span>
+          <p>错题 T06-Q07：一旦出堆盖章，Dijkstra 坚信后面不可能越走越短。负权边打破了这个贪心原则！(解药: Bellman-Ford O(VE))</p>
+          <svg viewBox="0 0 300 120" style="width:100%;max-width:300px;margin-bottom:10px;">
+            <circle cx="50" cy="60" r="20" fill="#dddddd"/><text x="50" y="65" text-anchor="middle" font-weight="bold">S</text>
+            <circle cx="150" cy="20" r="20" fill="#ffcc80"/><text x="150" y="25" text-anchor="middle" font-weight="bold">A</text>
+            <circle cx="150" cy="100" r="20" fill="#b3e5fc"/><text x="150" y="105" text-anchor="middle" font-weight="bold">B</text>
+            <line x1="70" y1="50" x2="130" y2="28" stroke="#333333" stroke-width="2" marker-end="url(#arr-def)"/><text x="95" y="30" fill="#d84315" font-weight="bold">+2</text>
+            <line x1="70" y1="70" x2="130" y2="92" stroke="#333333" stroke-width="2" marker-end="url(#arr-def)"/><text x="95" y="95" fill="#d84315" font-weight="bold">+5</text>
+            <line x1="150" y1="80" x2="150" y2="40" stroke="#333333" stroke-width="2" marker-end="url(#arr-def)"/><text x="160" y="65" fill="#1b6b3a" font-weight="bold">-4</text>
+          </svg>
+          <div style="padding:10px;background:#f5f5f5;border-radius:4px;">
+            <button onclick="document.getElementById('dij-sim').innerText='Step 0: 初始化 dist=[0, ∞, ∞]'" style="padding:5px;">Step 0</button>
+            <button onclick="document.getElementById('dij-sim').innerText='Step 1: 从 S 松弛得到 A=2, B=5'" style="padding:5px;">Step 1</button>
+            <button onclick="document.getElementById('dij-sim').innerText='Step 2: 贪心盖章永久锁定 A=2（最小！）'" style="padding:5px;">Step 2</button>
+            <button onclick="document.getElementById('dij-sim').innerText='Step 3: 弹出 B=5，走 B→A(−4) 发现真实路径 S→B→A 只有 1 < 2！但 A 已经锁死不回头了 → 翻车！'" style="padding:5px;">Step 3</button>
+            <p id="dij-sim" style="font-weight:bold;color:#d84315;min-height:2em;margin-top:10px;">点击按钮模拟...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-ladder" data-ladder="急救4">
+        <div class="step-item is-open" data-step="1" style="background:#ffffff;">
+          <span class="step-badge" style="background:#ffcc80;color:#e65100;">Module 4: Dijkstra 复杂度速查对比卡（邻接表+二叉堆 vs 数组 vs 斐波那契堆）</span>
+          <p>错题 T06-Q08：Dijkstra 复杂度构成：V 次 Extract-Min，E 次 Decrease-Key。</p>
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9em; margin-top:10px;">
+            <tr style="background:#e0e0e0;"><th style="padding:5px;">数据结构</th><th style="padding:5px;">Extract-Min (V次)</th><th style="padding:5px;">Decrease-Key/Relax (E次)</th><th style="padding:5px;">总复杂度</th></tr>
+            <tr><td style="padding:5px;border-bottom:1px solid #cccccc;">数组 Array</td><td style="padding:5px;border-bottom:1px solid #cccccc;">O(V)</td><td style="padding:5px;border-bottom:1px solid #cccccc;">O(1)</td><td style="padding:5px;border-bottom:1px solid #cccccc;font-weight:bold;">O(V²)</td></tr>
+            <tr style="background:#fff3e0;"><td style="padding:5px;border-bottom:1px solid #cccccc;font-weight:bold;">邻接表 + 二叉最小堆</td><td style="padding:5px;border-bottom:1px solid #cccccc;font-weight:bold;">O(log V)</td><td style="padding:5px;border-bottom:1px solid #cccccc;font-weight:bold;">O(log V)</td><td style="padding:5px;border-bottom:1px solid #cccccc;font-weight:bold;color:#d84315;">O((V + E) log V)</td></tr>
+            <tr><td style="padding:5px;">Fibonacci 堆</td><td style="padding:5px;">O(log V)</td><td style="padding:5px;">O(1) amortized</td><td style="padding:5px;font-weight:bold;">O(E + V log V)</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. 无向图双核心：握手定理与二分图最大边数</h2>
     <p>
-      先看无向图的两个底层恒等式
-      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J Ch. 11–12]</a>：
+      先看无向图（边没有箭头、双向连通）的两个底层计数规律
+      <a class="cite" href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" target="_blank" rel="noopener">[MIT 6.042J Ch. 11–12]</a>。
     </p>
-    <ul>
-      <li><strong>握手定理（Handshake Lemma · HKU 2026.11.22）</strong>：每条无向边有 2 个端点，因此把所有顶点度数相加，恰好每条边被数了 2 次：
+
+    <h3>2.1 握手定理（Handshaking Lemma · HKU 2026.11.22）</h3>
+    <div class="step-ladder" data-ladder="1">
+      <div class="step-item is-open" data-step="1">
+        <span class="step-badge">第 1 步 · 生活直觉</span>
+        <h4>聚会里每握一次手，双方计数器都会同时 +1</h4>
+        <p>
+          想象一场新生联谊聚会，大家自由握手。只要小明和小红握了<strong>1 次手</strong>，小明记录本上“我握过的次数”就 <code>+1</code>，小红记录本上“我握过的次数”也同时 <code>+1</code>。
+        </p>
+        <p>
+          因此，不管聚会来了多少人、大家怎么乱握，只要把<strong>所有人记录本上的数字加在一起</strong>，每一次握手都被不多不少数了 <strong>2 遍</strong>——总和一定是全场握手次数的整整 <strong>2 倍</strong>！翻译回无向图：<strong>人 = 顶点 <code>v</code>，一次握手 = 一条无向边 <code>e</code>，个人握手次数 = 顶点度数 <code>deg(v)</code></strong>。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">第 2 步 · 极小例子手把手推演（绝不跳步）</span>
+        <h4>先数 4 点 5 边迷你图，再完整手算 6 点度数真题</h4>
+        <div class="trace-box">
+          <span class="trace-title">极小验证：4 个点（A, B, C, D）、5 条边（正方形加一条对角线 AC）</span>
+          列出全部 5 条无向边：<code>(A,B)</code>、<code>(B,C)</code>、<code>(C,D)</code>、<code>(D,A)</code>、<code>(A,C)</code> → <strong>|E| = 5</strong>。<br>
+          逐点检查连出去几条边：<br>
+          • <code>deg(A) = 3</code>（连向 B, C, D）<br>
+          • <code>deg(B) = 2</code>（连向 A, C）<br>
+          • <code>deg(C) = 3</code>（连向 A, B, D）<br>
+          • <code>deg(D) = 2</code>（连向 A, C）<br>
+          逐步求和：<code>3 + 2 = 5</code> → <code>5 + 3 = 8</code> → <code>8 + 2 = 10</code>。<br>
+          核对握手定理：<strong>∑deg(v) = 10 = 2 × 5 = 2|E|</strong>！且奇度顶点为 <code>A(3)</code> 与 <code>C(3)</code>，共 <strong>2 个（偶数）</strong>。
+        </div>
+        <div class="trace-box">
+          <span class="trace-title">真题原型演算：6 个顶点，度数依次为 5, 4, 3, 3, 3, 2，求边数 |E|</span>
+          1. 逐项累加度数和：<code>5 + 4 = 9</code> → <code>9 + 3 = 12</code> → <code>12 + 3 = 15</code> → <code>15 + 3 = 18</code> → <code>18 + 2 = 20</code>。<br>
+          2. 顺手核对奇偶性：奇度顶点有 <code>5, 3, 3, 3</code> 共 <strong>4 个（偶数）</strong>，总和 <code>20</code> 是偶数 ✓。<br>
+          3. 还原边数（每条边被两个端点各数 1 次，必须除以 2）：<strong>|E| = 20 ÷ 2 = 10 条边</strong>。
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">第 3 步 · 故意踩一次坑</span>
+        <h4>考场最常栽跟头的两处盲区</h4>
+        <ul class="dt-mini-list">
+          <li><strong>坑 ① 算完度数总和，忘了除以 2！</strong> 算到 <code>5 + 4 + 3 + 3 + 3 + 2 = 20</code> 就顺手选了 <code>20 edges</code>——那其实是“端点总数”，把每条边都数成了两条！</li>
+          <li><strong>坑 ② 忘记用“奇度顶点数必为偶数”快速证伪非法度数序列！</strong> 试问：<em>能否画出一个 4 顶点的无向图，度数分别为 <code>{3, 3, 3, 2}</code>？</em><br>
+          当场证伪：先求和 <code>3 + 3 + 3 + 2 = 11</code>（<strong>奇数</strong>！）。但任何无向图的度数和都等于 <code>2|E|</code>（必为偶数），不可能有整数边数满足 <code>2|E| = 11</code>！从奇度顶点个数看，<code>{3, 3, 3, 2}</code> 里有 <strong>3 个奇数</strong>（奇数个），直接违背推论，<strong>100% 不可能成图</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">第 4 步 · 自然长出公式与推论</span>
+        <h4>握手定理及其奇偶推论</h4>
         <div class="formula-box">
-          <span class="formula-label">Handshake Lemma &amp; Parity Check</span>
+          <span class="formula-label">Handshake Lemma &amp; Parity Corollary</span>
           <span class="math">∑<sub>v ∈ V</sub> deg(v) = 2 |E| &nbsp;&nbsp;⇒&nbsp;&nbsp; <strong>|E| = (1/2) ∑ deg(v)</strong></span>
         </div>
-        <em>顺手推论</em>：任何无向图中，度数为<strong>奇数</strong>的顶点个数必为<strong>偶数</strong>（若题目问某度数序列能否构成图，总和为奇数直接判不可能！）。
-      </li>
-      <li><strong>二分图最大边数（Complete Bipartite Graph K<sub>|U|,|V|</sub> · HKU 2026.11.23）</strong>：二分图把顶点分成左右两组 <span class="math">U</span> 与 <span class="math">V</span>，<strong>组内严禁连边</strong>，边只能跨组连接。左侧每个点最多连向右测所有 <span class="math">|V|</span> 个点，因此：
+        <p>
+          <strong>必然推论（奇度顶点个数必为偶数）</strong>：把所有顶点分成“偶度”与“奇度”两堆。偶度顶点之和必为偶数，而全部度数总和 <code>2|E|</code> 也是偶数，两者相减说明<strong>所有奇度顶点之和必须是偶数</strong>——而只有<strong>偶数个奇数</strong>相加才能得到偶数！
+        </p>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">第 5 步 · 学懂后的考场提速卡</span>
+        <h4>考场一眼定型的 3 步动作</h4>
+        <ul class="dt-mini-list">
+          <li><strong>给无向图度数求边数</strong>：把度数加起来得 <code>S</code> → 确认 <code>S</code> 是偶数 → 立刻写 <code>|E| = S / 2</code>（交卷前多盯一眼有没有除 2）。</li>
+          <li><strong>判断度数序列能否成图</strong>：先数序列里<strong>奇数的个数</strong>；只要奇数个数是奇数，直接排除不可能！</li>
+          <li><strong>区分有向图</strong>：有向图里每条箭头贡献 1 个出度与 1 个入度，满足 <code>∑in-deg(v) = ∑out-deg(v) = |E|</code>（此时无需除以 2）。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">展开第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="micro-check-title">随堂微检 1 · 零压力自测（握手定理）</div>
+      <div class="micro-check-stem">一个简单无向图共有 5 个顶点，各点度数分别是 <code>4, 3, 3, 2, 2</code>。下面哪句结论是正确的？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="度数总和 4 + 3 + 3 + 2 + 2 = 14 没错，但每条边在两个端点各被数了 1 次，别忘了除以 2：|E| = 14 / 2 = 7 条边！">A. 这张图一共有 14 条边</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！度数和 = 4 + 3 + 3 + 2 + 2 = 14，除以 2 得 |E| = 7 条边；奇度顶点（度数为 3 的点）恰好有 2 个，满足偶数个约束。">B. 这张图共有 7 条边，且有 2 个奇度顶点</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="再检查一下奇偶性：4 + 3 + 3 + 2 + 2 = 14 是偶数，奇度顶点只有两个 3（共 2 个，也是偶数），因此完全可能构成无向图，边数为 14 / 2 = 7。">C. 奇度顶点太多，无法构成任何无向图</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="5 是顶点数 |V|，不是边数 |E|。边数由握手定理算：∑deg(v) = 14，因此 |E| = 14 / 2 = 7。">D. 这张图一共有 5 条边</button>
+      </div>
+      <div class="mc-feedback" hidden></div>
+    </div>
+
+    <h3>2.2 二分图（Bipartite Graph）与最大边数 |U| × |V|（HKU 2026.11.23）</h3>
+    <div class="step-ladder" data-ladder="2">
+      <div class="step-item is-open" data-step="1">
+        <span class="step-badge">第 1 步 · 生活直觉</span>
+        <h4>联谊会跨队配对：严禁队内牵手，跨队随便配</h4>
+        <p>
+          把所有顶点分成左右两队：<strong>男生队 <code>U</code></strong> 和 <strong>女生队 <code>V</code></strong>。二分图只规定了一条铁律：<strong>只能跨队连边（<code>U</code> 连 <code>V</code>），严禁队内连边</strong>（男生之间不连线，女生之间也不连线）。
+        </p>
+        <p>
+          如果要求不违反规则、同时把连线数量拉到最大，办法非常朴素：让 <code>U</code> 队的<strong>每一个人</strong>都跟 <code>V</code> 队的<strong>每一个人</strong>各自牵一次手！
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">第 2 步 · 极小例子手把手推演（绝不跳步）</span>
+        <h4>亲手数出 |U|=2, |V|=3 的 6 条边，再对照普通完全图 K₅</h4>
+        <div class="trace-box">
+          <span class="trace-title">极小二分图 K₂,₃：左侧 U = {u₁, u₂}（2 点），右侧 V = {v₁, v₂, v₃}（3 点）</span>
+          逐点列出所有合法的跨队连边：<br>
+          • 从 <code>u₁</code> 出发，可连向右侧 3 个点：<code>(u₁,v₁)</code>、<code>(u₁,v₂)</code>、<code>(u₁,v₃)</code> → <strong>3 条</strong><br>
+          • 从 <code>u₂</code> 出发，可连向右侧 3 个点：<code>(u₂,v₁)</code>、<code>(u₂,v₂)</code>、<code>(u₂,v₃)</code> → <strong>3 条</strong><br>
+          全部相加：<code>3 + 3 = 2 × 3 = 6</code> 条边！（顺手用握手定理验证：左侧 2 点各度 3，右侧 3 点各度 2，度数和 <code>2×3 + 3×2 = 12 = 2×6</code> ✓）
+        </div>
+        <div class="trace-box">
+          <span class="trace-title">为什么比 5 个点的普通完全图 K₅ 少 4 条边？</span>
+          同样是 <code>2 + 3 = 5</code> 个顶点，如果不限制二分图（允许队内乱连），任意两点连线总数是 <code>C(5, 2) = (5 × 4) / 2 = 10</code> 条。<br>
+          多出来的 <code>10 − 6 = 4</code> 条去哪了？正好是被二分图规则<strong>严令禁止的队内边</strong>：<br>
+          • <code>U</code> 队内部（2 点）：<code>C(2, 2) = 1</code> 条，即 <code>(u₁, u₂)</code>；<br>
+          • <code>V</code> 队内部（3 点）：<code>C(3, 2) = 3</code> 条，即 <code>(v₁,v₂), (v₁,v₃), (v₂,v₃)</code>。<br>
+          <code>1 + 3 = 4</code> 条全部砍掉，剩下的就是 <code>10 − 4 = 6 = |U| × |V|</code>！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">第 3 步 · 故意踩一次坑</span>
+        <h4>两道一不留神就掉进去的二分图陷阱</h4>
+        <ul class="dt-mini-list">
+          <li><strong>坑 ① 忽略 <code>bipartite</code> 条件，看见 11 个顶点就套 <code>C(11, 2) = 55</code>！</strong>
+            真题给的是 <code>|U| = 5, |V| = 6</code> 的二分图。如果忘了禁止组内连边，硬套完全图公式 <code>11 × 10 / 2 = 55</code>，就把 <code>U</code> 组内的 <code>C(5,2)=10</code> 条和 <code>V</code> 组内的 <code>C(6,2)=15</code> 条非法边全算进去了！正确上限是 <code>5 × 6 = 30</code>。</li>
+          <li><strong>坑 ② 题目只给总顶点数 <code>n</code>（没告诉你怎么分两组）时，不会求最大边数！</strong>
+            例如“7 个顶点的二分图最多有多少条边？”不妨把所有拆分列出来比一比：<code>1×6 = 6</code>、<code>2×5 = 10</code>、<code>3×4 = 12</code>！和固定时，两数越接近乘积越大——必须<strong>尽量对半分</strong>成 <code>⌊n/2⌋</code> 和 <code>⌈n/2⌉</code>，最大边数恰好等于 <code>⌊n/2⌋ · ⌈n/2⌉ = ⌊n²/4⌋</code>（<code>n=7</code> 时 <code>⌊49/4⌋ = 12</code>）。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">第 4 步 · 自然长出公式与等价特征</span>
+        <h4>完全二分图边数上限 + 二分图判别定理</h4>
         <div class="formula-box">
           <span class="formula-label">Maximum Edges in a Bipartite Graph</span>
-          <span class="math"><strong>|E|<sub>max</sub> = |U| × |V|</strong> &nbsp;&nbsp;（若只给总点数 n，则最大边数 = <strong>⌊n² / 4⌋</strong>）</span>
+          <span class="math"><strong>|E|<sub>max</sub> = |U| × |V|</strong> &nbsp;&nbsp;（若只给总点数 n，则取对半分 <strong>⌊n/2⌋ · ⌈n/2⌉ = ⌊n² / 4⌋</strong>）</span>
         </div>
-      </li>
-    </ul>
+        <p>
+          <strong>二分图的两个等价判别特征</strong>：一张无向图是二分图 ⟺ ① 它是 <strong>2-可着色（2-colorable）</strong>的（只用红/蓝两色给顶点染色，让所有边两端异色）；⟺ ② 图中<strong>不包含任何奇数长度的环（No Odd Cycle）</strong>（比如三角形 <code>C₃</code> 或五边形 <code>C₅</code> 顺着交替染红蓝走奇数步必定撞色，绝不是二分图；而正方形 <code>C₄</code> 偶数环则是合法二分图）。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">第 5 步 · 学懂后的考场提速卡</span>
+        <h4>考场识别二分图的 3 条 checklist</h4>
+        <ul class="dt-mini-list">
+          <li>题干出现 <code>bipartite</code>：立刻把普通完全图公式 <code>n(n-1)/2</code> 打叉，绝不误用！</li>
+          <li>给了 <code>|U|, |V|</code> → 直接算 <code>|U| × |V|</code>；只给总点数 <code>n</code> → 对半分 <code>⌊n/2⌋ × ⌈n/2⌉</code>（即 <code>⌊n²/4⌋</code>）。</li>
+          <li>判断图是不是二分图 → 专找有没有<strong>三角形（3-cycle）或任意奇数长环</strong>；找到一个就立刻判定非二分图。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">展开第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="micro-check-title">随堂微检 2 · 零压力自测（二分图最大边数）</div>
+      <div class="micro-check-stem">如果一张简单二分图共有 <code>n = 9</code> 个顶点（左右两组人数可自由分配），它最多能有多少条边？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="36 = C(9, 2) 是普通完全图 K₉ 的边数，它允许任意两点相连，违反了二分图“禁止组内连边”的规则。要把 9 对半分：4 × 5 = 20。">A. 36 条（按 C(9, 2) 计算）</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！和固定为 9 时，尽量对半分得 |U|=4, |V|=5，最大边数 = 4 × 5 = 20（用公式 ⌊9²/4⌋ = ⌊81/4⌋ = 20 也完全一致）。">B. 20 条（拆成 4 和 5：4 × 5 = 20）</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="拆成 3 和 6 可以得到 3 × 6 = 18 条边，但两组大小还可以更接近：拆成 4 和 5 能连出 4 × 5 = 20 条边，比 18 更多！">C. 18 条（拆成 3 和 6：3 × 6 = 18）</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="1 × 8 = 8 是星形图的边数，这是分组最不均衡时的结果；要让乘积最大，应该尽量对半分，取 4 × 5 = 20。">D. 8 条（拆成 1 和 8：1 × 8 = 8）</button>
+      </div>
+      <div class="mc-feedback" hidden></div>
+    </div>
+
+    <div class="lab-guide">
+      <strong>🧪 实验指引（交互二分图与握手定理验证器）：</strong>拖动下方 <code>|U|</code>、<code>|V|</code> 滑块（试试固定总数 <code>|U|+|V|=10</code>，对比 <code>(2,8)</code>、<code>(4,6)</code> 与 <code>(5,5)</code> 的边数变化），或点「重置为真题 (5, 6)」。<br>
+      <strong>观察重点：</strong>确认每一条连线都严格跨越左右两组、最大边数恒为 <code>|U|×|V|</code>，同时观察底部「握手定理验证」栏如何实时保持 <code>∑deg(v) = 2|E|</code>。
+    </div>
 
     <div class="sandbox">
       <div class="dt-toolbar">
@@ -206,113 +722,258 @@
       <div class="dt-stat-row" id="bip-stats"></div>
     </div>
 
-    <h2>3. 节点、有向环与拓扑排序：彻底讲透（零基础大白话版）</h2>
+    <h2>3. 有向图双核心：DFS 三色判环与 Kahn 拓扑排序</h2>
     <p>
-      前面第 2 节的边都没有箭头（双向通车）；这一节我们要看的是<strong>带箭头的图（有向图）</strong>，港大必考两个问题：<strong>① 图里有没有“死循环（环）”？ ② 能不能排出一份合法的先后顺序？</strong>
+      前面第 2 节的边都没有箭头（双向通车）；这一节我们要看的是<strong>带箭头的图（有向图）</strong>，港大高频常考两个问题：<strong>① 图里有没有“死循环（有向环）”？ ② 能不能排出一份合法的先后顺序？</strong>
       <a class="cite" href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">[Erickson, Algorithms Ch. 6]</a>
     </p>
-
-    <h3>3.1 先把 4 个基础名词翻译成“选课语言”</h3>
-    <p>忘掉抽象数学定义，直接把图想成<strong>大学选课的先修课关系图</strong>：</p>
+    <p>先把 4 个基础术语翻译成<strong>大学选课先修表</strong>，后面两个模块都会直接复用：</p>
     <ul class="dt-mini-list">
-      <li><strong>节点（Node / Vertex）</strong>：图上的圆圈（<code>A, B, C, D</code>），每个圆圈代表<strong>一门课</strong>。</li>
-      <li><strong>有向边（Directed Edge，如 <code>A → B</code>）</strong>：一条<strong>单行箭头</strong>，意思是「<strong>必须先修完 A，才能修 B</strong>」（不能反着走！）。</li>
-      <li><strong>入度（In-degree）</strong>：<strong>箭头扎进这个圆圈里的条数</strong> = 这门课前面还有<strong>几门前置课没修</strong>。
-        <br>→ <strong>入度 = 0</strong> 意味着<strong>零门槛</strong>，没有任何前置课卡着你，<strong>现在就能直接学！</strong></li>
-      <li><strong>有向环（Directed Cycle）</strong>：顺着单行箭头一直走，居然<strong>绕回了曾经走过的圆圈</strong>（例如 <code>B → D → C → B</code>）。
-        <br>→ 翻译成选课就是<strong>死锁</strong>：「学 B 前得先学 C，学 C 前得先学 D，学 D 又得先学 B」——三门课互相卡死，<strong>永远排不出课表！</strong></li>
-      <li><strong>DAG（有向无环图）</strong>：全是单行道、<strong>没有任何死锁环</strong>的图 → 一定能排出一份合法的修课顺序表，这份表就叫<strong>拓扑排序（Topological Order）</strong>。</li>
+      <li><strong>节点（Vertex）</strong>：圆圈（<code>A, B, C, D</code>），每个圆圈代表<strong>一门课</strong>。</li>
+      <li><strong>有向边（Directed Edge，如 <code>A → B</code>）</strong>：<strong>单行箭头</strong>，表示「必须先修完 A，才能修 B」（不能逆行）。</li>
+      <li><strong>入度（In-degree）</strong>：<strong>箭头指进圆圈的条数</strong> = 这门课还欠几门前置课；<strong>入度 = 0</strong> 代表零门槛，现在就能学。</li>
+      <li><strong>有向环（Directed Cycle）与 DAG</strong>：顺着单行箭头绕回起点（如 <code>B → D → C → B</code>）就是选课死锁；没有任何死锁环的有向图叫 <strong>DAG（Directed Acyclic Graph）</strong>。</li>
     </ul>
 
     <div class="formula-box">
-      <span class="formula-label">4 句等价结论（考场秒选核心）</span>
-      <span class="math">能排出修课顺序（拓扑序） ⟺ 没死锁环（DAG） ⟺ DFS 没撞回自己绳子（无 Back Edge） ⟺ Kahn 能把全部 |V| 门课剥光</span>
+      <span class="formula-label">4 句等价结论（有向图判环与排序核心链）</span>
+      <span class="math">存在合法拓扑序 ⟺ 无有向环（DAG） ⟺ DFS 无回边（No Back Edge） ⟺ Kahn 能弹出全部 |V| 个点</span>
     </div>
 
-    <h3>3.2 方法一：DFS 判环为什么一定要给节点涂「白 / 灰 / 黑」三色？</h3>
-    <p>
-      <strong>DFS（深度优先搜索）</strong>就是顺着单行箭头<strong>“一条路走到黑”</strong>；走到死胡同（没出路了），就<strong>原路退回上一步</strong>，再试下一条岔路。
-      <br>想象你进单行道迷宫时，<strong>腰上系了一根从起点一路牵到脚下的绳子</strong>（程序里叫「<strong>递归调用栈</strong>」），并用三种颜色给路过的圆圈贴标签：
-    </p>
-
-    <div class="dt-concept-grid">
-      <div class="dt-concept-card white">
-        <strong>⚪ WHITE（白色 · 还没来过）</strong>
-        从来没踩过的新节点。走到这里说明发现了新大陆（这条边叫 <strong>Tree Edge 树边</strong>）。
+    <h3>3.1 有向图 DFS 三色标记与回边判环（Back Edge · HKU 2026.11.23）</h3>
+    <div class="step-ladder" data-ladder="3">
+      <div class="step-item is-open" data-step="1">
+        <span class="step-badge">第 1 步 · 生活直觉</span>
+        <h4>走单行道迷宫留三色记号：只有撞到“脚下正在踩的灰色脚印”才是绕成了环</h4>
+        <p>
+          <strong>DFS（深度优先搜索）</strong>就是顺着单行箭头“一条路走到黑”，遇到死胡同再退回上一步试下一条岔路。想象你进迷宫时在每个路口留三色标记，并把一根绳子（<strong>递归调用栈</strong>）从起点一路牵到脚下：
+        </p>
+        <ul class="dt-mini-list">
+          <li><strong>⚪ WHITE（白色）</strong>：还没来过的全新路口；</li>
+          <li><strong>🟡 GRAY（灰色）</strong>：你<strong>正踩在这条还没走完的路上</strong>，它此刻还挂在你脚下的递归绳子里；</li>
+          <li><strong>⚫ BLACK（黑色）</strong>：这条岔路已经<strong>彻底探完、确认没环并退出绳子</strong>了。</li>
+        </ul>
+        <p>
+          当你沿着单行箭头往前迈一步，<strong>只有撞到“还挂在绳子上的灰色脚印”</strong>，才说明你兜了一圈撞回了正在经历的自己（绳子首尾相接闭合 → 有环！）。如果撞到早已收工退场的黑色脚印，只是两条支流在下游汇合——<strong>汇合 ≠ 转圈</strong>！
+        </p>
       </div>
-      <div class="dt-concept-card gray">
-        <strong>🟡 GRAY（灰/黄色 · 正挂在脚下绳子上！）</strong>
-        你<strong>一路踩过来、还没退出来</strong>的节点。只要你沿着绳子往回看，里面全是 <code>GRAY</code>（都是你此刻的“活跃祖先”）。
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">第 2 步 · 极小例子手把手推演（绝不跳步）</span>
+        <h4>对比两张 3 节点迷你图：为什么第一张无环，第二张实锤有环？</h4>
+        <div class="trace-box">
+          <span class="trace-title">迷你图 ①（无环汇合图）：边为 A→B、B→C、A→C（按字母序先走 B）</span>
+          1. 进入 <code>A</code>：涂 <code>A = GRAY</code>，当前递归栈 <code>[A]</code>。<br>
+          2. 走 <code>A → B</code>（<code>B</code> 是 WHITE → Tree Edge）：涂 <code>B = GRAY</code>，栈 <code>[A, B]</code>。<br>
+          3. 走 <code>B → C</code>（<code>C</code> 是 WHITE → Tree Edge）：涂 <code>C = GRAY</code>，栈 <code>[A, B, C]</code>。<br>
+          4. <code>C</code> 没有出边，探完收工！涂 <strong><code>C = BLACK</code></strong> 并退栈 → 栈回到 <code>[A, B]</code>。<br>
+          5. <code>B</code> 没有其他出边，探完收工！涂 <strong><code>B = BLACK</code></strong> 并退栈 → 栈回到 <code>[A]</code>。<br>
+          6. 回到 <code>A</code>，检查第二条出边 <strong><code>A → C</code></strong>：看一眼 <code>C</code> 的颜色——它已经是 <strong>⚫ BLACK（不在栈 <code>[A]</code> 里）</strong>！这条边叫 <strong>Forward Edge</strong>（若是两条平行岔路如 <code>A→B, A→C, C→B</code> 里 <code>C→B</code> 撞到黑 <code>B</code> 则叫 <strong>Cross Edge</strong>），<strong>绝不是环！</strong><br>
+          7. <code>A</code> 收工变 <code>BLACK</code>。全程没撞过 <code>GRAY</code> → 确认是合法 DAG！
+        </div>
+        <div class="trace-box">
+          <span class="trace-title">迷你图 ②（有向环图）：边为 A→B、B→C、C→A</span>
+          1. 进入 <code>A</code>：<code>A = GRAY</code>，栈 <code>[A]</code>。<br>
+          2. 走 <code>A → B</code>（Tree Edge）：<code>B = GRAY</code>，栈 <code>[A, B]</code>。<br>
+          3. 走 <code>B → C</code>（Tree Edge）：<code>C = GRAY</code>，栈 <code>[A, B, C]</code>。<br>
+          4. 在 <code>C</code> 检查出边 <strong><code>C → A</code></strong>：看一眼 <code>A</code> 的颜色——它此刻仍是 <strong>🟡 GRAY，正挂在当前栈 <code>[A, B, C]</code> 的最前面！</strong><br>
+          → 这条 <code>C → A</code> 就是 <strong>Back Edge（回边）</strong>，当场实锤有向环 <strong><code>A → B → C → A</code></strong>！
+        </div>
       </div>
-      <div class="dt-concept-card black">
-        <strong>⚫ BLACK（黑色 · 彻底探完收工，退出绳子）</strong>
-        这个点后面的所有岔路都已经查完、确认没环，你已经<strong>安全退出来并插上完工旗</strong>——它<strong>不再挂在当前绳子上</strong>！
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">第 3 步 · 故意踩一次坑</span>
+        <h4>只记“访问过没有（visited）”会在有向图里惨烈翻车！</h4>
+        <p>
+          很多同学把无向图的判环习惯直接照搬到有向图，以为“只要 DFS 撞到任意一个已经访问过的点（<code>visited[v] == true</code>），就是有环”。
+        </p>
+        <p>
+          拿到上面那张完全无环的 3 点图（<code>A→B→C</code> 外加 <code>A→C</code>）当场试试：先走完 <code>A→B→C</code> 后 <code>visited[C]</code> 已经变成 <code>true</code>；等退回 <code>A</code> 再检查 <code>A→C</code> 时，两色标记法看到 <code>visited[C] == true</code> 就会立刻<strong>误报有环</strong>！这就是为什么有向图 DFS 必须把“访问过”拆成 <strong>GRAY（还在当前路径栈里）</strong> 与 <strong>BLACK（早已退栈完工）</strong> 两种颜色。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">第 4 步 · 自然长出四类边与判环定理</span>
+        <h4>三色状态 + 有向图 DFS 四类边（u → v）完整对照</h4>
+        <div class="dt-concept-grid">
+          <div class="dt-concept-card white">
+            <strong>⚪ WHITE（白色 · 还没来过）</strong>
+            从来没踩过的新节点。走到这里说明发现了新路口（这条边叫 <strong>Tree Edge 树边</strong>）。
+          </div>
+          <div class="dt-concept-card gray">
+            <strong>🟡 GRAY（灰色 · 正挂在递归栈上！）</strong>
+            你<strong>一路踩过来、还没退出来</strong>的活跃祖先节点。指向它的边就是 <strong>Back Edge（回边）</strong>。
+          </div>
+          <div class="dt-concept-card black">
+            <strong>⚫ BLACK（黑色 · 彻底探完并退栈）</strong>
+            后续所有岔路已查完确认无环，它<strong>不再挂在当前绳子上</strong>！指向它只是汇合（Forward / Cross Edge）。
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>有向图 DFS 边类型 (u → v)</th>
+              <th>目标点 v 的颜色</th>
+              <th>大白话含义（用“绳子”理解）</th>
+              <th>有没有环？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="edge-badge eb-tree">Tree Edge（树边）</span></td>
+              <td><code>WHITE</code>（未访问）</td>
+              <td>踩到全新的路口，拉长脚下的绳子。</td>
+              <td>无</td>
+            </tr>
+            <tr>
+              <td><span class="edge-badge eb-back">Back Edge（回边）★</span></td>
+              <td><strong><code>GRAY</code>（在绳子上！）</strong></td>
+              <td><strong>箭头指回了自己身后的活跃祖先 → 首尾闭合转成圈！</strong>（HKU 2026.11.23 真题）</td>
+              <td><strong>100% 有环！</strong></td>
+            </tr>
+            <tr>
+              <td><span class="edge-badge eb-cross">Forward Edge（前向边）</span></td>
+              <td><code>BLACK</code>（已收工后代）</td>
+              <td>抄近道连到早已查完的“后代”节点（如 <code>A→B→C</code> 加 <code>A→C</code>）。</td>
+              <td>无</td>
+            </tr>
+            <tr>
+              <td><span class="edge-badge eb-cross">Cross Edge（交叉边）</span></td>
+              <td><code>BLACK</code>（已收工旁支）</td>
+              <td>跨岔路汇合到早已查完的“旁支”节点（如菱形图 <code>C→B</code>）。</td>
+              <td><strong>绝不是环！</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="formula-box">
+          <span class="formula-label">Directed Cycle Criterion via DFS</span>
+          <span class="math">有向图 G 包含有向环 &nbsp;⟺&nbsp; <strong>对 G 做 DFS 时存在至少一条 Back Edge（指向 GRAY 祖先）</strong></span>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">第 5 步 · 学懂后的考场提速卡</span>
+        <h4>考场识别 DFS 判环题的 3 条要点</h4>
+        <ul class="dt-mini-list">
+          <li>英文题干问 <em>During DFS on a directed graph, which edge guarantees a cycle?</em> → 唯一答案：<strong><code>Back edge</code>（to active ancestor / GRAY node）</strong>。</li>
+          <li><code>Forward edge</code> 与 <code>Cross edge</code> 都指向已完工的 <code>BLACK</code> 节点，均不构成有向环；<code>Tree edge</code> 指向 <code>WHITE</code>，也不成环。</li>
+          <li>DFS 遍历全图时间复杂度为 <code>O(|V| + |E|)</code>（每个顶点进出栈 1 次，每条有向边扫描 1 次）。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">展开第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
       </div>
     </div>
 
-    <div class="callout tip">
-      <strong class="label">1 句话打通判环生死线（看你撞上了什么颜色！）</strong>
-      当你站在当前节点 <code>u</code>，顺着箭头 <code>u → v</code> 往前看目标节点 <code>v</code>：
-      <ul style="margin:0.45rem 0 0;padding-left:1.2rem;">
-        <li><strong>撞到 🟡 GRAY（绳子上的自己人）→ 100% 有环！</strong> 因为 <code>v</code> 此刻还拴在你身后的绳子上，你从 <code>v</code> 出发绕了一圈又顺着单行道指回了 <code>v</code> 本人，绳子头尾相接闭合了！这条边就是 <strong>Back Edge（回边）</strong>。</li>
-        <li><strong>撞到 ⚫ BLACK（早就收工离场的人）→ 绝不是环！</strong> 因为 <code>v</code> 早已退出绳子，从 <code>v</code> 出发根本走不到现在的你（要是能走到你，当初探 <code>v</code> 时早就把你逛到了！）。你们只是像<strong>两条河流汇合到同一个下游</strong>——<strong>汇合 ≠ 转圈！</strong></li>
-      </ul>
+    <div class="micro-check">
+      <div class="micro-check-title">随堂微检 3 · 零压力自测（有向图 DFS 三色判环）</div>
+      <div class="micro-check-stem">对一张有向图做三色 DFS 时，当前节点 <code>u</code> 沿出边 <code>u → v</code> 看到的邻居 <code>v</code> 已经是 <strong>⚫ BLACK</strong>。此时可以确定什么？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="撞到 GRAY（仍在递归栈里的活跃祖先）才说明一定有环！BLACK 代表 v 已经彻底探完并退出递归栈，从 v 出发走不到现在的 u。">A. 图里一定存在包含 u → v 的有向环</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="Tree Edge 是走向还没来过的 ⚪ WHITE 节点；v 已经是 BLACK，说明之前就探完过了。">B. u → v 是一条 Tree Edge（树边）</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！指向已退栈的 BLACK 节点只能是 Forward Edge（指向后代）或 Cross Edge（指向旁支），只是单向汇合，绝不能推出有环！">C. 这是一条 Forward Edge 或 Cross Edge，不是环的证据</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="还在当前递归调用栈里的节点颜色是 🟡 GRAY；变成 ⚫ BLACK 就说明它已经从递归栈里安全退出来了。">D. 节点 v 此刻还留在当前递归调用栈中</button>
+      </div>
+      <div class="mc-feedback" hidden></div>
     </div>
 
-    <div class="callout">
-      <strong class="label">港大最爱挖的坑：菱形图长得像个圈，为什么「不是有向环」？</strong>
-      看选课例子：<code>A(编程) → B(数据结构)</code>、<code>A(编程) → C(离散数学)</code>、<code>C(离散数学) → B(数据结构)</code>。
-      <br>如果把箭头擦掉，<code>A–B–C</code> 确实像个三角形；但<strong>盯紧箭头方向</strong>：站在 <code>B</code> 上，根本没有箭头能带你回 <code>A</code> 或 <code>C</code>！你完全可以按 <strong><code>A → C → B</code></strong> 顺利修完所有课，没有任何死锁！
-      <br>DFS 跑起来也是一样：先走完 <code>A → B</code> 后，<code>B</code> 没出路、收工退出绳子变 <strong>⚫ BLACK</strong>；之后走另一条岔路 <code>A → C</code> 再看到 <code>C → B</code> 时，<code>B</code> 已经是 <strong>BLACK（不在绳子上）</strong>，这只是一条汇合用的 <strong>Cross Edge（交叉边）</strong>，绝不是环！
+    <h3>3.2 拓扑排序与 Kahn 算法（Topological Sort &amp; Kahn's Algorithm · HKU 2026.11.22）</h3>
+    <div class="step-ladder" data-ladder="4">
+      <div class="step-item is-open" data-step="1">
+        <span class="step-badge">第 1 步 · 生活直觉</span>
+        <h4>大学选课先修表：没有先修课的先修，修完一门就把后续课门槛减 1</h4>
+        <p>
+          打开大学培养方案的选课依赖图：第一学期你只能选那些<strong>没有任何先修课</strong>的课程——也就是<strong>入度（In-degree）= 0</strong> 的节点。
+        </p>
+        <p>
+          每修完一门课，你就把它从所有后续课程的先修清单里划掉：对应的邻居课程<strong>入度减 1</strong>。谁的门槛刚降到 <code>0</code>，谁就立刻解锁，排进队列等着你接着修！这就是 <strong>Kahn 算法</strong>（形象地说就是“逐层剥洋葱”）。
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <span class="step-badge">第 2 步 · 极小例子手把手推演（绝不跳步）</span>
+        <h4>亲手把 4 门课小 DAG 从头跑到尾，再看遇环如何卡死</h4>
+        <div class="trace-box">
+          <span class="trace-title">无环 DAG 手算（与下方演示 3 同图）：边为 A→B、A→C、C→B、B→D</span>
+          • <strong>初始化（数入度）</strong>：<code>in[A]=0, in[B]=2, in[C]=1, in[D]=1</code>；零入度队列 <code>Q = [A]</code>；已排出 <code>Order = []</code>。<br>
+          • <strong>第 1 轮弹出 A</strong>：<code>Order = [A]</code>。划掉出边 <code>A→B, A→C</code>：<br>
+            &nbsp;&nbsp;<code>in[B]</code> 从 2 → 1（未归零）；<code>in[C]</code> 从 1 → <strong>0</strong>（<code>C</code> 入队！）。此时 <code>Q = [C]</code>。<br>
+          • <strong>第 2 轮弹出 C</strong>：<code>Order = [A, C]</code>。划掉出边 <code>C→B</code>：<br>
+            &nbsp;&nbsp;<code>in[B]</code> 从 1 → <strong>0</strong>（<code>B</code> 入队！）。此时 <code>Q = [B]</code>。<br>
+          • <strong>第 3 轮弹出 B</strong>：<code>Order = [A, C, B]</code>。划掉出边 <code>B→D</code>：<br>
+            &nbsp;&nbsp;<code>in[D]</code> 从 1 → <strong>0</strong>（<code>D</code> 入队！）。此时 <code>Q = [D]</code>。<br>
+          • <strong>第 4 轮弹出 D</strong>：<code>Order = [A, C, B, D]</code>。<code>D</code> 无出边，队列 <code>Q = []</code> 结束。<br>
+          • <strong>验收</strong>：共输出 <strong>4 个点 = |V|</strong> → 合法拓扑序为 <strong><code>A → C → B → D</code></strong>！
+        </div>
+        <div class="trace-box">
+          <span class="trace-title">对照：换成有环图（边为 A→B、B→D、D→C、C→B）会怎样？</span>
+          • <strong>初始化</strong>：<code>in[A]=0, in[B]=2, in[D]=1, in[C]=1</code>；队列 <code>Q = [A]</code>。<br>
+          • <strong>第 1 轮弹出 A</strong>：<code>Order = [A]</code>，划掉 <code>A→B</code> 后，<code>in[B]</code> 从 2 → <strong>1</strong>。<br>
+          • <strong>原地卡死！</strong> 此时剩下 3 个点 <code>in[B]=1, in[D]=1, in[C]=1</code>，<strong>没有一个降到 0</strong>，队列 <code>Q = []</code> 提前变空！最终只输出了 <strong>1 &lt; 4（即 &lt; |V|）</strong> 个点 → 铁证剩下的点里藏着有向环 <code>B→D→C→B</code>！
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <span class="step-badge">第 3 步 · 故意踩一次坑</span>
+        <h4>最容易混淆的两个概念坑</h4>
+        <ul class="dt-mini-list">
+          <li><strong>坑 ① 以为拓扑排序的结果一定唯一！</strong>
+            错！只要某一刻队列里同时躺着 <strong>2 个或以上入度为 0 的点</strong>（比如两门互相独立的入门课），先弹谁都合法，因此同一张 DAG 往往有<strong>多份合法拓扑序</strong>（除非全图存在一条串起所有点的有向哈密顿路径）。</li>
+          <li><strong>坑 ② 把 Kahn 算法和最短路 / 最小生成树算法的名字记混！</strong>
+            考场英文选项经常把 5 个算法摆在一起干扰，用一句定位彻底分开：<br>
+            • <strong>Kahn's algorithm</strong>：反复删入度 0 → <strong>拓扑排序（Topological Sort）</strong>；<br>
+            • <strong>Prim / Kruskal</strong>：无向带权图选最便宜的连通骨架 → <strong>最小生成树（MST）</strong>；<br>
+            • <strong>Dijkstra / Bellman-Ford</strong>：求单源最短距离 → <strong>最短路径（Shortest Path）</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <span class="step-badge">第 4 步 · 自然长出充要条件与复杂度</span>
+        <h4>DAG 充要定理与 Kahn 算法的 O(|V| + |E|) 复杂度</h4>
+        <div class="formula-box">
+          <span class="formula-label">Topological Sort Theorem &amp; Complexity</span>
+          <span class="math">有向图存在拓扑序 ⟺ 它是 <strong>DAG（有向无环图）</strong> ⟺ Kahn 弹出点数 = <strong>|V|</strong> &nbsp;|&nbsp; 时间复杂度：<strong>O(|V| + |E|)</strong></span>
+        </div>
+        <p>
+          <strong>为什么时间复杂度是 <code>O(|V| + |E|)</code>？</strong> 用邻接表存图：统计初始入度扫描全部边一次 <code>O(|V| + |E|)</code>；每个顶点至多入队、出队各 1 次 <code>O(|V|)</code>；每条有向边在其起点出队时至多被遍历并把终点入度减 1 一次 <code>O(|E|)</code>。加起来正好是线性时间 <code>O(|V| + |E|)</code>！
+        </p>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <span class="step-badge">第 5 步 · 学懂后的考场提速卡</span>
+        <h4>考场应对拓扑排序题的 3 步核对</h4>
+        <ul class="dt-mini-list">
+          <li>题干描述 <em>repeatedly removing vertices with in-degree 0 and updating neighbor in-degrees</em> → 锁定 <strong><code>Kahn's algorithm</code></strong>。</li>
+          <li>验证选择题里的拓扑序是否合法：检查每条有向边 <code>u → v</code>，只要发现选项中 <code>v</code> 排在 <code>u</code> 前面，立刻排除！</li>
+          <li>记住判环条件：队列空时若 <code>count &lt; |V|</code>，说明图必含至少一个有向环（不是 DAG）。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="ladder-next">展开第 2 步（共 5 步）→</button>
+        <button type="button" class="ladder-show-all">展开本模块全部 5 步</button>
+      </div>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>有向图 DFS 边类型 (u → v)</th>
-          <th>目标点 v 的颜色</th>
-          <th>大白话含义（用“绳子”理解）</th>
-          <th>有没有环？</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><span class="edge-badge eb-tree">Tree Edge（树边）</span></td>
-          <td><code>WHITE</code>（未访问）</td>
-          <td>踩到全新的路口，拉长脚下的绳子。</td>
-          <td>无</td>
-        </tr>
-        <tr>
-          <td><span class="edge-badge eb-back">Back Edge（回边）★</span></td>
-          <td><strong><code>GRAY</code>（在绳子上！）</strong></td>
-          <td><strong>箭头指回了自己身后的绳子 → 首尾闭合转成圈！</strong>（HKU 2026.11.23 真题）</td>
-          <td><strong>100% 有环！</strong></td>
-        </tr>
-        <tr>
-          <td><span class="edge-badge eb-cross">Forward Edge（前向边）</span></td>
-          <td><code>BLACK</code>（已收工后代）</td>
-          <td>抄近道连到早已查完的“后代”节点，单向汇合。</td>
-          <td>无</td>
-        </tr>
-        <tr>
-          <td><span class="edge-badge eb-cross">Cross Edge（交叉边）</span></td>
-          <td><code>BLACK</code>（已收工旁支）</td>
-          <td>跨岔路汇合到早已查完的“旁支”节点（如菱形图 <code>C→B</code>）。</td>
-          <td><strong>绝不是环！</strong></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="micro-check">
+      <div class="micro-check-title">随堂微检 4 · 零压力自测（Kahn 算法与 DAG 判环）</div>
+      <div class="micro-check-stem">对一张包含 5 个顶点的有向图运行 Kahn 算法，当零入度队列变空、算法停止时，一共只输出了 3 个顶点。关于这张图，以下哪句判断必然成立？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！输出顶点数 3 &lt; 5（|V|），说明剩下的 2 个顶点入度全 ≥ 1、互相卡死，必然存在至少一个有向环，该图不是 DAG。">A. 这张图一定存在至少一个有向环（不是 DAG）</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="就算图不连通，只要没有环（DAG），每个连通分量里总会有入度为 0 的起点，Kahn 算法依然能把全部 5 个点排完！排不完的唯一原因是存在有向环。">B. 这张图一定是不连通图，但可能没有环</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="如果剩下 2 个点里哪怕有 1 个入度为 0，它就应该已经进入零入度队列被弹出了；之所以停住，正是因为剩下所有点的入度都 ≥ 1。">C. 剩下的 2 个顶点入度一定都等于 0</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="是否存在拓扑序是图的固有属性（是否为 DAG），与队列中同层零入度节点的弹出顺序无关——有环时无论怎么选顺序都会卡住。">D. 换个出队顺序重跑 Kahn 就能把 5 个点排全</button>
+      </div>
+      <div class="mc-feedback" hidden></div>
+    </div>
 
-    <h3>3.3 方法二：Kahn 算法（「剥洋葱排课表」，比 DFS 还直观！）</h3>
-    <p>不想记颜色？用 <strong>Kahn 算法（HKU 2026.11.22 真题）</strong>直接按选课逻辑一步步“剥壳”：</p>
-    <ol class="dt-mini-list">
-      <li><strong>数前置课</strong>：算出每个节点的<strong>入度</strong>（有几条箭头指向自己）。</li>
-      <li><strong>专挑零门槛</strong>：把所有<strong>入度 = 0</strong> 的节点放进队列（这些课现在就能学）。</li>
-      <li><strong>学完划掉箭头</strong>：每次从队列弹出一个点写进课表，并把它射出去的箭头全部擦掉 → 邻居的前置课少了一门，<strong>入度减 1</strong>；谁的入度刚减到 <code>0</code>，立刻入队！</li>
-      <li><strong>一句话判环</strong>：队列空的时候数一数排出了几门课——<strong>全部 <code>|V|</code> 个都排完 = 没环（DAG）</strong>；如果<strong>还剩几个点没排出来，且它们入度全 ≥ 1</strong>（互相卡死、剥不动了）→ <strong>100% 证明剩下的点里藏着有向环！</strong></li>
-    </ol>
-
-    <h3>3.4 交互拆解台：4 种场景一步不跳慢慢看（支持回退！）</h3>
+    <h3>3.3 交互拆解台：4 种场景一步不跳慢慢看（支持回退！）</h3>
+    <div class="lab-guide">
+      <strong>🧪 实验指引（DFS 三色标记 &amp; Kahn 入度剥壳步进器）：</strong>先在下拉菜单里对比 <strong>演示 1（有环抓 Back Edge）</strong> 与 <strong>演示 2（菱形图撞 BLACK 无环）</strong>，再切换 <strong>演示 3（Kahn 排完 4 门课）</strong> 与 <strong>演示 4（Kahn 遇环卡死）</strong>。<br>
+      <strong>观察重点：</strong>每点一次「下一步」，同步盯着下方实时状态栏——DFS 模式重点看「脚下绳子 / 递归栈」里有哪些 <code>GRAY</code> 点；Kahn 模式重点看「入度 = 0 队列」与「已弹出计数 / 4」。
+    </div>
     <div class="sandbox">
       <div class="dt-toolbar">
         <label for="graph-demo-mode" style="margin:0;font-weight:600;color:var(--ink);">切换场景：</label>
@@ -320,7 +981,7 @@
           <option value="dfs_cycle">演示 1 · DFS 抓有向环（一步不跳看绳子首尾相撞！）</option>
           <option value="dfs_dag">演示 2 · DFS 破解菱形图陷阱（撞到 BLACK = 汇合无环！）</option>
           <option value="kahn">演示 3 · Kahn 剥壳排课表（无环 DAG · HKU 2026.11.22）</option>
-          <option value="kahn_cycle">演示 4 · Kahn 遇到有环卡死（同一张有环图，对比看秒懂！）</option>
+          <option value="kahn_cycle">演示 4 · Kahn 遇到有环卡死（同一张有环图，对比看一目了然！）</option>
         </select>
       </div>
       <div class="dt-toolbar">
@@ -387,12 +1048,12 @@
         <strong>本课关联文档：</strong>
         <a href="./0006-integrals-and-linear-algebra.html">← Lesson 0006: 积分与线性代数保底</a> ·
         <a href="../reference/graph-theory-cheatsheet.html">图论高频速查表（可打印）</a> ·
-        <span>下一课（Day 8）：Lesson 0008 二叉树遍历还原（BST / 前+中推后序）+ 时间复杂度速断（对数 / 调和级数 / 滑窗 / 递归）</span>
+        <a href="./0008-trees-and-complexity.html">下一课：Lesson 0008 二叉树与复杂度 →</a>
       </p>
 
       <div class="agent-reminder">
         <strong>刷完把 6 题得分（特别是 Q5 隔板法与 Q6 永真式是否全过！）发给我！</strong>
-        有任何一步卡壳或对某题干扰项有异议，随时直接问我；验收通过后立刻帮你更新 <code>GLOSSARY.md</code> 与 <code>SYLLABUS.md</code>，再无缝解锁 <strong>Lesson 0008（树遍历 + 复杂度速断）</strong>！
+        有任何一步卡壳或对某题干扰项有异议，随时直接问我；验收通过后帮你更新 <code>GLOSSARY.md</code> 与 <code>SYLLABUS.md</code>，再继续进入 <strong><a href="./0008-trees-and-complexity.html">Lesson 0008（二叉树与复杂度）</a></strong>！
       </div>
     </footer>
   </main>
@@ -840,48 +1501,48 @@
       secondsPerQuestion: 108,
       questions: [
         {
-          tag: 'Handshake Lemma · HKU 2026.11.22 Prototype',
-          stem: 'A simple undirected graph has 6 vertices whose degrees are 5, 4, 3, 3, 3, and 2. How many edges does this graph have?',
-          options: ['5 edges', '8 edges', '9 edges', '10 edges', '20 edges'],
-          answer: 3, // D
-          explanation: '由握手定理 ∑deg(v) = 2|E|：度数总和 = 5 + 4 + 3 + 3 + 3 + 2 = 20，因此边数 |E| = 20 / 2 = 10。（选 20 是忘了除以 2！）',
+          tag: 'Handshake Lemma & Tree · T06-Q02',
+          stem: 'A tree has n vertices. What is the sum of the degrees of all its vertices?',
+          options: ['n', '2n', '2(n - 1)', 'n - 1', '2n - 1'],
+          answer: 2, // C
+          explanation: '一棵无向树 n 个顶点，必有 n - 1 条边。根据握手定理，度数和为边的两倍，即 Σ deg(v) = 2(n - 1)。（如果选 E 说明忘乘2，选 D 说明忘了握手定理！）',
           citation: { label: 'MIT 6.042J Ch. 11', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
         },
         {
-          tag: 'Bipartite Graph · HKU 2026.11.23 Exact Prototype',
-          stem: 'A simple bipartite graph G = (U, V, E) has |U| = 5 and |V| = 6. What is the maximum possible number of edges in G?',
-          options: ['11 edges', '30 edges', '45 edges', '55 edges', '60 edges'],
+          tag: 'Bipartite Max Edges · T06-Q04',
+          stem: 'A bipartite graph G = (U, V, E) has partitions of size |U| = 5 and |V| = 6. What is the maximum possible number of edges in G?',
+          options: ['11', '30', '45', '55', '60'],
           answer: 1, // B
-          explanation: '二分图严禁组内连边，最大边数即完全二分图 K₅,₆ 的边数 |U| × |V| = 5 × 6 = 30。（55 = C(11,2) 是普通完全图 K₁₁ 的边数，违背了二分图条件！）',
+          explanation: '二分图严禁组内连边，最大边数即完全二分图 K₅,₆ 的边数 |U| × |V| = 5 × 6 = 30。（选 55 = C(11,2) 则是把禁止的组内边全加上了！）',
           citation: { label: 'MIT 6.042J Ch. 12', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' }
         },
         {
-          tag: 'Directed DFS Cycle · HKU 2026.11.23 Prototype',
-          stem: 'During a Depth-First Search (DFS) on a directed graph, encountering which type of edge guarantees that the graph contains a directed cycle?',
+          tag: 'Dijkstra Negative Weight · T06-Q07',
+          stem: 'Why does Dijkstra\'s algorithm fail with negative edge weights?',
           options: [
-            'Tree edge (to unvisited node)',
-            'Cross edge (to finished branch)',
-            'Forward edge (to finished child)',
-            'Bridge edge (disconnects graph)',
-            'Back edge (to active ancestor)'
+            'It runs in O(V^2) time, which is too slow',
+            'It assumes finalized nodes cannot be reached via a shorter path later',
+            'It cannot handle directed graphs properly',
+            'It requires an adjacency matrix to work',
+            'It greedily chooses the longest path instead'
           ],
-          answer: 4, // E
-          explanation: '有向图含环当且仅当 DFS 出现 Back Edge（回边），即从当前点指向仍在递归栈上（GRAY）的活跃祖先。Cross Edge 和 Forward Edge 都指向已退栈（BLACK）节点，不构成环。',
-          citation: { label: 'Erickson Ch. 6', url: 'http://jeffe.cs.illinois.edu/teaching/algorithms/' }
+          answer: 1, // B
+          explanation: 'Dijkstra 贪心地假设：一旦一个节点被弹出（盖章锁定），由于边权非负，未来不可能存在更短的路径绕回它。负权边打破了这一基石！(解药是 Bellman-Ford)。',
+          citation: { label: 'Erickson Ch. 8', url: 'http://jeffe.cs.illinois.edu/teaching/algorithms/' }
         },
         {
-          tag: 'Topological Sort · HKU 2026.11.22 Prototype',
-          stem: 'Which graph algorithm computes a topological ordering of a DAG by repeatedly removing vertices with in-degree 0 and updating neighbor in-degrees?',
+          tag: 'Dijkstra Complexity · T06-Q08',
+          stem: 'What is the time complexity of Dijkstra\'s algorithm using an adjacency list and a binary min-heap?',
           options: [
-            "Kahn's algorithm",
-            "Prim's algorithm",
-            "Kruskal's algorithm",
-            "Dijkstra's algorithm",
-            "Bellman-Ford algorithm"
+            'O(V^2)',
+            'O(E + V log V)',
+            'O((V + E) log V)',
+            'O(VE)',
+            'O(V log E)'
           ],
-          answer: 0, // A
-          explanation: '反复弹出入度为 0 的顶点并把邻接点入度减 1，正是 Kahn\'s algorithm（O(V+E)）。Prim/Kruskal 求最小生成树，Dijkstra/Bellman-Ford 求最短路。',
-          citation: { label: 'Erickson Ch. 6', url: 'http://jeffe.cs.illinois.edu/teaching/algorithms/' }
+          answer: 2, // C
+          explanation: '使用二叉最小堆：提取最小元素 V 次（V log V），松弛边/Decrease-Key E 次（E log V），总共 O((V + E) log V)。而 O(V^2) 是简单数组实现，O(E + V log V) 是斐波那契堆实现。',
+          citation: { label: 'Erickson Ch. 8', url: 'http://jeffe.cs.illinois.edu/teaching/algorithms/' }
         },
         {
           tag: 'Interleaved Math Repair · Stars & Bars (LR-0006)',
@@ -907,6 +1568,121 @@
         }
       ]
     });
+  </script>
+  <script>
+    (() => {
+      const toggleBtn = document.getElementById('toggleAllStepsBtn');
+      const COLLAPSED_LABEL = '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      const EXPANDED_LABEL = '📚 当前：全部展开复盘模式（点击切回逐步引导）';
+
+      function syncAllLaddersUI() {
+        const isGlobalExpanded = document.body.classList.contains('expand-all-steps');
+        document.querySelectorAll('.step-ladder').forEach((ladder) => {
+          const items = Array.from(ladder.querySelectorAll('.step-item'));
+          const nextBtn = ladder.querySelector('.ladder-next');
+          const showAllBtn = ladder.querySelector('.ladder-show-all');
+          const openCount = isGlobalExpanded
+            ? items.length
+            : items.filter((el) => el.classList.contains('is-open')).length;
+
+          if (nextBtn) {
+            if (openCount >= items.length) {
+              nextBtn.disabled = true;
+              nextBtn.textContent = '✓ 本模块 ' + items.length + ' 步已全部展开';
+            } else {
+              nextBtn.disabled = false;
+              nextBtn.textContent = '展开第 ' + (openCount + 1) + ' 步（共 ' + items.length + ' 步）→';
+            }
+          }
+          if (showAllBtn) {
+            if (isGlobalExpanded) {
+              showAllBtn.disabled = true;
+              showAllBtn.textContent = '已在全部展开模式';
+            } else {
+              showAllBtn.disabled = false;
+              showAllBtn.textContent = openCount >= items.length ? '收起回第 1 步' : '展开本模块全部 ' + items.length + ' 步';
+            }
+          }
+        });
+      }
+
+      document.querySelectorAll('.step-ladder').forEach((ladder) => {
+        const items = Array.from(ladder.querySelectorAll('.step-item'));
+        items.forEach((item, idx) => {
+          if (idx === 0) item.classList.add('is-open');
+          else item.classList.remove('is-open');
+        });
+
+        const nextBtn = ladder.querySelector('.ladder-next');
+        const showAllBtn = ladder.querySelector('.ladder-show-all');
+
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            const closed = items.find((el) => !el.classList.contains('is-open'));
+            if (closed) {
+              closed.classList.add('is-open');
+              syncAllLaddersUI();
+            }
+          });
+        }
+
+        if (showAllBtn) {
+          showAllBtn.addEventListener('click', () => {
+            const allOpen = items.every((el) => el.classList.contains('is-open'));
+            if (allOpen) {
+              items.forEach((item, idx) => {
+                if (idx === 0) item.classList.add('is-open');
+                else item.classList.remove('is-open');
+              });
+            } else {
+              items.forEach((item) => item.classList.add('is-open'));
+            }
+            syncAllLaddersUI();
+          });
+        }
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const expanded = document.body.classList.toggle('expand-all-steps');
+          toggleBtn.textContent = expanded ? EXPANDED_LABEL : COLLAPSED_LABEL;
+          toggleBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+          syncAllLaddersUI();
+        });
+      }
+
+      syncAllLaddersUI();
+
+      document.querySelectorAll('.micro-check').forEach((box) => {
+        const buttons = Array.from(box.querySelectorAll('.mc-opt'));
+        const feedback = box.querySelector('.mc-feedback');
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const isCorrect = btn.getAttribute('data-correct') === 'true';
+            const msg = btn.getAttribute('data-feedback') || '';
+
+            buttons.forEach((b) => {
+              b.classList.remove('is-selected', 'is-right', 'is-gentle');
+              if (b.getAttribute('data-correct') === 'true') {
+                b.classList.add('is-right');
+              }
+            });
+
+            btn.classList.add('is-selected');
+            if (!isCorrect) {
+              btn.classList.add('is-gentle');
+            }
+
+            if (feedback) {
+              feedback.hidden = false;
+              feedback.className = 'mc-feedback ' + (isCorrect ? 'is-ok' : 'is-hint');
+              feedback.innerHTML = (isCorrect ? '<strong>✓ 理解到位！</strong>' : '<strong>💡 差一点点，看看原因：</strong>') + msg;
+            }
+          });
+        });
+      });
+    })();
   </script>
 </body>
 </html>

@@ -370,6 +370,236 @@ footer {
 }
 footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
 footer a:hover { text-decoration: underline; }
+
+/* Pedagogical Reading Mode, Step Ladders & Micro-Checks */
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.mode-toggle-btn {
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-light);
+  color: #0369a1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mode-toggle-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+body.expand-all-steps .mode-toggle-btn {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: #115e59;
+}
+body.expand-all-steps .mode-toggle-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.step-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.step-item {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.step-item.revealed,
+body.expand-all-steps .step-item,
+.step-ladder.all-revealed .step-item {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}
+.step-item[data-step-type="intuition"] { border-left-color: var(--primary); }
+.step-item[data-step-type="walkthrough"] { border-left-color: var(--accent); }
+.step-item[data-step-type="trap"] { border-left-color: var(--danger); background: #fffafb; }
+.step-item[data-step-type="formal"] { border-left-color: #0369a1; }
+.step-item[data-step-type="shortcut"] { border-left-color: var(--warning); background: #fffdf5; }
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-item[data-step-type="walkthrough"] .step-badge { background: var(--accent-light); color: #115e59; }
+.step-item[data-step-type="trap"] .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-item[data-step-type="formal"] .step-badge { background: var(--primary-light); color: #0369a1; }
+.step-item[data-step-type="shortcut"] .step-badge { background: var(--warning-light); color: #92400e; }
+
+.step-item h3 {
+  margin: 4px 0 10px 0;
+  font-size: 1.04rem;
+  color: #0f172a;
+}
+.step-item ul, .step-item ol {
+  margin: 6px 0 10px 20px;
+}
+.step-item li {
+  margin-bottom: 6px;
+}
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f1f5f9;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  margin-top: 2px;
+}
+.ladder-progress {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ladder-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ladder-next {
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.ladder-next:hover { opacity: 0.9; }
+.ladder-next:disabled {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  cursor: default;
+  opacity: 1;
+}
+.ladder-show-all {
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ladder-show-all:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+body.expand-all-steps .ladder-controls {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+body.expand-all-steps .ladder-next,
+body.expand-all-steps .ladder-show-all {
+  display: none;
+}
+
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 11px 15px;
+  margin: 10px 0 14px 0;
+  font-size: 0.9rem;
+  color: #134e4a;
+}
+.lab-guide strong { color: #0f766e; }
+
+.micro-check {
+  background: #ffffff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px 0 4px 0;
+}
+.micro-check-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+.micro-check-q {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+.mc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mc-opt {
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mc-opt:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.mc-opt.mc-right {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+}
+.mc-opt.mc-hint {
+  background: var(--warning-light);
+  border-color: var(--warning);
+  color: #92400e;
+}
+.mc-fb {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.mc-fb.show { display: block; }
+.mc-fb.mc-fb-ok {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  color: #064e3b;
+}
+.mc-fb.mc-fb-try {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  color: #78350f;
+}
 </style>
 </head>
 <body>
@@ -377,14 +607,120 @@ footer a:hover { text-decoration: underline; }
 <header>
   <div>
     <span class="badge badge-hk">双轨课 · CS 复杂度进阶 (Q19) + 数学求导进阶 (Q9)</span>
-    <span class="badge badge-tip">Lesson 0013 · 港大高频原题直击</span>
-    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+    <span class="badge badge-tip">Lesson 0013 · 港大高频核心精讲</span>
+    <span class="badge badge-zero">零基础循序渐进 · 从直觉到考场</span>
   </div>
   <h1>复杂度进阶（主定理 / Anagram / Huffman）× 求导进阶（拐点 / 四次最值 / 二阶导）</h1>
-  <p class="subtitle">一边用「递归树拔河直觉」3 秒秒杀主定理与经典算法复杂度，一边把拐点变号陷阱、闭区间四次最值和商法则二阶导彻底拿下！</p>
+  <p class="subtitle">不甩干巴巴的公式、不跳过任何一步推导：先从生活直觉和极小例子把递归树、经典算法与曲线凹凸彻底揉碎讲懂，再自然长出定理规律与考场提速卡。</p>
   <div class="top-links">
-    <a href="./0011-memory-gc-and-oop.html">← Lesson 0011: 内存/GC/OOP + 概率分布</a>
+      <a href="../comics/lesson13-calc-mt-interactive/index.html">🎨 哆啦A梦可互动漫画版：主定理 Boss 战 & 微积分救命急救</a>
+      <a href="../question-bank/index.html">📝 题库刷题</a>
+    <a href="./0012-bitwise-and-limits.html">← 上一课：Lesson 0012 位运算与极限</a>
     <a href="../reference/calculus-linalg-cheatsheet.html">微积分与线代速查表</a>
+    <a href="./0014-python-copy-and-logic.html">下一课：Lesson 0014 Python 拷贝与逻辑 →</a>
+  </div>
+  <div class="card" id="mt-arena">
+  <h2>🏆 Interactive Master Theorem 3-Step Arena</h2>
+  <p>测试不同用例，观察 n^(log_b a) 与 f(n) 的拔河对决！</p>
+  <div class="dt-toolbar">
+    <button class="dt-pill" onclick="runMTArena(9, 3, 'n²')">Case 2: 9T(n/3) + n²</button>
+    <button class="dt-pill" onclick="runMTArena(4, 2, 'n')">Case 1: 4T(n/2) + n</button>
+    <button class="dt-pill" onclick="runMTArena(2, 2, 'n²')">Case 3: 2T(n/2) + n²</button>
+    <button class="dt-pill" onclick="runMTArena(2, 2, 'n')">Case 2: 2T(n/2) + n</button>
+  </div>
+  <div class="formula-box" id="mt-output">
+    👈 点击上方按钮开始主定理判定过程
+  </div>
+</div>
+
+<div class="card">
+  <h2>💣 微积分 6 大核心考点排雷卡</h2>
+  <div class="step-ladder">
+    <button class="ladder-show-all">一键展开排雷指南</button>
+    
+    <div class="step-item" data-step="1">
+      <div class="step-icon">1</div>
+      <div class="step-content">
+        <h3>T05-Q04: 共轭分子有理化极限</h3>
+        <p><code>lim(x→0) (√(x+4) − 2) / x</code></p>
+        <p>分子分母同乘 <code>√(x+4) + 2</code>，得 <code>x / [x(√(x+4)+2)] = 1/(2+2) = 1/4</code>。<br>
+        洛必达秒杀：<code>1 / (2√4) = 1/4</code></p>
+      </div>
+    </div>
+    
+    <div class="step-item" data-step="2">
+      <div class="step-icon">2</div>
+      <div class="step-content">
+        <h3>T05-Q05: 闭区间 [0,4] 绝对最值排排坐</h3>
+        <p><code>g(x) = x⁴ − 8x² + 20</code></p>
+        <p>求导 <code>g'(x) = 4x³ − 16x = 4x(x−2)(x+2) = 0</code>。在 <code>[0,4]</code> 内驻点为 <code>x=2</code>，端点为 <code>0, 4</code>。</p>
+        <ul>
+          <li><code>g(0) = 20</code></li>
+          <li><code>g(2) = 16 − 32 + 20 = 4</code> 🥇 绝对最小值</li>
+          <li><code>g(4) = 256 − 128 + 20 = 148</code></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="step-item" data-step="3">
+      <div class="step-icon">3</div>
+      <div class="step-content">
+        <h3>T05-Q08: 拐点变号验票机</h3>
+        <p><code>f(x) = x³ − 6x² + 9x + 1</code></p>
+        <p><code>f''(x) = 6x − 12 = 0</code> 且在 <code>x=2</code> 处 <b>变号（− → +）</b>！<br>
+        陷阱对比：<code>y = x⁴</code>，<code>y''(0)=0</code> 但 <code>y''=12x²≥0</code> 永不变号，不是拐点！</p>
+      </div>
+    </div>
+    
+    <div class="step-item" data-step="4">
+      <div class="step-icon">4</div>
+      <div class="step-content">
+        <h3>T05-Q09: ln(x²+1) 的二阶导 商法则</h3>
+        <p><code>y' = 2x/(x²+1)</code></p>
+        <p>商法则：<code>y'' = [2(x²+1) − 2x(2x)] / (x²+1)² = (2 − 2x²) / (x²+1)²</code></p>
+      </div>
+    </div>
+
+    <div class="step-item" data-step="5">
+      <div class="step-icon">5</div>
+      <div class="step-content">
+        <h3>T05-Q13: (1−x²)^(3/2) 二阶导通分</h3>
+        <p><code>f'(x) = (3/2)(1−x²)^(1/2)(−2x) = −3x√(1−x²)</code></p>
+        <p>乘积+链式+通分：<code>f''(x) = −3√(1−x²) + 3x²/√(1−x²) = (6x² − 3) / √(1−x²)</code></p>
+      </div>
+    </div>
+
+    <div class="step-item" data-step="6">
+      <div class="step-icon">6</div>
+      <div class="step-content">
+        <h3>T05-Q14: 链式求导早代值法</h3>
+        <p><code>y = (x − √(2x+1))³</code> at <code>x = 4</code></p>
+        <p>绝不展开三次方！先化简零件再代值：<code>√9 = 3</code>，内部=1，内部导数 <code>1 − 1/√9 = 2/3</code>。<br>
+        <code>y'(4) = 3(1)² · (2/3) = 2</code></p>
+      </div>
+    </div>
+    <button class="ladder-next">下一步</button>
+  </div>
+</div>
+
+<script>
+function runMTArena(a, b, f_n) {
+  let logba = Math.log(a) / Math.log(b);
+  let redTeam = 'n^' + (logba === 1 ? '' : logba);
+  let resultHtml = <b>Step 1:</b> a=, b= ➔ c_crit = log_() = <br>;
+  resultHtml += <b>Step 2 拔河:</b> 🔴 红队 <code></code> vs 🔵 蓝队 <code>f(n)=</code><br>;
+  if ((redTeam === 'n^2' && f_n === 'n²') || (redTeam === 'n^1' && f_n === 'n') || (redTeam === 'n' && f_n === 'n')) {
+    resultHtml += 💥 平局 (Case 2)! 乘 log n<br><b>Step 3 结论:</b> Θ( log n);
+  } else if (logba > 1) {
+    resultHtml += 💥 红队胜 (Case 1)!<br><b>Step 3 结论:</b> Θ();
+  } else {
+    resultHtml += 💥 蓝队胜 (Case 3)!<br><b>Step 3 结论:</b> Θ();
+  }
+  document.getElementById('mt-output').innerHTML = resultHtml;
+}
+</script>
+<div class="reading-mode-bar">
+    <button type="button" id="toggleAllStepsBtn" class="mode-toggle-btn">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
   </div>
 </header>
 
@@ -398,45 +734,173 @@ footer a:hover { text-decoration: underline; }
 <!-- ==================== TAB 1: MASTER THEOREM ==================== -->
 <section id="t1" class="tab-panel active">
   <div class="card">
-    <h2>1. 主定理 Master Theorem：递归树「叶子 vs 树根」拔河 3 秒秒杀！</h2>
-    <p>遇到分治递归式 <code>T(n) = a·T(n/b) + f(n)</code>（其中 <code>a ≥ 1, b &gt; 1</code>），完全不用死记硬背希腊字母！把它想成一棵<strong>不断分叉的递归树</strong>：</p>
-    <div class="formula-box">
-      核心比拼：<strong>最底层叶子总人数 n<sup>log<sub>b</sub>a</sup></strong> &nbsp;&nbsp;VS&nbsp;&nbsp; <strong>树根这一层干的活 f(n)</strong>
-    </div>
-    <p style="font-size:0.9rem;color:var(--text-muted);">为什么最底层有 <code>n<sup>log<sub>b</sub>a</sup></code> 片叶子？因为每次把问题规模除以 <code>b</code>，一共砍 <code>log<sub>b</sub>n</code> 层就到底；每层分支数乘 <code>a</code>，底层叶子数 = <code>a<sup>log<sub>b</sub>n</sup> = n<sup>log<sub>b</sub>a</sup></code>！</p>
+    <h2>1. 主定理（Master Theorem）：先别背公式，五步看透递归树谁在扛大头</h2>
+    <p>很多同学一看见 <code>T(n) = a·T(n/b) + f(n)</code> 和 <code>n<sup>log<sub>b</sub>a</sup></code> 就头大——其实它一点都不玄乎！我们一步一步从「分包干活的公司」讲起，保证每一步算术都能用肉眼验算。</p>
 
-    <div class="grid-3">
-      <div class="mini-card" style="border-top:3px solid var(--accent);">
-        <strong class="card-title" style="color:var(--accent);">Case 1 · 叶子碾压（Leaves Win）</strong>
-        <code>f(n)</code> 比 <code>n<sup>log<sub>b</sub>a</sup></code> 多项式级更小（如 <code>d &lt; log<sub>b</sub>a</code>）<br>
-        → <strong>听叶子的：<code>Θ(n<sup>log<sub>b</sub>a</sup>)</code></strong><br>
-        <span style="display:inline-block;margin-top:6px;background:var(--danger-light);color:#991b1b;padding:2px 6px;border-radius:4px;font-size:0.82rem;font-weight:700;">HKU 11.29 沪原题</span><br>
-        <code>T(n) = 4T(n/2) + n</code>：叶子 <code>n<sup>log₂4</sup> = n²</code> 碾压树根 <code>n</code> → <strong><code>Θ(n²)</code></strong>！
+    <div class="step-ladder" data-ladder="mt">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>把递归式想象成一家「层层分包干活」的树形公司</h3>
+        <p>假设你是公司 CEO，接到一个规模为 <code>n</code> 的大项目（比如整理 <code>n</code> 份文件）。你不想自己从头干到尾，于是定下一条规则：</p>
+        <ul>
+          <li>把大项目拆成 <strong><code>a</code> 个小项目</strong>，分包给 <code>a</code> 位部门经理；</li>
+          <li>每个小项目的规模缩小为原来的 <code>1/b</code>，也就是 <strong><code>n / b</code></strong>（必须有 <code>b &gt; 1</code>，任务才会越切越小）；</li>
+          <li>你自己负责「拆任务 + 等大家交回成果后汇总合并」，这份管理杂活花掉的工作量叫 <strong><code>f(n)</code></strong>。</li>
+        </ul>
+        <p>每位经理拿到规模 <code>n/b</code> 的任务后，也照猫画虎再拆成 <code>a</code> 份发给下级……一层层传下去，直到任务规模小到 <code>1</code>（底层实习生，直接 1 步搞定）。整家公司总共花的时间，就写成递归式：</p>
+        <div class="formula-box">
+          <code>T(n) = a · T(n/b) + f(n)</code> &nbsp;（<code>a</code> = 每层分叉人数，<code>b</code> = 规模缩小倍率，<code>f(n)</code> = 本层拆合工作量）
+        </div>
+        <p><strong>先抛一个直觉问题：</strong>把从 CEO 到最底层实习生所有人的工作量加起来，最终总开销会由谁决定？仔细想，其实只有三种命运：要么<strong>最底层实习生人数太多把整家公司压垮（叶子赢）</strong>，要么<strong>每一层总活差不多重（打平）</strong>，要么<strong>CEO 自己汇总的活太重、底下全加起来都是零头（树根赢）</strong>！</p>
       </div>
-      <div class="mini-card" style="border-top:3px solid var(--primary);">
-        <strong class="card-title">Case 2 · 旗鼓相当（Tie）</strong>
-        <code>f(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</code>（即 <code>d = log<sub>b</sub>a</code>）<br>
-        → 每层工作量一样大，乘上树高 <code>log n</code>：<br>
-        <strong><code>Θ(n<sup>log<sub>b</sub>a</sup> · log n)</code></strong><br>
-        • Merge Sort：<code>2T(n/2)+n → Θ(n log n)</code><br>
-        • Binary Search：<code>T(n/2)+1 → Θ(log n)</code>
-      </div>
-      <div class="mini-card" style="border-top:3px solid var(--warning);">
-        <strong class="card-title" style="color:var(--warning);">Case 3 · 树根碾压（Root Wins）</strong>
-        <code>f(n)</code> 比 <code>n<sup>log<sub>b</sub>a</sup></code> 多项式级更大（即 <code>d &gt; log<sub>b</sub>a</code>，且满足正则条件 <code>a·f(n/b) ≤ c·f(n)</code>）<br>
-        → <strong>听树根的：<code>Θ(f(n))</code></strong><br>
-        • 例如 <code>2T(n/2) + n²</code>：树根 <code>n²</code> 碾压叶子 <code>n</code> → <strong><code>Θ(n²)</code></strong>！
-      </div>
-    </div>
 
-    <div class="alert-box">
-      <strong>⚠️ 考场 1 秒排雷：</strong>千万别一看见 <code>T(n/2) + n</code> 就条件反射选 <code>Θ(n log n)</code>！HKU 2026.11.29 沪原题是 <code><strong>4</strong>T(n/2) + n</code>（前面系数是 <strong>4</strong> 不是 2），所以 <code>log₂4 = 2</code>，叶子是 <code>n²</code>，直接把树根 <code>n</code> 碾压成 <strong><code>Θ(n²)</code></strong>！
+      <!-- Step 2 -->
+      <div class="step-item" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>拿 <code>n = 8</code> 一层层掰开算，顺手推出 <code>n<sup>log<sub>b</sub>a</sup></code> 到底从哪冒出来的！</h3>
+        <p>先看最经典的归并排序递归式：<code>T(n) = 2T(n/2) + n</code>（每次分给 <code>2</code> 个人，任务减半，本层合并花 <code>n</code>），规定规模缩到 <code>1</code> 时 <code>T(1) = 1</code>。我们直接代入 <strong><code>n = 8</code></strong>，一层一层把人数和工作量全写出来：</p>
+        <table class="data-table">
+          <thead>
+            <tr><th>层级</th><th>本层节点数（人数）</th><th>单个任务规模</th><th>本层总工作量 = 人数 × 单人合并活</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Layer 0（树根 Root）</strong></td><td><code>1 = 2⁰</code></td><td><code>8</code></td><td><code>1 × 8 = 8</code></td></tr>
+            <tr><td><strong>Layer 1</strong></td><td><code>2 = 2¹</code></td><td><code>8 / 2 = 4</code></td><td><code>2 × 4 = 8</code></td></tr>
+            <tr><td><strong>Layer 2</strong></td><td><code>4 = 2²</code></td><td><code>8 / 4 = 2</code></td><td><code>4 × 2 = 8</code></td></tr>
+            <tr><td><strong>Layer 3（底层叶子 Leaves）</strong></td><td><code>8 = 2³</code></td><td><code>8 / 8 = 1</code>（到底！）</td><td><code>8 × 1 = 8</code></td></tr>
+          </tbody>
+        </table>
+        <p>数一数总账：规模从 <code>8 → 4 → 2 → 1</code> 一共除以 2 三次（<code>log₂8 = 3</code>），算上第 0 层一共 <strong><code>log₂8 + 1 = 4</code> 层</strong>，每层都是 <code>8</code>，所以总工作量 = <code>8 × (log₂8 + 1) = 32</code>；推广到任意 <code>n</code> 就是 <code>n · (log₂n + 1) = <strong>Θ(n log n)</strong></code>！</p>
+
+        <div class="step-box" style="margin:12px 0;">
+          <strong>🔍 绝不跳步推导：为什么任意 <code>a, b</code> 时，最底层叶子数一定是 <code>n<sup>log<sub>b</sub>a</sup></code>？</strong>
+          <ol style="margin-top:6px;">
+            <li><strong>第 <code>k</code> 层有多少人、每人任务多大？</strong> 每往下一层人数乘 <code>a</code>、规模除以 <code>b</code>，所以第 <code>k</code> 层有 <strong><code>a<sup>k</sup></code></strong> 个节点，每个节点规模为 <strong><code>n / b<sup>k</sup></code></strong>。</li>
+            <li><strong>一共几层才到底（树高 <code>k</code>）？</strong> 规模缩到 <code>1</code> 时到达最底层：<code>n / b<sup>k</sup> = 1</code> ⇒ <code>b<sup>k</sup> = n</code> ⇒ 两边取以 <code>b</code> 为底的对数，立刻得到树高 <strong><code>k = log<sub>b</sub>n</code></strong>。</li>
+            <li><strong>换底变形（把 <code>n</code> 搬到底数位置！）：</strong> 底层叶子数是 <code>a<sup>k</sup> = a<sup>log<sub>b</sub>n</sup></code>。根据对数定义，任何正数 <code>a</code> 都可以写成 <code>b<sup>log<sub>b</sub>a</sup></code>（例如 <code>4 = 2<sup>log₂4</sup> = 2²</code>），代入进去：
+              <div class="formula-box" style="margin:8px 0;">
+                <code>a<sup>log<sub>b</sub>n</sup> = (b<sup>log<sub>b</sub>a</sup>)<sup>log<sub>b</sub>n</sup> = b<sup>(log<sub>b</sub>a)·(log<sub>b</sub>n)</sup> = (b<sup>log<sub>b</sub>n</sup>)<sup>log<sub>b</sub>a</sup> = <strong>n<sup>log<sub>b</sub>a</sup></strong></code>
+              </div>
+              用具体数字验算一遍（<code>a = 4, b = 2, n = 8</code>）：树高 <code>k = log₂8 = 3</code>，底层人数 <code>4³ = 64</code>；直接代公式 <code>8<sup>log₂4</sup> = 8² = 64</code>，分毫不差！
+            </li>
+          </ol>
+        </div>
+
+        <p><strong>现在用 <code>n = 8</code> 亲眼对比 3 个具体小例子，看每一层的总工作量怎么变化：</strong></p>
+        <div class="grid-3">
+          <div class="mini-card" style="border-top:3px solid var(--accent);">
+            <strong class="card-title" style="color:var(--accent);">例子 A：叶子碾压</strong>
+            <code>T(n) = 4T(n/2) + n</code>（<code>n=8</code>）<br>
+            L0: <code>1×8 = 8</code><br>
+            L1: <code>4×4 = 16</code><br>
+            L2: <code>16×2 = 32</code><br>
+            L3(叶): <strong><code>64×1 = 64</code></strong><br>
+            每层<strong>翻倍增长</strong>！光叶子 64 就大于上面所有层之和 56 → 听叶子的 <strong><code>Θ(n²)</code></strong>。
+          </div>
+          <div class="mini-card" style="border-top:3px solid var(--primary);">
+            <strong class="card-title">例子 B：旗鼓相当</strong>
+            <code>T(n) = 2T(n/2) + n</code>（<code>n=8</code>）<br>
+            L0: <code>1×8 = 8</code><br>
+            L1: <code>2×4 = 8</code><br>
+            L2: <code>4×2 = 8</code><br>
+            L3(叶): <code>8×1 = 8</code><br>
+            每层<strong>完全持平</strong>！每层工作量 × 层数 <code>log n</code> → <strong><code>Θ(n log n)</code></strong>。
+          </div>
+          <div class="mini-card" style="border-top:3px solid var(--warning);">
+            <strong class="card-title" style="color:var(--warning);">例子 C：树根碾压</strong>
+            <code>T(n) = 2T(n/2) + n²</code>（<code>n=8</code>）<br>
+            L0(根): <strong><code>1×8² = 64</code></strong><br>
+            L1: <code>2×4² = 32</code><br>
+            L2: <code>4×2² = 16</code><br>
+            L3: <code>8×1² = 8</code><br>
+            每层<strong>直接腰斩</strong>！光树根 64 就大于底下所有层之和 56 → 听树根的 <strong><code>Θ(n²)</code></strong>。
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>港大 11.29 真题最常见翻车：把 <code>4T(n/2) + n</code> 误当成 Merge Sort！</h3>
+        <div class="danger-box">
+          <strong>🚨 典型错误思路：</strong>考场上看到 <code>T(n) = 4T(n/2) + n</code>，眼睛一扫看到 <code>T(n/2) + n</code>，肌肉记忆冒出归并排序，顺手就选了 <code>Θ(n log n)</code> —— <strong>直接丢分！</strong>
+        </div>
+        <p><strong>为什么错了？</strong>刚才在 Step 2 例子 A 里我们亲手算过：归并排序每次只分给 <code>a = 2</code> 个人，每层活保持 <code>n</code>；而这里分给 <strong><code>a = 4</code></strong> 个人！分叉翻倍导致最底层叶子暴涨到 <code>n<sup>log₂4</sup> = n²</code>，树根的 <code>n</code> 在 <code>n²</code> 面前只是零头，正确答案是 <strong><code>Θ(n²)</code></strong>！</p>
+        <p><strong>顺手排掉第二个暗坑：</strong>那 <code>T(n) = 2T(n/2) + n log n</code> 是不是「树根赢」选 <code>Θ(n log n)</code>？<strong>不是！</strong>因为 <code>n log n</code> 比叶子 <code>n</code> 只大了对数级 <code>log n</code>，并没有大出一个多项式幂次 <code>n<sup>ε</sup></code>（比如 <code>n<sup>0.01</sup></code>），所以它不满足 Case 3 的「多项式级碾压」，而是属于 Case 2 的延伸，结果多乘一个 <code>log n</code> 变成 <code>Θ(n log²n)</code>。</p>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step-type="formal" data-step-label="自然长出公式与规律">
+        <span class="step-badge">Step 4 · 自然长出公式与规律</span>
+        <h3>水到渠成：主定理（Master Theorem）的正式三分支</h3>
+        <p>现在回头看教科书上的正式主定理，你会发现它不过是刚才三个等比数列（递增、持平、递减）的严谨数学表达！对 <code>T(n) = a·T(n/b) + f(n)</code>（<code>a ≥ 1, b &gt; 1</code>），拿<strong>底层叶子总量 <code>n<sup>log<sub>b</sub>a</sup></code></strong> 去和<strong>树根合并工作量 <code>f(n)</code></strong> 拔河：</p>
+        <div class="grid-3">
+          <div class="mini-card" style="border-top:3px solid var(--accent);">
+            <strong class="card-title" style="color:var(--accent);">Case 1 · 叶子碾压（Leaves Win）</strong>
+            存在常数 <code>ε &gt; 0</code> 使 <code>f(n) = O(n<sup>log<sub>b</sub>a − ε</sup>)</code><br>
+            （当 <code>f(n) = n<sup>d</sup></code> 时即 <code>d &lt; log<sub>b</sub>a</code>）<br>
+            → <strong><code>T(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</code></strong>
+          </div>
+          <div class="mini-card" style="border-top:3px solid var(--primary);">
+            <strong class="card-title">Case 2 · 旗鼓相当（Tie）</strong>
+            <code>f(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</code>（即 <code>d = log<sub>b</sub>a</code>）<br>
+            每层工作量相同，乘以树高 <code>log n</code>：<br>
+            → <strong><code>T(n) = Θ(n<sup>log<sub>b</sub>a</sup> · log n)</code></strong>
+          </div>
+          <div class="mini-card" style="border-top:3px solid var(--warning);">
+            <strong class="card-title" style="color:var(--warning);">Case 3 · 树根碾压（Root Wins）</strong>
+            <code>f(n) = Ω(n<sup>log<sub>b</sub>a + ε</sup>)</code>（即 <code>d &gt; log<sub>b</sub>a</code>）且满足正则条件（Regularity Condition）<code>a·f(n/b) ≤ c·f(n)</code>（<code>c &lt; 1</code>）<br>
+            → <strong><code>T(n) = Θ(f(n))</code></strong>
+          </div>
+        </div>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 1（主定理 Master Theorem 直觉小测 · 可随便点着试）</div>
+          <div class="micro-check-q">遇到递归式 <code>T(n) = 8T(n/2) + n²</code>，先算底层叶子指数 <code>log<sub>b</sub>a</code>，再和树根 <code>n²</code> 拔河，最终紧确复杂度是？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="树根确实是 n²，但我们还没算叶子有多庞大呢！这里 a = 8, b = 2，所以 log₂8 = 3，底层叶子总量是 n³，比 n² 高出一整个幂次，是叶子赢哦！">A. Θ(n²)</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="只有叶子指数和树根指数『完全打平』才会乘上 log n。这里叶子指数 log₂8 = 3，树根指数 d = 2，两者并没有打平（3 &gt; 2），所以听更大的叶子！">B. Θ(n² log n)</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！a = 8, b = 2 ⇒ log₂8 = 3，底层叶子总量是 n³，树根合并只有 n²。叶子以 n¹ 的多项式级优势碾压树根（Case 1），直接取 Θ(n³)！">C. Θ(n³)</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="别把 a = 8 直接当成指数啦！叶子指数是 log₂8 = 3（因为 2³ = 8），所以叶子总量是 n³，不是 n⁴。">D. Θ(n⁴)</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>真正搞懂原理之后，考场 3 步稳准解题口诀</h3>
+        <ol>
+          <li><strong>先抓 <code>a</code> 和 <code>b</code>，心算叶子指数 <code>c = log<sub>b</sub>a</code>：</strong>常考心算 <code>log₂1 = 0</code>、<code>log₂2 = 1</code>、<code>log₂4 = 2</code>、<code>log₂8 = 3</code>、<code>log₂3 ≈ 1.58</code>。</li>
+          <li><strong>再看 <code>f(n) = n<sup>d</sup></code> 的指数 <code>d</code>，直接比 <code>c</code> 和 <code>d</code>：</strong>
+            <code>c &gt; d</code> → 叶子赢 <code>Θ(n<sup>c</sup>)</code>；<code>c = d</code> → 打平乘树高 <code>Θ(n<sup>d</sup> log n)</code>；<code>c &lt; d</code> → 树根赢 <code>Θ(n<sup>d</sup>)</code>。</li>
+          <li><strong>4 个高频原型顺手记熟：</strong>
+            Binary Search <code>T(n/2) + 1 → Θ(log n)</code>；
+            Merge Sort <code>2T(n/2) + n → Θ(n log n)</code>；
+            <strong>HKU 11.29 原题 <code>4T(n/2) + n → Θ(n²)</code></strong>；
+            Karatsuba <code>3T(n/2) + n → Θ(n<sup>log₂3</sup>)</code>。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互实验：Master Theorem 拔河计算器 &amp; 递归树分层工作量图</h2>
-    <p>点选一键真题预设，或亲手拖动 <code>a</code>（子问题数）、<code>b</code>（缩小倍率）和 <code>f(n) = n<sup>d</sup></code> 的指数 <code>d</code>，看递归树每一层工作量如何向底部膨胀（叶子赢）、持平（打平）或收缩（树根赢）！</p>
+    <div class="lab-guide">
+      <strong>💡 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 依次点击 <code>HKU 11.29: 4T(n/2)+n</code>、<code>Merge Sort</code>、<code>Root Wins</code>，死盯左侧四根柱子：看懂「越往下越长（叶子赢）」「四层齐平（打平 ×log n）」「越往下越短（树根赢）」三种视觉形态；<br>
+      2. 把滑块亲手调成 <code>a = 8, b = 2, d = 2</code>，先在脑中默算谁赢、公比 <code>r = a / b<sup>d</sup></code> 是多少，再看右侧拔河裁决卡验证你的直觉！
+    </div>
 
     <div class="controls-row">
       <span style="font-size:0.84rem;font-weight:700;color:#334155;">一键真题预设：</span>
@@ -486,8 +950,202 @@ footer a:hover { text-decoration: underline; }
 <!-- ==================== TAB 2: ANAGRAM / HUFFMAN / DP vs D&C / CLASSIC ==================== -->
 <section id="t2" class="tab-panel">
   <div class="card">
-    <h2>2. 港大 Q19 四大真题核心解剖（11.28 / 11.29 沪 &amp; 25.11 高频原题）</h2>
-    <p>除了主定理，港大最爱考这 4 个「看似简单、一不留神就掉坑」的算法与复杂度题！点击下方 4 个真题场景切换解剖：</p>
+    <h2>2. Q19 经典算法复杂度精讲：从零拆透 Anagram / Huffman / DP vs 分治 / 插排与 DFS</h2>
+    <p>港大 Q19 最爱考的不是冷门偏题，而是 4 个经典算法背后的「为什么」。先别急着背对照表，我们一步步从头数清每一次操作和每一格内存！</p>
+
+    <div class="step-ladder" data-ladder="q19">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>四个经典算法，其实对应日常生活里的四件小事</h3>
+        <ul>
+          <li><strong>变位词（Anagram）检查：</strong>判断 <code>"listen"</code> 和 <code>"silent"</code> 是不是同一把字母拼出来的。笨办法是把两副字母牌都按 A–Z 排好序再逐张核对；聪明办法是桌上摆 <strong>26 个固定的字母杯子</strong>（a 到 z），读第 1 个词往对应杯子里放豆子，读第 2 个词往外拿豆子，最后看 26 个杯子是不是全空！</li>
+          <li><strong>哈夫曼编码（Huffman Coding）：</strong>发报省电费的智慧——高频常用字（比如英文里的 <code>e</code>）给极短的 01 编码，极少见的字（比如 <code>z</code>）才给长编码。最稳的搭树策略就是：<strong>每次永远抓当前最冷门（频率最低）的两个字符绑在一起</strong>，把它们推到树的最底层（路径最长）！</li>
+          <li><strong>动态规划（Dynamic Programming, DP） vs 分治（Divide &amp; Conquer）：</strong>两者都像「把大活拆成小活再汇总」。区别在于：分治像<strong>把一本 100 页的书撕成左 50 页和右 50 页分给两人读</strong>（绝不重复）；DP 像<strong>算亲戚账本时反复问「三叔家欠多少钱」</strong>，如果不拿小本本记下来，同样的问题会被重复问到崩溃！</li>
+          <li><strong>插入排序（Insertion Sort）与深度优先搜索（DFS）：</strong>插排像打扑克摸牌，左手已经排好序，每摸一张新牌就从右往左滑到合适位置；DFS 像带粉笔走迷宫，走过的路口画叉做记号，一条路走到头再退回岔口。</li>
+        </ul>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>逐一拿极小例子数操作、数内存，彻底弄懂复杂度从何而来</h3>
+
+        <div class="step-box" style="margin-bottom:12px;">
+          <strong>① Anagram（变位词）：排序 <code>O(k log k)</code> vs 26 字母数组 <code>O(k)</code> 时间 + <code>O(1)</code> 空间</strong>
+          <p style="margin-top:6px;">拿长度为 <code>k = 3</code> 的小写串 <code>s1 = "cat"</code> 和 <code>s2 = "act"</code> 手算一遍：</p>
+          <ul>
+            <li><strong>方法 A（先排序再比较 <code>sort(s1) == sort(s2)</code>）：</strong>比较排序（如归并/快排）要对 <code>k</code> 个字符不断两两比较重排，需要 <strong><code>O(k log k)</code></strong> 时间。</li>
+            <li><strong>方法 B（固定 26 槽计数数组 <code>cnt[0..25]</code>）：</strong>
+              扫 <code>s1</code>（<code>c, a, t</code> 对应槽 <code>+1</code>，共 <code>k</code> 步）→ 扫 <code>s2</code>（<code>a, c, t</code> 对应槽 <code>−1</code>，共 <code>k</code> 步）→ 最后检查 26 个槽是否全为 <code>0</code>（<code>26</code> 步）。
+              总时间 = <code>k + k + 26 = 2k + 26 = <strong>O(k)</strong></code>！<br>
+              <strong>关键追问：为什么额外空间是 <code>O(1)</code> 而不是 <code>O(k)</code>？</strong> 因为不管字符串长度 <code>k</code> 是 <code>3</code> 还是 <code>10,000,000</code>，数组长度<strong>永远锁死在 26 个整数</strong>（不随 <code>k</code> 变大），常数大小内存严格记作 <strong><code>O(1)</code></strong>！
+            </li>
+          </ul>
+        </div>
+
+        <div class="step-box" style="margin-bottom:12px;">
+          <strong>② Huffman Coding（哈夫曼编码）：最小堆 <code>O(n log n)</code> vs 未排序列表 <code>O(n²)</code></strong>
+          <p style="margin-top:6px;">拿 <code>n = 4</code> 个字符及频率 <code>{a:5, b:9, c:12, d:13}</code> 一步步合并：</p>
+          <ul>
+            <li>第 1 轮：取出最小 2 个 <code>(5, 9)</code> → 合并成新节点 <code>14</code> 放回去，集合剩 <code>{12, 13, 14}</code>（节点数 <code>4 → 3</code>）；</li>
+            <li>第 2 轮：取出最小 2 个 <code>(12, 13)</code> → 合并成 <code>25</code> 放回去，集合剩 <code>{14, 25}</code>（节点数 <code>3 → 2</code>）；</li>
+            <li>第 3 轮：取出 <code>(14, 25)</code> → 合并成总根 <code>39</code>，只剩 1 棵树，结束！</li>
+          </ul>
+          <p><strong>算清总代价：</strong>每轮「弹 2 个 + 塞 1 个」净少 1 个节点，所以 <code>n</code> 个字符必然做 <strong><code>n − 1</code> 轮</strong>！</p>
+          <ul>
+            <li>用<strong>最小堆（Min-Heap）</strong>：每次弹出最小值或插入新节点只需顺着树高调整 <code>O(log n)</code> → <code>(n − 1) × 3 · O(log n) = <strong>O(n log n)</strong></code>！</li>
+            <li>如果偷懒用<strong>未排序普通列表（Unsorted List）</strong>：每轮都得从头到尾扫一遍找最小两项，耗时 <code>O(n)</code> → <code>(n − 1) × O(n) = <strong>O(n²)</strong></code>！</li>
+          </ul>
+        </div>
+
+        <div class="step-box" style="margin-bottom:12px;">
+          <strong>③ DP（动态规划） vs Divide &amp; Conquer（分治）：手拆 <code>fib(5)</code> vs <code>MergeSort([0..7])</code></strong>
+          <ul>
+            <li><strong>Fibonacci <code>fib(5)</code>（重叠子问题 Overlapping Subproblems）：</strong>
+              <code>fib(5) = fib(4) + fib(3)</code>；展开左边的 <code>fib(4) = <strong>fib(3)</strong> + fib(2)</code>；再展开两个 <code>fib(3)</code>，各自又去算 <strong><code>fib(2)</code></strong>！仅仅 <code>n = 5</code>，<code>fib(3)</code> 就被算了 2 次、<code>fib(2)</code> 被算了 3 次——规模稍大直接指数爆炸 <code>O(2<sup>n</sup>)</code>！因此 DP 必须配一张备忘录/DP 表把算过的存下来，瞬间降成 <code>O(n)</code>。</li>
+            <li><strong>Merge Sort <code>[0..7]</code>（独立子问题 Independent Subproblems）：</strong>
+              左边排 <code>[0..3]</code>，右边排 <code>[4..7]</code>，两半区间<strong>毫无交集</strong>，同一个子区间绝不会出现第二次，所以纯粹分治完全不需要查表！</li>
+          </ul>
+        </div>
+
+        <div class="step-box">
+          <strong>④ Insertion Sort（插入排序） &amp; 邻接表 DFS（Depth-First Search）</strong>
+          <ul>
+            <li><strong>Insertion Sort：</strong>排 4 张逆序牌 <code>[4, 3, 2, 1]</code>（最坏情况），插 <code>3</code> 比 1 次、插 <code>2</code> 比 2 次、插 <code>1</code> 比 3 次 → <code>1 + 2 + … + (n − 1) = n(n − 1)/2 = <strong>O(n²)</strong></code>；若本来就有序 <code>[1, 2, 3, 4]</code>（最好情况），每张牌只跟左边比 1 次就停 → <code>n − 1 = <strong>O(n)</strong></code>！</li>
+            <li><strong>DFS（邻接表 Adjacency List）：</strong>靠 <code>visited</code> 标记，每个顶点（Vertex）最多进栈/递归 1 次 → <code>O(V)</code>；每条边（Edge）在所有邻接表里最多被扫 1 次（有向图）或 2 次（无向图）→ <code>O(E)</code>。两者是<strong>先后累加</strong>的关系 → <strong><code>O(V + E)</code></strong>！</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>港大 Q19 最容易中招的 4 个高频陷阱</h3>
+        <div class="grid-2">
+          <div class="danger-box" style="margin:0;">
+            <strong>🚨 陷阱 1 &amp; 2（Anagram 空间 &amp; Huffman 范式）</strong><br>
+            • 看到长度 <code>k</code> 的字符串判 Anagram，就顺手选 <code>Space O(k)</code> → <strong>错！</strong>固定 26 小写字母数组是 <strong><code>O(1)</code></strong>（只有不限字符集的 Unicode 哈希表最坏才 <code>O(k)</code>）。<br>
+            • 看到 Huffman 求「最优前缀编码（optimal prefix code）」，误以为求最优就是 DP → <strong>错！</strong>每次合最小两频永不反悔，属于 <strong>Greedy（贪心算法）</strong>！
+          </div>
+          <div class="alert-box" style="margin:0;">
+            <strong>⚠️ 陷阱 3 &amp; 4（DP vs 分治共性 &amp; DFS 加乘号）</strong><br>
+            • 考题问「DP 和分治的<strong>共同点</strong>」时，千万别选「子问题独立（仅分治）」或「用表缓存（仅 DP）」；共同点是<strong>「拆成更小子问题并合并解」</strong>！<br>
+            • 邻接表 DFS 千万别写成 <code>O(V × E)</code> 或 <code>O(V²)</code>——邻接表是 <strong><code>O(V + E)</code></strong>（加号！），只有邻接矩阵扫整行才是 <code>O(V²)</code>。
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step-type="formal" data-step-label="自然长出判断框架">
+        <span class="step-badge">Step 4 · 自然长出判断框架</span>
+        <h3>遇到算法复杂度与范式题，先用这 3 把尺子量一遍</h3>
+        <ol>
+          <li><strong>量额外空间（Auxiliary Space）：</strong>辅助数组/变量的大小跟输入规模 <code>n / k</code> 挂钩吗？不挂钩（固定 26 槽、几个指针）→ <code>O(1)</code>；挂钩 → 按实际槽数算。</li>
+          <li><strong>量算法范式（Algorithmic Paradigm）：</strong>
+            <ul>
+              <li>拆成<strong>独立不重叠</strong>子问题 + 合并 → <strong>Divide &amp; Conquer（分治）</strong>；</li>
+              <li>拆成<strong>大量重叠</strong>子问题 + 查表复用 → <strong>Dynamic Programming（动态规划）</strong>；</li>
+              <li>每一步只挑<strong>眼前局部最优</strong>且不再回头 → <strong>Greedy（贪心，如 Huffman）</strong>。</li>
+            </ul>
+          </li>
+          <li><strong>量循环 × 数据结构代价：</strong>「合并 <code>n − 1</code> 轮 × Min-Heap <code>O(log n)</code> = <code>O(n log n)</code>」，「逛每个顶点 1 次 + 扫每条边常数次 = <code>O(V + E)</code>」。</li>
+        </ol>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 2（Anagram 空间直觉）</div>
+          <div class="micro-check-q">用 26 个槽位的整数数组检查两个各含 <code>k = 100,000</code> 个小写英文字母的文件是不是变位词（Anagram），需要多少额外空间（Auxiliary Space）？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="太棒了！哪怕文件涨到 100,000 甚至 1 亿个字母，我们桌面上的字母杯子永远只有 26 个（比如 26 个 int），完全不随 k 增长 → 严格 O(1)！">A. O(1)（恒定 26 槽）</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="我们并没有把 100,000 个字符存进新数组，而是在原有的 26 个计数格子里不断 +1 / −1。容器大小永远固定为 26，所以不是 O(k) 而是 O(1)！">B. O(k)（随文件长度增长）</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="这里既没有排序也没有递归树，只是线性扫一遍改 26 个整数，空间不会出现 log k 哦，正确答案是 O(1)！">C. O(k log k)</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 3（Huffman 最小堆为何关键）</div>
+          <div class="micro-check-q">构造 <code>n</code> 个字符的哈夫曼树（Huffman Tree）时，如果把最小堆（Min-Heap）换成普通的未排序列表（每次线性扫描找最小两个频率），总时间复杂度会退化成？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="总共有 n − 1 轮合并，如果每轮都要花 O(n) 从头扫到尾找最小两项，总代价会是 (n−1) × O(n)，远慢于线性 O(n)！">A. O(n)</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="O(n log n) 是配了最小堆（Min-Heap）才能拿到的速度！换成未排序列表后，单轮找最小从 O(log n) 退化成 O(n)，总时间就变成 O(n²) 了。">B. O(n log n)</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="精准！总共要合并 n − 1 轮，每轮在未排序列表里扫一遍找最小两项花 O(n)，乘起来就是 O(n²)。这就是为什么必须用最小堆才能加速到 O(n log n)！">C. O(n²)</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step-type="shortcut" data-step-label="学懂后的考场速查卡">
+        <span class="step-badge">Step 5 · 学懂后的考场速查卡</span>
+        <h3>全部搞懂之后再收这张 Q19 五大考点对照表</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>高频考点（真题场次）</th>
+              <th>核心机制 / 所属范式</th>
+              <th>时间复杂度</th>
+              <th>额外空间复杂度</th>
+              <th>港大常见陷阱</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>26 数组判 Anagram</strong><br><small>HKU 11.29 沪</small></td>
+              <td>固定 <code>cnt[26]</code> 计数：串 1 加、串 2 减，查全零</td>
+              <td><strong><code>O(k)</code></strong></td>
+              <td><strong><code>O(1)</code></strong>（固定 26 槽！）</td>
+              <td>误以为要存字符就选 <code>O(k)</code> 空间</td>
+            </tr>
+            <tr>
+              <td><strong>Huffman Coding</strong><br><small>HKU 11.29 沪</small></td>
+              <td><strong>Greedy（贪心）</strong>：每次合并最小两频率</td>
+              <td><code>O(n log n)</code>（最小堆）<br><small>未排序列表退化 <code>O(n²)</code></small></td>
+              <td><code>O(n)</code></td>
+              <td>误选成动态规划（DP）或分治</td>
+            </tr>
+            <tr>
+              <td><strong>DP vs 分治</strong><br><small>HKU 11.28 沪</small></td>
+              <td><strong>共性：</strong>拆成更小子问题并合并解<br><strong>差异：</strong>DP 有重叠子问题 + 查表</td>
+              <td>视递推状态而定</td>
+              <td>DP 需存表（Memo / Table）</td>
+              <td>混淆两者共同点与唯一差异点</td>
+            </tr>
+            <tr>
+              <td><strong>Insertion Sort</strong><br><small>HKU 25.11</small></td>
+              <td>像抓扑克牌逐个插进前面有序区</td>
+              <td>最坏 <strong><code>O(n²)</code></strong> / 最好 <strong><code>O(n)</code></strong></td>
+              <td><code>O(1)</code>（原地、稳定）</td>
+              <td>把最好情况 <code>O(n)</code> 与最坏 <code>O(n²)</code> 记反</td>
+            </tr>
+            <tr>
+              <td><strong>DFS（邻接表）</strong><br><small>HKU 25.11</small></td>
+              <td>栈/递归一路走到黑再回溯</td>
+              <td><strong><code>O(V + E)</code></strong></td>
+              <td><code>O(V)</code>（访问数组 + 栈）</td>
+              <td>误写成 <code>O(V × E)</code> 或 <code>O(V²)</code>（邻接矩阵才 <code>V²</code>）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互解剖台：港大 Q19 四大真题图解切换器</h2>
+    <div class="lab-guide">
+      <strong>💡 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 依次切换下方 4 个真题按钮，先只看中间的示意图（比如 <code>cnt[26]</code> 归零槽、Huffman 合并顺序、<code>F(3)/F(2)</code> 标红重叠节点），试着用自己的话讲出它的时间与空间来源；<br>
+      2. 再核对下方左右两栏的拆解与反例对照，确认你能清清楚楚讲出「为什么干扰选项是错的」！
+    </div>
 
     <div class="controls-row">
       <button type="button" class="btn secondary c2-btn active-mode" data-case="anagram" aria-label="查看 26 字母数组判 Anagram 剖析">1. 26 数组判 Anagram (11.29 沪)</button>
@@ -508,102 +1166,173 @@ footer a:hover { text-decoration: underline; }
       <div class="step-box" id="c2-right"></div>
     </div>
   </div>
-
-  <div class="card">
-    <h2>Q19 考场 1 秒速查对照表（刷题前必扫一遍）</h2>
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>高频考点（真题场次）</th>
-          <th>核心机制 / 所属范式</th>
-          <th>时间复杂度</th>
-          <th>额外空间复杂度</th>
-          <th>港大常见陷阱</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>26 数组判 Anagram</strong><br><small>HKU 11.29 沪</small></td>
-          <td>固定 <code>cnt[26]</code> 计数：串 1 加、串 2 减，查全零</td>
-          <td><strong><code>O(k)</code></strong></td>
-          <td><strong><code>O(1)</code></strong>（固定 26 槽！）</td>
-          <td>误以为要存字符就选 <code>O(k)</code> 空间</td>
-        </tr>
-        <tr>
-          <td><strong>Huffman Coding</strong><br><small>HKU 11.29 沪</small></td>
-          <td><strong>Greedy（贪心）</strong>：每次合并最小两频率</td>
-          <td><code>O(n log n)</code>（最小堆）</td>
-          <td><code>O(n)</code></td>
-          <td>误选成动态规划（DP）或分治</td>
-        </tr>
-        <tr>
-          <td><strong>DP vs 分治</strong><br><small>HKU 11.28 沪</small></td>
-          <td><strong>共性：</strong>拆成更小子问题并合并解<br><strong>差异：</strong>DP 有重叠子问题 + 查表</td>
-          <td>视递推状态而定</td>
-          <td>DP 需存表（Memo / Table）</td>
-          <td>混淆两者共同点与唯一差异点</td>
-        </tr>
-        <tr>
-          <td><strong>Insertion Sort</strong><br><small>HKU 25.11</small></td>
-          <td>像抓扑克牌逐个插进前面有序区</td>
-          <td>最坏 <strong><code>O(n²)</code></strong> / 最好 <strong><code>O(n)</code></strong></td>
-          <td><code>O(1)</code>（原地、稳定）</td>
-          <td>把最好情况 <code>O(n)</code> 与最坏 <code>O(n²)</code> 记反</td>
-        </tr>
-        <tr>
-          <td><strong>DFS（邻接表）</strong><br><small>HKU 25.11</small></td>
-          <td>栈/递归一路走到黑再回溯</td>
-          <td><strong><code>O(V + E)</code></strong></td>
-          <td><code>O(V)</code>（访问数组 + 栈）</td>
-          <td>误写成 <code>O(V × E)</code> 或 <code>O(V²)</code>（邻接矩阵才 <code>V²</code>）</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
 </section>
 
 <!-- ==================== TAB 3: MATH DUAL-TRACK (DERIVATIVES) ==================== -->
 <section id="t3" class="tab-panel">
   <div class="card">
-    <h2>📐 3. 数学双轨（Q9 求导进阶）：拐点、闭区间四次最值、商法则二阶导</h2>
-    <p>一阶导看「上坡还是下坡」，二阶导看「往上弯还是往下弯」。记住下面 3 张卡片 + 2 条红线，Q9 求导进阶直接稳拿满分：</p>
-    <div class="grid-3">
-      <div class="mini-card">
-        <strong class="card-title">1. 拐点 Inflection Point</strong>
-        <strong>定义：</strong>曲线凹凸性真正翻转的点，即<strong>二阶导 <code>f″(x)</code> 在左右两侧变号</strong>（<code>− → +</code> 或 <code>+ → −</code>）！<br>
-        • <code>f″ &gt; 0</code>：凹向上（笑脸 ∪，像碗）<br>
-        • <code>f″ &lt; 0</code>：凹向下（哭脸 ∩，像伞）
-      </div>
-      <div class="mini-card">
-        <strong class="card-title" style="color:var(--accent);">2. 闭区间最值铁律 [a, b]</strong>
-        连续函数在闭区间 <code>[a, b]</code> 求绝对最大/最小值只需 3 步：<br>
-        ① 解 <code>f′(x) = 0</code> 找<strong>落入区间内</strong>的驻点；<br>
-        ② 算<strong>所有驻点 + 左右端点 a, b</strong> 的原函数值；<br>
-        ③ 直接比大小定冠军/垫底！
-      </div>
-      <div class="mini-card">
-        <strong class="card-title" style="color:var(--warning);">3. 商法则求二阶导</strong>
-        对分数 <code>u / v</code> 求导：<br>
-        <code>(u / v)′ = (u′v − uv′) / v²</code><br>
-        记忆口诀：<strong>「上导下不导，减下导上不导，除以分母平方」</strong>！千万别把分子里的减号写成加号！
-      </div>
-    </div>
+    <h2>📐 3. 数学双轨（Q9 求导进阶）：五步彻底弄懂拐点、闭区间最值与商法则二阶导</h2>
+    <p>一阶导、二阶导、凹凸性、拐点、闭区间端点……这些词听起来很学术，但只要想象你在开一辆过山车，一分钟就能把它们全分清楚！</p>
 
-    <div class="grid-2" style="margin-top:12px;">
-      <div class="danger-box" style="margin:0;">
-        <strong>🚨 拐点最大陷阱（HKU 11.28 沪）：<code>f″(c) = 0</code> 绝不等于一定是拐点！</strong><br>
-        反例：<code>f(x) = x⁴</code> 在 <code>x = 0</code> 处 <code>f″(0) = 12·0² = 0</code>，但左右两侧 <code>f″(x) = 12x² ≥ 0</code> <strong>始终凹向上、没有变号</strong>！因此 <code>(0, 0)</code> 是极小值点，<strong>不是拐点</strong>！
+    <div class="step-ladder" data-ladder="calc">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>沿着曲线开车：<code>f′(x)</code> 是爬坡速度，<code>f″(x)</code> 是方向盘往哪边弯！</h3>
+        <p>想象你从左往右开着一辆小车，沿着函数曲线 <code>y = f(x)</code> 往前走。车上只需要盯紧两块仪表盘：</p>
+        <ul>
+          <li><strong>一阶导 <code>f′(x)</code>（坡度 / 升降方向）：</strong>
+            <code>f′(x) &gt; 0</code> 表示正在<strong>向上爬坡</strong>；<code>f′(x) &lt; 0</code> 表示正在<strong>向下滑坡</strong>；<code>f′(x) = 0</code> 表示车子瞬间<strong>走平</strong>（山顶、谷底或平坦平台，这种点叫<strong>驻点 Critical Point</strong>）。</li>
+          <li><strong>二阶导 <code>f″(x)</code>（方向盘往哪边弯 / 凹凸性 Concavity）：</strong>
+            二阶导看的是「坡度 <code>f′(x)</code> 是在变大还是变小」：
+            <ul>
+              <li><strong><code>f″(x) &gt; 0</code> → 凹向上（Concave Up）：</strong>坡度越来越抬头，道路弯成一个<strong>盛水的碗（∪ 型，像笑脸）</strong>；</li>
+              <li><strong><code>f″(x) &lt; 0</code> → 凹向下（Concave Down）：</strong>坡度越来越低头，道路弯成一座<strong>拱桥（∩ 型，像雨伞）</strong>。</li>
+            </ul>
+          </li>
+          <li><strong>拐点（Inflection Point）到底是什么？</strong>
+            就是山路从「拱桥 ∩」过渡到「水碗 ∪」（或反过来）时，<strong>弯曲方向真正翻转的那一瞬间</strong>！只有方向盘真的从往右弯翻成往左弯，才配叫拐点。</li>
+        </ul>
       </div>
-      <div class="alert-box" style="margin:0;">
-        <strong>📌 连续性 vs 可导性（必考概念题）：</strong><br>
-        <strong>可导 ⇒ 必连续</strong>（光滑曲线绝不会断开）；<br>
-        <strong>连续 ⇏ 可导</strong>（连着但可以有尖角！经典反例：<strong><code>f(x) = |x|</code> 在 <code>x = 0</code> 处连续</strong>，左导数 <code>−1</code> ≠ 右导数 <code>+1</code>，故<strong>不可导</strong>！）。
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>三大 Q9 高频常考题型，代数一步不跳亲手算到底</h3>
+
+        <div class="step-box" style="margin-bottom:12px;">
+          <strong>① 真正拐点怎么验？先看 <code>f(x) = x³</code> 与真题 <code>f(x) = x³ − 3x</code></strong>
+          <ol style="margin-top:6px;">
+            <li>以 <code>f(x) = x³</code> 为例：一阶导 <code>f′(x) = 3x²</code>，二阶导 <code>f″(x) = 6x</code>。</li>
+            <li>令 <code>f″(x) = 0</code> 找到唯一候选点 <code>x = 0</code>。</li>
+            <li><strong>关键一步——左右各取一个测试点看正负号翻不翻：</strong>
+              <ul>
+                <li>左侧取 <code>x = −1</code>：<code>f″(−1) = 6·(−1) = −6 &lt; 0</code>（凹向下 ∩，拱桥）；</li>
+                <li>右侧取 <code>x = +1</code>：<code>f″(+1) = 6·(+1) = +6 &gt; 0</code>（凹向上 ∪，水碗）。</li>
+              </ul>
+              符号真真正正从「负」翻成了「正」→ <strong><code>(0, 0)</code> 是真正的拐点！</strong>
+            </li>
+            <li>再看真题 <code>f(x) = x³ − 3x</code>：<code>f′(x) = 3x² − 3</code>，<code>f″(x) = 6x</code>，同样在 <code>x = 0</code> 处由负变正，是拐点。顺便留意：<code>f′(0) = −3 ≠ 0</code>——说明<strong>拐点处切线可以是斜的，并不要求 <code>f′(c) = 0</code></strong>！</li>
+          </ol>
+        </div>
+
+        <div class="step-box" style="margin-bottom:12px;">
+          <strong>② 闭区间四次函数最值（HKU 11.15 京）：<code>g(x) = x⁴ − 8x² + 10</code> 在 <code>[0, 4]</code></strong>
+          <ol style="margin-top:6px;">
+            <li><strong>求一阶导找驻点（Critical Points）：</strong>
+              <code>g′(x) = 4x³ − 16x = 4x(x² − 4) = 4x(x − 2)(x + 2) = 0</code> ⇒ 解得 <code>x = 0, 2, −2</code>。</li>
+            <li><strong>只保留区间 <code>[0, 4]</code> 内的点：</strong><code>x = −2</code> 在区间外面，直接舍去！剩下内部驻点 <code>x = 2</code>（<code>x = 0</code> 刚好也是左端点）。</li>
+            <li><strong>把「区间内驻点」+「左右两个端点」全部代回原函数 <code>g(x)</code> 比大小：</strong>
+              <ul>
+                <li>左端点 <code>x = 0</code>：<code>g(0) = 0⁴ − 8·0² + 10 = <strong>10</strong></code></li>
+                <li>内部驻点 <code>x = 2</code>：<code>g(2) = 2⁴ − 8·2² + 10 = 16 − 32 + 10 = <strong>−6</strong></code>（<strong>绝对最小值！</strong>）</li>
+                <li>右端点 <code>x = 4</code>：<code>g(4) = 4⁴ − 8·4² + 10 = 256 − 128 + 10 = <strong>138</strong></code>（<strong>绝对最大值！</strong>）</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+
+        <div class="step-box">
+          <strong>③ 商法则（Quotient Rule）求二阶导（HKU 01.18 深）：<code>y = ln(x² + 1)</code></strong>
+          <ol style="margin-top:6px;">
+            <li><strong>先用链式法则算一阶导：</strong>外层 <code>(ln u)′ = 1/u</code> 乘以内层 <code>(x² + 1)′ = 2x</code> ⇒ <code>y′ = 2x / (x² + 1)</code>。</li>
+            <li><strong>对分式 <code>u / v</code> 逐步套商法则 <code>(u / v)′ = (u′v − uv′) / v²</code>：</strong>
+              <ul>
+                <li>令分子 <code>u = 2x</code> ⇒ <code>u′ = 2</code>；分母 <code>v = x² + 1</code> ⇒ <code>v′ = 2x</code>；</li>
+                <li>分子逐项展开：<code>u′v − uv′ = 2(x² + 1) − (2x)(2x) = (2x² + 2) − 4x² = 2 − 2x² = 2(1 − x²)</code>；</li>
+                <li>除以分母平方 <code>v² = (x² + 1)²</code>，得到完整二阶导：
+                  <div class="formula-box" style="margin:6px 0;"><code>y″ = 2(1 − x²) / (x² + 1)²</code></div>
+                </li>
+              </ul>
+            </li>
+            <li><strong>顺手判拐点：</strong>分母 <code>(x² + 1)² &gt; 0</code> 恒正，正负号全看分子 <code>1 − x²</code>：在 <code>(−1, 1)</code> 内为正（∪），在 <code>|x| &gt; 1</code> 为负（∩），所以 <code>x = −1</code> 和 <code>x = +1</code> 两处都真正变号，都是拐点！</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>最经典反例 <code>f(x) = x⁴</code>：为什么 <code>f″(0) = 0</code> 却根本不是拐点？</h3>
+        <div class="danger-box">
+          <strong>🚨 亲自踩坑验算 <code>f(x) = x⁴</code>：</strong><br>
+          ① 一阶导 <code>f′(x) = 4x³</code> ⇒ <code>f′(0) = 0</code>；<br>
+          ② 二阶导 <code>f″(x) = 12x²</code> ⇒ <code>f″(0) = 12·0² = 0</code>！<br>
+          很多同学算到 <code>f″(0) = 0</code> 就立刻盖章「拐点」，<strong>踩进大坑了！</strong>快左右各试一个数：<br>
+          • 左侧 <code>x = −1</code>：<code>f″(−1) = 12·(−1)² = <strong>+12 &gt; 0</strong></code>（凹向上 ∪）<br>
+          • 右侧 <code>x = +1</code>：<code>f″(+1) = 12·(+1)² = <strong>+12 &gt; 0</strong></code>（还是凹向上 ∪！）<br>
+          二阶导在 <code>0</code> 左右<strong>从未变号</strong>，曲线始终是一个大笑脸水碗，因此 <code>(0, 0)</code> 只是极小值点，<strong>绝不是拐点！</strong>
+        </div>
+        <div class="alert-box">
+          <strong>⚠️ 另外两个常丢分小坑：</strong><br>
+          1. <strong>闭区间忘查端点 / 忘加常数：</strong>只看 <code>g′ = 0</code> 就会漏掉像 <code>g(4) = 138</code> 这样长在边界上的最大值；算 <code>g(2)</code> 时漏加 <code>+10</code> 会误选 <code>−16</code>！<br>
+          2. <strong>连续 vs 可导方向搞反：</strong><strong>可导 ⇒ 必连续</strong>（光滑不会断），但<strong>连续 ⇏ 可导</strong>（经典反例 <strong><code>f(x) = |x|</code></strong> 在 <code>x = 0</code> 处连着但有尖角，左导 <code>−1</code> ≠ 右导 <code>+1</code>，故不可导！）。
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step-type="formal" data-step-label="自然长出三条铁律">
+        <span class="step-badge">Step 4 · 自然长出三条铁律</span>
+        <h3>把刚才的推演浓缩成 Q9 求导进阶 3 条核心规律</h3>
+        <div class="grid-3">
+          <div class="mini-card">
+            <strong class="card-title">1. 拐点（Inflection Point）判定</strong>
+            必要条件常先查 <code>f″(c) = 0</code>（或不存在），但<strong>充要本质是 <code>f″(x)</code> 在 <code>c</code> 左右两侧真正变号</strong>（<code>− → +</code> 或 <code>+ → −</code>），凹凸性发生翻转。
+          </div>
+          <div class="mini-card">
+            <strong class="card-title" style="color:var(--accent);">2. 闭区间最值定理 [a, b]</strong>
+            连续函数在闭区间 <code>[a, b]</code> 必有绝对最大与最小值，且只可能出现在<strong>区间内驻点（<code>f′ = 0</code> 或不可导点）或左右端点 <code>a, b</code></strong>，逐一代回原函数比大小即可。
+          </div>
+          <div class="mini-card">
+            <strong class="card-title" style="color:var(--warning);">3. 商法则 &amp; 可导性</strong>
+            <code>(u / v)′ = (u′v − uv′) / v²</code>（分子是<strong>减号</strong>！）。<br>
+            逻辑方向：<strong>可导 ⇒ 连续</strong>，<strong>连续 ⇏ 可导</strong>（反例 <code>|x|</code>）。
+          </div>
+        </div>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 4（拐点变号火眼金睛）</div>
+          <div class="micro-check-q">已知某光滑函数 <code>h(x)</code> 的二阶导已经帮我们因式分解好了：<code>h″(x) = (x − 1)² · (x + 2)</code>。请问下面哪个选项才是 <code>h(x)</code> 真正的拐点（Inflection Point）？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="小心偶次平方陷阱！在 x = 1 左右，(x − 1)² 永远 ≥ 0，而 (x + 2) 在 1 附近一直是正的（约等于 3），所以 h″(x) 在 x = 1 两侧全为正、根本没有变号，x = 1 不是拐点！">A. 只有 x = 1</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="火眼金睛！(x − 1)² 是偶次方，在 x = 1 左右不变号（和 x⁴ 一样是假警报）；而 (x + 2) 是一次方，在 x = −2 左侧为负、右侧为正，真正翻转了凹凸性 → 只有 x = −2 是拐点！">B. 只有 x = −2</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="两个点虽然都让 h″(x) = 0，但不能只看等于 0 就下结论哦！试试在 x = 1 左右取 0.9 和 1.1 代入 h″(x)，你会发现两边都是正数，没有变号，所以 x = 1 要淘汰！">C. x = 1 和 x = −2 都是</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="别把真拐点也一起毙掉啦！试试 x = −3（h″ = 16×(−1) &lt; 0）和 x = −1（h″ = 4×(+1) &gt; 0），在 x = −2 处符号确确实实翻转了！">D. 两个都不是</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>Q9 求导进阶考场四条核对清单</h3>
+        <ol>
+          <li><strong>判拐点必查变号：</strong>算出 <code>f″(x) = 0</code> 后必须左右试数；遇到偶次幂因子如 <code>x²</code>、<code>(x − c)²</code> 立刻警惕「假拐点」！</li>
+          <li><strong>闭区间最值三不漏：</strong>不漏掉舍弃区间外驻点、不漏代左右端点 <code>a, b</code>、不漏加原函数里的常数项 <code>C</code>。</li>
+          <li><strong>商法则口诀：</strong>「上导下不导，<strong>减</strong>下导上不导，除以分母平方」<code>(u′v − uv′) / v²</code>。</li>
+          <li><strong>概念题记死反例：</strong>可导 ⇒ 连续；连续 ⇏ 可导（想 <code>|x|</code> 尖角）；<code>f″(c) = 0</code> ⇏ 拐点（想 <code>x⁴</code> 平底碗）。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互 Canvas 函数与拐点实验室：亲手拖动切点，看清凹凸翻转与端点最值！</h2>
+    <div class="lab-guide">
+      <strong>💡 怎么玩这个实验台才能真正悟透：</strong><br>
+      1. 在模式 1 <code>x³ − 3x</code> 下勾选<strong>「叠加反例 y = x⁴」</strong>，左右拖动 <code>x₀</code> 跨过 <code>0</code>：亲眼对比实线从橙色（拱桥 ∩）翻成青色（水碗 ∪），而红色虚线 <code>x⁴</code> 永远保持微笑绝不翻面；<br>
+      2. 切到模式 2 拖动常数 <code>C</code>，感受绝对最大值如何死死长在右端点 <code>x = 4</code>；再切模式 3 拖到 <code>x₀ = ±1</code> 验证商法则算出的 <code>y″ = 0</code> 正好是颜色切换处！
+    </div>
+
     <div class="controls-row">
       <button type="button" class="btn secondary fn-btn active-mode" data-fn="cubic" aria-label="切换到拐点真题 f(x) = x³ - 3x">1. 拐点真题 (11.28 沪): x³ − 3x</button>
       <button type="button" class="btn secondary fn-btn" data-fn="quartic" aria-label="切换到闭区间四次最值真题 g(x) = x⁴ - 8x² + C">2. 闭区间最值 (11.15 京): x⁴ − 8x² + C</button>
@@ -653,7 +1382,7 @@ footer a:hover { text-decoration: underline; }
   <div class="card">
     <h2>4. 费曼闪卡快检（CS + 数学双轨，先在脑中回想再翻牌！）</h2>
     <div class="recall-card">
-      <div class="recall-q">闪卡 1（主定理秒杀）：用「叶子 vs 树根拔河」一句话说明为什么 <code>T(n) = 4T(n/2) + n</code> 的结果是 <code>Θ(n²)</code> 而不是 <code>Θ(n log n)</code>？</div>
+      <div class="recall-q">闪卡 1（主定理拔河直觉）：用「叶子 vs 树根拔河」一句话说明为什么 <code>T(n) = 4T(n/2) + n</code> 的结果是 <code>Θ(n²)</code> 而不是 <code>Θ(n log n)</code>？</div>
       <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
       <div class="recall-a">这里 <code>a = 4, b = 2</code>，所以最底层叶子总量是 <code>n<sup>log₂4</sup> = n²</code>，而树根合并工作量只有 <code>f(n) = n</code>。叶子 <code>n²</code> 多项式级别碾压树根 <code>n</code>（Case 1），谁赢听谁的 → <strong><code>Θ(n²)</code></strong>！（只有 <code>2T(n/2) + n</code> 才是叶子 <code>n</code> 打平树根 <code>n</code> 得到 <code>Θ(n log n)</code>！）</div>
     </div>
@@ -1531,6 +2260,108 @@ footer a:hover { text-decoration: underline; }
 
   document.getElementById('q13-reset').addEventListener('click', renderQuiz);
   renderQuiz();
+})();
+
+/* 5. Step Ladders, Reading-Mode Toggle & Zero-Pressure Micro-Checks */
+(() => {
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+  const ladders = Array.from(document.querySelectorAll('.step-ladder'));
+
+  function syncLadderUI(ladder) {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+    const progEl = ladder.querySelector('.ladder-progress');
+    const globalAll = document.body.classList.contains('expand-all-steps');
+    const revealedCount = items.filter((el) => el.classList.contains('revealed')).length;
+    const allOpen = globalAll || ladder.classList.contains('all-revealed') || revealedCount >= items.length;
+
+    if (progEl) {
+      progEl.textContent = globalAll
+        ? '📚 全部展开复盘模式：本节 ' + items.length + ' 步推导已全部展开'
+        : '当前进度：已解锁 ' + (allOpen ? items.length : revealedCount) + ' / ' + items.length + ' 步';
+    }
+    if (nextBtn) {
+      if (allOpen) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '✓ 本节全部 ' + items.length + ' 步已解锁';
+      } else {
+        nextBtn.disabled = false;
+        const nextItem = items[revealedCount];
+        const nextLabel = nextItem && nextItem.dataset.stepLabel ? ('：' + nextItem.dataset.stepLabel) : '';
+        nextBtn.textContent = '继续下一步（Step ' + (revealedCount + 1) + ' / ' + items.length + nextLabel + '）→';
+      }
+    }
+    if (showAllBtn) {
+      showAllBtn.textContent = allOpen ? '收回到 Step 1 重新精读' : '一键展开本节全部 ' + items.length + ' 步';
+    }
+  }
+
+  function syncAllLadders() {
+    ladders.forEach(syncLadderUI);
+  }
+
+  ladders.forEach((ladder) => {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const hidden = items.find((el) => !el.classList.contains('revealed'));
+        if (hidden) {
+          hidden.classList.add('revealed');
+          if (items.every((el) => el.classList.contains('revealed'))) {
+            ladder.classList.add('all-revealed');
+          }
+          syncLadderUI(ladder);
+          hidden.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', () => {
+        const allOpen = ladder.classList.contains('all-revealed') || items.every((el) => el.classList.contains('revealed'));
+        if (allOpen) {
+          ladder.classList.remove('all-revealed');
+          items.forEach((el, idx) => el.classList.toggle('revealed', idx === 0));
+        } else {
+          ladder.classList.add('all-revealed');
+          items.forEach((el) => el.classList.add('revealed'));
+        }
+        syncLadderUI(ladder);
+      });
+    }
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = document.body.classList.toggle('expand-all-steps');
+      toggleBtn.textContent = expanded
+        ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+        : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      syncAllLadders();
+    });
+  }
+
+  document.querySelectorAll('.micro-check').forEach((card) => {
+    const opts = Array.from(card.querySelectorAll('.mc-opt'));
+    const fb = card.querySelector('.mc-fb');
+    opts.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isCorrect = btn.dataset.correct === 'true';
+        opts.forEach((o) => o.classList.remove('mc-right', 'mc-hint'));
+        btn.classList.add(isCorrect ? 'mc-right' : 'mc-hint');
+        if (fb) {
+          fb.className = 'mc-fb show ' + (isCorrect ? 'mc-fb-ok' : 'mc-fb-try');
+          fb.innerHTML = (isCorrect ? '<strong>✓ 答对了，直觉很稳！</strong> ' : '<strong>💡 差一点点，没关系我们一起看：</strong> ') + (btn.dataset.feedback || '');
+        }
+      });
+    });
+  });
+
+  syncAllLadders();
 })();
 </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lesson 0006: Integrals &amp; Linear Algebra Safeguard — HKU MSc(CS)</title>
+  <title>Lesson 0006: Integrals &amp; Linear Algebra — HKU MSc(CS)</title>
   <link rel="stylesheet" href="../assets/course.css">
   <style>
     .dt-canvas-wrap {
@@ -58,6 +58,271 @@
       font-size: 0.86rem;
     }
     .dt-stat strong { display: block; font-size: 1rem; color: var(--ink); font-family: var(--mono); }
+
+    /* Progressive Learning Mode Bar & 5-Step Ladders (Tufte Palette) */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1rem;
+      margin: 0.9rem 0 1.4rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c8);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+    }
+    #toggleAllStepsBtn {
+      appearance: none;
+      background: #ffffff;
+      color: var(--ink, #1a1a18);
+      border: 1px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      padding: 0.42rem 0.85rem;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    #toggleAllStepsBtn:hover {
+      background: var(--accent, #8b1e24);
+      color: #ffffff;
+    }
+    body.expand-all-steps #toggleAllStepsBtn {
+      background: var(--accent, #8b1e24);
+      color: #ffffff;
+    }
+    .mode-hint {
+      font-size: 0.82rem;
+      color: var(--muted, #5b5a52);
+    }
+
+    .step-ladder {
+      margin: 1rem 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .step-item {
+      display: none;
+      background: #ffffff;
+      border: 1px solid var(--rule, #d8d5c8);
+      border-radius: 4px;
+      padding: 0.95rem 1.1rem;
+      box-shadow: 0 1px 2px rgba(26, 26, 24, 0.04);
+    }
+    .step-item.is-revealed,
+    body.expand-all-steps .step-item {
+      display: block;
+    }
+    .step-item[data-step="3"] {
+      border-left: 3px solid #9c1f24;
+      background: #fffdfb;
+    }
+    .step-item[data-step="4"] {
+      border-left: 3px solid #1b6b3a;
+    }
+    .step-item[data-step="5"] {
+      border-left: 3px solid #8a5a14;
+      background: #fcfaf4;
+    }
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .step-badge {
+      display: inline-block;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: var(--surface, #f7f6ee);
+      color: var(--accent, #8b1e24);
+      border: 1px solid var(--rule, #d8d5c8);
+    }
+    .step-item[data-step="3"] .step-badge {
+      background: #fcecec;
+      color: #9c1f24;
+      border-color: #e4b6b8;
+    }
+    .step-item[data-step="4"] .step-badge {
+      background: #eaf6ee;
+      color: #1b6b3a;
+      border-color: #b7dcc3;
+    }
+    .step-item[data-step="5"] .step-badge {
+      background: #f8efdc;
+      color: #7c4d0f;
+      border-color: #e2cca2;
+    }
+    .step-title {
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink, #1a1a18);
+    }
+    .step-item p {
+      margin: 0.4rem 0;
+    }
+    .step-item ul,
+    .step-item ol {
+      margin: 0.4rem 0 0.4rem 1.25rem;
+    }
+    .step-item li {
+      margin-bottom: 0.3rem;
+    }
+
+    .trace-box {
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c8);
+      border-left: 3px solid var(--accent, #8b1e24);
+      border-radius: 4px;
+      padding: 0.75rem 0.95rem;
+      margin: 0.6rem 0;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+    .trace-box + .trace-box {
+      margin-top: 0.65rem;
+    }
+    .trace-title {
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent, #8b1e24);
+      margin-bottom: 0.35rem;
+    }
+    .trace-step {
+      padding: 0.22rem 0;
+      border-bottom: 1px dashed rgba(91, 90, 82, 0.2);
+    }
+    .trace-step:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .ladder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: 0.2rem;
+    }
+    body.expand-all-steps .ladder-controls {
+      display: none;
+    }
+    .ladder-next,
+    .ladder-show-all {
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.84rem;
+    }
+    .ladder-next:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .micro-check {
+      margin: 1rem 0 1.2rem;
+      padding: 0.9rem 1.05rem;
+      background: var(--surface, #f7f6ee);
+      border: 1px solid var(--rule, #d8d5c8);
+      border-radius: 4px;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+    }
+    .mc-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted, #5b5a52);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.3rem;
+    }
+    .mc-prompt {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink, #1a1a18);
+      margin-bottom: 0.65rem;
+      line-height: 1.5;
+    }
+    .mc-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.45rem;
+    }
+    .mc-opt {
+      text-align: left;
+      background: #ffffff;
+      color: var(--ink, #1a1a18);
+      border: 1px solid var(--rule, #d8d5c8);
+      border-radius: 4px;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.86rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .mc-opt:hover {
+      border-color: var(--accent, #8b1e24);
+      background: #fffdfb;
+    }
+    .mc-opt.is-correct {
+      background: #eaf6ee;
+      border-color: #1b6b3a;
+      color: #154e2b;
+      font-weight: 600;
+    }
+    .mc-opt.is-wrong {
+      background: #fcecec;
+      border-color: #9c1f24;
+      color: #7d191d;
+    }
+    .mc-feedback {
+      display: none;
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      background: #ffffff;
+      border: 1px solid var(--rule, #d8d5c8);
+    }
+    .mc-feedback.is-visible {
+      display: block;
+    }
+    .mc-feedback.ok {
+      background: #eaf6ee;
+      border-color: #b7dcc3;
+      color: #154e2b;
+    }
+    .mc-feedback.hint {
+      background: #fff7f7;
+      border-color: #e4b6b8;
+      color: #6b1a1e;
+    }
+
+    .lab-guide {
+      margin: 0.9rem 0 0.55rem;
+      padding: 0.65rem 0.9rem;
+      background: #f3f7f4;
+      border: 1px solid #c9decb;
+      border-left: 3px solid #1b6b3a;
+      border-radius: 4px;
+      font-family: var(--sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--ink, #1a1a18);
+    }
+    .lab-guide strong {
+      color: #1b6b3a;
+    }
   </style>
 </head>
 <body>
@@ -72,27 +337,185 @@
       </div>
     </nav>
 
-    <div class="kicker">Module 2 · Calculus II &amp; Linear Algebra Safeguard · Lesson 0006</div>
-    <h1>Integrals &amp; Linear Algebra Safeguard<br><span style="font-size:1.3rem;color:var(--muted);">换元/分部积分、面积符号陷阱 + 线上 SEB 场线代保底</span></h1>
-    <p class="subtitle">用可视化直觉打通港大历年高频不定/定积分（附选择题求导反杀技），并补齐线上 SEB 场 2×2 线代核心速算。</p>
+    <div class="kicker">Module 2 · Calculus II &amp; Linear Algebra · Lesson 0006</div>
+    <h1>Integrals &amp; Linear Algebra<br><span style="font-size:1.3rem;color:var(--muted);">定积分与面积符号陷阱、换元/分部积分 + 2×2 线性代数核心</span></h1>
+<div class="top-links" style="margin-bottom: 20px; font-weight: bold; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;">
+      <a href="../comics/lesson13-calc-mt-interactive/index.html">🎨 哆啦A梦可互动漫画版：主定理 Boss 战 & 微积分救命急救</a>
+      <a href="../question-bank/index.html">📝 题库刷题</a>
+</div>
+<div class="card" style="background:#fff; border:2px solid #e2e8f0; padding:16px; border-radius:8px; margin: 20px 0;">
+  <h2>🚑 积分与线代秩 3 大核心考点精讲</h2>
+  
+  <h3>1️⃣ u-sub 负幂双坑防错检查表</h3>
+  <div style="background:#fef3c7; padding:12px; border-radius:6px; margin-bottom:12px;">
+    <p><code>∫ x² / (x³ − 3)² dx</code></p>
+    <label><input type="checkbox"> 坑1：漏了 dx 换元产生的系数 <code>1/3</code></label><br>
+    <label><input type="checkbox"> 坑2：漏了积分 u^(-2) 产生的负号 <code>-1</code></label><br>
+    <label><input type="checkbox"> 坑3：求导反验！<code>d/dx [ -1 / (3(x³ - 3)) ] = x² / (x³ - 3)²</code> 🎯</label>
+  </div>
+
+  <h3>2️⃣ Tabular IBP 列表法三列推演器: ∫ x² cos(x) dx</h3>
+  <div class="formula-box">
+    <button class="dt-pill" onclick="revealIBP(1)">揭晓 Row 1 (+)</button> 
+    <button class="dt-pill" onclick="revealIBP(2)">揭晓 Row 2 (-)</button> 
+    <button class="dt-pill" onclick="revealIBP(3)">揭晓 Row 3 (+)</button>
+    <table style="width:100%; margin-top:10px; border-collapse: collapse; text-align: left;">
+      <tr style="border-bottom:1px solid #ccc;"><th>符号 (±)</th><th>求导 (D)</th><th>积分 (I)</th></tr>
+      <tr id="ibp-r1" style="display:none;"><td>+</td><td>x²</td><td>sin x</td></tr>
+      <tr id="ibp-r2" style="display:none;"><td>-</td><td>2x</td><td>-cos x</td></tr>
+      <tr id="ibp-r3" style="display:none;"><td>+</td><td>2</td><td>-sin x</td></tr>
+    </table>
+    <div id="ibp-res" style="display:none; margin-top:10px; color:#d97706; font-weight:bold;">
+      结果 = (x² - 2) sin x + 2x cos x + C <br>✨ 求导反验完美抵消！
+    </div>
+  </div>
+
+  <h3>3️⃣ 线代秩三岔路口卡片</h3>
+  <div style="display:flex; gap:10px; flex-wrap: wrap;">
+    <div style="flex:1; min-width:120px; border:1px solid #ccc; padding:10px; text-align:center;"><code>r(A) &lt; r([A|b])</code><br><b style="color:red;">无解 (0=5)</b></div>
+    <div style="flex:1; min-width:120px; border:1px solid #ccc; padding:10px; text-align:center;"><code>r(A) = r([A|b]) = n</code><br><b style="color:green;">唯一解</b></div>
+    <div style="flex:1; min-width:120px; border:1px solid #ccc; padding:10px; text-align:center;"><code>r(A) = r([A|b]) &lt; n</code><br><b style="color:blue;">无穷多解</b></div>
+  </div>
+</div>
+
+<script>
+function revealIBP(row) {
+  document.getElementById('ibp-r' + row).style.display = 'table-row';
+  if(row === 3) document.getElementById('ibp-res').style.display = 'block';
+}
+</script>
+    <p class="subtitle">从直觉与手算推演打通港大历年高频积分题（含正负面积辨析、换元法与分部积分），并建立 2×2 矩阵行列式、可逆性与特征值的几何理解。</p>
 
     <div class="meta-strip">
-      <span><strong>预计用时：</strong>15–20 分钟</span>
+      <span><strong>预计用时：</strong>20–25 分钟</span>
       <span><strong>目标定位：</strong>数学大块（占 40%）收官课</span>
       <span><strong>真题锚点：</strong>2026.5.3 Q4 · 26fall Q5 · 2025.1.2 Q4(b) · 2023.10 Q3 · 2025.12 线上 SEB</span>
     </div>
 
-    <h2>1. 这节课完成后你将拿下哪 3 项考场技能</h2>
+    <div class="mode-bar">
+      <button type="button" id="toggleAllStepsBtn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
+      <span class="mode-hint">初学建议逐阶推演、自己动手算一步再点开下一步；考前二刷可一键展开全页复盘。</span>
+    </div>
+
+    <h2>1. 这节课完成后你将真正搞懂哪 3 项考场核心能力</h2>
     <p>
-      学完本课即彻底清空占港大笔试约 40% 的数学板块：① 区分<strong>定积分（带正负号）</strong>与<strong>几何面积（下方取绝对值）</strong>；② 用 <strong>u-Substitution</strong> 与 <strong>LIATE 分部积分</strong> 秒杀高频不定积分（并用“求导反验”零失误）；③ 用 <code>det(A) ≠ 0</code> 和 <code>tr/det</code> 口诀 10 秒心算 2×2 方程唯一解与特征值。
+      学完本课即可扎实收官占港大笔试约 40% 的数学板块：① 彻底分清<strong>定积分（带正负号的代数面积）</strong>与<strong>几何总面积（穿过 x 轴必须拆段取绝对值）</strong>；② 从求导法则倒推掌握 <strong>u-Substitution 换元法</strong>与 <strong>LIATE 分部积分</strong>（并在理解之后用“求导反验”零失误核对答案）；③ 用几何面积缩放看透 2×2 矩阵的 <code>det(A) ≠ 0</code> 可逆等价链、逆矩阵求法以及 <code>tr(A) / det(A)</code> 特征值关系。
     </p>
 
-    <h2>2. 直觉沙盒：黎曼和如何收敛为定积分，为什么“几何面积”会踩负号坑？</h2>
+    <h2>2. 定积分的本质与“几何面积 vs 代数面积”符号陷阱</h2>
     <p>
-      先看机制再背公式：定积分本质是把区间切成 <span class="math">n</span> 条细矩形求和再取极限 <span class="math">n → ∞</span>
+      定积分本质是把区间切成 <span class="math">n</span> 条极窄矩形求和再取极限 <span class="math">n → ∞</span>
       <a class="cite" href="https://tutorial.math.lamar.edu/" target="_blank" rel="noopener">[Paul's Notes, Calc I]</a>。
-      拖动下方矩形数量 <span class="math">n</span>，并在「穿越 x 轴」与「HKU 2025.1.2 原题」两个函数间切换，观察红色（负面积）与绿色（正面积）的抵消效应：
+      先顺着下面 5 步阶梯，把“为什么积分会算出 0 或负数、面积却必须为正”一次想透：
     </p>
+
+    <div class="step-ladder" data-ladder="1">
+      <div class="step-item is-revealed" data-step="1">
+        <div class="step-header">
+          <span class="step-badge">Step 1 · 生活直觉</span>
+          <span class="step-title">速度–时间图：定积分算“净位移”，几何面积算“总路程”</span>
+        </div>
+        <p>
+          想象你沿着一条笔直公路开车，横轴是时间 <span class="math">t</span>，纵轴是速度 <span class="math">v(t)</span>：
+        </p>
+        <ul>
+          <li><strong>向前开（<span class="math">v(t) &gt; 0</span>）</strong>：曲线在横轴<strong>上方</strong>，小矩形高度为正，贡献<strong>正位移</strong>；</li>
+          <li><strong>倒车往回开（<span class="math">v(t) &lt; 0</span>）</strong>：曲线落到横轴<strong>下方</strong>，小矩形高度为负，贡献<strong>负位移</strong>。</li>
+        </ul>
+        <p>
+          <strong>定积分 <span class="math">∫<sub>a</sub><sup>b</sup> f(x) dx</span></strong> 把所有小矩形带着正负号相加，算的是<strong>净位移（Signed Area，带符号的代数面积）</strong>——向前开 2 公里再倒车 2 公里，净位移就是 <code>0</code>。而题目问<strong>几何总面积（Total Area）</strong>时，问的是里程表一共跑了多少公里，不管前进还是倒车都要<strong>全取绝对值</strong>累加，总共走了 <code>4</code> 公里！
+        </p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <div class="step-header">
+          <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+          <span class="step-title">两个极简函数完整手算（绝不跳步）</span>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">例子 A：f(x) = x 在区间 [−2, 2] 上</div>
+          <div class="trace-step"><strong>① 求原函数：</strong><span class="math">F(x) = x²/2</span>（验证：<span class="math">F'(x) = (2x)/2 = x</span> ✓）。</div>
+          <div class="trace-step"><strong>② 算带符号定积分：</strong><span class="math">∫<sub>−2</sub><sup>2</sup> x dx = F(2) − F(−2) = (2²/2) − ((−2)²/2) = 2 − 2 = <strong>0</strong></span>。</div>
+          <div class="trace-step"><strong>③ 分段看清正负块：</strong>左半段 <code>[−2, 0]</code> 在 x 轴下方，<span class="math">∫<sub>−2</sub><sup>0</sup> x dx = 0 − 2 = <strong>−2</strong></span>；右半段 <code>[0, 2]</code> 在 x 轴上方，<span class="math">∫<sub>0</sub><sup>2</sup> x dx = 2 − 0 = <strong>+2</strong></span>。</div>
+          <div class="trace-step"><strong>④ 算几何总面积：</strong>每段取绝对值相加 <span class="math">Area = |−2| + |+2| = 2 + 2 = <strong>4</strong></span>（恰好是两个底 2 高 2 的直角三角形面积之和）。</div>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">例子 B：f(x) = sin x 在区间 [0, 2π] 上</div>
+          <div class="trace-step"><strong>① 求原函数：</strong><span class="math">F(x) = −cos x</span>（验证：<span class="math">(−cos x)' = −(−sin x) = sin x</span> ✓）。</div>
+          <div class="trace-step"><strong>② 算带符号定积分：</strong><span class="math">∫<sub>0</sub><sup>2π</sup> sin x dx = [−cos x]<sub>0</sub><sup>2π</sup> = (−cos 2π) − (−cos 0) = (−1) − (−1) = <strong>0</strong></span>。</div>
+          <div class="trace-step"><strong>③ 找零点分段：</strong>在 <code>x = π</code> 处穿越 x 轴。上半拱 <span class="math">∫<sub>0</sub><sup>π</sup> sin x dx = (−cos π) − (−cos 0) = (+1) − (−1) = <strong>+2</strong></span>；下半拱 <span class="math">∫<sub>π</sub><sup>2π</sup> sin x dx = (−cos 2π) − (−cos π) = (−1) − (+1) = <strong>−2</strong></span>。</div>
+          <div class="trace-step"><strong>④ 算几何总面积：</strong><span class="math">Area = |+2| + |−2| = 2 + 2 = <strong>4</strong></span>（净积分是 0，但总面积是 4！）。</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <div class="step-header">
+          <span class="step-badge">Step 3 · 故意踩一次坑</span>
+          <span class="step-title">看到 “total area bounded by the curve and x-axis” 直接算 F(b) − F(a)</span>
+        </div>
+        <p>
+          假设题干问：<em>Find the total area bounded by <span class="math">y = x² − 4</span> and the x-axis on <span class="math">[0, 3]</span>.</em>
+        </p>
+        <ul>
+          <li><strong>典型错解：</strong>直接找原函数 <span class="math">F(x) = x³/3 − 4x</span>，代入上下限得 <span class="math">F(3) − F(0) = (27/3 − 12) − 0 = 9 − 12 = <strong>−3</strong></span>！</li>
+          <li><strong>错因诊断：</strong>几何面积绝不可能是负数！曲线在 <span class="math">x = 2</span> 处穿过 x 轴：<code>[0, 2]</code> 段位于下方，积分为 <span class="math">(8/3 − 8) − 0 = −16/3</span>；<code>[2, 3]</code> 段位于上方，积分为 <span class="math">(9 − 12) − (8/3 − 8) = +7/3</span>。直接套公式把正负两块抵消成了 <span class="math">−16/3 + 7/3 = −3</span>。</li>
+          <li><strong>正确拆段：</strong>把负段翻正后相加，<span class="math">Area = |−16/3| + |+7/3| = 16/3 + 7/3 = <strong>23/3</strong></span>。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <div class="step-header">
+          <span class="step-badge">Step 4 · 自然长出铁律</span>
+          <span class="step-title">微积分基本定理（FTC）与面积防坑铁律</span>
+        </div>
+        <p>
+          <strong>微积分基本定理（Fundamental Theorem of Calculus, FTC）</strong>把微分与积分连成互逆运算：只要 <span class="math">F'(x) = f(x)</span>，无限多个细矩形的带符号之和就等于原函数在两端点之差：
+          <span class="math"><strong>∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</strong></span>。
+        </p>
+        <p>
+          但求<strong>几何总面积</strong>时，必须把 x 轴下方的高度翻成正数，由此自然得出考场铁律：
+        </p>
+        <ol>
+          <li>先解方程 <span class="math">f(x) = 0</span>，找出所有落在开区间 <span class="math">(a, b)</span> 内的零点，切分成若干同号子区间；</li>
+          <li>对每个子区间分别积分，在 <span class="math">f(x) &lt; 0</span> 的子区间前加负号（等价于算 <span class="math"><strong>Area = ∫<sub>a</sub><sup>b</sup> |f(x)| dx</strong></span>）再相加。</li>
+        </ol>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <div class="step-header">
+          <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+          <span class="step-title">审题先判“问积分还是问面积”，下限千万别漏减</span>
+        </div>
+        <ul>
+          <li><strong>审题双核对</strong>：看到 <code>Evaluate ∫</code> 直接套 <span class="math">F(b) − F(a)</span>；看到 <code>area bounded by ...</code> 先快速判断区间内 <span class="math">f(x)</span> 是否变号。</li>
+          <li><strong>全程非负免拆段</strong>：像 HKU 2025.1.2 真题 <span class="math">y = x²</span> 在 <code>[2, 4]</code> 上恒 <span class="math">≥ 0</span>，确认不穿轴后直接算 <span class="math">[x³/3]<sub>2</sub><sup>4</sup> = 64/3 − 8/3 = 56/3</span>（<strong>务必记住减去下限 <span class="math">F(a)</span></strong>，别算完上限 <span class="math">64/3</span> 就停笔！）。</li>
+          <li><strong>对称区间巧算</strong>：若区间关于原点对称 <code>[−a, a]</code>，奇函数（<span class="math">x, x³, sin x</span>）的定积分直接为 <code>0</code>，几何总面积则是 <span class="math">2 ∫<sub>0</sub><sup>a</sup> |f(x)| dx</span>。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">下一步（展开 Step 2 / 5）</button>
+        <button type="button" class="btn secondary ladder-show-all">一键展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-kicker">随堂零压小测 1 · 检验“净积分 vs 总面积”</div>
+      <div class="mc-prompt">函数 f(x) = x − 1 在区间 [0, 2] 上：它的定积分 ∫₀² (x − 1) dx 与曲线和 x 轴围成的几何总面积分别是多少？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="定积分确实是 0（正负抵消），但几何总面积不可能是 0！在 [0, 1] 上曲线位于 x 轴下方（面积 1/2），在 [1, 2] 上位于上方（面积 1/2），总面积要把两块绝对值加起来得 1。">A. 定积分 = 0，几何总面积 = 0</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！x = 1 是穿轴零点：[0, 1] 是下方直角三角形（带符号面积 −1/2），[1, 2] 是上方直角三角形（+1/2）。带符号定积分 = −1/2 + 1/2 = 0；几何总面积 = |−1/2| + |+1/2| = 1。">B. 定积分 = 0，几何总面积 = 1</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="几何总面积确实是 1，但定积分是带正负号的！[0, 1] 这一段在 x 轴下方贡献 −1/2，和 [1, 2] 的 +1/2 刚好抵消成 0。">C. 定积分 = 1，几何总面积 = 1</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="画个草图最直观：两个直角三角形底都是 1、高都是 1，面积各为 (1×1)/2 = 1/2，一正一负。所以定积分是 0，总面积是 1/2 + 1/2 = 1。">D. 定积分 = −1，几何总面积 = 2</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="lab-guide">
+      <strong>怎么玩这个黎曼和实验室（2 步看懂）：</strong><br>
+      ① 保持默认的 <code>f(x) = x² − 4</code>，把滑块 <code>n</code> 从 12 拖到 60，亲眼看红块（负面积）和绿块（正面积）如何抵消成精确积分 <code>−3.00</code>，而几何总面积是 <code>23/3 ≈ 7.67</code>；<br>
+      ② 再切换到 <code>HKU 2025.1.2 原题 f(x) = x²</code>，确认曲线全程在 x 轴上方（全绿色）时，定积分与几何面积完全一致（<code>56/3</code>）。
+    </div>
 
     <div class="sandbox">
       <div class="dt-toolbar">
@@ -120,15 +543,110 @@
       若题目问 <strong>Definite Integral</strong> <span class="math">∫<sub>a</sub><sup>b</sup> f(x) dx</span>，直接套牛顿-莱布尼茨公式 <span class="math">F(b) − F(a)</span>（允许正负抵消）；若题目问 <strong>Area bounded by the curve and x-axis</strong>，必须先找零点拆分区间，对 <span class="math">f(x) &lt; 0</span> 的子区间加负号（取绝对值）再相加！
     </div>
 
-    <h2>3. 积分两大核心套路（步进推导器 + 求导反杀外挂）</h2>
+    <h2>3. 两大积分法：换元法（u-Substitution）与分部积分（Integration by Parts）</h2>
     <p>
-      理解了面积直觉后，接下来看港大最常考的两类不定积分计算。先记住 4 个基本原函数：
+      计算任何积分前，先把 4 个最基础的原函数放在手边：
       <span class="math">∫ x<sup>n</sup> dx = x<sup>n+1</sup>/(n+1)</span>（<span class="math">n ≠ −1</span>）、
       <span class="math">∫ (1/x) dx = ln|x|</span>、
       <span class="math">∫ e<sup>x</sup> dx = e<sup>x</sup></span>、
       <span class="math">∫ sin x dx = −cos x</span> / <span class="math">∫ cos x dx = sin x</span>。
-      然后点击下方步进器，逐层走通两道港大真题与反验外挂：
+      港大高频积分题从不考冷门技巧，全围绕换元法与分部积分展开。顺着下面 5 步阶梯彻底理顺两者的来龙去脉：
     </p>
+
+    <div class="step-ladder" data-ladder="2">
+      <div class="step-item is-revealed" data-step="1">
+        <div class="step-header">
+          <span class="step-badge">Step 1 · 生活直觉</span>
+          <span class="step-title">两大积分法不是凭空造的——它们分别是链式求导与乘积求导的“倒带”</span>
+        </div>
+        <ul>
+          <li><strong>换元法（u-Substitution）= 链式法则的倒带：</strong>链式求导 <span class="math">[F(g(x))]' = F'(g(x)) · g'(x)</span> 会把内层导数吐出来。所以积分时，只要看到一个<strong>“套娃复合函数”旁边正好躺着内层函数的导数</strong>（哪怕差个常数倍数），就把内层打包成新变量 <span class="math">u = g(x)</span>，复杂套娃瞬间退回单层基本积分！</li>
+          <li><strong>分部积分（Integration by Parts）= 乘积法则的倒带：</strong>把 <span class="math">(u · v)' = u'v + uv'</span> 两边积分移项，就得到 <span class="math">∫ u dv = uv − ∫ v du</span>。当被积式是<strong>两个不同家族函数相乘</strong>（例如多项式 × 指数、多项式 × 对数）时，把容易“求导变简单”的交给 <span class="math">u</span>，把“容易积分”的交给 <span class="math">dv</span>，就能把难积的项换成简单的项。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <div class="step-header">
+          <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+          <span class="step-title">换元与分部各手算一道标准母题（绝不跳步）</span>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">演练 ① 换元法（定积分顺手换限）：∫₀¹ 2x · e<sup>x²</sup> dx</div>
+          <div class="trace-step"><strong>1. 认结构：</strong>指数里套了内层 <span class="math">x²</span>，外侧正好站着它的导数 <span class="math">2x</span> → 立刻打包内层！</div>
+          <div class="trace-step"><strong>2. 设 u 与微分：</strong>令 <span class="math">u = x²</span>，两边求微分得 <span class="math">du = 2x dx</span>。</div>
+          <div class="trace-step"><strong>3. 同步换上下限：</strong>当 <span class="math">x = 0</span> 时 <span class="math">u = 0² = 0</span>；当 <span class="math">x = 1</span> 时 <span class="math">u = 1² = 1</span>。</div>
+          <div class="trace-step"><strong>4. 替换并求值：</strong><span class="math">∫<sub>0</sub><sup>1</sup> 2x · e<sup>x²</sup> dx = ∫<sub>0</sub><sup>1</sup> e<sup>u</sup> du = [e<sup>u</sup>]<sub>0</sub><sup>1</sup> = e¹ − e⁰ = <strong>e − 1</strong></span>（换限后全程用 <code>u</code>，无需代回 <code>x</code>！）。</div>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">演练 ② 分部积分 + 求导验证：∫ x · e<sup>x</sup> dx</div>
+          <div class="trace-step"><strong>1. 认结构：</strong>代数 <span class="math">x</span> 乘以指数 <span class="math">e<sup>x</sup></span>，属于两类不同函数相乘 → 用分部积分！</div>
+          <div class="trace-step"><strong>2. 分配 u 与 dv：</strong>设 <span class="math">u = x</span>（求导变 1，简化明显），<span class="math">dv = e<sup>x</sup> dx</span>（积分仍是 <span class="math">e<sup>x</sup></span>，毫无负担）。</div>
+          <div class="trace-step"><strong>3. 算出 du 与 v：</strong><span class="math">du = dx</span>，<span class="math">v = ∫ e<sup>x</sup> dx = e<sup>x</sup></span>。</div>
+          <div class="trace-step"><strong>4. 代入 uv − ∫ v du：</strong><span class="math">∫ x · e<sup>x</sup> dx = x · e<sup>x</sup> − ∫ e<sup>x</sup> dx = <strong>x e<sup>x</sup> − e<sup>x</sup> + C</strong></span>。</div>
+          <div class="trace-step"><strong>5. 反向求导验证：</strong>用乘积法则算 <span class="math">(x e<sup>x</sup> − e<sup>x</sup> + C)' = (1·e<sup>x</sup> + x·e<sup>x</sup>) − e<sup>x</sup> = <strong>x e<sup>x</sup></strong></span>，100% 还原原题 ✓！</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <div class="step-header">
+          <span class="step-badge">Step 3 · 故意踩一次坑</span>
+          <span class="step-title">两类高频翻车：换元忘换限 + 分部选反 u</span>
+        </div>
+        <ul>
+          <li><strong>坑 1（定积分换元忘换上下限）：</strong>算 <span class="math">∫<sub>0</sub><sup>2</sup> 2x · e<sup>x²</sup> dx</span> 时，设 <span class="math">u = x²</span> 得到 <span class="math">[e<sup>u</sup>]</span>，结果顺手把原来的 <code>x</code> 上下限 <code>0</code> 和 <code>2</code> 直接代进 <code>u</code>，错算出 <span class="math">e² − 1</span>！<br><strong>避坑铁则：</strong><code>x = 2</code> 对应的其实是 <code>u = 2² = 4</code>，正确答案是 <span class="math">e⁴ − 1</span>。要么<strong>换元同时换限</strong>，要么<strong>先代回 x 再代原上下限</strong>，绝不混用变量！</li>
+          <li><strong>坑 2（分部积分选反 u 导致越积越乱）：</strong>遇到港大 2026.5.3 真题 <span class="math">∫ x · ln(x) dx</span>，若惯性把多项式 <code>x</code> 设为 <code>u</code>、把 <code>ln(x) dx</code> 设为 <code>dv</code>，你会立刻卡在 <span class="math">v = ∫ ln(x) dx</span> 上！<br><strong>避坑铁则：</strong>必须把 <code>ln(x)</code> 设为 <code>u</code>（求导得 <code>1/x</code>，讨厌的对数瞬间消失），把 <code>x dx</code> 设为 <code>dv</code>（积分得 <code>x²/2</code>），剩下的 <span class="math">∫ (x²/2)(1/x) dx</span> 就变成极简单的多项式积分！</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <div class="step-header">
+          <span class="step-badge">Step 4 · 自然长出选型框架</span>
+          <span class="step-title">看形态选方法 + LIATE 选 u 优先级</span>
+        </div>
+        <ol>
+          <li><strong>看见“复合套娃 + 外侧带内层导数（可差常数倍）”</strong>（如 <span class="math">x·sin(x²)</span>、<span class="math">2x·e<sup>x²</sup></span>）→ 选 <strong>u-Substitution 换元法</strong>，定积分同步换上下限。</li>
+          <li><strong>看见“不同家族函数相乘”</strong>（如 <span class="math">x·ln(x)</span>、<span class="math">x·e<sup>x</sup></span>、<span class="math">x·cos(x)</span>）→ 选 <strong>Integration by Parts 分部积分</strong> <span class="math">∫ u dv = uv − ∫ v du</span>，并按 <strong>LIATE</strong> 优先级选 <code>u</code>：<br>
+            <strong>L</strong>og（<code>ln x</code>） &gt; <strong>I</strong>nverse trig（<code>arctan x</code>） &gt; <strong>A</strong>lgebraic（<code>xⁿ</code>） &gt; <strong>T</strong>rig（<code>sin/cos</code>） &gt; <strong>E</strong>xponential（<code>eˣ</code>）。排越靠前的求导化简收益越大，越优先设为 <code>u</code>。</li>
+        </ol>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <div class="step-header">
+          <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+          <span class="step-title">选择题的零失误保险：对候选选项“求导反验”</span>
+        </div>
+        <p>
+          不定积分五选一的干扰项几乎全在<strong>正负号</strong>（如 <code>∫ sin = −cos</code> 漏负号）和<strong>系数</strong>（如 <code>1/2</code> vs <code>1/4</code>）上设陷阱。理解微积分互逆本质之后，考场上有最稳的复核手段——<strong>对算出的答案或候选选项直接求导</strong>：
+        </p>
+        <ul>
+          <li>求导只需链式法则与乘积法则，极难漏常数因子；</li>
+          <li>哪个选项求导后与原被积函数 <span class="math">f(x)</span> 逐项完全一致（符号、系数、幂次全吻合），就是 100% 确定的正确答案！</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">下一步（展开 Step 2 / 5）</button>
+        <button type="button" class="btn secondary ladder-show-all">一键展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-kicker">随堂零压小测 2 · 检验“换元系数与换限”</div>
+      <div class="mc-prompt">计算定积分 ∫₀¹ x · e^(x²) dx 时，令 u = x²。下面哪一步替换是完全正确的？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="差一点点！因为 u = x² ⇒ du = 2x dx，原题里只有 x dx（少了系数 2），所以 x dx = (1/2) du，积分前面必须带 1/2。">A. ∫₀¹ eᵘ du</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！由 u = x² 得 du = 2x dx ⇒ x dx = (1/2) du；同时换上下限：x = 0 → u = 0，x = 1 → u = 1。最终结果是 (1/2)(e − 1)。">B. (1/2) ∫₀¹ eᵘ du</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="系数方向弄反啦！du = 2x dx 两边同时除以 2 才得到 x dx = (1/2) du，不是乘以 2。顺手对原函数 (1/2)e^(x²) 求导也能立刻看出系数该是 1/2。">C. 2 ∫₀¹ eᵘ du</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="e^(x²) 没有初等原函数，直接分部积分会卡死。看到指数内层是 x² 且外面正好躺着 x（和内层导数 2x 只差常数倍），应该果断走换元法！">D. 改用分部积分，设 u = x, dv = e^(x²) dx</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="lab-guide">
+      <strong>怎么玩这个积分步进推导器（2 步练透真题）：</strong><br>
+      ① 下拉框依次选择「套路 1 换元法（26fall Q5）」与「套路 2 分部积分（2026.5.3 Q4）」，每次点「下一步」前先自己在心里或草稿纸上写出下一行，再核对系数和负号；<br>
+      ② 最后切换到第 3 项「求导反验」，对比看反向求导如何把两道真题的常数项和正负号瞬间验实。
+    </div>
 
     <div class="sandbox">
       <div class="dt-toolbar">
@@ -136,7 +654,7 @@
         <select id="int-case" aria-label="选择积分真题步进案例" style="padding:0.35rem 0.6rem;border:1px solid var(--rule);border-radius:4px;font-family:var(--sans);font-size:0.86rem;">
           <option value="usub">套路 1 · 换元法 u-Sub（26fall Q5）：∫ x·sin(x²) dx</option>
           <option value="ibp">套路 2 · 分部积分 LIATE（2026.5.3 Q4）：∫ x·ln(x) dx</option>
-          <option value="check">考场外挂 · 五选一求导反杀（5 秒锁定正负号与系数）</option>
+          <option value="check">检验工具 · 五选一求导反验（核对正负号与系数）</option>
         </select>
         <button type="button" class="btn" id="int-next">下一步 (Next)</button>
         <button type="button" class="btn secondary" id="int-reset">重置 (Reset)</button>
@@ -150,22 +668,116 @@
       公式 <span class="math">∫ u dv = uv − ∫ v du</span> 中，按 <strong>L</strong>og（<code>ln x</code>）&gt; <strong>I</strong>nverse trig &gt; <strong>A</strong>lgebraic（<code>xⁿ</code>）&gt; <strong>T</strong>rig（<code>sin/cos</code>）&gt; <strong>E</strong>xponential（<code>eˣ</code>）的顺序，<strong>排越靠前的越优先设为 <code>u</code></strong>（因为求导后它会变简单！）。
     </div>
 
-    <h2>4. 线性代数考场保底速通（3 条铁律 + 2×2 交互诊断器）</h2>
+    <h2>4. 线性代数基础：行列式、逆矩阵与奇异矩阵（2×2 几何直觉 + 交互诊断器）</h2>
     <p>
-      针对全网 26fall 线上 SEB 场反馈的新增线性代数考点，只需死守下面 3 条核心铁律
-      <a class="cite" href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" target="_blank" rel="noopener">[MIT 18.06]</a>：
+      针对 26fall 线上 SEB 场新增的线性代数考点
+      <a class="cite" href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" target="_blank" rel="noopener">[MIT 18.06]</a>，
+      不需要死背抽象结论——顺着下面 5 步阶梯，用“面积缩放”一口气打通行列式、逆矩阵、奇异矩阵与特征值：
     </p>
-    <ol>
-      <li><strong>矩阵乘法维度与不可交换</strong>：<span class="math">(m × k)</span> 乘 <span class="math">(k × n)</span> 得 <span class="math">(m × n)</span>（中间维度必须相等）；一般 <span class="math">AB ≠ BA</span>。</li>
-      <li><strong>行列式与方程组唯一解等价链</strong>：对 <span class="math">A = [[a, b], [c, d]]</span>，<span class="math">det(A) = ad − bc</span>。
-        <span class="math">Ax = b</span> 对任意 <span class="math">b</span> 有唯一解 ⟺ <span class="math">A</span> 可逆（满秩）⟺ <strong><span class="math">det(A) ≠ 0</span></strong>。若 <span class="math">det(A) = 0</span>，两行线性相关（成比例），方程组要么无解要么无穷多解，<strong>必无唯一解</strong>。</li>
-      <li><strong>2×2 特征值 10 秒心算口诀</strong>：不用硬展开特征多项式，直接套迹（Trace）与行列式：
-        <div class="formula-box">
-          <span class="formula-label">Eigenvalues Shortcut（和 = 迹，积 = 行列式）</span>
-          <span class="math"><strong>λ₁ + λ₂ = tr(A) = a + d</strong> &nbsp;&nbsp;且&nbsp;&nbsp; <strong>λ₁ · λ₂ = det(A) = ad − bc</strong></span>
+
+    <div class="step-ladder" data-ladder="3">
+      <div class="step-item is-revealed" data-step="1">
+        <div class="step-header">
+          <span class="step-badge">Step 1 · 生活直觉</span>
+          <span class="step-title">2×2 矩阵在“拉扯平面”，行列式 det(A) 就是面积缩放倍数</span>
         </div>
-      </li>
-    </ol>
+        <p>
+          想象平面上有一个 <strong>1×1 单位正方形</strong>（由 <span class="math">(1, 0)</span> 和 <span class="math">(0, 1)</span> 围成，面积 = 1）。给平面上的点左乘矩阵 <span class="math">A = [[a, b], [c, d]]</span>，相当于把单位正方形拉成由两列向量 <span class="math">(a, c)</span> 和 <span class="math">(b, d)</span> 围成的<strong>平行四边形</strong>：
+        </p>
+        <ul>
+          <li><strong><span class="math">|det(A)| = |ad − bc|</span></strong> 正是变换后平行四边形的面积（缩放倍数；负号只代表平面翻了个面）；</li>
+          <li>当 <strong><span class="math">det(A) ≠ 0</span></strong> 时，面积没有塌缩，变换过程是“可逆的”（可以倒放还原回原来的平面）；</li>
+          <li>一旦 <strong><span class="math">det(A) = 0</span></strong>，面积缩成 0——说明整个二维平面被<strong>拍扁成一条直线</strong>，无数不同点叠成同一个点，信息永久丢失、再也变不回来了，这就是<strong>不可逆矩阵（奇异矩阵，Singular Matrix）</strong>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <div class="step-header">
+          <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+          <span class="step-title">手算 2×2 逆矩阵并乘回验证 A·A⁻¹ = I，再对照一个奇异矩阵</span>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">案例 ① 可逆矩阵 A = [[3, 1], [2, 2]]（求逆并亲手验算）</div>
+          <div class="trace-step"><strong>1. 算行列式：</strong><span class="math">det(A) = 3 × 2 − 1 × 2 = 6 − 2 = <strong>4 ≠ 0</strong></span>（面积变为 4 倍，可逆！）。</div>
+          <div class="trace-step"><strong>2. 构造逆矩阵 A⁻¹（主对角互换、副对角变号、整体除以 det）：</strong><br>
+            主对角 <code>3, 2</code> 互换，副对角 <code>1, 2</code> 加负号，再除以 <code>4</code>：<br>
+            <span class="math">A<sup>−1</sup> = (1/4) · [[2, −1], [−2, 3]] = <strong>[[1/2, −1/4], [−1/2, 3/4]]</strong></span>。
+          </div>
+          <div class="trace-step"><strong>3. 亲手乘回验证 A · A⁻¹ = I（逐格展开）：</strong><br>
+            左上：<span class="math">3×(1/2) + 1×(−1/2) = 1</span>；右上：<span class="math">3×(−1/4) + 1×(3/4) = 0</span>；<br>
+            左下：<span class="math">2×(1/2) + 2×(−1/2) = 0</span>；右下：<span class="math">2×(−1/4) + 2×(3/4) = 1</span> → 正好是单位矩阵 <span class="math">I = [[1, 0], [0, 1]]</span> ✓！
+          </div>
+        </div>
+        <div class="trace-box">
+          <div class="trace-title">案例 ② 奇异矩阵 B = [[2, 4], [1, 2]]（拍扁成直线，不可逆）</div>
+          <div class="trace-step"><strong>1. 算行列式：</strong><span class="math">det(B) = 2 × 2 − 4 × 1 = 4 − 4 = <strong>0</strong></span>。</div>
+          <div class="trace-step"><strong>2. 看几何本质：</strong>第 1 行 <code>(2, 4)</code> 是第 2 行 <code>(1, 2)</code> 的 2 倍（两列 <code>(2, 1)</code> 与 <code>(4, 2)</code> 共线），整个平面被拍扁到同一条直线上，公式里除以 <code>det(B) = 0</code> 毫无意义，因此 <span class="math">B<sup>−1</sup></span> 不存在！</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <div class="step-header">
+          <span class="step-badge">Step 3 · 故意踩一次坑</span>
+          <span class="step-title">线代笔试最高频的两个顺手错误</span>
+        </div>
+        <ul>
+          <li><strong>坑 1：2×2 伴随矩阵记反或忘除 det</strong>——把 <code>A = [[3, 1], [2, 2]]</code> 的逆错写成 <code>[[2, −1], [−2, 3]]</code>（漏了除以 <code>det = 4</code>），或者把副对角也错互换了位置。记住 <strong>“主换、副变号、外除 det”</strong>，算完口算左上角元素乘回是否为 1 就能瞬间抓错。</li>
+          <li><strong>坑 2：误把矩阵当实数，以为 AB = BA 或 (AB)⁻¹ = A⁻¹B⁻¹</strong>——矩阵乘法一般<strong>不满足交换律</strong>；乘积求逆必须<strong>反序</strong>，像“先穿袜子再穿鞋，脱的时候必须先脱鞋再脱袜子”：<span class="math"><strong>(AB)<sup>−1</sup> = B<sup>−1</sup>A<sup>−1</sup></strong></span>（验证：<span class="math">(AB)(B<sup>−1</sup>A<sup>−1</sup>) = A(BB<sup>−1</sup>)A<sup>−1</sup> = AIA<sup>−1</sup> = I</span> ✓）。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <div class="step-header">
+          <span class="step-badge">Step 4 · 自然长出等价命题与核心公式</span>
+          <span class="step-title">可逆性等价链 + 矩阵乘法、逆矩阵与 2×2 特征值公式</span>
+        </div>
+        <ol>
+          <li><strong>矩阵乘法维度与不交换</strong>：<span class="math">(m × k)</span> 乘 <span class="math">(k × n)</span> 得 <span class="math">(m × n)</span>（内侧维度必须相等）；一般 <span class="math">AB ≠ BA</span>，且 <span class="math">(AB)<sup>−1</sup> = B<sup>−1</sup>A<sup>−1</sup></span>。</li>
+          <li><strong>可逆性等价链（同真同假）</strong>：对任意方阵 <span class="math">A</span>，<strong><span class="math">A</span> 可逆（满秩）⟺ <span class="math">det(A) ≠ 0</span> ⟺ 行/列线性无关 ⟺ <span class="math">Ax = 0</span> 只有零解 ⟺ <span class="math">Ax = b</span> 对任意 <span class="math">b</span> 有唯一解</strong>。反之，一旦 <span class="math">det(A) = 0</span>（奇异），两行成比例，<span class="math">Ax = b</span> 要么无解要么无穷多解，<strong>必无唯一解</strong>。</li>
+          <li><strong>2×2 特征值的迹与行列式关系</strong>：展开特征方程 <span class="math">det(A − λI) = λ² − (a+d)λ + (ad−bc) = 0</span>，由韦达定理立刻得：
+            <div class="formula-box">
+              <span class="formula-label">2×2 Eigenvalues Relation（和 = 迹，积 = 行列式）</span>
+              <span class="math"><strong>λ₁ + λ₂ = tr(A) = a + d</strong> &nbsp;&nbsp;且&nbsp;&nbsp; <strong>λ₁ · λ₂ = det(A) = ad − bc</strong></span>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <div class="step-header">
+          <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+          <span class="step-title">线上 SEB 场 2×2 线代题快速核对路径</span>
+        </div>
+        <ul>
+          <li><strong>看到 “FAIL to have a unique solution / singular / non-invertible”</strong> → 直接列 <span class="math">det(A) = ad − bc = 0</span>（或直接目测两行成比例），一步解出未知参数 <code>k</code>。</li>
+          <li><strong>看到 “eigenvalues of a 2×2 matrix”</strong> → 不必硬展开特征多项式，直接算 <span class="math">tr(A) = a + d</span> 与 <span class="math">det(A) = ad − bc</span>，对照选项看哪一对数满足“和 = 迹、积 = 行列式”。</li>
+          <li><strong>看到 2×2 逆矩阵选择题</strong> → 按“主换、副变号、外除 det”写出后，心算 <span class="math">A · A<sup>−1</sup></span> 的左上角是否等于 1、右上角是否等于 0，瞬间确认无误。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">下一步（展开 Step 2 / 5）</button>
+        <button type="button" class="btn secondary ladder-show-all">一键展开本模块全部 5 步</button>
+      </div>
+    </div>
+
+    <div class="micro-check">
+      <div class="mc-kicker">随堂零压小测 3 · 检验“奇异矩阵与等价链”</div>
+      <div class="mc-prompt">已知 2×2 矩阵 A = [[4, 2], [k, 3]] 是奇异矩阵（Singular / 不可逆），下面哪项结论完全正确？</div>
+      <div class="mc-options">
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="前半句 k = 6 完全正确（4×3 − 2k = 0 ⇒ k = 6）！但后半句不对：只要 A 本身不可逆，det(AB) = det(A)det(B) = 0，乘积 AB 依然不可逆，(AB)⁻¹ 不存在。">A. k = 6，且对任意可逆矩阵 B，(AB)⁻¹ = B⁻¹A⁻¹ 仍存在</button>
+        <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！奇异等价于 det(A) = 4×3 − 2k = 12 − 2k = 0 ⇒ k = 6。此时第 2 行 (6, 3) 恰好是第 1 行 (4, 2) 的 1.5 倍，方程组 Ax = b 要么无解要么无穷多解，绝无唯一解。">B. k = 6，且此时方程组 Ax = b 一定没有唯一解</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="小心对角线乘反了！行列式是主对角乘积减副对角乘积：det(A) = 4×3 − 2×k = 12 − 2k = 0，解得 k = 6；并且奇异矩阵就是不可逆，A⁻¹ 不存在。">C. k = 1.5，且 A⁻¹ 存在</button>
+        <button type="button" class="mc-opt" data-correct="false" data-feedback="k = 6 是对的，但齐次方程的结论说反啦！det(A) ≠ 0 时 Ax = 0 才只有唯一零解；当 det(A) = 0（奇异）时，平面被拍扁，一整条直线上的非零向量都会被映到 0，有无穷多非零解。">D. k = 6，且此时齐次方程 Ax = 0 只有唯一零解</button>
+      </div>
+      <div class="mc-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="lab-guide">
+      <strong>怎么玩这个 2×2 矩阵诊断实验室（2 步体验）：</strong><br>
+      ① 先点「载入奇异矩阵 (det=0)」，观察两行 <code>(2, 6)</code> 与 <code>(3, 9)</code> 成比例时系统如何立刻报错无唯一解；再点「载入特征值例题」，核对特征值之和等于 <code>tr = 7</code>、之积等于 <code>det = 12</code>；<br>
+      ② 回到奇异矩阵后，把右下角滑块 <code>d</code> 从 9 轻轻拨到 8，感受 <code>det(A)</code> 刚离开 0 时矩阵瞬间恢复满秩可逆！
+    </div>
 
     <div class="sandbox">
       <div class="dt-toolbar">
@@ -223,7 +835,7 @@
 
     <h2 id="drill">6. 港大真题节拍实战（5 题 · 限时 9 分钟 · 禁用计算器）</h2>
     <p>
-      前 3 题取材自港大历年高频积分真题（26fall / 2026.5.3 / 2025.1.2），后 2 题为线上 SEB 场线性代数保底实战。点击“开始限时”拿草稿纸独立笔算：
+      前 3 题取材自港大历年高频积分真题（26fall / 2026.5.3 / 2025.1.2），后 2 题为线上 SEB 场线性代数真题实战。点击“开始限时”拿草稿纸独立笔算：
     </p>
 
     <div id="hku-quiz-6" class="quiz-shell"></div>
@@ -494,5 +1106,94 @@
       ]
     });
   </script>
+  <script>(() => {
+    /* Progressive 5-Step Ladders, Global Expand Toggle, and Zero-Pressure Micro-Checks */
+    const toggleBtn = document.getElementById('toggleAllStepsBtn');
+    const LABEL_STEP = '📖 当前：循序渐进模式（点击一键展开全部推导）';
+    const LABEL_ALL = '📚 当前：全部展开复盘模式（点击切回逐步引导）';
+
+    if (toggleBtn) {
+      const syncGlobalBtn = () => {
+        const expanded = document.body.classList.contains('expand-all-steps');
+        toggleBtn.textContent = expanded ? LABEL_ALL : LABEL_STEP;
+        toggleBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+      };
+      toggleBtn.addEventListener('click', () => {
+        document.body.classList.toggle('expand-all-steps');
+        syncGlobalBtn();
+      });
+      syncGlobalBtn();
+    }
+
+    document.querySelectorAll('.step-ladder').forEach((ladder) => {
+      const items = Array.from(ladder.querySelectorAll('.step-item'))
+        .sort((a, b) => Number(a.dataset.step) - Number(b.dataset.step));
+      const nextBtn = ladder.querySelector('.ladder-next');
+      const showAllBtn = ladder.querySelector('.ladder-show-all');
+      if (!items.length) return;
+
+      let revealed = 1;
+
+      const renderLadder = () => {
+        items.forEach((item, index) => {
+          item.classList.toggle('is-revealed', index < revealed);
+        });
+        if (nextBtn) {
+          if (revealed < items.length) {
+            nextBtn.disabled = false;
+            nextBtn.textContent = '下一步（展开 Step ' + (revealed + 1) + ' / ' + items.length + '）';
+          } else {
+            nextBtn.disabled = true;
+            nextBtn.textContent = '✓ 本模块全部 ' + items.length + ' 步已展开';
+          }
+        }
+        if (showAllBtn) {
+          showAllBtn.textContent = revealed < items.length
+            ? '一键展开本模块全部 ' + items.length + ' 步'
+            : '收起为 Step 1（重新逐步推演）';
+        }
+      };
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (revealed < items.length) {
+            revealed += 1;
+            renderLadder();
+            const newlyShown = items[revealed - 1];
+            if (newlyShown && typeof newlyShown.scrollIntoView === 'function') {
+              newlyShown.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        });
+      }
+
+      if (showAllBtn) {
+        showAllBtn.addEventListener('click', () => {
+          revealed = revealed < items.length ? items.length : 1;
+          renderLadder();
+        });
+      }
+
+      renderLadder();
+    });
+
+    document.querySelectorAll('.micro-check').forEach((card) => {
+      const opts = Array.from(card.querySelectorAll('.mc-opt'));
+      const feedback = card.querySelector('.mc-feedback');
+      if (!opts.length || !feedback) return;
+
+      opts.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          opts.forEach((o) => o.classList.remove('is-correct', 'is-wrong'));
+          const isCorrect = btn.dataset.correct === 'true';
+          btn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+          feedback.classList.remove('ok', 'hint');
+          feedback.classList.add('is-visible', isCorrect ? 'ok' : 'hint');
+          const prefix = isCorrect ? '✓ 思路精准！' : '💡 很常见的直觉误区，看看关键点：';
+          feedback.textContent = prefix + (btn.dataset.feedback || '');
+        });
+      });
+    });
+  })();</script>
 </body>
 </html>

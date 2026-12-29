@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HKU MSc(CS) 笔试专题题库与交互式备考网站</title>
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --muted:#475569;
+  --pri:#0284c7;
+  --pri-d:#0369a1;
+  --pri-l:#e0f2fe;
+  --teal:#0f766e;
+  --teal-l:#ccfbf1;
+  --amber:#b45309;
+  --amber-l:#fef3c7;
+  --indigo:#4338ca;
+  --indigo-l:#e0e7ff;
+  --bd:#e2e8f0;
+  --shadow:0 4px 18px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.65;
+}
+.hero{
+  background:linear-gradient(135deg,#0c4a6e 0%,#0369a1 52%,#0f766e 100%);
+  color:#ffffff;
+  padding:46px 20px 56px;
+}
+.wrap{max-width:1160px;margin:0 auto;}
+.hero-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;
+  padding:4px 14px;
+  font-size:.82rem;
+  font-weight:700;
+  margin-bottom:14px;
+}
+.hero h1{
+  font-size:clamp(1.75rem,3.4vw,2.55rem);
+  line-height:1.25;
+  margin-bottom:12px;
+  letter-spacing:-.01em;
+}
+.hero p{
+  max-width:790px;
+  color:rgba(255,255,255,.92);
+  font-size:1rem;
+  margin-bottom:22px;
+}
+.hero-cta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:26px;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 24px;
+  border-radius:12px;
+  font-weight:800;
+  font-size:.96rem;
+  text-decoration:none;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.btn:hover{transform:translateY(-2px);}
+.btn-white{background:#ffffff;color:#0c4a6e;box-shadow:0 8px 20px rgba(0,0,0,.16);}
+.btn-white:hover{background:#f0f9ff;}
+.btn-ghost{background:rgba(255,255,255,.14);color:#ffffff;border:1.5px solid rgba(255,255,255,.4);}
+.btn-ghost:hover{background:rgba(255,255,255,.24);}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+}
+.stat{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:12px;
+  padding:12px 14px;
+}
+.stat strong{display:block;font-size:1.35rem;line-height:1.2;}
+.stat span{font-size:.8rem;color:rgba(255,255,255,.86);}
+
+main{padding:28px 20px 64px;}
+.sec-head{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:10px;
+  margin:34px 0 16px;
+}
+.sec-head:first-child{margin-top:0;}
+.sec-head h2{font-size:1.38rem;color:#0f172a;}
+.sec-head .hint{font-size:.86rem;color:var(--muted);}
+
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+
+.bank-banner{
+  background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 55%,#f0fdfa 100%);
+  border:2px solid var(--pri);
+  border-radius:18px;
+  padding:24px 26px;
+  box-shadow:var(--shadow);
+  display:grid;
+  grid-template-columns:1.35fr 1fr;
+  gap:22px;
+  align-items:center;
+}
+@media (max-width:860px){.bank-banner{grid-template-columns:1fr;}}
+.bank-topics-preview{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+.btp-item{
+  background:#ffffff;
+  border:1px solid var(--bd);
+  border-radius:10px;
+  padding:8px 11px;
+  font-size:.82rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  text-decoration:none;
+  color:var(--ink);
+  font-weight:600;
+  transition:border-color .15s ease,background .15s ease;
+}
+.btp-item:hover{border-color:var(--pri);background:var(--pri-l);}
+.btp-cnt{
+  font-family:ui-monospace,Consolas,monospace;
+  font-size:.76rem;
+  font-weight:800;
+  color:var(--pri-d);
+  background:var(--pri-l);
+  padding:1px 7px;
+  border-radius:999px;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:16px;
+  padding:20px 22px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.tag{
+  display:inline-block;
+  font-size:.74rem;
+  font-weight:700;
+  padding:2px 9px;
+  border-radius:999px;
+  background:var(--pri-l);
+  color:var(--pri-d);
+}
+.tag.teal{background:var(--teal-l);color:var(--teal);}
+.tag.amber{background:var(--amber-l);color:var(--amber);}
+.tag.indigo{background:var(--indigo-l);color:var(--indigo);}
+.card h3{font-size:1.1rem;margin-bottom:8px;color:#0f172a;}
+.card p{font-size:.9rem;color:var(--muted);margin-bottom:14px;}
+.card-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:9px 14px;
+  border-radius:10px;
+  font-weight:700;
+  font-size:.88rem;
+  text-decoration:none;
+  background:var(--pri);
+  color:#ffffff;
+}
+.card-link:hover{background:var(--pri-d);}
+.card-link.soft{background:var(--pri-l);color:var(--pri-d);}
+.card-link.soft:hover{background:#bae6fd;}
+
+.filter-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-bottom:14px;
+}
+.search-in{
+  flex:1;
+  min-width:220px;
+  padding:9px 14px;
+  border-radius:10px;
+  border:1.5px solid var(--bd);
+  font-size:.9rem;
+  background:#ffffff;
+  outline:none;
+}
+.search-in:focus{border-color:var(--pri);}
+.pill-btn{
+  padding:7px 13px;
+  border-radius:999px;
+  border:1.5px solid var(--bd);
+  background:#ffffff;
+  color:var(--muted);
+  font-size:.82rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.pill-btn.active,.pill-btn:hover{border-color:var(--pri);background:var(--pri-l);color:var(--pri-d);}
+
+.lesson-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+  gap:12px;
+}
+.lesson-item{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:12px;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  text-decoration:none;
+  color:inherit;
+  transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease;
+}
+.lesson-item:hover{
+  border-color:var(--pri);
+  transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(2,132,199,.1);
+}
+.lesson-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.lesson-no{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:.82rem;color:var(--pri-d);background:var(--pri-l);padding:2px 8px;border-radius:6px;}
+.lesson-slot{font-size:.74rem;font-weight:700;color:var(--muted);}
+.lesson-title{font-weight:800;font-size:.96rem;color:#0f172a;}
+.lesson-desc{font-size:.82rem;color:var(--muted);}
+
+.cheatsheet-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(205px,1fr));
+  gap:12px;
+}
+.cs-card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-left:4px solid var(--teal);
+  border-radius:10px;
+  padding:13px 15px;
+  text-decoration:none;
+  color:inherit;
+  font-weight:700;
+  font-size:.9rem;
+  transition:background .15s ease;
+}
+.cs-card:hover{background:#f0fdfa;}
+.cs-card span{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:3px;}
+
+.exam-box{
+  background:#fffbeb;
+  border:1.5px solid #fde68a;
+  border-radius:14px;
+  padding:18px 20px;
+  margin-top:28px;
+  font-size:.9rem;
+  color:#78350f;
+}
+.exam-box h3{color:#92400e;margin-bottom:8px;font-size:1.05rem;}
+.exam-box ul{padding-left:20px;}
+.exam-box li{margin-bottom:4px;}
+
+footer{
+  text-align:center;
+  padding:26px 16px;
+  color:var(--muted);
+  font-size:.84rem;
+  border-top:1px solid var(--bd);
+  background:#ffffff;
+}
+footer a{color:var(--pri-d);font-weight:700;text-decoration:none;}
+footer a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-badge">🎓 HKU MSc(CS) 备考开源站 · 670 题统一专题题库 · 100% 纯静态离线/在线双用</div>
+    <h1>港大计算机硕士（HKU MSc CS）专题刷题与交互式备考网站</h1>
+    <p>系统整理汇总 670 道全英文五选一客观题（去重后按 12 大知识点专题编排，逐题配中文题意提示与分步详析），配套 22 节零基础交互式双轨课件、17 卷全彩与可互动科普漫画及 5 份可打印速查表。刷题进度与错题本自动保存于访客本地浏览器。</p>
+    <div class="hero-cta">
+      <a class="btn btn-white" href="./question-bank/index.html">🎯 进入 670 题统一专题题库大厅</a>
+      <a class="btn btn-ghost" href="#lessons">💻 22 节交互式课件</a>
+      <a class="btn btn-ghost" href="#comics">🎨 17 卷科普漫画</a>
+      <a class="btn btn-ghost" href="#cheatsheets">🖨️ 5 份速查表</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong>670 题</strong><span>12 大知识点去重汇编</span></div>
+      <div class="stat"><strong>22 节</strong><span>L0001–20 + 2 节精讲版</span></div>
+      <div class="stat"><strong>17 卷漫画</strong><span>5 卷可互动 + 12 卷全彩</span></div>
+      <div class="stat"><strong>5 份速查</strong><span>一页纸可打印考前卡</span></div>
+      <div class="stat"><strong>自动存档</strong><span>浏览器本地进度与错题本</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="sec-head" id="bank">
+    <h2>🎯 统一专题题库大厅（670 题 · 12 大知识点模块）</h2>
+    <span class="hint">按知识点完整分类，支持列表全览 / 单题专注模式、题源筛选、关键词搜索与浏览器本地自动错题本</span>
+  </div>
+  <section class="bank-banner">
+    <div>
+      <div class="tag-row">
+        <span class="tag">670 道五选一英文题</span>
+        <span class="tag teal">12 大核心专题</span>
+        <span class="tag indigo">逐题验算 + 分步中文解析</span>
+      </div>
+      <h3 style="font-size:1.3rem;margin-bottom:10px;color:#0f172a;">按知识点一次刷透：真题、专项强化、配套精讲与举一反三</h3>
+      <p style="font-size:.93rem;color:var(--muted);margin-bottom:18px;">涵盖概率贝叶斯、期望统计、组合数论、离散逻辑、无计算器微积分与线代、图论数据结构、哈希算法复杂度、OOP/内存与 GC、位运算与 Python/C 陷阱、代码找 Bug、递归动态规划以及数据库与计算机系统综合。点击任意选项立即判分：选对打勾 ✓，选错标红并自动展开详细推导与易错提醒。</p>
+      <a class="card-link" style="padding:11px 22px;font-size:.95rem;" href="./question-bank/index.html">🚀 立即进入 670 题统一刷题大厅 →</a>
+    </div>
+    <div class="bank-topics-preview">
+      <a class="btp-item" href="./question-bank/index.html#T01"><span>🎲 T01 概率与贝叶斯</span><span class="btp-cnt">61</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T02"><span>📊 T02 期望与统计分布</span><span class="btp-cnt">44</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T03"><span>🧩 T03 组合与数论取整</span><span class="btp-cnt">58</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T04"><span>🔗 T04 逻辑集合与递推</span><span class="btp-cnt">73</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T05"><span>📐 T05 微积分与线代</span><span class="btp-cnt">77</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T06"><span>🕸️ T06 图论与数据结构</span><span class="btp-cnt">65</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T07"><span>⚡ T07 哈希算法复杂度</span><span class="btp-cnt">74</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T08"><span>🧠 T08 OOP 内存与 GC</span><span class="btp-cnt">50</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T09"><span>🐍 T09 位运算与 Python/C</span><span class="btp-cnt">56</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T10"><span>🐛 T10 找 Bug 与数组模拟</span><span class="btp-cnt">47</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T11"><span>🔁 T11 递归与动态规划</span><span class="btp-cnt">44</span></a>
+      <a class="btp-item" href="./question-bank/index.html#T12"><span>🗄️ T12 SQL 与系统综合</span><span class="btp-cnt">21</span></a>
+    </div>
+  </section>
+
+  <div class="sec-head" id="comics">
+    <h2>🎨 科普与可互动漫画专区（17 卷全彩）</h2>
+    <span class="hint">前 5 卷为可互动闯关漫画（每页配交互道具 + 五选一微测），后 12 卷为双轨课配套全彩条漫</span>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div>
+        <div class="tag-row"><span class="tag indigo">可互动闯关 · 6 页</span><span class="tag">L0011 · T08</span></div>
+        <h3>内存管理与 GC 互动漫画</h3>
+        <p>可视化拆解 Mark-and-Sweep GC、Reference Counting 循环引用、Heap vs Stack、Memory Leak 与 OOP 封装。</p>
+      </div>
+      <a class="card-link" href="./comics/lesson11-gc-interactive/index.html">🎮 打开互动漫画 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="tag-row"><span class="tag indigo">可互动闯关 · 6 页</span><span class="tag">L0007 · T06</span></div>
+        <h3>图论与 Dijkstra 互动漫画</h3>
+        <p>可视化演示树度数和 2(n−1)、二分图 |U|×|V|、Dijkstra 负权边反例模拟器与 O((V+E) log V) 复杂度。</p>
+      </div>
+      <a class="card-link" href="./comics/lesson07-graph-interactive/index.html">🎮 打开互动漫画 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="tag-row"><span class="tag indigo">可互动闯关 · 6 页</span><span class="tag">L0009/0010 · T07</span></div>
+        <h3>哈希墓碑与算法范式互动漫画</h3>
+        <p>交互演示 Tombstone 探测链、开放寻址 α ≤ 1、Branch &amp; Bound、Huffman 贪心、DP vs 分治与常见复杂度。</p>
+      </div>
+      <a class="card-link" href="./comics/lesson09-10-algo-hash-interactive/index.html">🎮 打开互动漫画 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="tag-row"><span class="tag indigo">可互动闯关 · 6 页</span><span class="tag">L0013/0006 · T05</span></div>
+        <h3>主定理与微积分线代互动漫画</h3>
+        <p>交互推演主定理三类情形、共轭有理化、闭区间最值、拐点判定、表格法分部积分与矩阵秩解的判定。</p>
+      </div>
+      <a class="card-link" href="./comics/lesson13-calc-mt-interactive/index.html">🎮 打开互动漫画 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="tag-row"><span class="tag indigo">可互动闯关 · 6 页</span><span class="tag">T01–T04 数学</span></div>
+        <h3>概率、组合与逻辑互动漫画</h3>
+        <p>标准 4 步贝叶斯演算器、互斥与独立辨析、期望线性性、连续 PDF/CDF 高度滑块、组合模型与逻辑命题裁判。</p>
+      </div>
+      <a class="card-link" href="./comics/math-wrongbook-interactive/index.html">🎮 打开互动漫画 →</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="tag-row"><span class="tag amber">收官全彩条漫 · 3 卷</span><span class="tag">L0018–L0020</span></div>
+        <h3>综合收官系列（L18 / L19 / L20）</h3>
+        <p>二进制补码与计组存储、Composition/SQL/Bertrand 悖论、以及综合题型结构与复习总览。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="card-link soft" style="flex:1;" href="./comics/lesson18/index.html">L18 彩漫</a>
+        <a class="card-link soft" style="flex:1;" href="./comics/lesson19/index.html">L19 彩漫</a>
+        <a class="card-link soft" style="flex:1;" href="./comics/lesson20/index.html">L20 彩漫</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div>
+      <div class="tag-row"><span class="tag teal">双轨课全彩漫画 · 9 卷（102 页）</span><span class="tag">L0009–L0017</span></div>
+      <h3>全套 CS + 数学双轨课配套彩漫（L09–L17 一键直达）</h3>
+      <p>配套讲解算法范式、哈希探测、GC/OOP、位运算、主定理、Python 拷贝与作用域、Off-by-one 查错与递归追踪。</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="card-link soft" href="./comics/lesson09/index.html">L09 算法范式</a>
+      <a class="card-link soft" href="./comics/lesson10/index.html">L10 哈希探测</a>
+      <a class="card-link soft" href="./comics/lesson11/index.html">L11 内存与 GC</a>
+      <a class="card-link soft" href="./comics/lesson12/index.html">L12 位运算</a>
+      <a class="card-link soft" href="./comics/lesson13/index.html">L13 主定理</a>
+      <a class="card-link soft" href="./comics/lesson14/index.html">L14 Python 拷贝</a>
+      <a class="card-link soft" href="./comics/lesson15/index.html">L15 作用域/正态</a>
+      <a class="card-link soft" href="./comics/lesson16/index.html">L16 找 Bug/递推</a>
+      <a class="card-link soft" href="./comics/lesson17/index.html">L17 递归追踪</a>
+    </div>
+  </div>
+
+  <div class="sec-head" id="lessons">
+    <h2>💻 22 节交互式双轨课件全目录（L0001–L0020 + 精讲版）</h2>
+    <span class="hint">内含步进推导、交互实验台、可视化动画与限时五选一练习</span>
+  </div>
+  <div class="filter-bar">
+    <input type="text" class="search-in" id="lessonSearch" placeholder="🔍 搜索课件主题或知识点（如：贝叶斯 / Dijkstra / GC / 主定理 / Python / 补码）...">
+    <button type="button" class="pill-btn active" onclick="filterLessons('all', this)">全部 22 课</button>
+    <button type="button" class="pill-btn" onclick="filterLessons('math', this)">数学基础 (L01–07 + 精讲)</button>
+    <button type="button" class="pill-btn" onclick="filterLessons('cs', this)">CS 核心双轨 (L08–17)</button>
+    <button type="button" class="pill-btn" onclick="filterLessons('final', this)">综合收官 (L18–20)</button>
+  </div>
+  <div class="lesson-list" id="lessonGrid"></div>
+
+  <div class="sec-head" id="cheatsheets">
+    <h2>🖨️ 5 份可打印考前速查表（一页纸浓缩）</h2>
+    <span class="hint">支持直接浏览器打印或存为 PDF，适合考前快速通读复盘</span>
+  </div>
+  <div class="cheatsheet-row">
+    <a class="cs-card" href="./reference/probability-cheatsheet.html">📊 概率与期望速查表<span>条件概率 · 贝叶斯 · 方差 · 上下界</span></a>
+    <a class="cs-card" href="./reference/combinatorics-cheatsheet.html">🧩 组合计数速查表<span>隔板法 · 圆排列 · 容斥 · 排列组合</span></a>
+    <a class="cs-card" href="./reference/logic-recurrence-cheatsheet.html">🔗 逻辑与递推速查表<span>条件命题四变体 · 量词否定 · 递推</span></a>
+    <a class="cs-card" href="./reference/calculus-linalg-cheatsheet.html">📐 微积分与线代速查表<span>极限 · 求导 · 换元分部 · 矩阵秩</span></a>
+    <a class="cs-card" href="./reference/graph-theory-cheatsheet.html">🕸️ 图论高频速查表<span>握手定理 · 二分图 · DFS/Kahn · Dijkstra</span></a>
+  </div>
+
+  <div class="exam-box">
+    <h3>📌 HKU MSc(CS) 笔试参考说明</h3>
+    <ul>
+      <li><strong>常见考试形式参考</strong>：近年来线下笔试多为 45 分钟闭卷英文五选一客观题（约 25 题，平均约 1.8 分钟/题），禁用计算器；具体题型与考纲以港大当轮官方通知为准。</li>
+      <li><strong>使用建议</strong>：建议先按 T01–T12 专题逐个模块精刷，遇到概念模糊的题目直接点开对应交互课件与漫画实验台加深理解，再通过全局错题本集中二刷复盘。</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer>
+  HKU MSc(CS) 专题题库与交互式备考网站 · 纯静态离线/在线双用 · 开源仓库：<a href="https://github.com/jtchen-ai/HKU-MSc-CS-Prep" target="_blank" rel="noopener">github.com/jtchen-ai/HKU-MSc-CS-Prep</a>
+</footer>
+
+<script>
+var LESSONS = [
+  {no:'L0001',cat:'math',slot:'T01 概率',title:'条件概率与标准 4 步贝叶斯',desc:'样本空间缩容、基率直觉、工厂次品与不等容量球盒模型',href:'./lessons/0001-bayes-and-conditional-probability.html'},
+  {no:'L0002',cat:'math',slot:'T02 统计',title:'期望方差、互斥独立与概率界',desc:'E[X²] 恒等式、期望线性性、泊松分布与 Fréchet 上下界',href:'./lessons/0002-expectation-variance-and-bounds.html'},
+  {no:'L0003',cat:'math',slot:'T03 组合',title:'组合计数四大模型',desc:'隔板法、捆绑反减、圆桌不相邻、对称消序与定频字符串',href:'./lessons/0003-combinatorics-four-models.html'},
+  {no:'L0004',cat:'math',slot:'T04 逻辑',title:'命题逻辑、集合论与递推数列',desc:'真值表、Modus Tollens、集合剥壳与线性递推通项',href:'./lessons/0004-logic-sets-and-recurrences.html'},
+  {no:'L0005',cat:'math',slot:'T05 微积分上',title:'无计算器微积分上：极限与求导',desc:'0/0 极限、共轭有理化、链式二阶导与单调极值',href:'./lessons/0005-calculus-limits-and-derivatives.html'},
+  {no:'L0006',cat:'math',slot:'T05 微积分下',title:'无计算器微积分下 + 线性代数',desc:'负幂换元、表格法分部积分与矩阵秩方程组解的判定',href:'./lessons/0006-integrals-and-linear-algebra.html'},
+  {no:'L0007',cat:'math',slot:'T06 图论',title:'数学综合复盘 + 图论与 Dijkstra',desc:'树度数和 2(n−1)、二分图 |U|×|V|、DFS 回边/Kahn 与 Dijkstra 负权模拟器',href:'./lessons/0007-math-review-and-graph-theory.html'},
+  {no:'L0008',cat:'cs',slot:'T06 / T07',title:'二叉树遍历与复杂度 × 线性代数上',desc:'前中后序还原、渐进复杂度对比与行列式/矩阵基础',href:'./lessons/0008-trees-and-complexity.html'},
+  {no:'L0009',cat:'cs',slot:'T07 算法',title:'算法范式辨析 × 复杂度与线代下',desc:'Branch & Bound、Huffman 贪心、DP vs 分治、调和循环与插入排序',href:'./lessons/0009-algorithm-paradigms.html'},
+  {no:'L0010',cat:'cs',slot:'T07 哈希',title:'哈希表、墓碑探测与 Rehash × 数论',desc:'7 槽 Tombstone 模拟器、α ≤ 1、欧几里得铺砖动画与模幂',href:'./lessons/0010-hashing-and-probing.html'},
+  {no:'L0011',cat:'cs',slot:'T08 内存/GC',title:'内存管理、GC 与 OOP × 离散分布',desc:'Reference Counting vs Mark-and-Sweep 同屏 SVG 实验室、Heap/Stack、封装',href:'./lessons/0011-memory-gc-and-oop.html'},
+  {no:'L0012',cat:'cs',slot:'T09 位运算',title:'位运算技巧 × 极限进阶',desc:'掩码清零、判 2 的幂、异或去重与泰勒/洛必达极限',href:'./lessons/0012-bitwise-and-limits.html'},
+  {no:'L0013',cat:'cs',slot:'T07 / T05',title:'主定理与复杂度进阶 × 求导进阶',desc:'主定理三步拔河台、拐点变号、四次闭区间最值与多层链式早代值',href:'./lessons/0013-master-theorem-and-derivatives.html'},
+  {no:'L0014',cat:'cs',slot:'T09 / T04',title:'Python 拷贝与可变对象 × 英文逻辑',desc:'浅拷贝、元组嵌套列表、Inverse/Contrapositive 与命题定义',href:'./lessons/0014-python-copy-and-logic.html'},
+  {no:'L0015',cat:'cs',slot:'T09 / T02',title:'Python 作用域与默认参数 × 连续 PDF/正态',desc:'可变默认参数、LEGB 作用域、PDF f(x)>1 合法性与 68-95-99.7',href:'./lessons/0015-python-scope-and-normal.html'},
+  {no:'L0016',cat:'cs',slot:'T10 / T04',title:'Off-by-one 代码找 Bug × 递推累加',desc:'素数循环边界、mid 防溢出、数组翻转对称性与累加数列',href:'./lessons/0016-off-by-one-and-recurrences.html'},
+  {no:'L0017',cat:'cs',slot:'T11 递归',title:'递归短代码追踪 × 图树计数',desc:'阿克曼函数、网格路径计数、next_permutation 与完全图边数',href:'./lessons/0017-recursion-trace-and-graph-counting.html'},
+  {no:'L0018',cat:'final',slot:'综合专题上',title:'补码、计组存储、AVL/堆与负数取整',desc:'8 位补码、Flash/ROM/RAM、BFS 队列链表、松弛隔板与锦标赛次大值',href:'./lessons/0018-twos-complement-structures-and-counting.html'},
+  {no:'L0019',cat:'final',slot:'综合专题下',title:'Composition、SQL 与 Bertrand 悖论',desc:'has-a vs is-a、SQL DISTINCT、Double Free 与三抽屉条件概率',href:'./lessons/0019-oop-memory-sql-and-probability-paradoxes.html'},
+  {no:'L0020',cat:'final',slot:'综合总览',title:'全考点结构总览与综合检测',desc:'跨模块题型分布地图、时间分配策略与综合模拟自检',href:'./lessons/0020-q1-q25-slot-map-and-weak-spot-clearance.html'},
+  {no:'DT01',cat:'math',slot:'微积分精讲上',title:'微积分精讲版上：极限与求导',desc:'现代卡片式交互微积分极限、链式二阶导与极值专讲',href:'./deeptutor-lessons/01-calculus-part1-limits-derivatives.html'},
+  {no:'DT02',cat:'math',slot:'微积分精讲下',title:'微积分精讲版下：积分与线性代数',desc:'现代卡片式交互换元积分、分部积分与线代矩阵专讲',href:'./deeptutor-lessons/02-calculus-part2-integrals-linalg.html'}
+];
+
+var activeCat = 'all';
+function renderLessons(){
+  var q = (document.getElementById('lessonSearch').value || '').toLowerCase().trim();
+  var box = document.getElementById('lessonGrid');
+  var html = '';
+  for(var i=0;i<LESSONS.length;i++){
+    var it = LESSONS[i];
+    if(activeCat !== 'all' && it.cat !== activeCat) continue;
+    var hay = (it.no + ' ' + it.slot + ' ' + it.title + ' ' + it.desc).toLowerCase();
+    if(q && hay.indexOf(q) === -1) continue;
+    html += '<a class="lesson-item" href="'+it.href+'">' +
+      '<div class="lesson-top"><span class="lesson-no">'+it.no+'</span><span class="lesson-slot">'+it.slot+'</span></div>' +
+      '<div class="lesson-title">'+it.title+'</div>' +
+      '<div class="lesson-desc">'+it.desc+'</div></a>';
+  }
+  box.innerHTML = html || '<div style="color:#64748b;padding:12px;">没有匹配的课件关键词，换个词试试～</div>';
+}
+function filterLessons(cat, btn){
+  activeCat = cat;
+  var bs = document.querySelectorAll('.pill-btn');
+  for(var i=0;i<bs.length;i++) bs[i].classList.remove('active');
+  if(btn) btn.classList.add('active');
+  renderLessons();
+}
+document.getElementById('lessonSearch').addEventListener('input', renderLessons);
+renderLessons();
+</script>
+</body>
+</html>

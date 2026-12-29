@@ -370,21 +370,217 @@ footer {
 }
 footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
 footer a:hover { text-decoration: underline; }
+
+/* Reading Mode Toggle, Step-Ladder & Micro-Check */
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.mode-toggle-btn {
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-light);
+  color: #0369a1;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mode-toggle-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+body.expand-all-steps .mode-toggle-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.step-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 0 6px 0;
+}
+.step-item {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+  padding: 16px 18px;
+}
+.step-item.unlocked,
+body.expand-all-steps .step-item {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}
+.step-item[data-step="1"] { border-left-color: var(--accent); }
+.step-item[data-step="2"] { border-left-color: var(--primary); }
+.step-item[data-step="3"] { border-left-color: var(--danger); }
+.step-item[data-step="4"] { border-left-color: var(--success); }
+.step-item[data-step="5"] { border-left-color: var(--warning); background: #fffbeb; }
+
+.step-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-item[data-step="1"] .step-badge { background: var(--accent-light); color: #115e59; }
+.step-item[data-step="2"] .step-badge { background: var(--primary-light); color: #0369a1; }
+.step-item[data-step="3"] .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-item[data-step="4"] .step-badge { background: var(--success-light); color: #065f46; }
+.step-item[data-step="5"] .step-badge { background: var(--warning-light); color: #92400e; }
+
+.step-title {
+  font-size: 1.03rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+.step-item ul, .step-item ol {
+  margin: 6px 0 10px 20px;
+}
+.step-item li {
+  margin-bottom: 5px;
+}
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 10px 14px;
+  background: #f1f5f9;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+}
+body.expand-all-steps .ladder-controls {
+  display: none;
+}
+.ladder-progress {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ladder-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ladder-next:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.micro-check {
+  margin: 14px 0 4px 0;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(2, 132, 199, 0.05);
+}
+.mc-tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0369a1;
+  background: var(--primary-light);
+  padding: 2px 9px;
+  border-radius: 9999px;
+  margin-bottom: 6px;
+}
+.mc-q {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+.mc-opts {
+  display: grid;
+  gap: 8px;
+}
+.mc-opt {
+  text-align: left;
+  padding: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mc-opt:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.mc-opt.mc-correct {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  font-weight: 600;
+}
+.mc-opt.mc-wrong {
+  background: var(--warning-light);
+  border-color: var(--warning);
+  color: #92400e;
+}
+.mc-fb {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.mc-fb.show { display: block; animation: fadeIn 0.2s ease; }
+.mc-fb.ok { background: var(--success-light); border-left: 4px solid var(--success); color: #064e3b; }
+.mc-fb.hint { background: var(--warning-light); border-left: 4px solid var(--warning); color: #78350f; }
+
+.lab-guide {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 11px 15px;
+  margin: 10px 0 12px 0;
+  font-size: 0.9rem;
+  color: #134e4a;
+}
+.lab-guide strong { color: #0f766e; }
+.lab-guide ol { margin: 5px 0 0 18px; }
+.lab-guide li { margin-bottom: 3px; }
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <span class="badge badge-hk">双轨课 · Python/C 真题陷阱 (Q21) + 连续分布/正态</span>
+    <span class="badge badge-hk">双轨课 · Python/C 底层机制 (Q21) + 连续概率与正态分布</span>
     <span class="badge badge-tip">Lesson 0015 · HKU MSc(CS)</span>
-    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+    <span class="badge badge-zero">零基础循序渐进 · 从生活直觉到考场实战</span>
   </div>
-  <h1>Python 默认参数 / 作用域 / 异常（Q21）＋ 连续随机变量 PDF/CDF 与正态分布</h1>
-  <p class="subtitle">一次打穿港大 11.15 / 11.23 / 11.29 代码必考坑（可变默认参数、LEGB、IndexError、C 指针传参），同步打通微积分到连续概率 PDF/CDF 与正态 68-95-99.7 法则！</p>
+  <h1>Python 默认参数、作用域与 C 传参 × 连续随机变量 PDF/CDF 与正态分布</h1>
+  <p class="subtitle">不靠死记硬背！先用生活画面把「为什么列表默认参数会闹鬼」「为什么函数里改全局变量会报错」「为什么连续单点概率是 0」一步步推明白，再动手玩内存与钟形曲线实验台，最后自然拿到考场速记卡。</p>
   <div class="top-links">
-    <a href="./0011-memory-gc-and-oop.html">← 回顾 Lesson 0011: 内存管理 / GC / OOP + 离散分布</a>
-    <a href="../reference/probability-cheatsheet.html">概率速查表 (Probability Cheatsheet)</a>
+    <a href="#wb-rescue-1212" data-wb-1212-top="1">🔥 12/12晚 T09-Q19 UnboundLocalError 扫描仪 + 连续 PDF 急救</a>
+    <a href="./0014-python-copy-and-logic.html">← 上一课：Lesson 0014 Python 拷贝与逻辑</a>
+    <a href="../reference/probability-cheatsheet.html">📐 概率速查表 (Probability Cheatsheet)</a>
+    <a href="./0016-off-by-one-and-recurrences.html">下一课：Lesson 0016 代码找 Bug 与递推 →</a>
+  </div>
+  <div class="reading-mode-bar">
+    <button type="button" id="toggleAllStepsBtn" class="mode-toggle-btn" aria-pressed="false">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
   </div>
 </header>
 
@@ -398,38 +594,130 @@ footer a:hover { text-decoration: underline; }
 <!-- ==================== TAB 1 ==================== -->
 <section id="t1" class="tab-panel active">
   <div class="card">
-    <h2>1. 一句话破案：为什么 <code>target=[]</code> 会「闹鬼」？（HKU 2026.11.15 京 Set B 原题！）</h2>
-    <p>90% 的初学者看到 <code>def solve(val, target=[]):</code> 都会下意识以为：每次调用不传 <code>target</code> 时，Python 都会新建一个空列表 <code>[]</code>。<strong>大错特错！</strong></p>
+    <h2>1. 抽丝剥茧：Python 可变默认参数（<code>mutable default argument</code>）为什么会「闹鬼」？</h2>
+    <p>先别急着背任何结论！下面我们用 5 个小台阶，把 HKU 2026.11.15 真题背后藏着的内存故事从头到尾看清楚。每一步只消化一个小画面，读完再点「继续看下一步」。</p>
 
-    <div class="alert-box">
-      <strong>★ 考场金律（背死这一句）：</strong><br>
-      Python 函数签名里的默认参数表达式（如 <code>target=[]</code>）<strong>只在执行 <code>def</code> 定义函数那一瞬间求值一次（ONCE at <code>def</code> time）</strong>，而不是每次调用时重新创建！<br>
-      这个列表对象会被长期存放在函数对象的 <code>solve.__defaults__</code> 属性里（堆内存中同一块地址）。以后只要调用者省略 <code>target</code>，Python 就把<strong>同一个旧列表</strong>递给它——改一次，所有漏传参数的调用全跟着变！
-    </div>
+    <div class="step-ladder" data-ladder="t1">
+      <!-- Step 1 -->
+      <div class="step-item unlocked" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">先建立关键画面：<code>def</code> 不是静态说明书，而是开业那天一次性造好的「函数机器」</div>
+        <p>90% 的初学者第一次看到 <code>def solve(val, target=[]):</code>，脑子里的直觉画面是：「<code>def</code> 只是把规则抄在纸上，等每次调用 <code>solve()</code> 时，Python 再现场按纸上的要求重新建一个空列表 <code>[]</code>。」</p>
+        <p><strong>但在 Python 里，真实发生的事情完全不同！</strong><code>def</code> 是一条<strong>会被立刻执行的语句（executable statement）</strong>：当 Python 从上到下读到 <code>def solve(val, target=[]):</code> 那一行的瞬间，它就立刻组装好了一台名叫 <code>solve</code> 的「函数工厂机器」，并<strong>顺手在那一刻把默认参数 <code>[]</code> 造出来</strong>（分配一块堆内存地址，比如 <code>0xA01</code>），挂在机器内部一个叫 <code>solve.__defaults__</code> 的小挂钩上！</p>
+        <div class="mini-card">
+          <strong>🧋 生活类比：奶茶店前台的「公用塑料袋」</strong>
+          想象你开一家奶茶店，开业装修那一天（执行 <code>def</code>），你在前台挂钩上挂了<strong>一只</strong>透明塑料袋（<code>0xA01</code>），并定下规矩：<br>
+          • 客人自己带杯子来（显式传入 <code>target</code>）→ 把珍珠倒进客人自己的杯子里；<br>
+          • 客人空手来（省略 <code>target</code>）→ 直接把珍珠倒进前台挂钩上那只<strong>公用塑料袋</strong>里，然后把这只袋子递给他看。<br>
+          因为你只在开业那天挂了一只袋子，没有给每位空手来的客人发新袋子，后面来的空手客人就会惊恐地发现：<strong>袋子里居然躺着上一位客人留下的珍珠！</strong>
+        </div>
+      </div>
 
-    <div class="grid-2">
-      <div class="danger-box" style="margin:0;">
-        <strong>❌ 坑王写法（Mutable Default Argument）</strong>
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <div class="step-title">逐行追踪 HKU 11.15 原题：盯着地址 <code>0xA01</code> 看 4 步</div>
         <pre class="code-block"><span class="kw">def</span> solve(val, <span class="err">target=[]</span>):
     target.append(val)
-    <span class="kw">return</span> target</pre>
-        每次省略第二个参数都会复用堆上同一个 <code>default_list</code>，导致 <code>a</code> 和 <code>c</code> 指向同一块内存（<strong><code>a is c</code> 为 <code>True</code></strong>）！
+    <span class="kw">return</span> target
+
+a = solve(1)
+b = solve(2, [])
+c = solve(3)
+print(a, b, c)</pre>
+        <p>我们不跳任何一步，拿纸笔记下每一行执行完之后，堆内存（Heap）和变量标签（Name Tag）的真实状态：</p>
+        <ol>
+          <li><strong>执行 <code>def solve(val, target=[]):</code>（定义函数）</strong>：此时函数体里的 <code>append</code> 还没运行！但 Python 已经在堆里造好了<strong>唯一一只</strong>默认空列表，门牌号 <code>0xA01 = []</code>，并挂到钩子 <code>solve.__defaults__</code> 上。</li>
+          <li><strong>执行 <code>a = solve(1)</code>（第 1 次调用，空手而来）</strong>：没有传第二个参数 → Python 从钩子上取下 <code>0xA01</code> 当作 <code>target</code> → 执行 <code>target.append(1)</code>，于是 <strong><code>0xA01</code> 变成 <code>[1]</code></strong> → 返回 <code>0xA01</code>。变量标签 <strong><code>a</code> 贴在了 <code>0xA01</code> 上</strong>（此时看 <code>a</code> 是 <code>[1]</code>）。</li>
+          <li><strong>执行 <code>b = solve(2, [])</code>（第 2 次调用，自带新杯子）</strong>：调用者显式写了一个全新的 <code>[]</code>（堆里新开一块地址 <code>0xB02 = []</code>）。既然自带了，Python <strong>完全不碰钩子上的 <code>0xA01</code></strong>！往 <code>0xB02</code> 追加 <code>2</code> → 返回 <code>0xB02</code>。变量 <strong><code>b</code> 贴在 <code>0xB02 = [2]</code> 上</strong>，与 <code>0xA01</code> 井水不犯河水。</li>
+          <li><strong>执行 <code>c = solve(3)</code>（第 3 次调用，又空手而来！）</strong>：再次省略 <code>target</code> → Python 又伸手去钩子上拿那个<strong>老熟人 <code>0xA01</code></strong>（注意，里面早就有 <code>1</code> 了！）→ 执行 <code>target.append(3)</code>，于是 <strong><code>0xA01</code> 原地变成了 <code>[1, 3]</code></strong> → 返回 <code>0xA01</code>。变量标签 <strong><code>c</code> 也贴在了 <code>0xA01</code> 上</strong>！</li>
+          <li><strong>执行 <code>print(a, b, c)</code></strong>：依次顺着标签去读各自的堆箱子——<code>a</code> 指向 <code>0xA01</code> 读出 <strong><code>[1, 3]</code></strong>；<code>b</code> 指向 <code>0xB02</code> 读出 <strong><code>[2]</code></strong>；<code>c</code> 也指向 <code>0xA01</code> 读出 <strong><code>[1, 3]</code></strong>！最终打印：<strong><code>[1, 3] [2] [1, 3]</code></strong>！</li>
+        </ol>
       </div>
-      <div class="success-box" style="margin:0;">
-        <strong>✅ Pythonic 标准修复（用不可变 <code>None</code> 占位）</strong>
-        <pre class="code-block"><span class="kw">def</span> solve(val, <span class="ok">target=None</span>):
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">最狡猾的错法：为什么很多人能想到 <code>c</code> 是 <code>[1, 3]</code>，却以为 <code>a</code> 还是 <code>[1]</code>？</div>
+        <div class="danger-box">
+          <strong>💥 考场头号迷惑项：<code>[1] [2] [1, 3]</code></strong><br>
+          很多同学已经记住了「默认列表会复用」，所以顺利推出 <code>c = [1, 3]</code>，却下意识觉得：「<code>a</code> 是在第 5 行就拿到的结果，当时是 <code>[1]</code>，后面第 7 行怎么可能改到前面的 <code>a</code> 呢？」<br>
+          <strong>真相：</strong>回忆 Lesson 0014 的便利贴模型——<code>a</code> 存的不是列表的「照片快照」，而是门牌号 <code>0xA01</code>！因为 <strong><code>a</code> 和 <code>c</code> 贴在完全同一个堆对象上（<code>a is c</code> 为 <code>True</code>）</strong>，第 7 行把 <code>0xA01</code> 改成了 <code>[1, 3]</code>，第 8 行去读 <code>a</code> 时当然也变成 <code>[1, 3]</code>！
+        </div>
+        <p><strong>顺便追问一句：</strong>那为什么写 <code>def add(x, step=1):</code> 就不会「闹鬼」呢？因为整数 <code>1</code>、字符串、元组是<strong>不可变对象（immutable）</strong>，函数里没法「原地修改」<code>1</code> 的内部内容（写 <code>step = step + 1</code> 只是让局部标签改贴到新数字 <code>2</code>，挂钩上永远是干净的 <code>1</code>）。只有把<strong>可变对象（<code>mutable default argument</code>，如 <code>[]</code>、<code>{}</code>、<code>set()</code>）</strong>挂在默认参数上，才会发生跨调用串味！</p>
+
+        <div class="micro-check" data-answer="2">
+          <span class="mc-tag">🧠 停 5 秒小检验 · 不算分，确认刚才的直觉</span>
+          <div class="mc-q">假设执行了 <code>def push(x, box=[]): box.append(x); return box</code>，接着运行 <code>r1 = push("A")</code> 和 <code>r2 = push("B")</code>。请问 <code>print(r1, r1 is r2)</code> 会输出什么？（考点：<code>mutable default argument</code>）</div>
+          <div class="mc-opts">
+            <button type="button" class="mc-opt" data-idx="0" data-fb="如果每次调用都新建空列表，才会是 ['A'] False。但别忘了 box=[] 只在执行 def 时建了唯一一个列表，r1 和 r2 两次都省略了第二个参数，所以共用同一只箱子哦！">A. <code>['A'] False</code></button>
+            <button type="button" class="mc-opt" data-idx="1" data-fb="差一点点！你注意到了 r1 变成了 ['A', 'B']，但既然 r2 往里加 'B' 时连 r1 也跟着变了，说明它们俩指向的是内存里完全同一个列表对象，所以 r1 is r2 一定是 True！">B. <code>['A', 'B'] False</code></button>
+            <button type="button" class="mc-opt" data-idx="2" data-fb="完全抓住了精髓！r1 和 r2 都复用了 def 时挂在 push.__defaults__ 上的同一个列表对象，所以 r1 is r2 为 True，第二次追加 'B' 后 r1 也同步变成 ['A', 'B']！">C. <code>['A', 'B'] True</code></button>
+          </div>
+          <div class="mc-fb" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出规律</span>
+        <div class="step-title">既然问题出在「<code>[]</code> 写在了只执行一次的 <code>def</code> 行」，怎么彻底根治？</div>
+        <p>顺着刚才的逻辑一想就通：我们希望「每次调用函数、且调用者没传 <code>target</code> 时，才现场造一个全新空列表 <code>[]</code>」。那只要把 <code>target = []</code> <strong>搬进函数体内部</strong>，而函数签名处放一个<strong>不可变的哨兵占位符 <code>None</code></strong> 就完美解决了！</p>
+        <div class="success-box">
+          <strong>✅ Pythonic 标准修复写法（用 <code>None</code> 占位 + 函数体内新建）</strong>
+          <pre class="code-block"><span class="kw">def</span> solve(val, <span class="ok">target=None</span>):
     <span class="kw">if</span> target <span class="kw">is None</span>:
-        target = []   <span class="cm"># 每次调用现造新列表!</span>
+        target = []   <span class="cm"># 写在函数体里：每次漏传都会现场造一只全新列表！</span>
     target.append(val)
     <span class="kw">return</span> target</pre>
-        用不可变哨兵 <code>None</code> 当默认值，把 <code>[]</code> 挪进函数体，每次调用都拿到全新独立列表！
+          现在重演一遍：<code>def</code> 时挂钩上挂的是不可变的 <code>None</code>；调用 <code>solve(1)</code> 进入函数体造 <code>0xA01 = [1]</code>；调用 <code>solve(2, [])</code> 用自带的 <code>0xB02 = [2]</code>；调用 <code>solve(3)</code> 再次进入 <code>if target is None:</code>，现场造全新 <code>0xC03 = [3]</code>！于是 <code>a is c</code> 为 <code>False</code>，输出干干净净的 <strong><code>[1] [2] [3]</code></strong>！
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场速记卡</span>
+        <div class="step-title">可变默认参数（<code>mutable default argument</code>）考场 3 条提速核对点</div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="danger-box" style="margin:0;">
+            <strong>❌ 陷阱特征：<code>def f(val, target=[]):</code></strong>
+            <ul style="margin:6px 0 0 18px;">
+              <li>默认表达式只在 <strong><code>def</code> 定义函数时求值一次（evaluated once at <code>def</code> time）</strong>，挂在 <code>f.__defaults__</code>。</li>
+              <li>所有省略该参数的调用<strong>共享同一块堆内存</strong>，且早先返回并保存的变量会<strong>一起被后续调用修改</strong>（<code>a is c == True</code>）。</li>
+              <li>若某次调用<strong>显式传入了新列表</strong>（如 <code>solve(2, [])</code>），则完全绕开默认列表，互不影响。</li>
+            </ul>
+          </div>
+          <div class="success-box" style="margin:0;">
+            <strong>✅ 正确防坑模板：<code>target=None</code></strong>
+            <pre class="code-block" style="margin:6px 0;"><span class="kw">def</span> solve(val, <span class="ok">target=None</span>):
+    <span class="kw">if</span> target <span class="kw">is None</span>:
+        target = []
+    target.append(val)
+    <span class="kw">return</span> target</pre>
+            只要默认值是可变容器（<code>[]</code> / <code>{}</code> / <code>set()</code>），一律改成 <code>None</code> 哨兵占位！
+          </div>
+        </div>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="btn ladder-next"></button>
+          <button type="button" class="btn secondary ladder-show-all"></button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互 4 步执行追踪器：逐行透视 HKU 11.15 原题内存变化！</h2>
-    <p>点击「下一步」亲眼盯紧堆内存里的 <code>0xA01 (default_list)</code>：为什么执行完 <code>c = solve(3)</code> 后，连早已算完的 <strong><code>a</code></strong> 也跟着变成了 <code>[1, 3]</code>！还可以切换「修复版 <code>target=None</code>」直接对比！</p>
+    <div class="lab-guide">
+      <strong>🎮 怎么玩这个实验台才能真正悟透：</strong>
+      <ol>
+        <li>先保持默认的「原题陷阱版 <code>target=[]</code>」，点击「下一步」逐行走到第 3 步 <code>c = solve(3)</code>，盯紧右边堆里的 <code>0xA01</code>——亲眼看 <code>a</code> 和 <code>c</code> 的两条红箭头怎么同时指进同一个 <code>[1, 3]</code>！</li>
+        <li>再把下拉框切到「Pythonic 修复版 <code>target=None</code>」重走 4 步，对比挂钩变成 <code>None</code> 之后，堆里为什么长出了 3 个彼此隔离的独立列表箱子。</li>
+      </ol>
+    </div>
     <div class="controls-row">
       <label for="t1-mode" style="font-size:0.86rem;font-weight:600;">代码版本：</label>
       <select id="t1-mode" aria-label="选择默认参数代码版本">
@@ -465,40 +753,158 @@ footer a:hover { text-decoration: underline; }
 <!-- ==================== TAB 2 ==================== -->
 <section id="t2" class="tab-panel">
   <div class="card">
-    <h2>2. Python LEGB 作用域规则 &amp; 「重绑定 vs 原地修改」核心心法</h2>
-    <p>Python 查找一个变量名时，严格按 <strong>L → E → G → B</strong> 由内向外逐层寻找：</p>
-    <div class="grid-4">
-      <div class="mini-card">
-        <strong>L · Local（局部）</strong>
-        当前函数内部赋值的变量。只要函数体里出现 <code>x = ...</code>，Python 就把 <code>x</code> 视作局部变量！
-      </div>
-      <div class="mini-card">
-        <strong>E · Enclosing（嵌套外层）</strong>
-        外层函数（闭包）里的变量。内层函数只能读；若要重新赋值，必须先声明 <code>nonlocal x</code>！
-      </div>
-      <div class="mini-card">
-        <strong>G · Global（全局/模块）</strong>
-        文件顶层定义的变量。函数内只读没问题；若要重新赋值，必须先声明 <code>global x</code>！
-      </div>
-      <div class="mini-card">
-        <strong>B · Built-in（内置）</strong>
-        Python 解释器自带的名字，如 <code>len</code>、<code>print</code>、<code>int</code>、<code>IndexError</code>。
-      </div>
-    </div>
+    <h2>2. 抽丝剥茧：LEGB 作用域（<code>LEGB scope</code>）、<code>UnboundLocalError</code> 陷阱、常见异常与 C 传参</h2>
+    <p>为什么有时候函数里能随便改外面的列表，改个普通整数却纹丝不动，甚至还会突然炸出一个吓人的 <code>UnboundLocalError</code>？我们继续用 5 步把它彻底拆透明。</p>
 
-    <div class="alert-box">
-      <strong>★ 考场秒杀分界线（HKU 11.23 深）：</strong><br>
-      ① <strong>重新绑定变量名（<code>count = 20</code>）</strong>：只是在局部贴了一张新标签，<strong>完全不影响</strong>外面的全局变量 <code>count = 10</code>！<br>
-      ② <strong>原地修改可变对象（<code>arr[0] = 20</code> / <code>arr.append(...)</code>）</strong>：没换标签，而是顺着引用摸进堆里的同一个列表改内容，<strong>会直接改变</strong>外面的 <code>nums</code>！
+    <div class="step-ladder" data-ladder="t2">
+      <!-- Step 1 -->
+      <div class="step-item unlocked" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">找东西的四层房间：Python 查变量名严格按 <code>L → E → G → B</code> 从里往外找</div>
+        <p>想象你在房子里找一把叫 <code>x</code> 的钥匙，Python 查找变量作用域（<code>LEGB scope</code>）就像从贴身口袋一路往外找，<strong>哪一层先找到，就立刻用哪一层的，不再往外找</strong>：</p>
+        <div class="grid-4" style="margin-top:8px;">
+          <div class="mini-card">
+            <strong>L · Local（自己口袋）</strong>
+            当前正在执行的函数内部定义的变量。离开函数时口袋清空。
+          </div>
+          <div class="mini-card">
+            <strong>E · Enclosing（外层套间）</strong>
+            嵌套函数（closure）外面包着的那层函数里的变量。内层函数可以直接读，要改绑定需声明 <code>nonlocal</code>。
+          </div>
+          <div class="mini-card">
+            <strong>G · Global（客厅公共柜）</strong>
+            整个文件最顶层定义的全局变量。函数里直接读没问题，要改绑定需声明 <code>global</code>。
+          </div>
+          <div class="mini-card">
+            <strong>B · Built-in（小区物业）</strong>
+            Python 天生自带的名字，如 <code>len</code>、<code>print</code>、<code>int</code>、<code>IndexError</code>。四层全没有才报 <code>NameError</code>。
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <div class="step-title">为什么「改名字的绑定」不影响外面，「改箱子里的东西」却会改变外面？</div>
+        <pre class="code-block">count = 10
+<span class="kw">def</span> step(arr):
+    <span class="hi">count = 20</span>       <span class="cm"># ① 重新绑定（Rebinding）：在自己口袋建新标签</span>
+    <span class="ok">arr[0] = count</span>   <span class="cm"># ② 原地修改（Mutation）：顺着引用改堆里同一个箱子</span>
+
+nums = [1, 2]
+step(nums)
+print(count, nums)   <span class="cm"># 最终输出：10 [20, 2]</span></pre>
+        <p>跟着 Python 的脚步一行行推（这是 HKU 2026.11.23 深原题）：</p>
+        <ol>
+          <li><strong>进入 <code>step(nums)</code> 之前</strong>：客厅公共柜（Global）里有 <code>count = 10</code>，还有 <code>nums</code> 贴在堆内存箱子 <code>[1, 2]</code> 上。</li>
+          <li><strong>调用 <code>step(nums)</code></strong>：Python 打开临时房间 <code>step</code>，把参数标签 <code>arr</code> 也贴到堆里同一个 <code>[1, 2]</code> 箱子上。</li>
+          <li><strong>执行 <code>count = 20</code></strong>：因为没写 <code>global count</code>，Python 认为你是在<strong>自己口袋（Local）里新建了一张写着 <code>count = 20</code> 的新纸条</strong>——客厅柜子里的 <code>count = 10</code> 丝毫没动！</li>
+          <li><strong>执行 <code>arr[0] = count</code></strong>：注意这里<strong>没有</strong>给 <code>arr</code> 本身重新赋值（不是 <code>arr = ...</code>），而是先顺着 <code>arr</code> 摸进堆里那个共享箱子，把第 0 格改成口袋里的 <code>20</code> → 堆箱子变成 <strong><code>[20, 2]</code></strong>！</li>
+          <li><strong>退出 <code>step()</code>，执行 <code>print(count, nums)</code></strong>：临时房间拆掉（局部 <code>count = 20</code> 消失），客厅里的 <code>count</code> 还是 <strong><code>10</code></strong>，而堆里被改过的 <code>nums</code> 已经变成 <strong><code>[20, 2]</code></strong>！</li>
+        </ol>
+        <p style="margin-bottom:0;"><strong>如果真的想在函数里把外面的变量名重新绑定到新值呢？</strong> 改顶层全局（G）先写 <code>global count</code>；在嵌套内层函数里改紧邻外层函数（E）的闭包变量，先写 <strong><code>nonlocal y</code></strong>（HKU 11.29 沪原题）！</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">两大震撼初学者的名场面：<code>UnboundLocalError</code> 怎么炸的？C 语言 <code>swap(a, b)</code> 为什么换不动？</div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="danger-box" style="margin:0;">
+            <strong>💥 坑 ①：为什么读全局 <code>x</code> 没事，写 <code>x = x + 1</code> 却直接崩溃？</strong>
+            <pre class="code-block" style="margin:6px 0;">x = 10
+<span class="kw">def</span> ok():   print(x)   <span class="ok"># ✅ 纯读取：顺 LEGB 找全局 10</span>
+<span class="kw">def</span> boom(): x = x + 1  <span class="err"># 💥 UnboundLocalError!</span></pre>
+            <strong>底层真相（别猜，看编译阶段！）：</strong>Python 在<strong>运行 <code>boom()</code> 之前</strong>会先扫视整个函数体。只要它在函数里看到 <code>x = ...</code>（包括 <code>x += 1</code>）且没有 <code>global x</code>，就会拍板：<strong>「整个 <code>boom()</code> 里的 <code>x</code> 全都是局部变量！」</strong><br>
+            等到真正运行 <code>x = x + 1</code> 时，Python 先算右边的 <code>x + 1</code>，于是去翻自己口袋找局部 <code>x</code>——可此时赋值还没发生，局部 <code>x</code> <strong>还没出生（unbound）</strong>！于是直接抛出 <strong><code>UnboundLocalError</code></strong>！<br>
+            <span style="color:#065f46;font-weight:600;">对比：</span>如果写 <code>arr.append(1)</code> 却不会报错，因为这行根本没有 <code>arr = ...</code>，只是去全局<strong>读取</strong> <code>arr</code> 找到箱子，再往里放元素！
+          </div>
+          <div class="alert-box" style="margin:0;">
+            <strong>💥 坑 ②：C 语言按值传递（<code>pass by value</code>）vs 指针解引用（<code>pointer dereference</code>）</strong>
+            <pre class="code-block" style="margin:6px 0;"><span class="cm">// ❌ 只换了复印件，main 里的 x, y 纹丝不动</span>
+<span class="kw">void</span> swap_val(<span class="err">int a, int b</span>) { int t=a; a=b; b=t; }
+<span class="cm">// ✅ 传门牌号 &amp;x,&amp;y，用 *a,*b 进屋改原件</span>
+<span class="kw">void</span> swap_ptr(<span class="ok">int *a, int *b</span>) { int t=*a; *a=*b; *b=t; }</pre>
+            <strong>生活画面：</strong>C 语言默认全都是<strong>值传递（<code>pass by value</code>）</strong>——调用 <code>swap_val(x, y)</code> 时，只是把 <code>3</code> 和 <code>7</code> 复印一份放进新盒子里交换，<code>main()</code> 里的原件完全不知道！<br>
+            想真正改掉主函数里的变量，必须把<strong>家庭住址（<code>&amp;x, &amp;y</code>）</strong>传进去，再用指针解引用（<code>pointer dereference</code>，即 <code>*a, *b</code>）顺着地址走进真实的屋子里动手改！
+          </div>
+        </div>
+
+        <div class="micro-check" data-answer="2">
+          <span class="mc-tag">🧠 停 5 秒小检验 · 辨别读、原地改与 UnboundLocalError</span>
+          <div class="mc-q">文件顶层定义了 <code>score = 100</code> 和 <code>logs = [1, 2]</code>。在一个<strong>没有写 <code>global</code></strong> 的函数 <code>def update():</code> 里，执行下面哪一行会直接抛出 <code>UnboundLocalError</code>？</div>
+          <div class="mc-opts">
+            <button type="button" class="mc-opt" data-idx="0" data-fb="这行只是读取 score，函数里并没有给 score 赋值，所以 Python 会乖乖按 LEGB 去 Global 客厅找到 100，完全不会报错！">A. <code>print(score + 5)</code></button>
+            <button type="button" class="mc-opt" data-idx="1" data-fb="这行不会报 UnboundLocalError！因为 logs.append(3) 并没有对变量名 logs 重新赋值（不是 logs = ...），它只是按 LEGB 读到全局列表 logs，再原地往箱子里塞进 3。">B. <code>logs.append(3)</code></button>
+            <button type="button" class="mc-opt" data-idx="2" data-fb="答对了！score += 1 等价于 score = score + 1。Python 编译扫描时看到对 score 赋值，就把整个函数里的 score 标成 Local 局部变量；运行时先读右边的局部 score 却发现它还没绑定值，当场触发 UnboundLocalError！">C. <code>score += 1</code></button>
+          </div>
+          <div class="mc-fb" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出规律</span>
+        <div class="step-title">两张判别清单 + 从英文词根秒懂 Python 5 大高频内置异常</div>
+        <p><strong>规律 A（看清「会不会改到外面」）：</strong></p>
+        <ul>
+          <li><strong>Python</strong>：写 <code>name = ...</code> 是贴新标签（没写 <code>global</code>/<code>nonlocal</code> 绝不改外面；若右边又读了同名变量 → <code>UnboundLocalError</code>）；写 <code>obj[i] = ...</code> 或 <code>obj.append(...)</code> 是顺着引用改堆箱子内部，外面会同步变！</li>
+          <li><strong>C 语言</strong>：基本类型参数永远是<strong>值传递（<code>pass by value</code>）</strong>（只改副本）；只有传入地址 <code>&amp;x</code> 并在函数内用 <code>*p = ...</code> 解引用（<code>pointer dereference</code>），才能改动调用方原变量！</li>
+        </ul>
+        <p><strong>规律 B（用英文直译记住常考异常，完全不用死背）：</strong></p>
+        <ul>
+          <li><code>IndexError</code>：<strong>Index（下标）</strong>越界——5 个元素的列表合法下标是 <code>0 ~ 4</code>，摸 <code>arr[5]</code> 就越界。</li>
+          <li><code>KeyError</code>：<strong>Key（键）</strong>找不着——字典 <code>d['z']</code> 查无此键（用 <code>d.get('z')</code> 才安全）。</li>
+          <li><code>TypeError</code>：<strong>Type（类型）</strong>不允许——比如 <code>'1' + 2</code> 类型冲突，或试图修改不可变 <code>tuple</code> 的元素 <code>t[0] = 9</code>。</li>
+          <li><code>RecursionError</code>：<strong>Recursion（递归）</strong>没刹车，调用栈深度撞破上限（Python 默认 ~1000 层）。</li>
+          <li><code>UnboundLocalError</code>：<strong>Unbound Local</strong>——已被标成局部变量，却在赋值前就被读取。</li>
+        </ul>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场速记卡</span>
+        <div class="step-title">LEGB 作用域、常见异常与 C 传参精要对照表</div>
+        <table class="data-table" style="margin-bottom:4px;background:#ffffff;">
+          <thead>
+            <tr><th>高频考点</th><th>典型触发代码</th><th>背后核心机制</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>IndexError</code></td><td><code>arr = [1,2,3]; arr[3]</code></td><td>序列（list / tuple / str）下标越界（合法范围 <code>0 ~ len-1</code>）</td></tr>
+            <tr><td><code>KeyError</code></td><td><code>d = {'a': 1}; d['z']</code></td><td>字典（dict）里根本没有这个键（用 <code>d.get('z')</code> 才不报错）</td></tr>
+            <tr><td><code>TypeError</code></td><td><code>t = (1,2); t[0] = 9</code> / <code>'1' + 2</code></td><td>类型不兼容，或试图修改不可变对象（tuple / str）的元素</td></tr>
+            <tr><td><code>RecursionError</code></td><td><code>def f(n): return f(n-1)</code></td><td>递归缺少正确基例，调用栈深度超过 Python 默认上限（~1000）</td></tr>
+            <tr><td><code>UnboundLocalError</code></td><td>函数内无 <code>global</code> 直接 <code>x += 1</code></td><td>编译期看到赋值使 <code>x</code> 变 Local，但运行时读取先于局部赋值</td></tr>
+            <tr><td><strong><code>global</code> vs <code>nonlocal</code></strong></td><td><code>global g</code> vs <code>nonlocal y</code></td><td><code>global</code> 重绑定模块顶层变量；<code>nonlocal</code> 重绑定紧邻外层闭包变量</td></tr>
+            <tr><td><strong>C 值传递 vs 指针传递</strong></td><td><code>swap(int a, int b)</code> vs <code>swap(int *a, int *b)</code></td><td>C 默认全按值拷贝副本；只有传地址 <code>&amp;x</code> + 解引用 <code>*a</code> 才能改调用方变量</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="btn ladder-next"></button>
+          <button type="button" class="btn secondary ladder-show-all"></button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互 4 场景解剖台：一键切透 HKU 11.22 / 11.23 / 11.29 &amp; C 传参原题！</h2>
+    <div class="lab-guide">
+      <strong>🎮 怎么玩这个实验台才能真正悟透：</strong>
+      <ol>
+        <li>先看场景 1，把右边画图里的黄色虚线框（<code>Local step()</code>）和蓝色全局框（<code>Global</code>）并排对比：为什么 <code>count</code> 各玩各的，而 <code>nums</code> 和 <code>arr</code> 却连向同一只绿箱子？</li>
+        <li>再依次点场景 2 和场景 4，重点对比 Python 的「<code>global / nonlocal</code> 跨层箭头」和 C 语言的「<code>a = 0x10</code> 指针反指 <code>main()</code> 栈帧」，彻底打通两种语言的底层传参逻辑！</li>
+      </ol>
+    </div>
     <div class="controls-row">
       <button type="button" class="btn secondary scope-btn active-mode" data-case="c1">1. Local/Global + 列表原地改 (11.23 深)</button>
       <button type="button" class="btn secondary scope-btn" data-case="c2">2. global &amp; nonlocal 闭包 (11.29 沪)</button>
-      <button type="button" class="btn secondary scope-btn" data-case="c3">3. 常见异常 1 秒认清 (11.29 沪)</button>
+      <button type="button" class="btn secondary scope-btn" data-case="c3">3. 常见异常逐个辨认 (11.29 沪)</button>
       <button type="button" class="btn secondary scope-btn" data-case="c4">4. C 值传递 vs 指针传递 (25 题库)</button>
       <button type="button" class="btn neutral" id="t2-reset">重置 (Reset)</button>
     </div>
@@ -514,63 +920,169 @@ footer a:hover { text-decoration: underline; }
     </div>
 
     <div class="step-box" id="t2-explain" style="margin-top:10px;"></div>
-
-    <h3>考场速查表：4 大高频异常 &amp; Python/C 传参一句话对比</h3>
-    <table class="data-table">
-      <thead>
-        <tr><th>高频考点</th><th>典型触发代码</th><th>背后核心机制（考场 1 秒判断）</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>IndexError</code></td><td><code>arr = [1,2,3]; arr[3]</code></td><td>序列（list / tuple / str）下标越界（合法范围 <code>0 ~ len-1</code>）</td></tr>
-        <tr><td><code>KeyError</code></td><td><code>d = {'a': 1}; d['z']</code></td><td>字典（dict）里根本没有这个键（用 <code>d.get('z')</code> 才不报错）</td></tr>
-        <tr><td><code>TypeError</code></td><td><code>t = (1,2); t[0] = 9</code> / <code>'1' + 2</code></td><td>类型不兼容，或试图修改不可变对象（tuple / str）的元素</td></tr>
-        <tr><td><code>RecursionError</code></td><td><code>def f(n): return f(n-1)</code></td><td>递归缺少正确基例，调用栈深度超过 Python 默认上限（~1000）</td></tr>
-        <tr><td><code>UnboundLocalError</code></td><td>函数内无 <code>global</code> 直接 <code>x += 1</code></td><td>函数内有赋值语句使 <code>x</code> 变局部，但读取先于局部赋值</td></tr>
-        <tr><td><strong>C 值传递 vs 指针传递</strong></td><td><code>swap(int a, int b)</code> vs <code>swap(int *a, int *b)</code></td><td>C 默认全按值拷贝副本；只有传地址 <code>&amp;x</code> + 解引用 <code>*a</code> 才能改调用方变量！</td></tr>
-      </tbody>
-    </table>
   </div>
 </section>
 
 <!-- ==================== TAB 3 ==================== -->
 <section id="t3" class="tab-panel">
   <div class="card">
-    <h2>📐 3. 数学双轨：把微积分连上连续随机变量（PDF / CDF &amp; 正态分布）</h2>
-    <p>Lesson 0011 我们学了离散分布（把一根根柱子高度加起来 <code>∑ P(X=k) = 1</code>）。当随机变量是身高、分数、时间等<strong>连续实数</strong>时，柱子无限变细变成光滑曲线——求和 <code>∑</code> 升级成<strong>定积分 <code>∫</code></strong>！</p>
+    <h2>📐 3. 数学双轨：从零建立连续随机变量（<code>Continuous Random Variable</code>）、PDF / CDF 与正态分布直觉</h2>
+    <p>之前我们学的掷骰子、抛硬币都属于「离散分布」（结果是一颗颗数得清的点数）。一旦测量对象变成身高、分数、等公交的时间这类可以无限细分的小数，到底该怎么算概率？别背 68-95-99.7，跟着下面 5 步从一只转盘开始推导！</p>
 
-    <div class="grid-2">
-      <div class="mini-card">
-        <strong>① PDF 概率密度函数 f(x)（曲线下面积 = 概率）</strong>
-        <ul style="margin:6px 0 0 18px;">
-          <li>非负性：<code>f(x) ≥ 0</code>；总面积归一化：<code>∫<sub>−∞</sub><sup>+∞</sup> f(x) dx = 1</code></li>
-          <li>区间概率：<code>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx</code></li>
-          <li><strong style="display:inline;color:#dc2626;">★ 必考铁律：单点概率恒为 0！</strong><code>P(X = c) = ∫<sub>c</sub><sup>c</sup> f(x) dx = 0</code>（一条线没宽度，面积为 0！）因此 <code>P(a &lt; X &lt; b) = P(a ≤ X ≤ b)</code>！</li>
-          <li>连续期望：<code>E[X] = ∫<sub>−∞</sub><sup>+∞</sup> x · f(x) dx</code></li>
-        </ul>
+    <div class="step-ladder" data-ladder="t3">
+      <!-- Step 1 -->
+      <div class="step-item unlocked" data-step="1">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <div class="step-title">转盘上的无限精密指针：为什么精准停在 <code>0.50000000...</code> 的概率是 <code>0</code>？</div>
+        <p>想象一个光滑的圆形转盘，外圈刻着从 <code>0</code> 到 <code>1</code> 的<strong>连续实数刻度</strong>。你用力一拨指针，让它随机停在某个数 <code>X</code> 上。</p>
+        <p>现在问一个看似奇怪的问题：指针<strong>不多不少、小数点后无穷多位恰好完全等于 <code>0.500000000000...</code></strong>（哪怕变成 <code>0.500000000001</code> 都不算！）的概率是多少？</p>
+        <div class="mini-card">
+          <strong>🎯 答案是严格的 <code>0</code>！从两个角度一眼想通：</strong>
+          • <strong>个数视角：</strong><code>0</code> 到 <code>1</code> 之间有<strong>无穷多个</strong>实数点。如果每个点哪怕只分走 <code>0.000001</code> 的概率，无穷多个点加起来总概率就爆成无穷大，不可能等于 <code>1</code>！<br>
+          • <strong>几何视角：</strong>离散分布是把一根根柱子的高度加起来（<code>∑ P(X = k) = 1</code>）；连续分布把柱子无限变细粘成一条光滑曲线，<strong>概率 = 曲线下面的面积（定积分 <code>∫</code>）</strong>！而单个点 <code>x = c</code> 只是一条<strong>宽度为 0 的竖线</strong>，面积 <code>高 × 0 = 0</code>！
+        </div>
+        <p style="margin-top:10px;margin-bottom:0;"><strong>核心观念切换：</strong>对连续随机变量，我们永远不再问「刚好等于某一个点的概率」（因为 <code>P(X = c) = 0</code> 恒成立），而是问<strong>「落进某一段区间 <code>[a, b]</code> 的概率」</strong>——也就是求这一段曲线下面积 <code>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx</code>！也正因为两个端点的面积都是 <code>0</code>，开区间和闭区间概率完全相等：<strong><code>P(a &lt; X &lt; b) = P(a ≤ X ≤ b)</code></strong>！</p>
       </div>
-      <div class="mini-card">
-        <strong>② CDF 累积分布函数 F(x) = P(X ≤ x)（左侧总面积）</strong>
-        <ul style="margin:6px 0 0 18px;">
-          <li>定义：<code>F(x) = P(X ≤ x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</code></li>
-          <li>单调不减，左端 <code>F(−∞) = 0</code>，右端 <code>F(+∞) = 1</code></li>
-          <li><strong>求导回 PDF</strong>（微积分基本定理）：<code>F'(x) = f(x)</code></li>
-          <li><strong>区间速算公式</strong>：<code>P(a &lt; X ≤ b) = F(b) − F(a)</code>（右减左直接秒！）</li>
-        </ul>
-      </div>
-    </div>
 
-    <div class="success-box">
-      <strong>✍️ 手算真题原型（必背 30 秒搞定）：已知 <code>f(x) = 2x</code>（在 <code>[0, 1]</code> 上，其余为 0）</strong><br>
-      ① 验总面积：<code>∫<sub>0</sub><sup>1</sup> 2x dx = [x²]<sub>0</sub><sup>1</sup> = 1² − 0 = 1</code> ✓（合法 PDF！）<br>
-      ② 算 <code>P(X ≤ 0.5)</code>：<code>∫<sub>0</sub><sup>0.5</sup> 2x dx = [x²]<sub>0</sub><sup>0.5</sup> = (0.5)² = <strong>0.25</strong></code>（几何验算：底 0.5 × 高 1 ÷ 2 = 0.25！）<br>
-      ③ 算期望 <code>E[X]</code>：<code>∫<sub>0</sub><sup>1</sup> x · (2x) dx = ∫<sub>0</sub><sup>1</sup> 2x² dx = [(2/3)x³]<sub>0</sub><sup>1</sup> = <strong>2/3 ≈ 0.667</strong></code>！（因为密度在右边更高，重心偏向 1！）<br>
-      ④ 算单点 <code>P(X = 0.5)</code>：<strong><code>0</code></strong>！（千万别代成 <code>f(0.5) = 1</code>！<code>f(x)</code> 是高度不是概率！）
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <div class="step-title">PDF 高度是「密度」不是「概率」＋ 亲手用小学几何和微积分算透三角形 PDF / CDF</div>
+        <p><strong>① 先拆穿一个最常见的直觉误区：PDF（<code>PDF probability density function</code>，概率密度函数）的高度 <code>f(x)</code> 可以超过 <code>1</code> 吗？</strong></p>
+        <div class="formula-box">
+          看一个死简单的长方形：指针均匀落在区间 <strong>[0, 0.5]</strong> 上（Uniform(0, 0.5)）。<br>
+          因为 100% 必然落在这段区间里，曲线下<strong>总面积必须等于 1</strong>：<br>
+          底边宽度 0.5 × 矩形高度 f(x) = 1  ⇒  <strong>f(x) = 2</strong>（大于 1 完全合法！）
+        </div>
+        <p>为什么 <code>f(x) = 2</code> 不违反「概率不超过 1」？因为 <strong><code>f(x)</code> 是「概率密度」（单位长度挤了多少概率），不是概率本身！</strong> 就像一个城市人口密度可以是「每平方公里 2 万人」，只有拿<strong>密度 × 区间宽度（求面积 / 积分）</strong>，得到的才是真正的概率！</p>
+
+        <p><strong>② 再手把手算一道港大最爱考的斜坡三角形：已知 <code>f(x) = 2x</code>（在 <code>[0, 1]</code> 上，其余为 <code>0</code>）</strong></p>
+        <ol>
+          <li><strong>验总面积是否等于 1</strong>：图像是从 <code>(0, 0)</code> 到 <code>(1, 2)</code> 的直角三角形。微积分算：<code>∫<sub>0</sub><sup>1</sup> 2x dx = [x²]<sub>0</sub><sup>1</sup> = 1² − 0 = 1</code> ✓（几何验算：底 <code>1</code> × 高 <code>2</code> ÷ <code>2</code> = <code>1</code>，完全吻合！）。</li>
+          <li><strong>算区间概率 <code>P(X ≤ 0.5)</code></strong>：即 <code>0</code> 到 <code>0.5</code> 这一段小三角形的面积：<code>∫<sub>0</sub><sup>0.5</sup> 2x dx = [x²]<sub>0</sub><sup>0.5</sup> = (0.5)² = <strong>0.25</strong></code>（几何验算：底 <code>0.5</code>，在 <code>0.5</code> 处高度 <code>f(0.5) = 1</code>，面积 <code>0.5 × 1 ÷ 2 = 0.25</code> ✓）。</li>
+          <li><strong>自然引出 CDF（<code>CDF cumulative distribution function</code>，累积分布函数）</strong>：如果我们把右端点换成任意数 <code>x</code>，把「从 <code>−∞</code> 一路扫到 <code>x</code> 的左侧总面积」写成函数，就叫 <strong><code>F(x) = P(X ≤ x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</code></strong>。对本题而言，在 <code>[0, 1]</code> 上就是 <code>F(x) = x²</code>！</li>
+          <li><strong>双向微积分桥梁</strong>：
+            <ul>
+              <li>有了 CDF，算任意区间面积只需<strong>右减左</strong>：<code>P(a &lt; X ≤ b) = F(b) − F(a)</code>（例如 <code>P(0.5 &lt; X ≤ 1) = F(1) − F(0.5) = 1 − 0.25 = 0.75</code>）。</li>
+              <li>反过来，给 CDF <strong>求导</strong>就立刻回到 PDF（微积分基本定理）：<strong><code>f(x) = F'(x)</code></strong>（对 <code>F(x) = x²</code> 求导，果然变回 <code>2x</code>！）。</li>
+            </ul>
+          </li>
+          <li><strong>顺手算连续期望（重心）<code>E[X]</code></strong>：离散是 <code>∑ x · P(X=x)</code>，连续直接把求和变积分：<code>E[X] = ∫<sub>0</sub><sup>1</sup> x · (2x) dx = ∫<sub>0</sub><sup>1</sup> 2x² dx = [(2/3)x³]<sub>0</sub><sup>1</sup> = <strong>2/3 ≈ 0.667</strong></code>（直觉也对：右边密度更高，重心偏向 <code>1</code>！）。</li>
+        </ol>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <div class="step-title">两个考场高频踩坑：把 <code>f(0.5)</code> 当成概率 &amp; 算单侧尾巴忘了「除以 2」</div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="danger-box" style="margin:0;">
+            <strong>💥 坑 ①：问 <code>P(X = 0.5)</code>，手滑代成 <code>f(0.5) = 1</code>！</strong><br>
+            请把三兄弟彻底分清：<br>
+            • <code>P(X = 0.5)</code> = 单点面积 = <strong><code>0</code></strong>（永远是 0！）<br>
+            • <code>f(0.5) = 1</code> = 该点的<strong>密度高度</strong>（不是概率！）<br>
+            • <code>F(0.5) = 0.25</code> = 左侧<strong>累积面积</strong> <code>P(X ≤ 0.5)</code>！
+          </div>
+          <div class="alert-box" style="margin:0;">
+            <strong>💥 坑 ②：问「大于 <code>μ + 2σ</code> 的比例」，手滑答成 <code>5%</code>！</strong><br>
+            正态曲线左右完全对称：中间 <code>[μ − 2σ, μ + 2σ]</code> 占约 <strong>95%</strong>，剩下 <strong>5%</strong> 是<strong>左、右两条尾巴加起来</strong>的总和！<br>
+            所以单侧右尾巴 <code>P(X &gt; μ + 2σ)</code> 只占一半：<strong><code>5% ÷ 2 = 2.5%</code></strong>（同理左尾巴 <code>P(X &lt; μ − 2σ) ≈ 2.5%</code>）！
+          </div>
+        </div>
+
+        <div class="micro-check" data-answer="2">
+          <span class="mc-tag">🧠 停 5 秒小检验 · 检验 PDF 密度与单点概率直觉</span>
+          <div class="mc-q">某连续随机变量 <code>X</code> 的概率密度函数（<code>PDF probability density function</code>）在区间 <code>[0, 0.5]</code> 上恒等于 <code>f(x) = 2</code>，其余位置为 <code>0</code>。下面哪一句说法是<strong>正确</strong>的？</div>
+          <div class="mc-opts">
+            <button type="button" class="mc-opt" data-idx="0" data-fb="别被数字 2 吓到！f(x) 是密度高度而不是概率，只要 f(x) ≥ 0 且曲线下总面积（0.5 × 2 = 1）等于 1，这个 PDF 就完全合法！">A. 这个 PDF 不合法，因为函数值 <code>f(x) = 2</code> 超过了 <code>1</code></button>
+            <button type="button" class="mc-opt" data-idx="1" data-fb="中了经典陷阱！f(0.25) = 2 只是该处的概率密度高度；而单点 x = 0.25 宽度为 0，面积是 0，所以 P(X = 0.25) 严格等于 0！">B. <code>P(X = 0.25) = 2</code>，因为把 <code>x = 0.25</code> 代入 <code>f(x)</code> 等于 <code>2</code></button>
+            <button type="button" class="mc-opt" data-idx="2" data-fb="太棒了！总面积 0.5 × 2 = 1 完全合法；单点概率 P(X = 0.25) = 0；而区间 [0, 0.25] 的概率就是底 0.25 × 高 2 = 0.5（占了整块面积的一半）！">C. 这个 PDF 完全合法（总面积 <code>0.5 × 2 = 1</code>），且 <code>P(X = 0.25) = 0</code>、<code>P(0 ≤ X ≤ 0.25) = 0.5</code></button>
+          </div>
+          <div class="mc-fb" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4">
+        <span class="step-badge">Step 4 · 自然长出规律</span>
+        <div class="step-title">正态分布 <code>N(μ, σ²)</code> 与标准化 <code>Z</code> 分数（<code>standardization Z-score</code>）：换一把「标准差尺子」量所有人！</div>
+        <p>现实里，考试分服从 <code>N(70, 10²)</code>，身高服从 <code>N(170, 6²)</code>——每组数据的<strong>中心均值 <code>μ</code></strong> 和<strong>胖瘦跨度（标准差 <code>σ</code>）</strong>都不同。总不能为每一对 <code>(μ, σ)</code> 都印一本概率表吧？</p>
+        <p>于是数学家想了一个极其自然的办法：不管你考的是满分 100 的数学还是满分 750 的高考，我们统统只问一句话——<strong>「你比班里平均分高（或低）了几个标准差？」</strong></p>
+        <div class="formula-box">
+          标准化公式（Standardization Z-score）：  <strong>Z = (X − μ) / σ</strong><br>
+          ① 减均值 (X − μ)：把钟形曲线整体平移，让中心对齐 <strong>0</strong>；<br>
+          ② 除以 σ：把胖瘦拉伸/压缩，让标准差统一变成 <strong>1</strong> → 得到唯一的标准正态分布 <strong>Z ~ N(0, 1)</strong>！
+        </div>
+        <p>把标准正态从左到 <code>k</code> 的累积面积记为 <code>Φ(k) = P(Z ≤ k)</code>，再配上钟形曲线的<strong>左右镜像对称性</strong>，所有概率都能顺理成章推出来：</p>
+        <ul>
+          <li><strong>右侧面积</strong>：<code>P(Z &gt; k) = 1 − Φ(k)</code>（总面积 1 减去左边面积）。</li>
+          <li><strong>负侧镜像</strong>：<code>P(Z &lt; −k) = P(Z &gt; k) = 1 − Φ(k)</code>，所以 <code>Φ(−k) = 1 − Φ(k)</code>。</li>
+          <li><strong>68-95-99.7 经验法则（水到渠成的对称切分）</strong>：
+            <ul>
+              <li>距离均值 <strong>1 个标准差内</strong>（<code>|Z| ≤ 1</code>，即 <code>μ ± 1σ</code>）占约 <strong>68%</strong> → 左右单侧尾巴各约 <code>(100% − 68%) / 2 = 16%</code>；</li>
+              <li>距离均值 <strong>2 个标准差内</strong>（<code>|Z| ≤ 2</code>，即 <code>μ ± 2σ</code>）占约 <strong>95%</strong> → 左右单侧尾巴各约 <code>(100% − 95%) / 2 = 2.5%</code>；</li>
+              <li>距离均值 <strong>3 个标准差内</strong>（<code>|Z| ≤ 3</code>，即 <code>μ ± 3σ</code>）占约 <strong>99.7%</strong> → 左右单侧尾巴各约 <code>(100% − 99.7%) / 2 = 0.15%</code>。</li>
+            </ul>
+          </li>
+        </ul>
+
+        <div class="micro-check" data-answer="1">
+          <span class="mc-tag">🧠 停 5 秒小检验 · 亲手用一次 Z 分数与对称尾巴</span>
+          <div class="mc-q">某门考试成绩服从正态分布 <code>N(70, 10²)</code>（均值 <code>μ = 70</code>，标准差 <code>σ = 10</code>）。小明考了 <code>90</code> 分，请问他的标准化 <code>Z</code> 分数（<code>standardization Z-score</code>）是多少？全班考得比他更高（<code>X &gt; 90</code>）的比例大约是多少？</div>
+          <div class="mc-opts">
+            <button type="button" class="mc-opt" data-idx="0" data-fb="Z = (90 − 70) / 10 = +2 算得很准！但小心单双侧：95% 之外剩下的 5% 是左尾巴（< 50）和右尾巴（> 90）加起来的总和，所以单侧超过 90 分的比例要除以 2，大约是 2.5%！">A. <code>Z = +2</code>，超过 90 分的考生约占 <code>5%</code></button>
+            <button type="button" class="mc-opt" data-idx="1" data-fb="漂亮！90 分比平均分 70 高了 (90 − 70) / 10 = 2 个标准差（Z = +2）；区间 [50, 90] 覆盖约 95%，剩下 5% 对称分给左右两尾，所以 P(X > 90) ≈ 2.5%！">B. <code>Z = +2</code>，超过 90 分的考生约占 <code>2.5%</code></button>
+            <button type="button" class="mc-opt" data-idx="2" data-fb="再套一次标准化尺子看看：90 比 70 高了 20 分，每个标准差是 10 分，所以 Z = (90 − 70) / 10 = +2（不是 +1.5），对应的是 95% 区间右端，单侧右尾约 2.5%！">C. <code>Z = +1.5</code>，超过 90 分的考生约占 <code>16%</code></button>
+          </div>
+          <div class="mc-fb" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5">
+        <span class="step-badge">Step 5 · 学懂后的考场速记卡</span>
+        <div class="step-title">连续随机变量 PDF / CDF 与正态分布速查工具箱</div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="mini-card" style="background:#ffffff;">
+            <strong>① PDF 概率密度函数 <code>f(x)</code>（面积 = 概率）</strong>
+            <ul style="margin:6px 0 0 18px;">
+              <li>合法条件：<code>f(x) ≥ 0</code>（可大于 1！）且 <code>∫<sub>−∞</sub><sup>+∞</sup> f(x) dx = 1</code></li>
+              <li>区间概率：<code>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx</code></li>
+              <li><strong>单点恒为 0：</strong><code>P(X = c) = 0</code>，故 <code>P(a &lt; X &lt; b) = P(a ≤ X ≤ b)</code></li>
+              <li>连续期望：<code>E[X] = ∫<sub>−∞</sub><sup>+∞</sup> x · f(x) dx</code></li>
+            </ul>
+          </div>
+          <div class="mini-card" style="background:#ffffff;">
+            <strong>② CDF <code>F(x)</code> 与正态 <code>N(μ, σ²)</code> 速算</strong>
+            <ul style="margin:6px 0 0 18px;">
+              <li><code>F(x) = P(X ≤ x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</code>，且 <strong><code>F'(x) = f(x)</code></strong></li>
+              <li>区间面积：<code>P(a &lt; X ≤ b) = F(b) − F(a)</code>（右减左）</li>
+              <li>标准化：<code>Z = (X − μ) / σ</code>；右尾 <code>P(Z &gt; k) = 1 − Φ(k)</code></li>
+              <li>对称法则：<code>μ ± 1σ ≈ 68%</code> · <code>μ ± 2σ ≈ 95%</code> · <code>μ ± 3σ ≈ 99.7%</code>（单侧尾巴各除以 2）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="btn ladder-next"></button>
+          <button type="button" class="btn secondary ladder-show-all"></button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互实验台：正态分布 <code>Normal(μ, σ²)</code> 钟形曲线与 68-95-99.7 法则</h2>
-    <p>拖动均值 <strong>μ</strong>（左右平移中心）、标准差 <strong>σ</strong>（拉高变窄 vs 压扁变宽，总面积永远等于 1！）和查询分数 <strong>x</strong>，实时观察 <strong>68% / 95% / 99.7%</strong> 色带与标准化 <strong>Z 分数</strong>！</p>
+    <div class="lab-guide">
+      <strong>🎮 怎么玩这个实验台才能真正悟透：</strong>
+      <ol>
+        <li>试着把 <strong>标准差 <code>σ</code></strong> 从 <code>5</code> 拖到 <code>20</code>：注意曲线变宽时，峰顶高度为什么自动往下压？因为整条曲线下面的<strong>总面积永远必须守恒等于 1</strong>！</li>
+        <li>再依次点快捷按钮 <code>x = μ + 2σ</code> 和 <code>x = μ − 2σ</code>，对比下方「左侧面积 <code>P(X ≤ x)</code>」的数字（<code>97.7%</code> 与 <code>2.3%</code>），亲眼验证对称性与单侧尾巴 <code>≈ 2.5%</code>！</li>
+      </ol>
+    </div>
 
     <div class="controls-row">
       <div style="flex:1 1 175px;">
@@ -625,7 +1137,7 @@ footer a:hover { text-decoration: underline; }
       <div class="recall-a"><code>count = 20</code> 是<strong>重新绑定名字</strong>，没写 <code>global</code> 时只会在当前 Local 栈帧新建一个同名局部变量，外部全局 <code>count</code> 纹丝不动；而 <code>arr[0] = 20</code> 是通过引用<strong>原地修改堆上的同一个可变列表</strong>，所以外部 <code>nums</code> 会同步变化！若要修改外层闭包变量则用 <code>nonlocal</code>。</div>
     </div>
     <div class="recall-card">
-      <div class="recall-q">闪卡 3（异常 &amp; C 传参）：<code>IndexError</code>、<code>KeyError</code>、<code>TypeError</code> 怎么 1 秒区分？C 语言为什么 <code>void swap(int a, int b)</code> 换不了主函数的变量？</div>
+      <div class="recall-q">闪卡 3（异常 &amp; C 传参）：<code>IndexError</code>、<code>KeyError</code>、<code>TypeError</code> 怎么从名字和触发原因准确区分？C 语言为什么 <code>void swap(int a, int b)</code> 换不了主函数的变量？</div>
       <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
       <div class="recall-a">① 列表/序列下标越界 → <code>IndexError</code>；字典查无此键 → <code>KeyError</code>；类型不匹配或改 tuple 元素 → <code>TypeError</code>。<br>② C 语言默认<strong>按值传递（Pass by Value）</strong>，<code>a, b</code> 只是调用方变量的拷贝；必须传入地址 <code>&amp;x, &amp;y</code> 并通过指针解引用 <code>*a, *b</code> 才能修改调用方的原变量！</div>
     </div>
@@ -651,12 +1163,153 @@ footer a:hover { text-decoration: underline; }
   </div>
 </section>
 
+
+<!-- WB-1212-START -->
+<style id="wb-rescue-1212-style">
+.wb-rescue-shell{max-width:1100px;margin:28px auto 24px;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.wb-rescue-card{background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 24px;box-shadow:0 6px 20px rgba(2,132,199,.07);margin-bottom:18px}
+.wb-rescue-card.warn{border-color:#fca5a5;background:linear-gradient(180deg,#fffbfb 0%,#ffffff 100%)}
+.wb-rescue-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+.wb-rescue-head h2{margin:0;font-size:1.18rem;color:#0f172a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-pill{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.wb-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.wb-pill.teal{background:#ccfbf1;color:#0f766e;border-color:#5eead4}
+.wb-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.wb-btn{appearance:none;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;padding:7px 13px;border-radius:9px;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.wb-btn:hover{border-color:#0284c7;color:#0284c7;background:#f0f9ff}
+.wb-btn.active{background:#0284c7;border-color:#0284c7;color:#ffffff}
+.wb-btn.teal.active{background:#0f766e;border-color:#0f766e;color:#ffffff}
+.wb-btn.red.active{background:#dc2626;border-color:#dc2626;color:#ffffff}
+.wb-stage{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:8px}
+.wb-code{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.86rem;line-height:1.55;overflow-x:auto;margin:8px 0;white-space:pre}
+.wb-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wb-box{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:12px 14px}
+.wb-box.ok{border-color:#86efac;background:#f0fdf4}
+.wb-box.err{border-color:#fca5a5;background:#fef2f2}
+.wb-box.info{border-color:#7dd3fc;background:#f0f9ff}
+.wb-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+.wb-table th,.wb-table td{border:1px solid #cbd5e1;padding:7px 10px;text-align:center}
+.wb-table th{background:#f1f5f9;color:#334155;font-weight:700}
+.wb-row-keep{background:#f0fdf4;color:#166534;font-weight:700}
+.wb-row-drop{background:#fef2f2;color:#991b1b;text-decoration:line-through;opacity:.75}
+.wb-bits{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.wb-bit{width:42px;height:44px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Consolas,monospace;cursor:pointer;user-select:none}
+.wb-bit .bval{font-size:1.05rem;font-weight:800;color:#0f172a}
+.wb-bit .bidx{font-size:.66rem;color:#64748b}
+.wb-bit.on{background:#e0f2fe;border-color:#0284c7}
+.wb-bit.on .bval{color:#0369a1}
+.wb-bit.target{box-shadow:0 0 0 2.5px #f59e0b;border-color:#d97706}
+.wb-bit.changed{background:#dcfce7;border-color:#16a34a}
+.wb-dp-grid{display:inline-grid;gap:6px;margin:8px 0}
+.wb-dp-cell{min-width:64px;padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;text-align:center;font-family:Consolas,monospace}
+.wb-dp-cell.base{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+.wb-dp-cell.active{background:#fef3c7;border-color:#f59e0b;font-weight:800}
+.wb-dp-cell.done{background:#f0fdf4;border-color:#86efac;color:#166534;font-weight:700}
+.wb-dp-cell.goal{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:800;box-shadow:0 0 0 2px #86efac}
+.wb-arr{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wb-arr-cell{min-width:48px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;text-align:center;font-family:Consolas,monospace;font-weight:800;font-size:1.05rem}
+.wb-arr-cell.pivot{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.wb-arr-cell.swap{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.wb-arr-cell.suffix{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+.wb-arr-cell.final{background:#dcfce7;border-color:#16a34a;color:#166534}
+.wb-note{font-size:.9rem;line-height:1.65;color:#334155;margin:8px 0 0}
+.wb-note strong{color:#0f172a}
+.wb-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wb-link{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;text-decoration:none;font-size:.84rem;font-weight:700}
+.wb-link:hover{background:#0284c7;color:#fff}
+</style>
+<section id="wb-rescue-1212" class="wb-rescue-shell">
+  <div class="wb-rescue-card warn">
+    <div class="wb-rescue-head">
+      <h2>🔎 12/12 20:58 实时错题定向急救：Python 编译期作用域扫描仪（<code>UnboundLocalError</code> 专杀） <span class="wb-pill red">精准狙击 T09-Q19</span></h2>
+      <div class="wb-links" style="margin:0;">
+        <a class="wb-link" href="../comics/math-wrongbook-interactive/index.html">🎨 数学 PDF 可互动漫画</a>
+        <a class="wb-link" href="../question-bank/index.html">📝 返回题库重刷 T09-Q19</a>
+      </div>
+    </div>
+    <p class="wb-note">你在 <strong>T09-Q19</strong>（函数内写 <code>x = x + 1</code> 且无 <code>global x</code>）误选了 C（以为先读全局 <code>10</code> 再新建局部 <code>11</code>）。记住 Python 一条铁律：<strong>变量是 Local 还是 Global，在进入函数前的「编译解析阶段」就一锤定音！</strong>只要函数体里任何位置出现对 <code>x</code> 的赋值（<code>x = ...</code> / <code>x += ...</code>）且没写 <code>global x</code>，整个函数里的 <code>x</code> 全部锁死为 Local！点下方 5 段形似代码一键扫描对比：</p>
+
+    <div class="wb-btn-row" id="wb15-sc-btns">
+      <button type="button" class="wb-btn red active" data-sc="0">💥 T09-Q19 原题：x = x + 1</button>
+      <button type="button" class="wb-btn" data-sc="1">✅ 纯读取：print(x)</button>
+      <button type="button" class="wb-btn" data-sc="2">✅ 纯覆盖：x = 20</button>
+      <button type="button" class="wb-btn teal" data-sc="3">✅ 声明 global x; x = x + 1</button>
+      <button type="button" class="wb-btn" data-sc="4">✅ 改列表内容：arr.append(1)</button>
+    </div>
+    <div class="wb-stage">
+      <div class="wb-code" id="wb15-code"></div>
+      <div class="wb-grid-2" id="wb15-out"></div>
+    </div>
+  </div>
+
+  <div class="wb-rescue-card">
+    <div class="wb-rescue-head">
+      <h2>📐 12/12 连续分布急救卡：PDF 可以 &gt; 1，但 CDF ≤ 1 &amp; 单点概率 = 0（T02 错题清零）</h2>
+    </div>
+    <div class="wb-grid-2">
+      <div class="wb-box ok"><strong>PDF 是「高度（密度）」，可以 &gt; 1！</strong><br><code>Uniform[0, 0.5]</code> 高度 <code>f(x) = 2 &gt; 1</code> 完全合法，因为总<strong>面积</strong> = <code>0.5 × 2 = 1</code>！而 CDF <code>F(x) = P(X ≤ x)</code> 才是概率，永远落在 <code>[0, 1]</code>。</div>
+      <div class="wb-box info"><strong>单点概率恒为 0 &amp; 期望别忘乘 <code>x</code></strong><br>连续变量 <code>P(X = c) = 0</code>（如 <code>N(100,15²)</code> 在中心处 <code>P(X=100) = 0</code>）。若 <code>f(x)=2x</code> on <code>[0,1]</code>：<code>P(X≤0.5)=∫₀^{0.5} 2x dx = 0.25</code>，而 <code>E[X]=∫₀¹ x·(2x) dx = 2/3</code>！</div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  const cases = [
+    {
+      code: 'x = 10\ndef bump():\n    x = x + 1   # ← 既赋给 x，又先读右边的 x！\n    return x\nprint(bump())',
+      scan: '🔍 编译扫描发现 <code>x = ...</code> 且无 <code>global x</code> → 把<strong>整个函数内所有 <code>x</code> 判为 Local</strong>！',
+      run: '💥 运行到右边 <code>x + 1</code> 时，局部 <code>x</code> 还没赋过值（unbound）→ 立刻抛出 <strong><code>UnboundLocalError</code></strong>！（正解 A）',
+      cls: 'err'
+    },
+    {
+      code: 'x = 10\ndef show():\n    return x + 1   # ← 只有读取，没有任何 x = 赋值\nprint(show())',
+      scan: '🔍 编译扫描函数体：<strong>完全没有对 <code>x</code> 赋值</strong> → 允许按 LEGB 去 Global 找 <code>x</code>。',
+      run: '✅ 正常读取全局 <code>x = 10</code>，打印 <strong><code>11</code></strong>，全局 <code>x</code> 仍为 <code>10</code>。',
+      cls: 'ok'
+    },
+    {
+      code: 'x = 10\ndef shadow():\n    x = 20      # ← 直接写新值，右边不读 x\n    return x\nprint(shadow(), x)',
+      scan: '🔍 编译扫描发现 <code>x = 20</code> → 判定 <code>x</code> 为 Local 局部变量。',
+      run: '✅ 等号右边是常量 <code>20</code>，不读取未绑定局部 <code>x</code> → 打印 <strong><code>20 10</code></strong>（局部遮蔽全局，不报错）。',
+      cls: 'ok'
+    },
+    {
+      code: 'x = 10\ndef bump_ok():\n    global x\n    x = x + 1\n    return x\nprint(bump_ok(), x)',
+      scan: '🔍 编译扫描看到 <code>global x</code> 钥匙 → 允许在函数内重绑定全局变量 <code>x</code>。',
+      run: '✅ 读全局 <code>10</code> 加 1 写回全局 → 打印 <strong><code>11 11</code></strong>！',
+      cls: 'ok'
+    },
+    {
+      code: 'arr = [1, 2]\ndef push():\n    arr.append(3)  # ← 没有 arr = ... 重绑定！\npush()\nprint(arr)',
+      scan: '🔍 编译扫描：只有方法调用 <code>arr.append</code>，<strong>没有给变量名 <code>arr</code> 赋值</strong> → 按 LEGB 找全局 <code>arr</code>！',
+      run: '✅ 原地修改全局列表成功，不报 <code>UnboundLocalError</code> → 打印 <strong><code>[1, 2, 3]</code></strong>！',
+      cls: 'ok'
+    }
+  ];
+  function render(i){
+    const c = cases[i];
+    document.getElementById('wb15-code').textContent = c.code;
+    document.getElementById('wb15-out').innerHTML =
+      `<div class="wb-box info"><strong>Step 1 · 编译期作用域判定</strong><div style="margin-top:4px;font-size:.9rem;">${c.scan}</div></div>` +
+      `<div class="wb-box ${c.cls}"><strong>Step 2 · 运行期结果</strong><div style="margin-top:4px;font-size:.9rem;">${c.run}</div></div>`;
+  }
+  document.querySelectorAll('#wb15-sc-btns .wb-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('#wb15-sc-btns .wb-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      render(Number(b.dataset.sc));
+    });
+  });
+  render(0);
+})();
+</script>
+<!-- WB-1212-END -->
 <footer>
   <strong>一手参考资料（Primary Sources）：</strong>
   <a href="https://docs.python.org/3/tutorial/controlflow.html#default-argument-values" target="_blank" rel="noopener">Python Official Docs: Default Argument Values</a> ·
   <a href="https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces" target="_blank" rel="noopener">Python Scopes &amp; LEGB</a> ·
   <a href="https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/" target="_blank" rel="noopener">MIT 18.05 Continuous PDF/CDF &amp; Normal Distribution</a><br>
-  <strong>刷完 8 题把得分和错题号发给我！</strong>也可以随时点顶部回到 <a href="./0011-memory-gc-and-oop.html">Lesson 0011</a> 或查阅 <a href="../reference/probability-cheatsheet.html">概率速查表</a>！
+  <strong>刷完 8 题把得分和错题号发给我！</strong>也可以随时回顾 <a href="./0014-python-copy-and-logic.html">Lesson 0014 Python 拷贝与逻辑</a>、进入 <a href="./0016-off-by-one-and-recurrences.html">Lesson 0016 代码找 Bug 与递推</a>，或查阅 <a href="../reference/probability-cheatsheet.html">概率速查表</a>！
 </footer>
 
 <script>
@@ -1020,7 +1673,7 @@ footer a:hover { text-decoration: underline; }
         '}\n' +
         '<span class="cm">// main: int x=3, y=7; swap_val(x,y) → 3,7; swap_ptr(&amp;x,&amp;y) → 7,3</span>',
       out: 'swap_val(x, y) 后 x=3, y=7（没变！）  |  swap_ptr(&x, &y) 后 x=7, y=3（成功交换！）',
-      exp: '<strong>HKU 25 题库 C 语言必考核心：</strong><br>C 语言函数参数<strong>全部按值传递（Pass by Value）</strong>！调用 <code>swap_val(x, y)</code> 时，函数栈帧只拿到 <code>3</code> 和 <code>7</code> 的复印件，怎么改都碰不到 <code>main()</code> 里的原件。<br>想要改调用方变量，必须把<strong>内存地址（<code>&amp;x, &amp;y</code>）</strong>传进去，再用解引用运算符 <code>*a, *b</code> 顺着地址回去改原件！',
+      exp: '<strong>HKU 25 题库 C 语言高频常考核心：</strong><br>C 语言函数参数<strong>全部按值传递（Pass by Value）</strong>！调用 <code>swap_val(x, y)</code> 时，函数栈帧只拿到 <code>3</code> 和 <code>7</code> 的复印件，怎么改都碰不到 <code>main()</code> 里的原件。<br>想要改调用方变量，必须把<strong>内存地址（<code>&amp;x, &amp;y</code>）</strong>传进去，再用解引用运算符 <code>*a, *b</code> 顺着地址回去改原件！',
       svg: function () {
         return '' +
           '<defs><marker id="c-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#059669"/></marker></defs>' +
@@ -1484,6 +2137,95 @@ footer a:hover { text-decoration: underline; }
 
   document.getElementById('q15-reset').addEventListener('click', renderQuiz);
   renderQuiz();
+})();
+
+/* 5. Guided Step-Ladder, Global Expand Mode & Zero-Pressure Micro-Checks */
+(() => {
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+  if (toggleBtn) {
+    const syncToggleText = () => {
+      const expanded = document.body.classList.contains('expand-all-steps');
+      toggleBtn.textContent = expanded
+        ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+        : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      toggleBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+    };
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('expand-all-steps');
+      syncToggleText();
+    });
+    syncToggleText();
+  }
+
+  document.querySelectorAll('.step-ladder').forEach((ladder) => {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+    const progressEl = ladder.querySelector('.ladder-progress');
+    if (!items.length) return;
+    items[0].classList.add('unlocked');
+
+    const syncLadder = () => {
+      const unlockedCount = items.filter((el) => el.classList.contains('unlocked')).length;
+      const total = items.length;
+      const allOpen = unlockedCount >= total;
+      if (progressEl) {
+        progressEl.textContent = allOpen
+          ? `✅ 本节 ${total} 步推导已全部解锁，快去下方实验台亲手验证吧！`
+          : `循序渐进进度：已解锁第 ${unlockedCount} / ${total} 步`;
+      }
+      if (nextBtn) {
+        nextBtn.disabled = allOpen;
+        nextBtn.textContent = allOpen
+          ? `本节 ${total} 步已全部看完 ✓`
+          : `继续看第 ${unlockedCount + 1} 步 →`;
+      }
+      if (showAllBtn) {
+        showAllBtn.textContent = allOpen ? '收起回第 1 步逐步看' : `展开本节全部 ${total} 步`;
+      }
+    };
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const nextItem = items.find((el) => !el.classList.contains('unlocked'));
+        if (!nextItem) return;
+        nextItem.classList.add('unlocked');
+        syncLadder();
+        nextItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', () => {
+        const allOpen = items.every((el) => el.classList.contains('unlocked'));
+        items.forEach((el, idx) => {
+          el.classList.toggle('unlocked', allOpen ? idx === 0 : true);
+        });
+        syncLadder();
+      });
+    }
+
+    syncLadder();
+  });
+
+  document.querySelectorAll('.micro-check').forEach((mc) => {
+    const answerIdx = Number(mc.dataset.answer);
+    const opts = Array.from(mc.querySelectorAll('.mc-opt'));
+    const fbEl = mc.querySelector('.mc-fb');
+    opts.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const picked = Number(opt.dataset.idx);
+        const isCorrect = picked === answerIdx;
+        opts.forEach((o) => o.classList.remove('mc-correct', 'mc-wrong'));
+        opt.classList.add(isCorrect ? 'mc-correct' : 'mc-wrong');
+        if (fbEl) {
+          const prefix = isCorrect ? '✅ 直觉很准！' : '💡 差一点点，咱们一起看原因：';
+          fbEl.innerHTML = `<strong>${prefix}</strong>${opt.dataset.fb || ''}`;
+          fbEl.className = `mc-fb show ${isCorrect ? 'ok' : 'hint'}`;
+        }
+      });
+    });
+  });
 })();
 </script>
 </body>

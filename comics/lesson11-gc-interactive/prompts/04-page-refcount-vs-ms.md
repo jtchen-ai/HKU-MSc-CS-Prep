@@ -1,0 +1,1 @@
+Two toys (E and F) holding hands (Circular Reference). RefCount sticker is stuck at 1, so they aren't cleaned. Doraemon's Flashlight can't reach them, so the robot sweeper cleans them up!

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>港大 CS 备考漫画 · 第 20 课：Q1–Q25 考场总装图 × 个人十大雷区清零</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --teal: #14b8a6;
+      --amber: #f59e0b;
+      --coral: #ef4444;
+      --radius: 16px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #f0f9ff 0%, var(--bg) 240px);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .back-link:hover {
+      background: #bae6fd;
+      transform: translateY(-1px);
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .title-group p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .nav-strip {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 18px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: #e0f2fe;
+    }
+    .chip.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    main {
+      max-width: 840px;
+      margin: 24px auto 64px;
+      padding: 0 16px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero-banner h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .hero-banner p {
+      margin: 0;
+      font-size: 13.5px;
+      opacity: 0.95;
+    }
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .comic-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .page-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 130px;
+    }
+    .page-card.hidden {
+      display: none;
+    }
+
+    .page-header {
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .page-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .page-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .page-image-wrap {
+      background: #fffdf7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+    .page-image-wrap img {
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .page-recap {
+      padding: 12px 18px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .page-recap strong {
+      color: var(--text);
+    }
+
+    .pager-bar {
+      display: none;
+      margin-top: 20px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+    .pager-bar.visible {
+      display: flex;
+    }
+    .pager-status {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    footer {
+      max-width: 840px;
+      margin: 0 auto 48px;
+      padding: 0 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a {
+      color: var(--primary-dark);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../../lessons/0020-q1-q25-slot-map-and-weak-spot-clearance.html">
+        ← 返回第 20 课互动课件
+      </a>
+      <div class="title-group">
+        <h1>《哆啦A梦 × 大雄》港大 CS 备考漫画 · 第 20 课</h1>
+        <p>笔试收纳呼吸阀（零新知识）· Q1–Q25 槽位地图 × 45 分钟配速 × 个人 10 大旧雷清零</p>
+      </div>
+      <div class="controls">
+        <button id="btn-scroll" class="btn active" type="button">条漫连读</button>
+        <button id="btn-single" class="btn" type="button">单页翻阅</button>
+      </div>
+    </div>
+    <nav class="nav-strip" id="nav-strip" aria-label="漫画页码快速跳转"></nav>
+  </header>
+
+  <main>
+    <section class="hero-banner">
+      <div>
+        <h2>Q1–Q25 考场总装图 × 个人十大雷区清零！</h2>
+        <p>专为 2026-12-14 HKU MSc(CS) 27fall 笔试定制：零新知识、零焦虑，9 页一口气收官清零个人薄弱点。</p>
+      </div>
+      <span class="hero-badge">共 9 页 · 全彩日漫版</span>
+    </section>
+
+    <div class="comic-stack" id="comic-stack"></div>
+
+    <div class="pager-bar" id="pager-bar">
+      <button id="btn-prev" class="btn" type="button">← 上一页</button>
+      <span class="pager-status" id="pager-status">第 1 / 9 页</span>
+      <button id="btn-next" class="btn" type="button">下一页 →</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>
+      HKU MSc(CS) 27fall Written Exam Prep · Lesson 0020 Manga Companion ·
+      <a href="../../lessons/0020-q1-q25-slot-map-and-weak-spot-clearance.html">返回第 20 课互动课件做清零实战 →</a>
+    </p>
+    <p>提示：单页模式下支持键盘 <strong>← / →</strong> 快速翻页。</p>
+  </footer>
+
+  <script>
+    const PAGES = [
+      {
+        id: "p0",
+        label: "封面",
+        title: "封面 · Q1–Q25 考场总装图 × 个人十大雷区清零！",
+        src: "00-cover.png",
+        recap: "<strong>核心主旨：</strong>零新知识考前总装，带齐 2 支削好的 2B 铅笔与机械表，轻松迎战 12 月 14 日港大笔试！"
+      },
+      {
+        id: "p1",
+        label: "P1 地图",
+        title: "第 1 页 · 45 分钟 25 题三段地图（心先稳一半）",
+        src: "01-page-q1-q25-map.png",
+        recap: "<strong>考卷三段路：</strong><code>Q1–Q9</code> 数学逻辑 → <code>Q10–Q19</code> CS/DS/算法/系统 → <code>Q20–Q25</code> Python/短代码追踪；<strong>不考 OS/CN，不写大代码</strong>！"
+      },
+      {
+        id: "p2",
+        label: "P2 配速",
+        title: "第 2 页 · 考场防崩铁律与 45 分钟涂卡配速",
+        src: "02-page-45min-pacing-gear.png",
+        recap: "<strong>四条防崩铁律：</strong>① 至少带 <strong>2 支涂卡铅笔</strong> + 橡皮 + 机械表（禁计算器）；② 单题超 <strong>2 分钟</strong>果断圈号跳过；③ <strong>20/25（80%）</strong>即稳过推研线；④ 剩 5 分钟先核对考号涂卡！"
+      },
+      {
+        id: "p3",
+        label: "P3 旧雷①②",
+        title: "第 3 页 · Mark-and-Sweep GC 牵绳大扫除 × 英文逻辑四姐妹",
+        src: "03-page-gc-and-logic-sisters.png",
+        recap: "<strong>排雷口诀：</strong>① 孤立环 <code>E↔F</code> 从 Root 摸不到，Sweep 当场全回收（绝不等栈帧）；② <code>In-</code> 原地加否 <code>¬p→¬q</code>（Inverse），最长词 <code>Contrapositive</code> 又倒又否 <code>¬q→¬p</code>！"
+      },
+      {
+        id: "p4",
+        label: "P4 旧雷③④",
+        title: "第 4 页 · 主定理包工头 3 步口诀 × 纯 C 传参复印件",
+        src: "04-page-master-theorem-c-pass.png",
+        recap: "<strong>排雷口诀：</strong>③ 主定理三步：问 <code>b</code> 几次方 = <code>a</code> → 比加号后 → 大者胜、平手乘 <code>log n</code>；④ 纯 C <code>void inc(int x)</code> 只传复印件外面不变，有 <code>*p</code> 或 C++ <code>&amp;x</code> 才改外面！"
+      },
+      {
+        id: "p5",
+        label: "P5 旧雷⑤",
+        title: "第 5 页 · 连续随机变量单点概率为 0 × 正态 σ 尺子",
+        src: "05-page-normal-and-point-zero.png",
+        recap: "<strong>排雷口诀：</strong>⑤ 连续分布单点宽度为 0，<code>P(X=3)=0</code>（绝不是 <code>F(3)</code>）；正态 <code>±1σ→68%</code>，<code>±2σ→95%</code>，<code>±3σ→99.7%</code>！"
+      },
+      {
+        id: "p6",
+        label: "P6 旧雷⑥⑦",
+        title: "第 6 页 · next_permutation 双右扫 × 完全图反推与树度数和",
+        src: "06-page-next-perm-and-graph-tree.png",
+        recap: "<strong>排雷口诀：</strong>⑥ <code>next_permutation</code> 前两步都从最右扫（避开峰顶）再反转尾巴；⑦ 完全图边数先 <code>×2</code> 拆相邻乘积取大数；无向树度数和<strong>先减 1 得边，再乘 2 得度</strong> <code>2(n-1)</code>！"
+      },
+      {
+        id: "p7",
+        label: "P7 旧雷⑧⑨",
+        title: "第 7 页 · 递推必验 n=1,2,3 × 交错求和别忘 i=0 & 无穷等比",
+        src: "07-page-recurrence-and-alternating-sum.png",
+        recap: "<strong>排雷口诀：</strong>⑧ 递推通项必验 <code>n=1,2,3</code> 三秒杀坑；⑨ <code>∑(i=0→8)(1+(-1)ⁱ)=10</code> 千万别忘 <code>i=0</code>；无穷等比直接套 <code>a₁/(1-r)</code>！"
+      },
+      {
+        id: "p8",
+        label: "P8 打气",
+        title: "第 8 页 · 考前 3 天冲刺节奏 × 12 月 14 日港大推研稳稳拿下！",
+        src: "08-page-final-pep-talk.png",
+        recap: "<strong>冲刺收官：</strong>12/11–12/13 每日一套 45 分钟全真模考 + 清零旧雷 + 英文群面开口热身。12 月 14 日，轻装上阵，稳稳拿下！"
+      }
+    ];
+
+    let mode = "scroll";
+    let currentIndex = 0;
+
+    const stackEl = document.getElementById("comic-stack");
+    const navStripEl = document.getElementById("nav-strip");
+    const pagerBarEl = document.getElementById("pager-bar");
+    const pagerStatusEl = document.getElementById("pager-status");
+    const btnScroll = document.getElementById("btn-scroll");
+    const btnSingle = document.getElementById("btn-single");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+
+    function renderInitial() {
+      PAGES.forEach((p, idx) => {
+        const chip = document.createElement("button");
+        chip.className = "chip" + (idx === 0 ? " active" : "");
+        chip.textContent = p.label;
+        chip.dataset.index = idx;
+        chip.addEventListener("click", () => goToPage(idx));
+        navStripEl.appendChild(chip);
+
+        const card = document.createElement("article");
+        card.className = "page-card";
+        card.id = p.id;
+        card.innerHTML = `
+          <div class="page-header">
+            <span class="page-badge">${p.label}</span>
+            <span class="page-title">${p.title}</span>
+          </div>
+          <div class="page-image-wrap">
+            <img src="${p.src}" alt="${p.title}" loading="${idx < 2 ? 'eager' : 'lazy'}" />
+          </div>
+          <div class="page-recap">${p.recap}</div>
+        `;
+        stackEl.appendChild(card);
+      });
+    }
+
+    function updateView() {
+      const cards = document.querySelectorAll(".page-card");
+      const chips = document.querySelectorAll(".chip");
+      btnScroll.classList.toggle("active", mode === "scroll");
+      btnSingle.classList.toggle("active", mode === "single");
+      pagerBarEl.classList.toggle("visible", mode === "single");
+
+      cards.forEach((card, idx) => {
+        card.classList.toggle("hidden", mode === "single" && idx !== currentIndex);
+      });
+      chips.forEach((chip, idx) => {
+        chip.classList.toggle("active", idx === currentIndex);
+      });
+
+      pagerStatusEl.textContent = `第 ${currentIndex + 1} / ${PAGES.length} 页 · ${PAGES[currentIndex].label}`;
+      btnPrev.disabled = currentIndex === 0;
+      btnNext.disabled = currentIndex === PAGES.length - 1;
+    }
+
+    function goToPage(idx) {
+      currentIndex = Math.max(0, Math.min(PAGES.length - 1, idx));
+      updateView();
+      if (mode === "scroll") {
+        document.getElementById(PAGES[currentIndex].id).scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    btnScroll.addEventListener("click", () => { mode = "scroll"; updateView(); });
+    btnSingle.addEventListener("click", () => { mode = "single"; updateView(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    btnPrev.addEventListener("click", () => goToPage(currentIndex - 1));
+    btnNext.addEventListener("click", () => goToPage(currentIndex + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (mode !== "single") return;
+      if (e.key === "ArrowLeft") goToPage(currentIndex - 1);
+      if (e.key === "ArrowRight" || e.key === " ") {
+        if (e.key === " ") e.preventDefault();
+        goToPage(currentIndex + 1);
+      }
+    });
+
+    renderInitial();
+    updateView();
+  </script>
+</body>
+</html>

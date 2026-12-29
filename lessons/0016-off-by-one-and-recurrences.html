@@ -383,63 +383,400 @@ footer {
 }
 footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
 footer a:hover { text-decoration: underline; }
+
+/* Pedagogical Step-Ladder, Reading-Mode Toggle, Micro-Check & Lab Guide */
+.mode-toggle-wrap {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.mode-toggle-btn {
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-light);
+  color: #0369a1;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mode-toggle-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+body.expand-all-steps .mode-toggle-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.step-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+.step-item {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+  padding: 15px 18px;
+}
+.step-item.is-revealed {
+  display: block;
+  animation: fadeIn 0.24s ease;
+}
+body.expand-all-steps .step-item {
+  display: block;
+}
+.step-item[data-step="2"] { border-left-color: var(--accent); }
+.step-item[data-step="3"] { border-left-color: var(--danger); background: #fffbfb; }
+.step-item[data-step="4"] { border-left-color: var(--warning); background: #fffdf7; }
+.step-item[data-step="5"] { border-left-color: var(--success); background: #f5fdf9; }
+
+.step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.step-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-item[data-step="2"] .step-badge { background: var(--accent-light); color: #115e59; }
+.step-item[data-step="3"] .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-item[data-step="4"] .step-badge { background: var(--warning-light); color: #92400e; }
+.step-item[data-step="5"] .step-badge { background: var(--success-light); color: #065f46; }
+.step-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.step-item p:last-child, .step-item ul:last-child, .step-item ol:last-child { margin-bottom: 0; }
+.step-item ul, .step-item ol { margin: 6px 0 8px 20px; }
+.step-item li { margin-bottom: 4px; }
+
+.trace-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 8px 0;
+  font-size: 0.91rem;
+}
+.trace-card strong.tc-head {
+  display: block;
+  color: #0f172a;
+  margin-bottom: 6px;
+  font-size: 0.94rem;
+}
+.trace-mono {
+  font-family: var(--font-mono);
+  background: #f1f5f9;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+body.expand-all-steps .ladder-controls {
+  display: none;
+}
+.ladder-progress {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-left: auto;
+}
+
+.micro-check {
+  background: #f0f9ff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.mc-tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0369a1;
+  background: #ffffff;
+  border: 1px solid #7dd3fc;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  margin-bottom: 8px;
+}
+.mc-q {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+}
+.mc-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mc-opt {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+.mc-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+.mc-opt.is-right { background: var(--success-light); border-color: var(--success); color: #065f46; }
+.mc-opt.is-wrong { background: var(--warning-light); border-color: var(--warning); color: #92400e; }
+.mc-feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.mc-feedback.show { display: block; animation: fadeIn 0.2s ease; }
+.mc-feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); color: #064e3b; }
+.mc-feedback.try { background: var(--warning-light); border-left: 4px solid var(--warning); color: #78350f; }
+
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 0.89rem;
+  color: #134e4a;
+}
+.lab-guide strong { display: block; margin-bottom: 4px; color: #0f766e; }
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <span class="badge badge-hk">双轨课 · Q22 代码找 Bug + Q7 递推与交错求和</span>
-    <span class="badge badge-tip">Lesson 0016 · 港大高频送分双核</span>
-    <span class="badge badge-zero">零基础大白话 · DeepTutor 交互引擎</span>
+    <span class="badge badge-hk">双轨精讲 · Q22 代码查错 + Q7 递推与交错求和</span>
+    <span class="badge badge-tip">Lesson 0016 · 零基础逐步推导</span>
+    <span class="badge badge-zero">先懂底层原理 · 再练考场提速</span>
   </div>
-  <h1>代码找 Bug 全套（Q22 Off-by-one）× 递推数列与交错求和（Q7）</h1>
-  <p class="subtitle">一遍吃透港大 Q22 场场必考的四大边界/溢出/死递归陷阱，顺手拿下 Q7 构造等比、累加法与交错求和 5 秒绝技！</p>
+  <h1>为什么代码总错在“差 1 步”（Off-by-one）× 递推数列与交错求和</h1>
+  <p class="subtitle">不背黑盒口诀：把每一个“差 1 个符号就翻车”的代码漏洞，和每一道“看起来像变魔术”的递推公式，都拆成极小例子一步步走给你看——彻底悟透以后，再把考场提速卡收入囊中。</p>
   <div class="top-links">
-    <a href="./0011-memory-gc-and-oop.html">← Lesson 0011: 内存管理 / GC / OOP</a>
+    <a href="#wb-rescue-1212" data-wb-1212-top="1">🔥 12/12 递推累加法急救</a>
+    <a href="./0015-python-scope-and-normal.html">← 上一课：Lesson 0015 Python 作用域与正态</a>
     <a href="../reference/logic-recurrence-cheatsheet.html">逻辑与递推速查表</a>
+    <a href="./0017-recursion-trace-and-graph-counting.html">下一课：Lesson 0017 递归追踪与图树 →</a>
+  </div>
+  <div class="mode-toggle-wrap">
+    <button type="button" class="mode-toggle-btn" id="toggleAllStepsBtn">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
   </div>
 </header>
 
 <nav class="nav-tabs" aria-label="课程模块切换">
-  <button type="button" class="tab-btn active" data-tab="m1">1. 港大四大 Off-by-one 真题（Q22）</button>
-  <button type="button" class="tab-btn" data-tab="m2">2. 边界避坑补充（二分猜数 &amp; 单峰）</button>
+  <button type="button" class="tab-btn active" data-tab="m1">1. 差 1 步就翻车：素数 / 翻转 / 阶乘</button>
+  <button type="button" class="tab-btn" data-tab="m2">2. 整型溢出 &amp; 端点边界漏洞</button>
   <button type="button" class="tab-btn" data-tab="m3">3. 📐 数学双轨：递推通项 &amp; 交错求和</button>
-  <button type="button" class="tab-btn" data-tab="m4">4. 闪卡 &amp; 8 题混合实战（14 分钟）</button>
+  <button type="button" class="tab-btn" data-tab="m4">4. 闪卡 &amp; 8 题真题实战（14 分钟）</button>
 </nav>
 
 <!-- ==================== TAB 1 ==================== -->
 <section id="m1" class="tab-panel active">
   <div class="card">
-    <h2>1. 港大 Q22 场场必考：四大代码找 Bug 原题全景</h2>
-    <p>港大笔试的 Q22 代码查错题从不靠生僻语法吓人，专挑<strong>差 1 个符号（Off-by-one）或差 1 个边界条件</strong>的致命漏洞！记住下面 4 张真题通缉令，考场 5 秒锁定罪犯：</p>
-    <div class="grid-2">
-      <div class="danger-box" style="margin:0;">
-        <strong>🐛 Bug #1 · 判素数漏等号（HKU 2026.11.15 京 Set B 原题）</strong><br>
-        错写 <code>while i * i &lt; n:</code>，导致 <strong>所有素数的平方（4, 9, 25, 49…）</strong> 统统跳过循环、被误判成素数！最小翻车合数是 <code>n = 4</code>。<br>
-        ✅ 修复：<code>while i * i &lt;= n:</code>
+    <h2>1. 为什么代码总错在“差 1 个符号”（Off-by-one Error）？</h2>
+    <p>港大笔试 Q22 考的从来不是偏门语法，而是计算机执行循环和递归时<strong>极其死板</strong>的一面：哪怕只漏写一个等号 <code>=</code>、多走半圈循环，或者漏拦一个数字 <code>0</code>，程序就会安静地算错甚至崩溃。我们用 5 步把 <strong>判素数（primality test）、数组翻转（array reversal）、阶乘递归基例（base case）</strong> 三个核心机理彻底拆透：</p>
+
+    <div class="step-ladder" data-ladder="topic1">
+      <div class="step-item is-revealed" data-step="1">
+        <div class="step-head">
+          <span class="step-badge">Step 1 · 生活直觉</span>
+          <span class="step-title">计算机不像人会“差不多就行”：少看一格、多走一圈、踩空一阶都会出事</span>
+        </div>
+        <p>想象三个日常场景，你马上就能理解什么是 <strong>差一错误（off-by-one error）</strong>：</p>
+        <ul>
+          <li><strong>搜查房间漏了最后一扇门（判素数）：</strong>小偷藏在最后一间房里，你偏偏写“只查到最后一间<strong>之前</strong>”，结果空手而归、宣布屋里没人。</li>
+          <li><strong>翻面煎蛋翻了两遍（数组翻转）：</strong>锅里一排煎蛋，你从头走到中间已经全部翻面了，结果手没停继续走到尾——把已经翻好的又挨个翻回生的一面！</li>
+          <li><strong>下楼梯踩空了地面（递归基例）：</strong>你设定“只有踩到 <code>1</code> 楼才停脚”，结果有人直接从 <code>0</code> 楼往下走：<code>0 → −1 → −2 → …</code> 永远碰不到 <code>1</code> 楼，一直坠落直到摔穿地板！</li>
+        </ul>
       </div>
-      <div class="alert-box" style="margin:0;">
-        <strong>🐛 Bug #2 · 二分中点整型溢出（HKU 2026.11.28 沪原题）</strong><br>
-        32 位 C/Java 里写 <code>(low + high) / 2</code>，当 <code>low + high &gt; 2³¹ − 1</code> 时直接发生 <strong>Integer Overflow（溢出成负数）</strong>！<br>
-        ✅ 修复：<code>mid = low + (high - low) / 2</code>
+
+      <div class="step-item" data-step="2">
+        <div class="step-head">
+          <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+          <span class="step-title">绝不跳步：用最小输入一行行盯住计算机怎么跑</span>
+        </div>
+
+        <div class="trace-card">
+          <strong class="tc-head">① 判素数（primality test）：为什么因子一定成对出现，且必有一个 ≤ √n？</strong>
+          <p>拿 <code>n = 36</code> 举个例子，把所有相乘等于 36 的因子配成对 <code>(a, b)</code>：</p>
+          <div class="trace-mono">36 = 2 × 18   （较小因子 2 ≤ 6）
+36 = 3 × 12   （较小因子 3 ≤ 6）
+36 = 4 ×  9   （较小因子 4 ≤ 6）
+36 = 6 ×  6   （两个因子正好都等于 √36 = 6！）</div>
+          <p><strong>为什么不会出现“两个因子都严格大于 √n”？</strong>因为如果 <code>a &gt; √n</code> 且 <code>b &gt; √n</code>，它们乘起来一定 <code>a × b &gt; √n × √n = n</code>，不可能等于 <code>n</code>！所以只要 <code>n</code> 是合数，它<strong>至少有一个因子满足 <code>i ≤ √n</code></strong>，两边平方写成纯整数条件就是 <code>i * i &lt;= n</code>（避免开方小数误差）。</p>
+        </div>
+
+        <div class="trace-card">
+          <strong class="tc-head">② 数组翻转（array reversal）：用 4 个字母 <code>['A', 'B', 'C', 'D']</code> 逐轮换位</strong>
+          <p>长度 <code>n = 4</code>，对称搭档下标是 <code>i</code> 和 <code>n - 1 - i = 3 - i</code>。我们盯住每一轮交换：</p>
+          <div class="trace-mono">初始状态：           ['A', 'B', 'C', 'D']
+i = 0：换 a[0]↔a[3] → ['D', 'B', 'C', 'A']
+i = 1：换 a[1]↔a[2] → ['D', 'C', 'B', 'A']   ← ⭐ 到这里已经彻底翻好了！</div>
+          <p>总共只需要 <code>n // 2 = 2</code> 次交换（<code>i = 0, 1</code>）。如果是奇数长度如 <code>n = 5</code>，<code>5 // 2 = 2</code> 只换 <code>(0,4)</code> 和 <code>(1,3)</code>，正中间那个元素 <code>a[2]</code> 留在原地不动，照样完美翻转！</p>
+        </div>
+
+        <div class="trace-card">
+          <strong class="tc-head">③ 阶乘递归基例（base case）：先看正常 <code>fact(3)</code> 是怎么层层返回停下来的</strong>
+          <div class="trace-mono">fact(3) → 需要 3 * fact(2)   （先把这层压进调用栈等待）
+  fact(2) → 需要 2 * fact(1) （继续压栈等待）
+    fact(1) → 命中基例！直接 return 1
+  回到 fact(2)：算出 2 * 1 = 2，返回
+回到 fact(3)：算出 3 * 2 = 6，完成！</div>
+          <p>递归之所以能停，全靠<strong>每次参数往基例方向靠近，并且一定会精准撞上基例</strong>。</p>
+        </div>
       </div>
-      <div class="alert-box" style="margin:0;">
-        <strong>🐛 Bug #3 · 翻转数组翻两遍（HKU 2026.11.22 深原题）</strong><br>
-        写 <code>for i in range(n): swap(a[i], a[n-1-i])</code>，前半段刚翻好，后半段又逐个换回原样——<strong>结果数组纹丝不动</strong>！<br>
-        ✅ 修复：<code>for i in range(n // 2):</code>
+
+      <div class="step-item" data-step="3">
+        <div class="step-head">
+          <span class="step-badge">Step 3 · 故意踩一次坑</span>
+          <span class="step-title">只改 1 个符号，亲眼看这三段代码怎么当场引爆</span>
+        </div>
+
+        <div class="trace-card" style="border-color:#fca5a5;">
+          <strong class="tc-head" style="color:#991b1b;">💥 踩坑 ① · 判素数少写一个等号：<code>while i * i &lt; n:</code>（HKU 2026.11.15 京 Set B）</strong>
+          <p>代入最小合数 <strong><code>n = 4</code></strong> 走一遍：</p>
+          <div class="trace-mono">i = 2 → 判断 2 * 2 &lt; 4？即 4 &lt; 4 → FALSE！
+循环体一次都不进！直接跳过，执行最后一行 return True！
+结果：程序信誓旦旦地告诉你「4 是素数」！</div>
+          <p>同样的悲剧会精准击中<strong>所有素数的平方 <code>p²</code></strong>：<code>4 (=2×2), 9 (=3×3), 25 (=5×5), 49 (=7×7)</code>！因为它们唯一的真因子恰好就卡在 <code>i = √n</code> 上（而像 <code>15 = 3×5</code> 因为 <code>3 &lt; √15</code>，反而会被侥幸抓到，最具迷惑性！）。</p>
+        </div>
+
+        <div class="trace-card" style="border-color:#fca5a5;">
+          <strong class="tc-head" style="color:#991b1b;">💥 踩坑 ② · 翻转数组写成 <code>for i in range(n):</code>（HKU 2026.11.22 深）</strong>
+          <p>接着刚才 <code>['A', 'B', 'C', 'D']</code> 的第 2 轮往下跑，循环没有在 <code>n // 2 = 2</code> 停住：</p>
+          <div class="trace-mono">i = 0, 1 跑完后：     ['D', 'C', 'B', 'A']  （已翻好）
+i = 2：换 a[2]↔a[1] → ['D', 'B', 'C', 'A']  （糟了，把 B 和 C 换回去了！）
+i = 3：换 a[3]↔a[0] → ['A', 'B', 'C', 'D']  （彻底还原成原数组，白忙活！）</div>
+        </div>
+
+        <div class="trace-card" style="border-color:#fca5a5;">
+          <strong class="tc-head" style="color:#991b1b;">💥 踩坑 ③ · 阶乘基例只写 <code>if n == 1: return 1</code>（HKU 2026.11.23 深）</strong>
+          <p>数学上 <code>0! = 1</code> 是完全合法的输入。试试调用 <strong><code>fact(0)</code></strong>：</p>
+          <div class="trace-mono">fact(0) → 0 == 1? False → 调 0 * fact(-1)
+fact(-1) → -1 == 1? False → 调 (-1) * fact(-2)
+fact(-2) → -2 == 1? False → 调 (-2) * fact(-3) → … 永远往更小走，永不回头！
+最终内存栈被撑爆 → 💥 RecursionError / 栈溢出（stack overflow）！</div>
+        </div>
       </div>
-      <div class="danger-box" style="margin:0;">
-        <strong>🐛 Bug #4 · 阶乘漏基例 fact(0)（HKU 2026.11.23 深原题）</strong><br>
-        递归基例只写 <code>if n == 1: return 1</code>，调用 <code>fact(0)</code> 直接错过 1，陷入 <code>0 → −1 → −2 → …</code> <strong>无限递归爆栈（Stack Overflow）</strong>！<br>
-        ✅ 修复：<code>if n &lt;= 1: return 1</code>
+
+      <div class="step-item" data-step="4">
+        <div class="step-head">
+          <span class="step-badge">Step 4 · 自然长出规律</span>
+          <span class="step-title">查这类代码 Bug，不需要死背，每次只盯住这 3 个“交界点”</span>
+        </div>
+        <ol>
+          <li><strong>等号边界（<code>&lt;</code> vs <code>&lt;=</code>）：</strong>问自己“恰好相等的那一点算不算有效情况？”——判素数时 <code>i = √n</code> 恰好对应 <code>n = p²</code>，必须包含，所以是 <strong><code>i * i &lt;= n</code></strong>。</li>
+          <li><strong>对称操作停机线（<code>n</code> vs <code>n // 2</code>）：</strong>只要一次循环同时操作“左端 <code>i</code> 和右端 <code>n - 1 - i</code>”，走完一半就已经覆盖全体元素，走完全程等于每对做两次（互相抵消），停机线必须是 <strong><code>range(n // 2)</code></strong>。</li>
+          <li><strong>递归基例兜底（<code>== 1</code> vs <code>&lt;= 1</code>）：</strong>往小处递减（<code>n - 1</code>）的递归，用 <code>==</code> 点状拦截极易被 <code>0</code> 或负数“越过防线”；换成区间兜底 <strong><code>if n &lt;= 1: return 1</code></strong>，既符合 <code>0! = 1</code>，又能防死递归！</li>
+        </ol>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <div class="step-head">
+          <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+          <span class="step-title">原理通透之后，用这张对照表快速复盘（含 Bug #2 预告）</span>
+        </div>
+        <table class="data-table" style="margin:4px 0 8px 0;">
+          <thead>
+            <tr>
+              <th>港大 Q22 原题场景</th>
+              <th>常见 Bug 写法</th>
+              <th>最小反例 / 爆雷现象</th>
+              <th>正确修复写法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>判素数（<code>primality test</code>）</td>
+              <td><code>while i * i &lt; n:</code></td>
+              <td><code>n = 4</code>（及 9, 25, 49）误判为素数</td>
+              <td><code>while i * i &lt;= n:</code></td>
+            </tr>
+            <tr>
+              <td>数组翻转（<code>array reversal</code>）</td>
+              <td><code>for i in range(n):</code></td>
+              <td>翻两遍，数组还原纹丝不动</td>
+              <td><code>for i in range(n // 2):</code></td>
+            </tr>
+            <tr>
+              <td>阶乘递归（<code>base case</code>）</td>
+              <td><code>if n == 1: return 1</code></td>
+              <td><code>fact(0)</code> 无限递归触发 <code>stack overflow</code></td>
+              <td><code>if n &lt;= 1: return 1</code></td>
+            </tr>
+            <tr>
+              <td>二分中点（预告，见 Tab 2 精讲）</td>
+              <td><code>(low + high) / 2</code></td>
+              <td>32 位 <code>integer overflow</code> 变负数</td>
+              <td><code>low + (high - low) / 2</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.88rem;color:var(--text-muted);">小提醒：先做下面这道零压力小自检，再进交互实验台亲手点一遍测试数据，把直觉钉进肌肉记忆！</p>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👇 懂了，看下一步（第 2 步）</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已展开 1 / 5 步</span>
       </div>
     </div>
   </div>
 
+  <div class="micro-check">
+    <span class="mc-tag">💡 小停顿 · 10 秒零压力自检 #1</span>
+    <div class="mc-q">判素数函数误写成 <code>while i * i &lt; n:</code>（漏了等号）。输入 <code>n = 15</code> 和 <code>n = 9</code> 时，哪个会触发 <code>off-by-one error</code> 被误判成素数？</div>
+    <div class="mc-opts">
+      <button type="button" class="mc-opt" data-ok="false" data-msg="再算一下 <code>i = 3</code> 时的条件：对 <code>n = 15</code>，<code>3 * 3 = 9 &lt; 15</code> 是 <strong>True</strong>，循环进得去，立刻发现 <code>15 % 3 == 0</code> 返回 <code>False</code>（没翻车）。试试看 <code>n = 9</code> 时 <code>3 * 3 &lt; 9</code> 成立吗？">只有 n = 15 会翻车</button>
+      <button type="button" class="mc-opt" data-ok="true" data-msg="答对了！对 <code>n = 15</code>，较小因子 3 严格小于 √15（<code>3² = 9 &lt; 15</code>），能进循环抓到；但对 <code>n = 9 (= 3²)</code>，唯一真因子 3 恰好满足 <code>3 * 3 == 9</code>，漏等号让 <code>9 &lt; 9</code> 变 False 直接跳过循环，把 9 误判成了素数！">只有 n = 9 会翻车，n = 15 反而判对了</button>
+      <button type="button" class="mc-opt" data-ok="false" data-msg="不完全哦！<code>n = 9</code> 确实会翻车，但 <code>n = 15 = 3 × 5</code> 有一个严格小于 √15 的因子 <code>3</code>（<code>3² = 9 &lt; 15</code>），所以 <code>n = 15</code> 会进入循环被正确拦下。这正是这个 Bug 最隐蔽的地方！">9 和 15 都会翻车</button>
+    </div>
+    <div class="mc-feedback"></div>
+  </div>
+
   <div class="card">
     <h2>交互 Bug 猎人解剖台（Live Bug-Hunter Simulator · 4 大原题实时测试）</h2>
-    <p>先选一道港大原题，再点不同测试输入或步进按钮，<strong>亲眼看着 Bug 在哪一步引爆</strong>，然后一键切换「修复版代码」对照差异！</p>
+    <div class="lab-guide">
+      <strong>🧪 怎么玩这个实验台才能真正悟透</strong>
+      1. 先保持「❌ Bug 原代码」模式：在 Bug 1 点 <code>n = 4 ★ / 9 ★ / 15</code> 对比轨迹；在 Bug 3 反复点「下一步」看数组越过绿色虚线 <code>n // 2</code> 后怎么被撤销；在 Bug 4 点 <code>fact(0)</code> 看调用栈一路跌进负数。<br>
+      2. 亲眼看到 Bug 引爆的那一行后，再点击「切换修复版」，观察只改 1 个符号如何彻底改变执行轨迹。
+    </div>
 
     <div class="controls-row">
       <label for="bug-select" style="font-size:0.86rem;font-weight:600;">选择真题 Bug：</label>
@@ -480,43 +817,139 @@ footer a:hover { text-decoration: underline; }
 <!-- ==================== TAB 2 ==================== -->
 <section id="m2" class="tab-panel">
   <div class="card">
-    <h2>2. 经典边界避坑补充（小红书 2025 刷题攻略高频勘误）</h2>
-    <p>除了四大必考原题，往届考生在小红书/笔试复盘里最常被<strong>似是而非的伪代码边界</strong>暗算。下面两张避坑卡专治「自以为写对了、一跑边界就挂」：</p>
+    <h2>2. 32 位整型溢出（Integer Overflow）&amp; 端点边界漏洞（Boundary Edge Cases）</h2>
+    <p>学会了循环差 1 步之后，还有两类看似“数学上明明一样、直觉上好像没错”，一放进计算机却立刻出事故的经典考题：<strong>32 位整型溢出</strong>与<strong>数组/区间端点边界漏洞</strong>。同样一步步推清楚：</p>
 
-    <div class="grid-2">
-      <div class="mini-card">
-        <strong>避坑 ① · 二分猜数：回答 'n' 时绝对不能 low = guess + 1！</strong>
-        <p style="margin-top:6px;">假设猜数题每次只问系统：<code>Is m &lt; guess?</code>（目标 <code>m</code> 是否<strong>严格小于</strong>猜测值）。</p>
-        <pre class="code-block"><span class="kw">if</span> ask(<span class="hi">"m &lt; guess?"</span>) == <span class="hi">'y'</span>:
+    <div class="step-ladder" data-ladder="topic2">
+      <div class="step-item is-revealed" data-step="1">
+        <div class="step-head">
+          <span class="step-badge">Step 1 · 生活直觉</span>
+          <span class="step-title">32 位整数像“老式汽车里程表”，转到顶会直接翻成负数；山峰不能长在悬崖边</span>
+        </div>
+        <ul>
+          <li><strong>整型溢出（integer overflow）：</strong>想象一块老式汽车机械里程表，最多只能显示到 <code>+2,147,483,647</code>（即 <code>2³¹ − 1</code>，约 21.47 亿）。再往前多走哪怕 <strong>1 公里</strong>，数字不是停在最大值，而是进位把最左边的<strong>符号位（0 代表正、1 代表负）翻成了 1</strong>——里程表瞬间从 +21.47 亿翻车跳到 <strong><code>−2,147,483,648</code></strong>（一个巨型负数）！</li>
+          <li><strong>端点边界（boundary edge cases）：</strong>一段路是不是“山峰”（先上坡再下坡），不能只看半山腰；如果山顶直接长在起点 <code>0</code> 或终点 <code>n − 1</code>，那根本不是山峰，只是单向斜坡！反过来，如果找峰值的循环只查内部下标 <code>1 .. n−2</code>，又会把真的坐在端点 <code>0</code> 或 <code>n − 1</code> 的极值整个漏掉。</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <div class="step-head">
+          <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+          <span class="step-title">用具体数字算穿 <code>(low + high) / 2</code> 与 3 元素数组 <code>[1, 2, 3]</code></span>
+        </div>
+
+        <div class="trace-card">
+          <strong class="tc-head">① 为什么数学上完全等价的公式，换个写法就能躲过 32 位溢出？</strong>
+          <p>设 <code>low = 1,500,000,000</code>（15 亿），<code>high = 2,000,000,000</code>（20 亿）。注意：<strong>两个数各自都合法</strong>（都小于上限 21.47 亿），真实中点应该是 <code>1,750,000,000</code>（17.5 亿，也完全合法！）。</p>
+          <div class="trace-mono">❌ 危险写法：mid = (low + high) / 2
+  第 1 步先算括号里：1,500,000,000 + 2,000,000,000 = 3,500,000,000 (35 亿!)
+  ⚠️ 还没来得及除以 2，35 亿就已经把 21.47 亿的里程表撑爆了！
+  → 32 位有符号整数折返成负数：-794,967,296
+  第 2 步再除以 2：mid = -397,483,648  → 拿负数当数组下标，直接崩溃！
+
+✅ 安全写法：mid = low + (high - low) / 2
+  先验证数学等价：low + (high - low)/2 = (2·low + high - low)/2 = (low + high)/2
+  第 1 步先算差值：high - low = 20 亿 - 15 亿 = 5 亿       （变小了，绝不溢出！）
+  第 2 步再除以 2：5 亿 / 2 = 2.5 亿                        （更小了！）
+  第 3 步加回 low：15 亿 + 2.5 亿 = 17.5 亿                 （稳稳 ≤ high ≤ INT_MAX！）</div>
+        </div>
+
+        <div class="trace-card">
+          <strong class="tc-head">② 端点边界（boundary edge cases）：用极小的 3 元素数组走一遍</strong>
+          <p>对比三个只有 3 个元素的数组：<code>[1, 3, 2]</code>（真单峰）、<code>[1, 2, 3]</code>（纯递增）、<code>[3, 2, 1]</code>（纯递减）：</p>
+          <div class="trace-mono">情况 A（单峰检测，先上坡再下坡，只检查最后 i == n - 1）：
+  • [1, 3, 2]：上坡 0→1 (peak=1)，下坡 1→2 (i=2 == n-1)  ✅ 真单峰
+  • [1, 2, 3]：上坡 0→1→2 (peak=2)，下坡 0 步 (i=2 == n-1) ❌ 根本没下坡却返回 True！
+  • [3, 2, 1]：上坡 0 步 (peak=0)，下坡 0→1→2 (i=2 == n-1) ❌ 根本没上坡却返回 True！
+
+情况 B（相反场景：如果找数组峰值只扫内部下标 for i in range(1, n-1)）：
+  • 对 [1, 2, 3]（峰值在最右端 index 2）或 [3, 2, 1]（峰值在最左端 index 0），
+    只扫 1..n-2 的循环压根没看过 index 0 和 index n-1，会直接漏掉真正的端点峰值！</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <div class="step-head">
+          <span class="step-badge">Step 3 · 故意踩一次坑</span>
+          <span class="step-title">除了溢出和单峰端点，二分猜数最容易把“正确答案亲手扔掉”</span>
+        </div>
+        <p>假设二分猜数题每次问系统：<code>Is m &lt; guess?</code>（目标数 <code>m</code> 是否<strong>严格小于</strong> <code>guess</code>）。</p>
+        <div class="trace-card" style="border-color:#fca5a5;">
+          <strong class="tc-head" style="color:#991b1b;">💥 踩坑：以为回答 'n'（否）就该写 <code>low = guess + 1</code>！</strong>
+          <p>用最小区间 <code>[1, 2]</code>、真实答案 <code>m = 2</code>、本轮猜测 <code>guess = 2</code> 走一步：</p>
+          <div class="trace-mono">系统问："m &lt; 2 吗？" → 2 &lt; 2 为假 → 回答 'n'！
+如果你误写成 low = guess + 1 → low 变成 3，区间变成 [3, 2]：
+你刚刚亲手把 m == 2 这个正确答案踢出了搜索范围！</div>
+          <p><strong>为什么？</strong>把 <code>m &lt; guess</code> 严格取反是 <strong><code>m &gt;= guess</code>（包含等于！）</strong>，所以回答 <code>'n'</code> 时只能缩成 <strong><code>low = guess</code></strong>（并且算中点要向上取整 <code>guess = low + (high - low + 1) // 2</code>，防止只剩 <code>[1, 2]</code> 时一直猜 <code>1</code> 死循环）。</p>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <div class="step-head">
+          <span class="step-badge">Step 4 · 自然长出规律</span>
+          <span class="step-title">两张核心代码对照卡：把“中间值不越顶”和“两端点必排查”刻进习惯</span>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="mini-card">
+            <strong>规律 ① · 二分猜数：不等号取反别漏等号</strong>
+            <pre class="code-block"><span class="kw">if</span> ask(<span class="hi">"m &lt; guess?"</span>) == <span class="hi">'y'</span>:
     high = guess - 1     <span class="cm"># 确定 m &lt; guess，guess 肯定不对</span>
 <span class="kw">else</span>: <span class="cm"># 回答 'n' ⇒ 逻辑取反是 m &gt;= guess！</span>
     <span class="bad">low = guess + 1</span>      <span class="cm"># ❌ 错！把 m == guess 亲手扔掉了！</span>
     <span class="good">low = guess</span>          <span class="cm"># ✅ 对！guess 仍可能是答案！</span></pre>
-        <div class="alert-box" style="margin:8px 0 0 0;">
-          <strong>一句话记住：</strong><code>not (m &lt; guess)</code> 等价于 <strong><code>m ≥ guess</code></strong>（包含等于！）。所以左边界只能缩到 <code>low = guess</code>，并且中点要向上取整 <code>guess = low + (high - low + 1) // 2</code> 避免只剩两数时死循环！
-        </div>
-      </div>
-
-      <div class="mini-card">
-        <strong>避坑 ② · 单峰数列（Unimodal）：峰值不能在 0 或 n − 1！</strong>
-        <p style="margin-top:6px;">真正的单峰/山脉数组必须<strong>先严格上坡、再严格下坡</strong>，缺哪一半都不算山峰！</p>
-        <pre class="code-block">i = 0
+            <p style="margin:6px 0 0 0;font-size:0.86rem;">只要问题不含等号（<code>&lt;</code>），否定分支就一定<strong>含等号</strong>（<code>&gt;=</code>），所以 <code>guess</code> 必须保留在区间内！</p>
+          </div>
+          <div class="mini-card">
+            <strong>规律 ② · 单峰数列（Unimodal）：端点 0 和 n−1 必拦截</strong>
+            <pre class="code-block">i = 0
 <span class="kw">while</span> i + 1 &lt; n <span class="kw">and</span> a[i] &lt; a[i+1]: i += 1
 peak = i
 <span class="good">if peak == 0 or peak == n - 1: return False</span>  <span class="cm"># ✅ 漏这行必挂！</span>
 <span class="kw">while</span> i + 1 &lt; n <span class="kw">and</span> a[i] &gt; a[i+1]: i += 1
 <span class="kw">return</span> i == n - 1</pre>
-        <div class="danger-box" style="margin:8px 0 0 0;">
-          <strong>漏掉端点检查的反例：</strong><br>
-          ① 纯递增 <code>[1, 2, 3, 4]</code> → 爬坡走到 <code>peak = n − 1</code>，下坡 0 步，误返 <code>True</code>！<br>
-          ② 纯递减 <code>[5, 4, 3, 1]</code> → 爬坡 0 步（<code>peak = 0</code>），下坡走完，误返 <code>True</code>！
+            <p style="margin:6px 0 0 0;font-size:0.86rem;">合法单峰必须<strong>既有上坡又有下坡</strong>，等价于峰顶严格在内部：<code>0 &lt; peak &lt; n - 1</code>！</p>
+          </div>
         </div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <div class="step-head">
+          <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+          <span class="step-title">考场排查溢出 &amp; 边界的“3 个必测极端用例”</span>
+        </div>
+        <ul>
+          <li><strong>看 32 位 C/Java 二分中点：</strong>只要见到 <code>(low + high) / 2</code>，立刻反应 <strong><code>integer overflow</code></strong>，安全写法 <code>low + (high - low) / 2</code>（保证中间结果全程留在 <code>[0, high]</code>）。</li>
+          <li><strong>看数组/区间代码：</strong>脑子里立刻丢进去 3 个最小极端样本——<strong>纯递增 <code>[1, 2, 3]</code></strong>、<strong>纯递减 <code>[3, 2, 1]</code></strong>、<strong>只剩 2 元素的区间 <code>[1, 2]</code></strong>，90% 的边界 Bug 一测现原形！</li>
+          <li><strong>看否定分支（<code>else</code>）：</strong>亲手写出 <code>not (条件)</code> 的精确数学不等式，绝不凭感觉加减 1！</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👇 懂了，看下一步（第 2 步）</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已展开 1 / 5 步</span>
       </div>
     </div>
   </div>
 
+  <div class="micro-check">
+    <span class="mc-tag">💡 小停顿 · 10 秒零压力自检 #2</span>
+    <div class="mc-q">在 32 位有符号整数（<code>INT_MAX ≈ 21.47 亿</code>）的 C/Java 二分查找中，当 <code>low = 15 亿, high = 20 亿</code> 时，下面哪一步会<strong>最先</strong>发生 <code>integer overflow</code>？</div>
+    <div class="mc-opts">
+      <button type="button" class="mc-opt" data-ok="false" data-msg="<code>low = 15 亿</code> 和 <code>high = 20 亿</code> 各自都小于 21.47 亿，所以单存这两个变量本身是完全合法的，问题出在后面做加法的那一步！">把 20 亿存进 high 的那一刻</button>
+      <button type="button" class="mc-opt" data-ok="true" data-msg="完全正确！<code>low + high = 35 亿</code> 还没等到 <code>/ 2</code> 就已经先冲破了 21.47 亿上限、翻转成负数！而 <code>low + (high - low) / 2</code> 先算差值 5 亿 → 除 2 得 2.5 亿 → 加 15 亿得 17.5 亿，全程不超限！">计算 <code>(low + high) / 2</code> 里括号内的 <code>low + high</code> 时</button>
+      <button type="button" class="mc-opt" data-ok="false" data-msg="算一下试试：<code>high - low = 20 亿 - 15 亿 = 5 亿</code>，不但没变大，反而变小了！只要 <code>0 ≤ low ≤ high ≤ INT_MAX</code>，<code>high - low</code> 永远不会溢出。">计算 <code>low + (high - low) / 2</code> 里的 <code>high - low</code> 时</button>
+    </div>
+    <div class="mc-feedback"></div>
+  </div>
+
   <div class="card">
     <h2>交互边界验尸器：亲测哪些数组会骗过「漏检端点」的单峰代码！</h2>
+    <div class="lab-guide">
+      <strong>🧪 怎么玩这个实验台才能真正悟透</strong>
+      1. 依次点击「纯递增反例」和「纯递减反例」，盯紧下方状态栏：为什么 <code>peak</code> 掉在 <code>0</code> 或 <code>n − 1</code> 时，漏检端点的代码居然返回 <code>True</code>？<br>
+      2. 再点「平顶反例 <code>[1, 4, 4, 2, 1]</code>」对比，看看严格不等号能拦住什么、又拦不住什么。
+    </div>
     <div class="controls-row">
       <span style="font-size:0.86rem;font-weight:600;">选择测试数组：</span>
       <button type="button" class="btn secondary chip uni-btn" data-uni="mountain">[1, 3, 6, 4, 2] 真单峰</button>
@@ -540,30 +973,127 @@ peak = i
 <!-- ==================== TAB 3 ==================== -->
 <section id="m3" class="tab-panel">
   <div class="card">
-    <h2>📐 数学双轨（Q7）：递推数列通项两大手法 ＋ 考场 5 秒绝技</h2>
-    <div class="success-box">
-      <strong>⚡ 考场 5 秒绝技（选择题 100% 零失误）：</strong><br>
-      港大 Q7 全是 5 选 1 选择题！遇到求递推通项 <code>aₙ</code> 时，<strong>先直接手算前 3 项 <code>n = 1, 2, 3</code></strong>，把这三个数字挨个代入 5 个选项排除——<strong>注意一定要验到 <code>n = 3</code></strong>（很多干扰项故意在 <code>n = 1, 2</code> 凑巧相等，到 <code>n = 3</code> 立刻现原形！）
-    </div>
+    <h2>📐 数学双轨 A（Q7）：递推数列（Recurrence Relation）怎么从零推出通项？</h2>
+    <p>很多同学看到教材直接甩出“设不动点 <code>c = q / (1 − p)</code>”，心里直犯嘀咕：这招凭什么能变魔术？其实它根本没有半点魔法——全是最朴素的<strong>拆括号移项</strong>和<strong>竖式抵消</strong>。下面 5 步带你从零走通：</p>
 
-    <div class="grid-2">
-      <div class="mini-card">
-        <strong>手法 1 · 构造等比数列法（型如 aₙ = p·aₙ₋₁ + q）</strong>
-        先解不动点 <code>c = p·c + q</code>（即 <code>c = q / (1 − p)</code>），再把递推式两边同时减去 <code>c</code>：<br>
-        <code>aₙ − c = p · (aₙ₋₁ − c)</code><br>
-        瞬间变成公比为 <code>p</code> 的纯等比数列！最后加回 <code>c</code> 即得通项。
+    <div class="step-ladder" data-ladder="topic3a">
+      <div class="step-item is-revealed" data-step="1">
+        <div class="step-head">
+          <span class="step-badge">Step 1 · 生活直觉</span>
+          <span class="step-title">递推式像“爬楼梯”，求通项就是给数列装一部“直达电梯”</span>
+        </div>
+        <p><strong>递推关系（recurrence relation）</strong>只告诉你“下一层怎么由上一层算出来”（比如 <code>aₙ = 2aₙ₋₁ + 1</code>）。想求第 100 项，爬楼梯得算 99 次；求出<strong>通项公式（closed-form formula）</strong>后，直接代入 <code>n = 100</code> 一步直达！</p>
+        <p>港大 Q7 递推题主要就分两种长相：① <strong>乘一个数再加常数</strong>（<code>aₙ = k·aₙ₋₁ + d</code>）；② <strong>前一项加上一个会变的增量</strong>（<code>dₙ = dₙ₋₁ + f(n)</code>）。我们各拿一个极小例子，每一步代数全都摊开写给你看！</p>
       </div>
-      <div class="mini-card">
-        <strong>手法 2 · 累加法 / 望远镜求和（型如 dₙ = dₙ₋₁ + f(n)）</strong>
-        把 <code>d₂ − d₁ = f(2)</code>、<code>d₃ − d₂ = f(3)</code>、…、<code>dₙ − dₙ₋₁ = f(n)</code> 竖着全加起来，中间项全部正负抵消：<br>
-        <code>dₙ = d₁ + f(2) + f(3) + … + f(n)</code><br>
-        套等差求和公式一步出答案！
+
+      <div class="step-item" data-step="2">
+        <div class="step-head">
+          <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+          <span class="step-title">零黑盒推导：方法一「待定系数凑等比」 &amp; 方法二「望远镜累加法」</span>
+        </div>
+
+        <div class="trace-card">
+          <strong class="tc-head">方法一 · 待定系数凑等比数列（geometric sequence）：以 <code>a₁ = 1, aₙ = 2aₙ₋₁ + 1</code> 为例</strong>
+          <p><strong>卡点在哪？</strong>如果没有末尾那个 <code>+ 1</code>，<code>aₙ = 2aₙ₋₁</code> 就是纯等比数列，每步乘 2 就完了。现在讨厌的就是拖了个尾巴 <code>+ 1</code>！</p>
+          <p><strong>透明代数 5 步（不背任何公式）：</strong>我们试着给每一项都加上同一个未知常数 <code>c</code>，看看能不能把尾巴“吸收”进括号里：</p>
+          <div class="trace-mono">① 写下想要的纯等比形状：  (aₙ + c) = 2(aₙ₋₁ + c)
+② 把右边括号展开：          aₙ + c = 2aₙ₋₁ + 2c
+③ 把左边的 +c 移到右边：    aₙ = 2aₙ₋₁ + 2c − c = 2aₙ₋₁ + c
+④ 跟原题 aₙ = 2aₙ₋₁ + 1 对照系数：一眼看出 c = 1！
+⑤ 把 c = 1 代回第 ① 步：    (aₙ + 1) = 2(aₙ₋₁ + 1)</div>
+          <p>起个新名字 <code>bₙ = aₙ + 1</code>，看看 <code>bₙ</code> 长什么样：</p>
+          <div class="trace-mono">b₁ = a₁ + 1 = 1 + 1 = 2
+b₂ = 2 × b₁ = 4
+b₃ = 2 × b₂ = 8
+b₄ = 2 × b₃ = 16   …… 根本就是每步 ×2 的纯等比数列：bₙ = 2ⁿ！</div>
+          <p>最后把刚才加上的 <code>1</code> 减回来：<strong><code>aₙ = bₙ − 1 = 2ⁿ − 1</code></strong>！代回验算：<code>a₁=1, a₂=3, a₃=7</code>，完全严丝合缝！（港大真题 <code>bₙ = 2bₙ₋₁ − 1</code> 完全同理：凑出 <code>c = −1</code>，也就是两边同减 1，变成 <code>(bₙ − 1) = 2(bₙ₋₁ − 1)</code>！）</p>
+        </div>
+
+        <div class="trace-card">
+          <strong class="tc-head">方法二 · 累加法 / 望远镜相消（telescoping sum）：以港大真题 <code>d₁ = 2, dₙ = dₙ₋₁ + 2n</code> 为例</strong>
+          <p>这里 <code>dₙ₋₁</code> 前面系数是 <code>1</code>，移项把相邻两项的差 <code>dₖ − dₖ₋₁ = 2k</code> 竖着对齐写出来：</p>
+          <div class="trace-mono">    d₂ − d₁ = 4
+  + d₃ − d₂ = 6        ← 看斜对角：第 1 行的 +d₂ 和第 2 行的 −d₂ 消掉了！
+  + d₄ − d₃ = 8        ← +d₃ 和 −d₃ 也消掉了！
+      ……
+  + dₙ − dₙ₋₁ = 2n     ← 中间所有项像“折叠望远镜”一样全部两两抵消！
+──────────────────────
+左边只剩首尾：dₙ − d₁ = 4 + 6 + 8 + … + 2n</div>
+          <p>把已知 <code>d₁ = 2</code> 移到右边，正好补齐开头的 <code>2</code>：</p>
+          <div class="trace-mono">dₙ = 2 + 4 + 6 + … + 2n
+   = 2 × (1 + 2 + 3 + … + n)
+   = 2 × [n(n + 1) / 2]  =  n(n + 1)</div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <div class="step-head">
+          <span class="step-badge">Step 3 · 故意踩一次坑</span>
+          <span class="step-title">这三个低级失误，专门在考场收割粗心的同学</span>
+        </div>
+        <ul>
+          <li><strong>踩坑 ① · 只算前 2 项就猜公式：</strong>拿真题 <code>b₁ = 3, bₙ = 2bₙ₋₁ − 1</code> 算到 <code>b₁ = 3, b₂ = 5</code>，一看选项里有 <code>2n + 1</code>，代入 1 和 2 刚好也是 3 和 5，兴冲冲就选了！结果一算 <strong><code>n = 3</code></strong>：真值 <code>b₃ = 2(5) − 1 = 9</code>，而 <code>2(3) + 1 = 7 ≠ 9</code>——前两项撞车直接掉坑！</li>
+          <li><strong>踩坑 ② · 凑等比后忘了还原 <code>c</code> 或符号写反：</strong>算出 <code>aₙ + 1 = 2ⁿ</code>，一激动忘了移项把 <code>+1</code> 变成 <code>−1</code>，把 <code>2ⁿ − 1</code> 错选成 <code>2ⁿ + 1</code>。</li>
+          <li><strong>踩坑 ③ · 累加法忘了约掉分母 2：</strong>算出 <code>2 × [n(n+1)/2]</code> 时，顺手多保留了个 2，错选港大原题干扰项 <code>2n(n + 1)</code>！</li>
+        </ul>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <div class="step-head">
+          <span class="step-badge">Step 4 · 自然长出规律</span>
+          <span class="step-title">一眼分清用哪一招：只看 <code>aₙ₋₁</code> 前面的系数 <code>k</code></span>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <div class="mini-card">
+            <strong>系数 k ≠ 1（如 aₙ = k·aₙ₋₁ + d）→ 待定系数凑等比</strong>
+            设 <code>aₙ + c = k(aₙ₋₁ + c)</code>，展开移项让右边常数项等于 <code>d</code>，解出 <code>c</code>；新数列 <code>uₙ = aₙ + c</code> 是公比为 <code>k</code> 的纯等比数列，求出 <code>uₙ</code> 后再减回 <code>c</code>！
+          </div>
+          <div class="mini-card">
+            <strong>系数 k = 1（如 dₙ = dₙ₋₁ + f(n)）→ 望远镜累加法</strong>
+            移项写 <code>dₖ − dₖ₋₁ = f(k)</code> 竖着相加，中间项全消，直接得到 <code>dₙ = d₁ + f(2) + f(3) + … + f(n)</code>，再用等差/常见求和公式化简！
+          </div>
+        </div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <div class="step-head">
+          <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+          <span class="step-title">原理懂了，在五选一选择题上叠加「前 3 项验算双保险」</span>
+        </div>
+        <p>港大 Q7 全是 5 选 1 单选题。在你已经会推通项的基础上，考场可以这样做最快且零失误：</p>
+        <ol>
+          <li>先按递推式手算 <strong><code>n = 1, 2, 3</code></strong> 三项具体数字（<strong>务必算到 <code>n = 3</code></strong>，专门击破只在前两项撞车的干扰项）；</li>
+          <li>用这三个数字快速筛掉明显不符的选项；</li>
+          <li>用凑等比 / 累加法确认结构无误，或者多验一项 <code>n = 4</code> 一锤定音！</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👇 懂了，看下一步（第 2 步）</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已展开 1 / 5 步</span>
       </div>
     </div>
   </div>
 
+  <div class="micro-check">
+    <span class="mc-tag">💡 小停顿 · 10 秒零压力自检 #3</span>
+    <div class="mc-q">想把递推式（<code>recurrence relation</code>）<code>aₙ = 3aₙ₋₁ + 2</code> 凑成纯等比数列（<code>geometric sequence</code>）<code>(aₙ + c) = 3(aₙ₋₁ + c)</code>，常数 <code>c</code> 应该取多少？</div>
+    <div class="mc-opts">
+      <button type="button" class="mc-opt" data-ok="true" data-msg="太稳了！展开右边得 <code>aₙ + c = 3aₙ₋₁ + 3c</code>，把 <code>+c</code> 移到右边得 <code>aₙ = 3aₙ₋₁ + 2c</code>。跟原题 <code>+ 2</code> 一对比，<code>2c = 2</code> ⇒ <strong><code>c = 1</code></strong>！完全不用死背公式！">c = 1</button>
+      <button type="button" class="mc-opt" data-ok="false" data-msg="把 <code>c = 2</code> 代进去展开试试：<code>aₙ + 2 = 3(aₙ₋₁ + 2) = 3aₙ₋₁ + 6</code>，移项变成 <code>aₙ = 3aₙ₋₁ + 4</code>，多了一倍！再试着把 <code>2c = 2</code> 解出来？">c = 2</button>
+      <button type="button" class="mc-opt" data-ok="false" data-msg="代入 <code>c = −1</code> 展开看看：<code>aₙ − 1 = 3(aₙ₋₁ − 1) = 3aₙ₋₁ − 3</code>，移项得 <code>aₙ = 3aₙ₋₁ − 2</code>，正负号跟原题 <code>+ 2</code> 相反啦！把符号翻过来就对了。">c = −1</button>
+    </div>
+    <div class="mc-feedback"></div>
+  </div>
+
   <div class="card">
     <h2>交互递推展开器（Interactive Recurrence Unfolder · 3 道港大真题原题）</h2>
+    <div class="lab-guide">
+      <strong>🧪 怎么玩这个实验台才能真正悟透</strong>
+      1. 在下拉框里切换 3 道真题，点「下一步」看清<strong>蓝色上排原数列</strong>减掉常数或做差分后，怎么变成<strong>绿色下排纯等比（×2 / ×3）或纯累加（＋）</strong>。<br>
+      2. 对比真题 1（<code>k = 2</code>）和真题 3（<code>k = 1</code>）下排绿色箭头的区别，直观感受两类递推的分水岭。
+    </div>
     <div class="controls-row">
       <label for="rec-select" style="font-size:0.86rem;font-weight:600;">选择港大真题：</label>
       <select id="rec-select" aria-label="选择港大 Q7 递推数列真题">
@@ -583,7 +1113,7 @@ peak = i
     </div>
 
     <div class="stat-bar">
-      <div class="stat-pill"><span class="lbl">前 3 项（5 秒代入验算键）</span><span class="val" id="rec-first3">—</span></div>
+      <div class="stat-pill"><span class="lbl">前 3 项（考场代入验算锚点）</span><span class="val" id="rec-first3">—</span></div>
       <div class="stat-pill"><span class="lbl">核心变换 / 差分结构</span><span class="val" id="rec-trick" style="color:var(--accent);">—</span></div>
       <div class="stat-pill"><span class="lbl">最终闭式通项</span><span class="val" id="rec-closed" style="color:var(--primary);">—</span></div>
     </div>
@@ -592,8 +1122,90 @@ peak = i
   </div>
 
   <div class="card">
+    <h2>📐 数学双轨 B（Q7）：交错求和（Alternating Sum）里的“差一陷阱”</h2>
+    <p>下面这道 HKU 2025.11.30 真题 <code>∑<sub>i=0..8</sub> (1 + (−1)ⁱ)</code> 看起来像小学算术，考场却绊倒了大批同学——因为它把<strong>代码里的 <code>off-by-one</code> 陷阱</strong>原封不动搬进了数学求和符号里！我们一步步展开看：</p>
+
+    <div class="step-ladder" data-ladder="topic3b">
+      <div class="step-item is-revealed" data-step="1">
+        <div class="step-head">
+          <span class="step-badge">Step 1 · 生活直觉</span>
+          <span class="step-title">一亮一灭的呼吸灯 ＋ 小学“植树问题”数项数</span>
+        </div>
+        <p><strong>交错项 <code>(−1)ⁱ</code></strong> 就像一个按奇偶切换的灯泡开关：<code>i</code> 是偶数时 <code>(−1)ⁱ = +1</code>（亮灯，<code>1 + 1 = 2</code>）；<code>i</code> 是奇数时 <code>(−1)ⁱ = −1</code>（灭灯，<code>1 − 1 = 0</code>）。</p>
+        <p>真正让人栽跟头的不是算加减，而是<strong>数一共有多少项</strong>：从 <code>0</code> 走到 <code>8</code>，就像马路边从第 0 棵树走到第 8 棵树，总共有 <strong><code>8 − 0 + 1 = 9</code> 棵树</strong>，而不是 8 棵！</p>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <div class="step-head">
+          <span class="step-badge">Step 2 · 极小例子手把手推演</span>
+          <span class="step-title">一项不漏，把 <code>i = 0, 1, 2, …, 8</code> 全部 9 项摊开写出来！</span>
+        </div>
+        <div class="trace-mono">i = 0（偶）：1 + (−1)⁰ = 1 + 1 = 2   ← ⭐ 千万别漏掉 0 次方！
+i = 1（奇）：1 + (−1)¹ = 1 − 1 = 0
+i = 2（偶）：1 + (−1)² = 1 + 1 = 2
+i = 3（奇）：1 + (−1)³ = 1 − 1 = 0
+i = 4（偶）：1 + (−1)⁴ = 1 + 1 = 2
+i = 5（奇）：1 + (−1)⁵ = 1 − 1 = 0
+i = 6（偶）：1 + (−1)⁶ = 1 + 1 = 2
+i = 7（奇）：1 + (−1)⁷ = 1 − 1 = 0
+i = 8（偶）：1 + (−1)⁸ = 1 + 1 = 2</div>
+        <p>排成一行清清楚楚：<strong><code>2, 0, 2, 0, 2, 0, 2, 0, 2</code></strong>。数一数一共有 <strong>5 个 2</strong> 和 4 个 0，总和 = <code>5 × 2 = 10</code>！</p>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <div class="step-head">
+          <span class="step-badge">Step 3 · 故意踩一次坑</span>
+          <span class="step-title">为什么超过一半人第一眼会错选 <code>8</code>？</span>
+        </div>
+        <p>一看到上界写着 <code>8</code>，大脑容易自动滑向“一共 8 项，一半偶数就是 4 项，<code>4 × 2 = 8</code>”——结果把<strong>下界 <code>i = 0</code> 这一项硬生生吃掉了</strong>！还有人隐约觉得 <code>0</code> 不是偶数或 <code>(−1)⁰ = 0</code>，记住：<strong><code>0</code> 是偶数，且任何非零数的 <code>0</code> 次方恒等于 <code>1</code>！</strong></p>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <div class="step-head">
+          <span class="step-badge">Step 4 · 自然长出规律</span>
+          <span class="step-title">任何起止下标的 <code>alternating sum</code> 都能 100% 稳算</span>
+        </div>
+        <ol>
+          <li><strong>先算总项数：</strong>从 <code>i = a</code> 到 <code>i = b</code> 永远有 <strong><code>b − a + 1</code> 项</strong>（千万别漏 <code>+ 1</code>）。</li>
+          <li><strong>代前两项看亮灭：</strong>把 <code>i = 0</code> 和 <code>i = 1</code> 代入通项，确认是偶数项得 <code>2</code>（如 <code>1 + (−1)ⁱ</code>），还是奇数项得 <code>2</code>（如 <code>1 − (−1)ⁱ</code>）。</li>
+          <li><strong>看头尾奇偶定个数：</strong>从 <code>0</code> 到 <code>N</code>，若 <code>N</code> 是偶数，头 <code>0</code> 和尾 <code>N</code> 都是偶数，所以偶数项比奇数项多 1 个（共 <code>N/2 + 1</code> 个）；若 <code>N</code> 是奇数，偶奇个数正好各占一半！</li>
+        </ol>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <div class="step-head">
+          <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+          <span class="step-title">交错求和三步验算清单</span>
+        </div>
+        <p>遇到 <code>∑<sub>i=a..b</sub> (1 ± (−1)ⁱ)</code>：① 用笔圈出下界 <code>a</code>（盯紧是不是 <code>0</code>）；② 代入 <code>i = a</code> 看第一项是 <code>2</code> 还是 <code>0</code>；③ 项数不多时直接默念亮灯下标（如 <code>0, 2, 4, 6, 8</code> 共 5 个），再 <code>× 2</code>，绝不会差 1 项！</p>
+      </div>
+
+      <div class="ladder-controls">
+        <button type="button" class="btn ladder-next">👇 懂了，看下一步（第 2 步）</button>
+        <button type="button" class="btn secondary ladder-show-all">展开本节全部 5 步</button>
+        <span class="ladder-progress">已展开 1 / 5 步</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="micro-check">
+    <span class="mc-tag">💡 小停顿 · 10 秒零压力自检 #4</span>
+    <div class="mc-q">如果把港大真题里的加号改成减号：求交错求和（<code>alternating sum</code>）<code>∑<sub>i=0..8</sub> (1 − (−1)ⁱ)</code>，结果等于多少？</div>
+    <div class="mc-opts">
+      <button type="button" class="mc-opt" data-ok="true" data-msg="漂亮，没被惯性骗到！这次 <code>i = 0</code> 时 <code>1 − (−1)⁰ = 1 − 1 = 0</code>，反而是<strong>奇数项</strong> <code>i ∈ {1, 3, 5, 7}</code> 亮灯贡献 <code>2</code>，一共只有 4 个奇数，所以 <code>4 × 2 = 8</code>！">8</button>
+      <button type="button" class="mc-opt" data-ok="false" data-msg="小心惯性哦！这次通项是 <code>1 − (−1)ⁱ</code>（中间是减号）。把 <code>i = 0</code> 代进去算算：<code>1 − (+1) = 0</code>，偶数项全归零，只剩奇数项 <code>1, 3, 5, 7</code> 得 2！再数数有几个奇数？">10</button>
+      <button type="button" class="mc-opt" data-ok="false" data-msg="先代前两项看看：<code>i = 0 → 0</code>，<code>i = 1 → 1 − (−1) = 2</code>，每个奇数项贡献 2，不是 1。把 <code>{1, 3, 5, 7}</code> 的贡献加起来试试！">4</button>
+    </div>
+    <div class="mc-feedback"></div>
+  </div>
+
+  <div class="card">
     <h2>交错求和快算实验室（HKU 2025.11.30 原题：∑<sub>i=0..8</sub> (1 + (−1)ⁱ)）</h2>
-    <p>遇到 <code>(−1)ⁱ</code> 别硬展开！只看下标 <code>i</code> 的<strong>奇偶性</strong>：偶数项亮绿灯贡献 <code>2</code>，奇数项直接归 <code>0</code>。唯一要防的是 <strong>下界从 <code>i = 0</code> 起步</strong> 的 Off-by-one 陷阱！</p>
+    <div class="lab-guide">
+      <strong>🧪 怎么玩这个实验台才能真正悟透</strong>
+      1. 先看默认 <code>N = 8</code>（港大原题）：逐个数一数亮绿灯的 <code>i = 0, 2, 4, 6, 8</code>，眼见为实为什么总项数是 9 而不是 8。<br>
+      2. 把滑块在 <code>N = 7</code> 和 <code>N = 8</code> 之间来回拖一下：观察为什么奇数上界 <code>N = 7</code> 时绿灰各 4 个，一拖到偶数上界 <code>N = 8</code> 绿块立刻多出第 5 个！
+    </div>
     <div class="controls-row">
       <div style="flex:1 1 220px;">
         <label for="alt-n" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:4px;">求和上界 N = <strong id="alt-n-val">8</strong>（默认即 HKU 2025.11.30 原题：i = 0 到 8）</label>
@@ -637,9 +1249,9 @@ peak = i
     </div>
 
     <div class="recall-card">
-      <div class="recall-q">闪卡 4（📐 Q7 递推与交错求和）：① 选择题求递推通项时，最稳的 5 秒排雷步骤是什么？② 算 <code>∑(i=0 to 8) (1 + (−1)ⁱ)</code> 为什么答案是 10 而不是 8？</div>
+      <div class="recall-q">闪卡 4（📐 Q7 递推与交错求和）：① 用待定系数凑等比与望远镜累加法求出思路后，考场选择题如何用前几项做快速排雷？② 算 <code>∑(i=0 to 8) (1 + (−1)ⁱ)</code> 为什么答案是 10 而不是 8？</div>
       <button type="button" class="btn secondary" data-flip>先在脑中回想，再揭晓</button>
-      <div class="recall-a">① 直接手算 <strong><code>n = 1, 2, 3</code></strong> 三项数值代入 5 个选项排除（必须验到 <code>n = 3</code> 防止前两项碰巧撞车）！② 下界从 <strong><code>i = 0</code></strong> 开始，偶数索引是 <code>{0, 2, 4, 6, 8}</code> 共 <strong>5 个</strong>而非 4 个，每个贡献 <code>2</code>，所以 <code>5 × 2 = 10</code>！</div>
+      <div class="recall-a">① 直接手算 <strong><code>n = 1, 2, 3</code></strong> 三项数值代入 5 个选项排除（必须验到 <code>n = 3</code> 防止前两项碰巧撞车，再配合凑等比/累加法确认）！② 下界从 <strong><code>i = 0</code></strong> 开始，偶数索引是 <code>{0, 2, 4, 6, 8}</code> 共 <strong>5 个</strong>而非 4 个，每个贡献 <code>2</code>，所以 <code>5 × 2 = 10</code>！</div>
     </div>
   </div>
 
@@ -658,12 +1270,84 @@ peak = i
   </div>
 </section>
 
+
+<!-- WB-1212-START -->
+<style id="wb-rescue-1212-style">
+.wb-rescue-shell{max-width:1100px;margin:28px auto 24px;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.wb-rescue-card{background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 24px;box-shadow:0 6px 20px rgba(2,132,199,.07);margin-bottom:18px}
+.wb-rescue-card.warn{border-color:#fca5a5;background:linear-gradient(180deg,#fffbfb 0%,#ffffff 100%)}
+.wb-rescue-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+.wb-rescue-head h2{margin:0;font-size:1.18rem;color:#0f172a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-pill{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.wb-pill.red{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.wb-pill.teal{background:#ccfbf1;color:#0f766e;border-color:#5eead4}
+.wb-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.wb-btn{appearance:none;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;padding:7px 13px;border-radius:9px;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.wb-btn:hover{border-color:#0284c7;color:#0284c7;background:#f0f9ff}
+.wb-btn.active{background:#0284c7;border-color:#0284c7;color:#ffffff}
+.wb-btn.teal.active{background:#0f766e;border-color:#0f766e;color:#ffffff}
+.wb-btn.red.active{background:#dc2626;border-color:#dc2626;color:#ffffff}
+.wb-stage{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:8px}
+.wb-code{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:.86rem;line-height:1.55;overflow-x:auto;margin:8px 0;white-space:pre}
+.wb-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wb-box{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:11px;padding:12px 14px}
+.wb-box.ok{border-color:#86efac;background:#f0fdf4}
+.wb-box.err{border-color:#fca5a5;background:#fef2f2}
+.wb-box.info{border-color:#7dd3fc;background:#f0f9ff}
+.wb-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+.wb-table th,.wb-table td{border:1px solid #cbd5e1;padding:7px 10px;text-align:center}
+.wb-table th{background:#f1f5f9;color:#334155;font-weight:700}
+.wb-row-keep{background:#f0fdf4;color:#166534;font-weight:700}
+.wb-row-drop{background:#fef2f2;color:#991b1b;text-decoration:line-through;opacity:.75}
+.wb-bits{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.wb-bit{width:42px;height:44px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Consolas,monospace;cursor:pointer;user-select:none}
+.wb-bit .bval{font-size:1.05rem;font-weight:800;color:#0f172a}
+.wb-bit .bidx{font-size:.66rem;color:#64748b}
+.wb-bit.on{background:#e0f2fe;border-color:#0284c7}
+.wb-bit.on .bval{color:#0369a1}
+.wb-bit.target{box-shadow:0 0 0 2.5px #f59e0b;border-color:#d97706}
+.wb-bit.changed{background:#dcfce7;border-color:#16a34a}
+.wb-dp-grid{display:inline-grid;gap:6px;margin:8px 0}
+.wb-dp-cell{min-width:64px;padding:8px 6px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;text-align:center;font-family:Consolas,monospace}
+.wb-dp-cell.base{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+.wb-dp-cell.active{background:#fef3c7;border-color:#f59e0b;font-weight:800}
+.wb-dp-cell.done{background:#f0fdf4;border-color:#86efac;color:#166534;font-weight:700}
+.wb-dp-cell.goal{background:#dcfce7;border-color:#16a34a;color:#14532d;font-weight:800;box-shadow:0 0 0 2px #86efac}
+.wb-arr{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wb-arr-cell{min-width:48px;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;text-align:center;font-family:Consolas,monospace;font-weight:800;font-size:1.05rem}
+.wb-arr-cell.pivot{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.wb-arr-cell.swap{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.wb-arr-cell.suffix{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+.wb-arr-cell.final{background:#dcfce7;border-color:#16a34a;color:#166534}
+.wb-note{font-size:.9rem;line-height:1.65;color:#334155;margin:8px 0 0}
+.wb-note strong{color:#0f172a}
+.wb-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wb-link{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;text-decoration:none;font-size:.84rem;font-weight:700}
+.wb-link:hover{background:#0284c7;color:#fff}
+</style>
+<section id="wb-rescue-1212" class="wb-rescue-shell">
+  <div class="wb-rescue-card warn">
+    <div class="wb-rescue-head">
+      <h2>🎯 高频考点定向精讲：累加法秒解 <code>d₁ = 2, dₙ = dₙ₋₁ + 2n</code> <span class="wb-pill red">T04 错题清零</span></h2>
+      <div class="wb-links" style="margin:0;">
+        <a class="wb-link" href="../comics/math-wrongbook-interactive/index.html">🎨 哆啦A梦数学核心考点互动漫画</a>
+        <a class="wb-link" href="../question-bank/index.html">📝 返回题库刷题</a>
+      </div>
+    </div>
+    <div class="wb-stage">
+      <p class="wb-note"><strong>累加法 2 步直出：</strong> <code>dₙ = 2 + 4 + 6 + … + 2n = 2(1 + 2 + … + n) = 2 · n(n+1)/2 = <strong>n(n+1)</strong></code>。</p>
+      <p class="wb-note"><strong>考场 3 秒验算铁律（必代入 <code>n = 1, 2, 3</code>）：</strong> <code>d₁ = 2 = 1×2</code> ✓，<code>d₂ = 2 + 4 = 6 = 2×3</code> ✓，<code>d₃ = 6 + 6 = 12 = 3×4</code> ✓！</p>
+    </div>
+  </div>
+</section>
+<!-- WB-1212-END -->
 <footer>
   <strong>一手参考资料（Primary Sources）：</strong>
   <a href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/" target="_blank" rel="noopener">Google Research: Binary Search Integer Overflow (Joshua Bloch)</a> ·
   <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/" target="_blank" rel="noopener">MIT 6.042J: Recurrences &amp; Sums</a><br>
-  <strong>配套复习：</strong><a href="./0011-memory-gc-and-oop.html">Lesson 0011（内存 / GC / OOP）</a> ·
-  <a href="../reference/logic-recurrence-cheatsheet.html">逻辑与递推速查表</a> —— 刷完 8 题记得把得分和卡壳点发给我记录！
+  <strong>配套复习：</strong><a href="./0015-python-scope-and-normal.html">上一课 Lesson 0015（Python 作用域与正态）</a> ·
+  <a href="../reference/logic-recurrence-cheatsheet.html">逻辑与递推速查表</a> ·
+  <a href="./0017-recursion-trace-and-graph-counting.html">下一课 Lesson 0017（递归追踪与图树）</a> —— 刷完 8 题记得把得分和卡壳点发给我记录！
 </footer>
 
 <script>
@@ -1275,8 +1959,8 @@ peak = i
       trick: '同减 c = 1 → 等比 2ⁿ',
       closed: 'bₙ = 2ⁿ + 1',
       steps: [
-        { t: '1. 先算前 4 项（5 秒法）', exp: '<strong>第 1 步（考场 5 秒绝技）：</strong>手算 <code>b₁ = 3</code>，<code>b₂ = 2(3)−1 = 5</code>，<code>b₃ = 2(5)−1 = 9</code>，<code>b₄ = 2(9)−1 = 17</code>。选择题直接把 <code>(1→3, 2→5, 3→9)</code> 代入 5 个选项就能秒杀 <strong>2ⁿ + 1</strong>！' },
-        { t: '2. 找不动点 c = 1', exp: '<strong>第 2 步（构造等比核心）：</strong>令 <code>c = 2c − 1</code>，解出不动点 <strong><code>c = 1</code></strong>！把原式两边同时减去 <code>1</code>：<code>bₙ − 1 = 2bₙ₋₁ − 2 = 2(bₙ₋₁ − 1)</code>！' },
+        { t: '1. 先算前 4 项找感觉', exp: '<strong>第 1 步（先算具体数值找感觉）：</strong>手算 <code>b₁ = 3</code>，<code>b₂ = 2(3)−1 = 5</code>，<code>b₃ = 2(5)−1 = 9</code>，<code>b₄ = 2(9)−1 = 17</code>。观察每项都比 2 的幂多 1，选择题也可把 <code>(1→3, 2→5, 3→9)</code> 代入选项快速验证 <strong>2ⁿ + 1</strong>！' },
+        { t: '2. 凑常数 c = −1', exp: '<strong>第 2 步（待定系数凑等比）：</strong>想凑 <code>bₙ + c = 2(bₙ₋₁ + c)</code>，展开移项得 <code>bₙ = 2bₙ₋₁ + c</code>，对照原式 <code>− 1</code> 得 <strong><code>c = −1</code></strong>！于是两边同时减 <code>1</code>：<code>bₙ − 1 = 2bₙ₋₁ − 2 = 2(bₙ₋₁ − 1)</code>！' },
         { t: '3. 露出纯等比骨架', exp: '<strong>第 3 步（看图里绿色下排）：</strong>把每一项都减 <code>1</code> 后变成 <code>2, 4, 8, 16, 32</code>——首项 <code>2¹</code>、公比 <code>2</code>，所以 <code>bₙ − 1 = 2ⁿ</code>！' },
         { t: '4. 还原通项 & 验算', exp: '<strong>第 4 步（最终闭式）：</strong>把减掉的 <code>1</code> 加回去 → <strong><code>bₙ = 2ⁿ + 1</code></strong>！验算：<code>n=1→3, n=2→5, n=3→9, n=4→17</code>，分毫不差！' }
       ]
@@ -1291,8 +1975,8 @@ peak = i
       trick: '同减 c = 1 → 等比 3ⁿ',
       closed: 'Cₙ = 3ⁿ + 1',
       steps: [
-        { t: '1. 先算前 4 项（5 秒法）', exp: '<strong>第 1 步（考场 5 秒绝技）：</strong><code>C₁ = 4</code>，<code>C₂ = 3(4)−2 = 10</code>，<code>C₃ = 3(10)−2 = 28</code>，<code>C₄ = 3(28)−2 = 82</code>。代入选项一秒锁定 <strong>3ⁿ + 1</strong>！' },
-        { t: '2. 找不动点 c = 1', exp: '<strong>第 2 步（构造等比核心）：</strong>解 <code>c = 3c − 2</code> → <code>2c = 2</code> → <strong><code>c = 1</code></strong>！两边同减 <code>1</code>：<code>Cₙ − 1 = 3Cₙ₋₁ − 3 = 3(Cₙ₋₁ − 1)</code>！' },
+        { t: '1. 先算前 4 项找感觉', exp: '<strong>第 1 步（先算具体数值找感觉）：</strong><code>C₁ = 4</code>，<code>C₂ = 3(4)−2 = 10</code>，<code>C₃ = 3(10)−2 = 28</code>，<code>C₄ = 3(28)−2 = 82</code>。用这组数字也能在选择题里快速验算锁定 <strong>3ⁿ + 1</strong>！' },
+        { t: '2. 凑常数 c = −1', exp: '<strong>第 2 步（待定系数凑等比）：</strong>设 <code>Cₙ + c = 3(Cₙ₋₁ + c)</code>，展开移项得 <code>Cₙ = 3Cₙ₋₁ + 2c</code>，对照 <code>−2</code> 解得 <strong><code>c = −1</code></strong>！两边同减 <code>1</code>：<code>Cₙ − 1 = 3Cₙ₋₁ − 3 = 3(Cₙ₋₁ − 1)</code>！' },
         { t: '3. 露出纯等比骨架', exp: '<strong>第 3 步（看图里绿色下排）：</strong>每项减 <code>1</code> 后变成 <code>3, 9, 27, 81, 243</code>——首项 <code>3¹</code>、公比 <code>3</code>，所以 <code>Cₙ − 1 = 3ⁿ</code>！' },
         { t: '4. 还原通项 & 验算', exp: '<strong>第 4 步（最终闭式）：</strong>加回 <code>1</code> 得 <strong><code>Cₙ = 3ⁿ + 1</code></strong>！和 11.15 京原题完全是同胞兄弟，港大最爱改个底数原封不动重考！' }
       ]
@@ -1307,7 +1991,7 @@ peak = i
       trick: '累加 2+4+…+2n',
       closed: 'dₙ = n(n + 1)',
       steps: [
-        { t: '1. 先算前 4 项（5 秒法）', exp: '<strong>第 1 步（考场 5 秒绝技）：</strong><code>d₁ = 2</code>，<code>d₂ = 2+4 = 6</code>，<code>d₃ = 6+6 = 12</code>，<code>d₄ = 12+8 = 20</code>。发现规律 <code>1×2, 2×3, 3×4, 4×5</code>，直接秒选 <strong>n(n + 1)</strong>！' },
+        { t: '1. 先算前 4 项找感觉', exp: '<strong>第 1 步（先算具体数值找感觉）：</strong><code>d₁ = 2</code>，<code>d₂ = 2+4 = 6</code>，<code>d₃ = 6+6 = 12</code>，<code>d₄ = 12+8 = 20</code>。发现规律 <code>1×2, 2×3, 3×4, 4×5</code>，也能直接代入验证 <strong>n(n + 1)</strong>！' },
         { t: '2. 列出逐项差分', exp: '<strong>第 2 步（移项写差分）：</strong><code>d₂ − d₁ = 4</code>，<code>d₃ − d₂ = 6</code>，<code>d₄ − d₃ = 8</code>，…，<code>dₙ − dₙ₋₁ = 2n</code>。' },
         { t: '3. 望远镜累加抵消', exp: '<strong>第 3 步（累加法核心）：</strong>左右全部竖着相加，中间的 <code>d₂, d₃, …, dₙ₋₁</code> 一正一负全消光！剩下 <code>dₙ = d₁ + 4 + 6 + … + 2n = 2 + 4 + 6 + … + 2n</code>。' },
         { t: '4. 等差求和得通项', exp: '<strong>第 4 步（提公因式 2）：</strong><code>2 × (1 + 2 + … + n) = 2 × [n(n+1)/2] = <strong>n(n + 1)</strong></code>！（注意别漏约掉 2，2n(n+1) 是经典干扰项！）' }
@@ -1600,6 +2284,94 @@ peak = i
 
   document.getElementById('q16-reset').addEventListener('click', renderQuiz);
   renderQuiz();
+})();
+
+/* 6. Pedagogical Step-Ladder, Global Reading-Mode Toggle & Micro-Checks */
+(() => {
+  const modeBtn = document.getElementById('toggleAllStepsBtn');
+  const syncModeBtn = () => {
+    if (!modeBtn) return;
+    const expanded = document.body.classList.contains('expand-all-steps');
+    modeBtn.textContent = expanded
+      ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+      : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+  };
+  if (modeBtn) {
+    modeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('expand-all-steps');
+      syncModeBtn();
+    });
+    syncModeBtn();
+  }
+
+  document.querySelectorAll('.step-ladder').forEach((ladder) => {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const allBtn = ladder.querySelector('.ladder-show-all');
+    const progEl = ladder.querySelector('.ladder-progress');
+    let revealed = 1;
+
+    const syncLadder = () => {
+      items.forEach((el, idx) => {
+        el.classList.toggle('is-revealed', idx < revealed);
+      });
+      if (progEl) {
+        progEl.textContent = '已展开 ' + revealed + ' / ' + items.length + ' 步';
+      }
+      if (nextBtn) {
+        if (revealed >= items.length) {
+          nextBtn.textContent = '✅ 本节 ' + items.length + ' 步已全部解锁';
+          nextBtn.disabled = true;
+          nextBtn.style.opacity = '0.65';
+          nextBtn.style.cursor = 'default';
+        } else {
+          nextBtn.textContent = '👇 懂了，看下一步（第 ' + (revealed + 1) + ' 步）';
+          nextBtn.disabled = false;
+          nextBtn.style.opacity = '1';
+          nextBtn.style.cursor = 'pointer';
+        }
+      }
+      if (allBtn) {
+        allBtn.textContent = revealed >= items.length ? '收起回到第 1 步' : '展开本节全部 ' + items.length + ' 步';
+      }
+    };
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (revealed < items.length) {
+          revealed += 1;
+          syncLadder();
+          const newest = items[revealed - 1];
+          if (newest && typeof newest.scrollIntoView === 'function') {
+            newest.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+    }
+    if (allBtn) {
+      allBtn.addEventListener('click', () => {
+        revealed = revealed >= items.length ? 1 : items.length;
+        syncLadder();
+      });
+    }
+    syncLadder();
+  });
+
+  document.querySelectorAll('.micro-check').forEach((box) => {
+    const opts = Array.from(box.querySelectorAll('.mc-opt'));
+    const fb = box.querySelector('.mc-feedback');
+    opts.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isOk = btn.dataset.ok === 'true';
+        opts.forEach((b) => b.classList.remove('is-right', 'is-wrong'));
+        btn.classList.add(isOk ? 'is-right' : 'is-wrong');
+        if (fb) {
+          fb.className = 'mc-feedback show ' + (isOk ? 'ok' : 'try');
+          fb.innerHTML = '<strong>' + (isOk ? '✓ 悟透了！' : '💡 差一点点，再看一眼：') + '</strong>' + (btn.dataset.msg || '');
+        }
+      });
+    });
+  });
 })();
 </script>
 </body>

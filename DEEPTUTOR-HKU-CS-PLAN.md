@@ -21,7 +21,7 @@
 
 ## 二、DeepTutor 接入与你现有 D 盘资料的映射方案
 
-DeepTutor（`D:\Users\LENOVO\.deeptutor\`）已通过本地 Vertex AI 自动续期桥接接入你的 Gemini 服务账号（`D:\gemini.txt`），内容工作区已绑定至 `D:\研路生花\HKU-CS-笔试备考`：
+DeepTutor（`D:\Users\LENOVO\.deeptutor\`）已通过本地 Vertex AI 自动续期桥接接入你的 Gemini 服务账号（`D:\gemini.txt`），内容工作区已绑定至 `./`：
 
 1. **核心对话与分步辅导（当前核心 CLI 立即可用）**：直接用 `deeptutor chat` 或 `deeptutor run chat "..."` 随时追问微积分零基础推导、代码追踪、英文模拟面试官角色扮演（按 HKU 2025–2026 四大真实面试模式逐轮对练）。
 2. **Knowledge Base（`kb` 知识库 RAG，按需加装 `knowledge` + `parsing` 模块后启用）**：把 [HKU-CS-近两年笔面试题库汇总.md](./HKU-CS-近两年笔面试题库汇总.md)、[GLOSSARY.md](./GLOSSARY.md) 和 `materials/往年笔试试题/` 建成专属知识库 `hku-cs-prep`（已预配 `gemini-embedding-001` 向量模型），出题与答疑严格基于真实考题。

@@ -1,0 +1,1 @@
+﻿Create a comic panel: Doraemon explaining the 4-step Bayes formula on a blackboard to Nobita. The board shows two boxes (Box A and Box B) with unequal sizes and fractions. Doraemon points out not to pool the balls. Nobita looks like he finally understands.

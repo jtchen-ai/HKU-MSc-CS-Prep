@@ -396,22 +396,287 @@ footer {
 }
 footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
 footer a:hover { text-decoration: underline; }
+
+/* Pedagogical Reading Mode, Step Ladders, Trace Boxes, Lab Guides & Micro-Checks */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 860px) { .grid-3 { grid-template-columns: 1fr; } }
+
+.reading-mode-bar {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.mode-toggle-btn {
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-light);
+  color: #0369a1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mode-toggle-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+body.expand-all-steps .mode-toggle-btn {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: #115e59;
+}
+body.expand-all-steps .mode-toggle-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.step-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.step-item {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.step-item.revealed,
+body.expand-all-steps .step-item,
+.step-ladder.all-revealed .step-item {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}
+.step-item[data-step-type="intuition"] { border-left-color: var(--primary); }
+.step-item[data-step-type="walkthrough"] { border-left-color: var(--accent); }
+.step-item[data-step-type="trap"] { border-left-color: var(--danger); background: #fffafb; }
+.step-item[data-step-type="formal"] { border-left-color: #0369a1; }
+.step-item[data-step-type="shortcut"] { border-left-color: var(--warning); background: #fffdf5; }
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: var(--primary-light);
+  color: #0369a1;
+}
+.step-item[data-step-type="walkthrough"] .step-badge { background: var(--accent-light); color: #115e59; }
+.step-item[data-step-type="trap"] .step-badge { background: var(--danger-light); color: #991b1b; }
+.step-item[data-step-type="formal"] .step-badge { background: var(--primary-light); color: #0369a1; }
+.step-item[data-step-type="shortcut"] .step-badge { background: var(--warning-light); color: #92400e; }
+
+.step-item h3 {
+  margin: 4px 0 10px 0;
+  font-size: 1.04rem;
+  color: #0f172a;
+}
+.step-item ul, .step-item ol {
+  margin: 6px 0 10px 20px;
+}
+.step-item li {
+  margin-bottom: 6px;
+}
+
+.trace-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 15px;
+  margin: 10px 0;
+  font-family: var(--font-mono);
+  font-size: 0.87rem;
+  line-height: 1.7;
+  color: #0f172a;
+  overflow-x: auto;
+}
+.trace-box .trace-line { display: block; margin-bottom: 2px; }
+.trace-box .trace-hi { color: var(--primary); font-weight: 700; }
+.trace-box .trace-ok { color: var(--success); font-weight: 700; }
+.trace-box .trace-bad { color: var(--danger); font-weight: 700; }
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f1f5f9;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  margin-top: 2px;
+}
+.ladder-progress {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ladder-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ladder-next {
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.ladder-next:hover { opacity: 0.9; }
+.ladder-next:disabled {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+  cursor: default;
+  opacity: 1;
+}
+.ladder-show-all {
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ladder-show-all:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+body.expand-all-steps .ladder-controls {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+body.expand-all-steps .ladder-next,
+body.expand-all-steps .ladder-show-all {
+  display: none;
+}
+
+.lab-guide {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 11px 15px;
+  margin: 10px 0 14px 0;
+  font-size: 0.9rem;
+  color: #134e4a;
+}
+.lab-guide strong { color: #0f766e; }
+
+.micro-check {
+  background: #ffffff;
+  border: 1.5px solid #bae6fd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 14px 0 4px 0;
+}
+.micro-check-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0369a1;
+  margin-bottom: 6px;
+}
+.micro-check-q {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+.mc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mc-opt {
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mc-opt:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.mc-opt.mc-right {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: #065f46;
+}
+.mc-opt.mc-hint {
+  background: var(--warning-light);
+  border-color: var(--warning);
+  color: #92400e;
+}
+.mc-fb {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.mc-fb.show { display: block; }
+.mc-fb.mc-fb-ok {
+  background: var(--success-light);
+  border-left: 4px solid var(--success);
+  color: #064e3b;
+}
+.mc-fb.mc-fb-try {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  color: #78350f;
+}
+.footer-nav {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <span class="badge badge-hk">双轨课 · CS 算法 + 数学线代</span>
-    <span class="badge badge-tip">Lesson 0009 · 目标日程 12/04</span>
-    <span class="badge badge-zero">零基础大白话 · DeepTutor 画风</span>
+    <span class="badge badge-hk">双轨课 · CS 算法范式 + 数学线代下</span>
+    <span class="badge badge-tip">Lesson 0009 · 港大高频核心精讲</span>
+    <span class="badge badge-zero">零基础循序渐进 · 从直觉到考场</span>
   </div>
-  <h1>算法范式辨析 ＋ 线代下（秩、方程组与特征值）</h1>
-  <p class="subtitle">一边看穿贪心反例、分支限界剪枝与归并分治，一边彻底拿下矩阵秩（Rank）、Ax=b 解的 3 种命运与特征值速算！</p>
+  <h1>算法范式深度辨析 × 线性代数下（秩、方程组解与特征值）</h1>
+  <p class="subtitle">不甩干巴巴的结论、不跳过任何一步推演：先从生活直觉与极小例子亲手看透贪心反例、分支限界剪枝、归并分治，以及矩阵秩、Ax=b 解判定与特征值本质，再自然长出考场提速卡。</p>
   <div class="top-links">
     <a href="./0008-trees-and-complexity.html">← Lesson 0008: 二叉树 + 线代上</a>
-    <a href="./0010-hashing-and-probing.html">下一课 Lesson 0010: 哈希表 + 数论级数 →</a>
     <a href="../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表</a>
+    <a href="../comics/lesson09-10-algo-hash-interactive/index.html">🎨 哆啦A梦可互动漫画版：哈希墓碑 × 算法范式与复杂度</a>
+    <a href="../question-bank/index.html">📝 去题库刷 T07</a>
+    <a href="./0010-hashing-and-probing.html">下一课 Lesson 0010: 哈希表 + 数论级数 →</a>
+  </div>
+  <div class="reading-mode-bar">
+    <button type="button" id="toggleAllStepsBtn" class="mode-toggle-btn">📖 当前：循序渐进模式（点击一键展开全部推导）</button>
   </div>
 </header>
 
@@ -423,27 +688,208 @@ footer a:hover { text-decoration: underline; }
   <button type="button" class="tab-btn" data-tab="p4">5. 闪卡 &amp; 8 题混合实战</button>
 </nav>
 
+
+<div class="card" style="border: 2px solid var(--danger); background: #fff8f8;">
+  <h2 style="color:var(--danger)">🔥 高频考点定向精讲区：算法范式 3 大陷阱 + 复杂度 4 大高频考点</h2>
+
+  <h3>1. 范式 1 秒判定器（点击英文考场线索，展开精准判定）</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <button type="button" class="btn neutral" onclick="document.getElementById('p09-clue').innerHTML='<strong>🎯 Branch and Bound（分支限界，T07-Q07）</strong>：看到 <code>&quot;best one found so far&quot;</code> + 上下界（upper/lower bound）直接剪掉整棵不可能更优的子树 → 必选 <strong>Branch and Bound</strong>（区别：普通 Backtracking 靠约束可行性回溯，Greedy 根本不维护搜索树）！'">线索 A："best one found so far" + bound pruning</button>
+    <button type="button" class="btn neutral" onclick="document.getElementById('p09-clue').innerHTML='<strong>🎯 Greedy（贪心算法，T07-Q11）</strong>：<strong>Huffman Coding</strong> 每步反复合并当前频率最小的两个字符（局部最优决策且不可反悔），属于经典 <strong>Greedy</strong> 算法！'">线索 B：Huffman Coding（每次合并最小两频）</button>
+    <button type="button" class="btn neutral" onclick="document.getElementById('p09-clue').innerHTML='<strong>🎯 DP vs Divide &amp; Conquer（T07-Q13）</strong>：共同点 = 都拆分成子问题；关键区别 = <strong>Divide &amp; Conquer</strong> 的子问题<strong>相互独立（independent / non-overlapping）</strong>（如 Merge Sort），而 <strong>Dynamic Programming</strong> 存在<strong>重叠子问题（overlapping subproblems）</strong>，靠查表/记忆化避免重复算！'">线索 C：DP 与 Divide &amp; Conquer 异同</button>
+  </div>
+  <div id="p09-clue" class="step-box" style="margin-bottom:14px;">👆 点上方任一条考场线索，1 秒核对算法范式核心触发词！</div>
+
+  <h3>2. 复杂度 4 大高频秒杀卡（T07-Q17 / Q20 / Q21 / Q23）</h3>
+  <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+    <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+      <strong>① 调和步长双循环 <code>j += i</code>（T07-Q17）</strong><br>
+      外层 <code>i = 1..n</code>，内层步长 <code>i</code> 运行 <code>n/i</code> 次 → <code>n(1 + 1/2 + 1/3 + ... + 1/n) = n·Hₙ = </code><strong style="color:var(--primary);">Θ(n log n)</strong>（绝不是 <code>O(n²)</code>！）。
+    </div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+      <strong>② 朴素递归斐波那契 <code>fib(n)</code>（T07-Q21）</strong><br>
+      无记忆化时 <code>fib(n) = fib(n-1) + fib(n-2)</code> 裂成二叉树 → <strong style="color:var(--danger);">O(2ⁿ)</strong>（紧确 <code>Θ(φⁿ)</code>）；加了 Memoization 才降到 <code>O(n)</code>！
+    </div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+      <strong>③ 插入排序最好 vs 最坏（T07-Q23）</strong><br>
+      <div style="margin:6px 0;">
+        <button type="button" class="btn neutral" style="padding:4px 10px;font-size:0.8rem;" onclick="document.getElementById('p09-ins').innerHTML='✅ 已有序 <code>[1,2,3,4,5]</code>：每个元素只向左比 1 次就停 → 共 <strong>4 次比较</strong> → Best Case = <strong>O(n)</strong>！'">测已有序 [1,2,3,4,5]</button>
+        <button type="button" class="btn neutral" style="padding:4px 10px;font-size:0.8rem;" onclick="document.getElementById('p09-ins').innerHTML='❌ 完全逆序 <code>[5,4,3,2,1]</code>：第 i 个要向左比 i-1 次 → 1+2+3+4 = <strong>10 次比较</strong> → Worst Case = <strong>O(n²)</strong>！'">测逆序 [5,4,3,2,1]</button>
+      </div>
+      <div id="p09-ins" style="font-size:0.84rem;color:#334155;">点按钮亲眼看 5 个元素的比较次数对比！</div>
+    </div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+      <strong>④ 26 字母数组判 Anagram（T07-Q20）</strong><br>
+      两串长度均为 <code>k</code> 的小写字符串，开固定 <code>int cnt[26]</code> 扫一遍 → 时间 <strong style="color:var(--primary);">O(k)</strong>，额外空间 <strong style="color:var(--accent);">O(1)</strong>（26 是常数！）。
+    </div>
+  </div>
+
+  <h3>3. 考场 5 选 1 真题快测（T07-Q07 原型）</h3>
+  <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px;">
+    <p style="font-weight:600;margin-bottom:8px;">Which algorithmic paradigm explores a search tree of partial solutions and prunes entire subtrees whenever their bound cannot beat the best solution found so far?</p>
+    <div style="display:flex;flex-direction:column;gap:6px;" id="p09-mcq-opts">
+      <button type="button" class="btn neutral" style="text-align:left;" onclick="window.p09Check(this,false)">A. Divide and Conquer</button>
+      <button type="button" class="btn neutral" style="text-align:left;" onclick="window.p09Check(this,false)">B. Dynamic Programming</button>
+      <button type="button" class="btn neutral" style="text-align:left;" onclick="window.p09Check(this,true)">C. Branch and Bound</button>
+      <button type="button" class="btn neutral" style="text-align:left;" onclick="window.p09Check(this,false)">D. Greedy Algorithm</button>
+      <button type="button" class="btn neutral" style="text-align:left;" onclick="window.p09Check(this,false)">E. Randomized Las Vegas</button>
+    </div>
+    <div id="p09-mcq-fb" style="margin-top:8px;font-size:0.88rem;display:none;padding:8px 10px;border-radius:6px;"></div>
+  </div>
+  <script>
+  window.p09Check = function(btn, ok){
+    var fb = document.getElementById('p09-mcq-fb');
+    fb.style.display = 'block';
+    if(ok){
+      btn.style.background = '#d1fae5'; btn.style.borderColor = '#059669'; btn.style.color = '#065f46';
+      fb.style.background = '#d1fae5'; fb.style.color = '#065f46';
+      fb.innerHTML = '✅ <strong>正确！C. Branch and Bound</strong> — 考场秒杀信号：<code>bound</code> + <code>best solution found so far</code> + <code>prune entire subtrees</code>！';
+    } else {
+      btn.style.background = '#fee2e2'; btn.style.borderColor = '#dc2626'; btn.style.color = '#991b1b';
+      fb.style.background = '#fee2e2'; fb.style.color = '#991b1b';
+      fb.innerHTML = '❌ <strong>再想想！</strong>注意关键词 <code>bound</code>（上下界）和 <code>best found so far</code>（当前最优解），这是 <strong>Branch and Bound</strong> 的独门特征！';
+    }
+  };
+  </script>
+</div>
+
 <!-- TAB 1 -->
 <section id="p1" class="tab-panel active">
   <div class="card">
-    <h2>1. 什么是贪心算法（Greedy）？——「只拿眼前最香的，绝不反悔！」</h2>
-    <p><strong>贪心算法</strong>每一步都只做<strong>当前看起来最划算的选择</strong>，而且选完绝不回头修改。它极快，但只在满足<strong>「局部最优能推导出全局最优（贪心选择性质）」</strong>时才对！</p>
-    <div class="grid-2">
-      <div class="success-box" style="margin:0;">
-        <strong>✅ 贪心管用的例子：</strong><br>
-        ① <strong>分数背包</strong>（物品可以切碎按斤装，谁单价高先装谁）；<br>
-        ② <strong>限时安排最多人交流（HKU 2025.1.6）</strong>：每人耗时不同，总时间有限，按<strong>耗时从小到大</strong>选，一定能塞进最多人！
+    <h2>1. 贪心算法（Greedy Algorithm）：为什么有时又快又对、有时彻底翻车？</h2>
+    <p>很多同学学贪心只记了一句「每步挑当前最好的」，结果一上考场遇到 0-1 背包或找零硬币就踩坑。我们按五步阶梯从生活直觉出发，亲手算两道极小例子，把贪心成立与翻车的边界彻底看穿。</p>
+
+    <div class="step-ladder" data-ladder="greedy">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step="1" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>吃自助餐拿菜：能「切开称重」和必须「整盘端」完全是两码事！</h3>
+        <p>想象你走进一家高端自助餐厅，胃容量（或餐盘格子）是有限的。<strong>贪心算法（Greedy）</strong>的拿菜性格非常干脆：<strong>每一步只挑眼前单价最贵（最划算）的那一道，夹进盘子就绝不反悔放回去</strong>。</p>
+        <ul>
+          <li><strong>情况一：所有菜都能切开按克称重</strong>（比如现切和牛、按勺舀的鱼子酱）。你先装满单价最高的，再装次高的，哪怕最后只剩一小口胃容量，也能切一小块精准填满——<strong>一丁点容量都不浪费，眼前最香的策略永远最赚！</strong></li>
+          <li><strong>情况二：必须整盘端，而且盘子大小怪异</strong>（小份海胆占 1 格，大份帝王蟹占 2 格，战斧牛排占 3 格，而你的餐盘一共 5 格）。你贪图眼前单价最高的海胆先占掉 1 格，结果后面可能堵死了「2 格 + 3 格严丝合缝」的绝配，餐盘白白空出 2 格什么都放不下！</li>
+        </ul>
+        <p><strong>核心直觉：</strong>贪心快在「只看眼前、绝不回头」；它之所以有时翻车，正是因为<strong>眼前的局部小便宜，把后面更大的全局配合给卡死了</strong>。</p>
       </div>
-      <div class="danger-box" style="margin:0;">
-        <strong>❌ 贪心翻车的两大港大真题：</strong><br>
-        ① <strong>非标准面值凑硬币（HKU 2026.5.3）</strong>：面值 <code>25 / 10 / 1</code> 凑 33 元；<br>
-        ② <strong>0-1 背包（HKU 2026.11.22）</strong>：物品不能切碎，眼前性价比最高的可能把剩余容量卡废！
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>两个港大高频原型：把每一步算术摊在桌上亲眼验算！</h3>
+
+        <p><strong>推演 ①：非标准硬币找零（面值 <code>{25, 10, 1}</code>，凑出 <code>30</code> 分，要求枚数最少）</strong></p>
+        <div class="trace-box">
+          <span class="trace-line"><span class="trace-hi">【贪心策略】</span>每步死盯「不超过剩余金额的最大面值」：</span>
+          <span class="trace-line">  第 1 步：25 ≤ 30 → 抓 1 枚 [25]，剩余 30 − 25 = 5</span>
+          <span class="trace-line">  第 2 步：10 &gt; 5 抓不了，只能抓 [1] → 连续抓 5 枚 [1]（5 − 1 − 1 − 1 − 1 − 1 = 0）</span>
+          <span class="trace-line">  <span class="trace-bad">贪心总计：25 + 1 + 1 + 1 + 1 + 1 = 30，一共用了 6 枚！</span></span>
+          <span class="trace-line"><span class="trace-ok">【全局最优（DP）】</span>主动放弃眼前最大的 25，改抓三枚 10：</span>
+          <span class="trace-line">  <span class="trace-ok">最优总计：10 + 10 + 10 = 30，一共只要 3 枚！（足足省了 3 枚）</span></span>
+        </div>
+        <p>顺手看一眼港大 2026.5.3 原题（同一套面值凑 <code>33</code> 分）：贪心抓 <code>25 + 1×8</code> 用了 <strong>9 枚</strong>；而最优解 <code>10×3 + 1×3</code> 只用 <strong>6 枚</strong>，同样翻车多花 3 枚！</p>
+
+        <p><strong>推演 ②：容量 <code>W = 50</code> 的 0-1 背包 vs 分数背包（HKU 2026.11.22 原题）</strong></p>
+        <table class="data-table">
+          <thead>
+            <tr><th>物品</th><th>重量 w</th><th>价值 v</th><th>单位性价比 v / w</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>物品 A</strong></td><td><code>10</code></td><td><code>60</code></td><td><strong><code>60 / 10 = 6.0</code></strong>（眼前最高）</td></tr>
+            <tr><td><strong>物品 B</strong></td><td><code>20</code></td><td><code>100</code></td><td><code>100 / 20 = 5.0</code></td></tr>
+            <tr><td><strong>物品 C</strong></td><td><code>30</code></td><td><code>120</code></td><td><code>120 / 30 = 4.0</code></td></tr>
+          </tbody>
+        </table>
+        <div class="grid-2">
+          <div class="trace-box" style="margin:0;border-left-color:var(--success);">
+            <span class="trace-line"><span class="trace-ok">分数背包（能切开装）：</span></span>
+            <span class="trace-line">1. 选 A（重10, 值60）→ 剩 40</span>
+            <span class="trace-line">2. 选 B（重20, 值100）→ 剩 20</span>
+            <span class="trace-line">3. 把 C 切 20/30 = 2/3（重20, 值 120×2/3 = 80）→ 剩 0</span>
+            <span class="trace-line"><span class="trace-ok">总价值 = 60 + 100 + 80 = 240（全局最优 ✓）</span></span>
+          </div>
+          <div class="trace-box" style="margin:0;border-left-color:var(--danger);">
+            <span class="trace-line"><span class="trace-bad">0-1 背包（只能整件装）：</span></span>
+            <span class="trace-line">贪心：先选 A(10,60) + B(20,100) → 剩 20</span>
+            <span class="trace-line">C 重 30 &gt; 20 塞不进！浪费 20 容量 → <span class="trace-bad">总价 160</span></span>
+            <span class="trace-line">DP 最优：放弃 A，改选 B(20,100) + C(30,120)</span>
+            <span class="trace-line">容量 20+30=50 满载 → <span class="trace-ok">总价 220 &gt; 160！</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>最常见误区：以为「按性价比排序挑东西」对 0-1 背包也永远最优！</h3>
+        <div class="danger-box">
+          <strong>🚨 典型错误直觉：</strong>「我都算出了每公斤最值钱的物品，按单价从高到低装，怎么可能装出更低的总价值？」——这就是把<strong>局部单价最高</strong>误当成了<strong>全局总价最高</strong>！
+        </div>
+        <p><strong>坑在哪？</strong>在 0-1 背包里，物品<strong>不能切开</strong>。单价最高的 A 虽然每单位值 <code>6</code>，但它把原本刚好能拼成 <code>50</code> 的容量切碎了，留下 <code>20</code> 的「死角容量」什么都装不下，相当于每单位价值为 <code>0</code>，把平均收益直接拉垮！</p>
+        <p><strong>顺手对比一个贪心真的成立的港大真题（HKU 2025.1.6）：</strong>总时间 <code>T</code> 分钟内尽量和最多客人聊天，每人耗时 <code>t<sub>i</sub></code>。这里<strong>每个人的价值完全一样（都是 +1 人次）</strong>，不存在“大块高价物被小块卡死”的矛盾——每次挑耗时最短的客人（shortest duration first），剩下的时间永远是最宽裕的，因此贪心绝对正确！</p>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4" data-step-type="formal" data-step-label="自然长出贪心成立条件">
+        <span class="step-badge">Step 4 · 自然长出贪心成立条件</span>
+        <h3>水到渠成：贪心算法正确的两大基石与 DP 的根本分水岭</h3>
+        <div class="grid-2">
+          <div class="mini-card" style="border-top:3px solid var(--success);">
+            <strong>1. 贪心选择性质（Greedy Choice Property）</strong>
+            不需要先算完所有子问题，仅凭当前信息做出局部最优选择，就能保证存在一个包含该选择的全局最优解。<em>（0-1 背包和 <code>{25, 10, 1}</code> 找零正是缺了这一条！）</em>
+          </div>
+          <div class="mini-card" style="border-top:3px solid var(--primary);">
+            <strong>2. 最优子结构（Optimal Substructure）</strong>
+            做出选择后，原问题的全局最优解必然包含「剩余子问题」的最优解。
+          </div>
+        </div>
+        <div class="formula-box">
+          <strong>Greedy vs Dynamic Programming 的根本区别：</strong><br>
+          • 两者都拥有「最优子结构」；<br>
+          • <strong>Greedy</strong> 额外满足「贪心选择性质」→ 每步只选 1 条路、做完绝不反悔，沿着一条单链直奔终点；<br>
+          • <strong>DP</strong> 没有贪心选择性质 → 必须把「选或不选」等所有候选决策都算出来，用表格存下重叠子问题再择优！
+        </div>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 1（贪心反例直觉快检 · 随便点着试）</div>
+          <div class="micro-check-q">假设有一套奇怪的邮票面值 <code>{1, 4, 6}</code>，现在要凑出总面值 <code>8</code> 元且邮票张数最少。若采用「每步挑不超过剩余金额的最大面值」的贪心策略，结果会怎样？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="贪心确实会挑 6 + 1 + 1（3 张），但先别急着下结论——如果不拿 6，试试两张 4 呢？4 + 4 = 8 只需要 2 张，比贪心少 1 张哦！">A. 贪心拿到 6+1+1（3 张），且是最优解</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="精准看穿！贪心盯死眼前最大的 6，剩下 2 只能补两张 1（共 3 张）；主动放弃 6 改拿 4 + 4 只需 2 张，这正是缺乏贪心选择性质的经典反例！">B. 贪心拿到 6+1+1（3 张），但最优是 4+4（2 张），贪心翻车</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="贪心的铁律是每步只拿当前可用的最大面值。面对 8 元时 6 ≤ 8，贪心一定会先抓走 6，不会主动跳过它去选 4 哦。">C. 贪心拿到 4+4（2 张），刚好拿到最优解</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="并不是所有找零问题都不能用贪心！像标准人民币/美元硬币系统或 2 的幂次 {1, 2, 4, 8} 就满足贪心选择性质，只有特定的非标准面值会翻车。">D. 任何找零问题都不可能用贪心求解</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>真正搞懂原理之后，考场 3 步快速判断能不能用贪心</h3>
+        <ol>
+          <li><strong>先问「物品能不能切碎」或「每项贡献是否等权」：</strong>能切碎（Fractional Knapsack）或每人都是 +1 人次（最多聊天人数、区间调度、Huffman、MST）→ 优先锁定 <strong>Greedy</strong>。</li>
+          <li><strong>一见「0-1 不可切分」或「怪异面值（如 <code>{25, 10, 1}</code>）」：</strong>立刻警觉贪心翻车！拿小数字试算 1 组对比：0-1 背包记住「剩零碎空间浪费价值（unused leftover capacity may waste value）」。</li>
+          <li><strong>两道高频原型数字随手核验：</strong><code>{25, 10, 1}</code> 凑 33 → 贪心 9 枚 vs 最优 6 枚（省 3 枚）；0-1 背包 <code>W=50</code> → 贪心 A+B 得 160 vs DP 选 B+C 得 220。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <h2>实验 A：硬币找零反例器（HKU 2026.5.3 原题 · 面值 {25, 10, 1}）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验观察指南：</strong><br>
+      1. 把滑块分别拖到 <code>30</code>、<code>33</code>、<code>40</code>，对比左侧贪心与右侧 DP 的硬币枚数，亲眼验证硬抓 <code>25</code> 如何让贪心翻车；<br>
+      2. 再滑到 <code>25</code> 或 <code>26</code> 看看两者枚数持平的情况，体会「部分金额碰巧对 ≠ 贪心算法永远正确」。
+    </div>
     <div class="controls-row">
       <div class="control-group">
         <label for="coin-amt">目标金额 Amount = <strong id="coin-amt-val">33</strong> 元（拖动看哪些金额让贪心翻车！）</label>
@@ -460,6 +906,11 @@ footer a:hover { text-decoration: underline; }
 
   <div class="card">
     <h2>实验 B：0-1 背包 vs 分数背包（HKU 2026.11.22 真题）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验观察指南：</strong><br>
+      1. 先看默认的「0-1 背包」视图，盯住左侧灰色区块里被卡废的 <code>20</code> 容量，理解为什么总价值只有 <code>160</code> 输给 DP 的 <code>220</code>；<br>
+      2. 再切换到「分数背包」，观察物品 C 被切出 <code>2/3</code> 填满最后 <code>20</code> 容量后，贪心直接拿到理论最高价 <code>240</code>。
+    </div>
     <p>背包总容量 <strong>W = 50</strong>。三件物品：<strong>A（重10, 值60, 性价比6）</strong>、<strong>B（重20, 值100, 性价比5）</strong>、<strong>C（重30, 值120, 性价比4）</strong>。</p>
     <div class="controls-row">
       <button type="button" class="btn secondary kp-btn active-mode" data-kp="zeroone">0-1 背包（整件装，不能切开）</button>
@@ -473,29 +924,141 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB 2 -->
 <section id="p2" class="tab-panel">
   <div class="card">
-    <h2>2. 四大算法范式：1 句话分清（考场再也不混英文名！）</h2>
-    <div class="grid-4">
-      <div class="mini-card">
-        <strong>Divide &amp; Conquer<br>分治法</strong>
-        把大问题<strong>劈成互不重叠的小份</strong>，各自算完再合并（如 Merge Sort、Quick Sort、二分查找）。
+    <h2>2. 四大算法范式深度辨析（Greedy / DP / Backtracking / Branch &amp; Bound）</h2>
+    <p>考场上最容易把英文范式名看串行的，尤其是 <strong>Backtracking（回溯）</strong> 和 <strong>Branch and Bound（分支限界）</strong>。先别硬背定义表，我们用「走迷宫找最便宜宝藏」的直觉和一棵 3 层迷你树，把四个范式的动作差异彻底拆开。</p>
+
+    <div class="step-ladder" data-ladder="paradigms">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step="1" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>走迷宫找「过路费最便宜」的宝藏：四位玩家的性格截然不同！</h3>
+        <ul>
+          <li><strong>Greedy（贪心玩家）：</strong>走到每个岔路口只看眼前哪条边最便宜就一头钻进去，<strong>一条路走到黑绝不回头</strong>——走得最快，但可能前面省了 1 块钱，拐过弯被迫交 100 块天价过路费。</li>
+          <li><strong>Dynamic Programming（DP 备忘录玩家）：</strong>发现迷宫里很多路径都会汇合到同一个十字路口，于是<strong>随身拿本备忘录</strong>，把每个走过的路口「到终点的最便宜费用」记下来，以后再走到直接抄答案，绝不重复算。</li>
+          <li><strong>Backtracking（回溯探险家）：</strong>老老实实一条道往里试，只有<strong>撞到死胡同或违反规则</strong>（比如门锁着过不去）才退回上一个岔路口换条路走。</li>
+          <li><strong>Branch &amp; Bound（分支限界精算师）：</strong>专门冲着「最省钱」来的！一边走一边记着手里<strong>目前的冠军成绩（Best）</strong>，每次准备进新岔路前先算一笔乐观账：<strong>「就算后面一路全走最便宜的路，总花销也不可能超过当前冠军！」</strong>——一旦算出来赢不了，当场<strong>把这整棵子树直接剪掉</strong>，连一步都不迈进去！</li>
+        </ul>
       </div>
-      <div class="mini-card">
-        <strong>Dynamic Programming<br>动态规划（DP）</strong>
-        子问题会<strong>反复重叠出现</strong>，拿张表把算过的记下来避免重复算（如 0-1 背包、硬币找零）。
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>一棵 3 层迷你搜索树：亲眼看 Branch &amp; Bound 如何一刀砍掉整棵左子树！</h3>
+        <p>假设我们要找<strong>总花销最小</strong>的方案。每个未展开的分支节点，都会先算出一个<strong>乐观下界（Lower Bound，简称 LB）</strong>——它保证「这个分支底下所有完整方案的真实花销，绝不可能比 LB 更低」。</p>
+        <div class="trace-box">
+          <span class="trace-line"><span class="trace-hi">迷你 3 层搜索树结构：</span></span>
+          <span class="trace-line">             [起点 Root, LB = 9]</span>
+          <span class="trace-line">              /                 \</span>
+          <span class="trace-line">   [左分支 L, LB = 15]    [右分支 R, LB = 10]</span>
+          <span class="trace-line">       /       \              /        \</span>
+          <span class="trace-line">     [L1]     [L2]     [R1: 实测14]  [R2: 实测12]</span>
+          <span class="trace-line">────────────────────────────────────────────────────────</span>
+          <span class="trace-line">第 1 步：起点展开 L(LB=15) 和 R(LB=10)。优先挑下界更乐观的 R 展开！当前 Best = ∞</span>
+          <span class="trace-line">第 2 步：算完 R 的两个叶子：R1 实测 14 → Best=14；R2 实测 12 → <span class="trace-ok">刷新冠军 Best = 12！</span></span>
+          <span class="trace-line">第 3 步：回头检查左分支 L，看到它的乐观下界 <span class="trace-bad">LB(L) = 15 &gt; 当前 Best = 12</span>！</span>
+          <span class="trace-line">第 4 步：既然 L 下面就算走最理想路线也至少花 15，绝无可能比 12 更省 → <span class="trace-bad">✂️ 直接剪掉 L 以及它底下的 L1、L2 整棵子树！</span></span>
+        </div>
+        <p>看明白了吗？我们压根没去计算 <code>L1</code> 和 <code>L2</code> 到底是多少钱（哪怕 <code>L</code> 下面挂着一百万个叶子也一样），单凭 <code>Lower Bound = 15 &gt; Best = 12</code> 这一句不等式，就<strong>100% 有数学保证地把整棵子树省掉了</strong>，同时绝不会错失全局最优解！</p>
       </div>
-      <div class="mini-card">
-        <strong>Backtracking<br>回溯法</strong>
-        像走迷宫试探所有可能，撞到<strong>非法约束</strong>就退回换路（如全排列、N 皇后、数独）。
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>高频混淆重灾区：把 Backtracking（回溯）和 Branch &amp; Bound（分支限界）混为一谈！</h3>
+        <div class="danger-box">
+          <strong>🚨 典型踩坑：</strong>很多同学觉得「它们都在搜索树上做剪枝，不都是回溯吗？」——结果考题问“用上下界剪掉不可能更优的整棵子树属于哪种范式”时，错选了 Backtracking！
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>对比维度</th><th>Backtracking（回溯法）</th><th>Branch &amp; Bound（分支限界法）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>主要解决什么问题</strong></td><td>找<strong>可行解 / 所有可行解</strong>（N 皇后、数独、全排列）</td><td>专攻<strong>最优化问题</strong>（最小花费、最大收益、TSP）</td></tr>
+            <tr><td><strong>剪枝靠哪把尺子</strong></td><td><strong>可行性约束（Feasibility）</strong>：违规/走不通就退回</td><td>多了<strong>目标函数界限（Bound）</strong>：最乐观也赢不了 <code>Best</code> 就剪！</td></tr>
+            <tr><td><strong>常用遍历顺序</strong></td><td>通常用 <strong>DFS（深度优先）</strong>，一条路试到底</td><td>常用<strong>优先队列 BFS（Best-First Search）</strong>，优先展开下界最香的节点</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="mini-card" style="border-color:var(--primary);background:var(--primary-light);">
-        <strong>Branch and Bound<br>分支限界法 ★</strong>
-        专找<strong>最优解</strong>：搜部分解树时，算出子树<strong>最乐观的界限</strong>，比当前最好成绩差就<strong>一刀剪掉整棵子树</strong>！
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4" data-step-type="formal" data-step-label="自然长出四大范式特征矩阵">
+        <span class="step-badge">Step 4 · 自然长出四大范式特征矩阵</span>
+        <h3>一张表看透四大范式的核心机制与典型考题归类</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>算法范式</th><th>核心机制</th><th>是否保存重叠子问题</th><th>典型问题与港大真题归类</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Greedy（贪心）</strong></td>
+              <td>每步选局部最优，选完不反悔</td>
+              <td>否</td>
+              <td>分数背包、限时聊最多人（HKU 2025.1.6）、Huffman、MST</td>
+            </tr>
+            <tr>
+              <td><strong>Dynamic Programming（DP）</strong></td>
+              <td>拆分子问题并用表格/记忆化存结果</td>
+              <td><strong>是（核心标志！）</strong></td>
+              <td>0-1 背包（HKU 2026.11.22）、非标准找零（HKU 2026.5.3）</td>
+            </tr>
+            <tr>
+              <td><strong>Backtracking（回溯）</strong></td>
+              <td>DFS 试探部分解，违背可行性约束即退回</td>
+              <td>否</td>
+              <td>N 皇后、数独、子集/全排列生成</td>
+            </tr>
+            <tr>
+              <td><strong>Branch &amp; Bound（分支限界）</strong></td>
+              <td>搜索部分解树 + 上下界 Bound 剪掉整棵劣势子树</td>
+              <td>否（维护全局最优 <code>Best</code>）</td>
+              <td>旅行商 TSP、整数规划、HKU 2026.11.23 定义原题</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.89rem;color:var(--text-muted);">（注：第 5 个常见范式 <strong>Divide &amp; Conquer 分治法</strong> 拆出的是<strong>互不重叠</strong>的独立子问题，我们将在下一标签页结合 Merge Sort 彻底展开。）</p>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 2（回溯 vs 分支限界精准区分）</div>
+          <div class="micro-check-q">求最小花费路径时，算法已找到一条花费为 <code>20</code> 的完整路线。检查某未展开岔路时，估算出它「哪怕剩下全走最乐观路线，总花费也至少是 <code>23</code>」，于是立刻丢弃该岔路下的全部子树。这是哪种范式？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="贪心算法只会沿单条路径选眼前最优，不会在搜索树上维护全局最优解 Best 并拿乐观下界去做整棵子树剪枝哦。">A. Greedy Algorithm（贪心）</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="很接近但差一把尺子！这里岔路并非『违反规则/走不通（不可行）』，而是『乐观下界 23 ≥ 当前最优 20，不可能更优』。靠界限 Bound 剪枝最优化子树是 Branch &amp; Bound 的标志！">B. Backtracking（回溯法）</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！利用目标函数下界 Lower Bound (23) ≥ 当前最好成绩 Best (20)，果断剪掉不可能更优的整棵子树，正是 Branch and Bound（分支限界法）的精髓！">C. Branch and Bound（分支限界法）</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="分治法是把大问题拆成彼此独立的子问题分别求解再合并（如归并排序），不会在部分解树上做最优界限剪枝。">D. Divide and Conquer（分治法）</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>看懂英文题干关键词，稳准定位算法范式</h3>
+        <ul>
+          <li>看到 <code>tree of partial solutions</code> + <code>lower/upper bounds</code> + <code>prune entire subtrees</code> → 稳选 <strong>Branch and Bound</strong>。</li>
+          <li>看到 <code>overlapping subproblems</code> + <code>table / memoization</code> → 稳选 <strong>Dynamic Programming</strong>。</li>
+          <li>看到 <code>locally optimal choice</code> + <code>never reconsiders</code> → 稳选 <strong>Greedy Algorithm</strong>。</li>
+          <li>看到 <code>feasibility constraint</code> + <code>backtrack / step back (DFS)</code> → 稳选 <strong>Backtracking</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互演示：Branch &amp; Bound 怎么“一刀剪掉整棵子树”？（HKU 2026.11.23 真题）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验观察指南：</strong><br>
+      1. 连续点击「下一步」走完第 1~3 步，盯住状态栏的「当前手里最好成绩 (Best)」怎样从 <code>∞ → 18 → 15</code> 逐步收紧；<br>
+      2. 走到第 4 步停下来看红色剪刀：分支 B 的乐观下界 <code>21 ≥ 15</code>，观察 B 及其底下叶子 B1、B2 如何在零次展开的情况下被整棵剪除。
+    </div>
     <p>目标：找一条<strong>总花费最小</strong>的方案。每走到一个分支节点，先估一个<strong>乐观下界（Lower Bound，表示“就算后面全走最便宜的路，总花销至少也得这么多”）</strong>。</p>
     <div class="controls-row">
       <button type="button" class="btn neutral" id="bb-prev">← 上一步</button>
@@ -518,7 +1081,124 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB 3 -->
 <section id="p3" class="tab-panel">
   <div class="card">
-    <h2>3. 归并排序（Merge Sort）分治拆解（HKU 26fall 真题）</h2>
+    <h2>3. 分治法（Divide &amp; Conquer）与归并排序（Merge Sort）</h2>
+    <p>为什么归并排序不管输入有多乱、甚至完全倒序，最坏时间复杂度也稳稳锁死在 <code>O(n log n)</code>？我们拿一个只有 4 个数字的小数组从头劈开、再像拉拉链一样合并，亲眼把每一层的比较和搬运次数数清楚。</p>
+
+    <div class="step-ladder" data-ladder="mergesort">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step="1" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>整理一摞乱序试卷：对半劈到每人只剩 1 张，再像「拉拉链」一样合起来！</h3>
+        <p>让你一个人把 1000 张乱序试卷按学号排好，来回翻找慢得让人崩溃。<strong>分治法（Divide &amp; Conquer）</strong>的秘诀只有两步：</p>
+        <ul>
+          <li><strong>先对半劈开（Divide）：</strong>把整摞试卷从中间劈成两半交给两位助手，两位助手再各自对半劈给下级……一路劈到<strong>每个人手里只剩 1 张试卷</strong>。1 张试卷根本不用排，<strong>天然有序</strong>！</li>
+          <li><strong>再拉链式合并（Merge）：</strong>把两小摞<strong>各自已经排好序</strong>的试卷合并成一大摞，只需要左右手各指着两摞最上面的那张，<strong>谁学号小就把谁抽出来放到新桌面</strong>，像拉拉链一样从头扫到尾一趟搞定，完全不需要回头重比！</li>
+        </ul>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>手把手拿 <code>[8, 3, 5, 2]</code> 演练劈开与拉链合并，亲眼数出 <code>n log n</code>！</h3>
+        <div class="trace-box">
+          <span class="trace-line"><span class="trace-hi">【阶段一：对半劈开（Divide）—— 共劈 log₂4 = 2 层】</span></span>
+          <span class="trace-line">  Layer 0（原始，长4）： [8, 3, 5, 2]</span>
+          <span class="trace-line">  Layer 1（劈半，长2）： [8, 3]    与    [5, 2]</span>
+          <span class="trace-line">  Layer 2（到底，长1）： [8]  [3]  与  [5]  [2]  ← 每组仅 1 个数，天然有序！</span>
+          <span class="trace-line">────────────────────────────────────────────────────────</span>
+          <span class="trace-line"><span class="trace-ok">【阶段二：逐层拉链合并（Merge）—— 每层恰好搬运 n = 4 个数】</span></span>
+          <span class="trace-line">  合并第 1 层（1+1 → 2）：</span>
+          <span class="trace-line">    • [8] 与 [3] 比大小：3 &lt; 8 → 依次放进临时数组 [3, 8]（搬运 2 个）</span>
+          <span class="trace-line">    • [5] 与 [2] 比大小：2 &lt; 5 → 依次放进临时数组 [2, 5]（搬运 2 个）</span>
+          <span class="trace-line">    → 本层总搬运 = 2 + 2 = 4 次（= n）</span>
+          <span class="trace-line">  合并第 2 层（把 [3, 8] 和 [2, 5] 拉链合体）：</span>
+          <span class="trace-line">    • 左指 3、右指 2 → 2 小，搬 2 → 结果 [2]，右指针移到 5</span>
+          <span class="trace-line">    • 左指 3、右指 5 → 3 小，搬 3 → 结果 [2, 3]，左指针移到 8</span>
+          <span class="trace-line">    • 左指 8、右指 5 → 5 小，搬 5 → 结果 [2, 3, 5]，右半边空了！</span>
+          <span class="trace-line">    • 左边剩下的 8 直接抄过去 → <span class="trace-ok">最终有序：[2, 3, 5, 8]</span>（搬运 4 个）</span>
+          <span class="trace-line">    → 本层总搬运 = 4 次（= n）</span>
+        </div>
+        <p><strong>把总账一乘，公式自己长出来了：</strong>规模为 <code>n</code> 时，每次长度折半一共只有 <strong><code>log₂n</code> 层</strong>（<code>n=4</code> 是 2 层）；每一层里所有元素各被扫描并搬运 1 遍，每层开销都是 <strong><code>O(n)</code></strong>。所以总时间 = <strong>层数 <code>log n</code> × 每层 <code>n</code> = <code>O(n log n)</code></strong>！</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>归并排序的两个高频误区：空间不是 <code>O(1)</code>，最坏也不会变 <code>O(n²)</code>！</h3>
+        <div class="danger-box">
+          <strong>🚨 误区 ①：以为 Merge Sort 是在原数组上原地完成的（空间 <code>O(1)</code>）。</strong><br>
+          回看刚才合并 <code>[3, 8]</code> 和 <code>[2, 5]</code>：每次挑出较小的数，必须先写进一个<strong>临时辅助数组</strong>，合并完再拷回原数组；如果直接在原数组覆盖，还没比较的数会被写花！所以标准数组版归并排序需要 <strong><code>O(n)</code> 额外空间</strong>。
+        </div>
+        <div class="alert-box">
+          <strong>⚠️ 误区 ②：以为归并排序遇到倒序数组也会像 Quick Sort 一样退化成 <code>O(n²)</code>。</strong><br>
+          Quick Sort 退化是因为选到了最差的 pivot（主元），把数组切成 <code>0</code> 和 <code>n−1</code> 导致树高变成 <code>n</code> 层；而 Merge Sort <strong>不管数据怎么排列，永远死板地按正中间下标对半切</strong>，树高永远钉死在 <code>⌈log₂n⌉</code> 层，所以<strong>最坏情况依然保证 <code>O(n log n)</code></strong>！
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4" data-step-type="formal" data-step-label="自然长出 Merge Sort 四大属性">
+        <span class="step-badge">Step 4 · 自然长出 Merge Sort 四大属性</span>
+        <h3>水到渠成：归并排序的四大核心属性</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <strong>1. 时间复杂度：始终 <code>O(n log n)</code></strong>
+            最好、平均、最坏全都是 <code>O(n log n)</code>，永不因输入顺序退化。
+          </div>
+          <div class="mini-card">
+            <strong>2. 空间复杂度：<code>O(n)</code> 额外数组</strong>
+            拉链合并需要与原数组等长的临时缓冲数组（非原地排序）。
+          </div>
+          <div class="mini-card">
+            <strong>3. 稳定性：稳定排序（Stable ✓）</strong>
+            合并时若左右两数<strong>相等</strong>，规定优先取左边（<code>left[i] &lt;= right[j]</code>），相同值原本的前后次序绝不会颠倒。
+          </div>
+          <div class="mini-card">
+            <strong>4. 分治递推式：<code>T(n) = 2T(n/2) + O(n)</code></strong>
+            拆成 2 个<strong>互不重叠</strong>的独立子问题 + 线性合并（区别于 DP 的重叠子问题！）。
+          </div>
+        </div>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 3（归并排序最坏时间与空间快检）</div>
+          <div class="micro-check-q">把一个<strong>已经完全倒序</strong>的数组（如 <code>[100, 99, 98, …, 1]</code>）交给标准数组版 Merge Sort 排序，它的最坏时间复杂度和额外空间复杂度分别是？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="别和退化的 Quick Sort 或 Insertion Sort 搞混啦！Merge Sort 永远按正中间位置二分，倒序输入不会让递归树变歪，且合并需要临时数组，不是 O(1) 空间哦。">A. 时间 O(n²)，空间 O(1)</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="时间 O(n log n) 判断很稳！但再想想合并 [3, 8] 和 [2, 5] 时我们把排好的数放在哪了？数组版归并需要长度为 n 的辅助缓冲区，所以额外空间是 O(n)。">B. 时间 O(n log n)，空间 O(1)</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="完全正确！不管输入是正序、乱序还是倒序，Merge Sort 永远严格二分 log n 层、每层线性扫描 O(n)，因此最坏时间稳稳是 O(n log n)；同时合并阶段需要 O(n) 额外辅助空间！">C. 时间 O(n log n)，空间 O(n)</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="空间 O(n) 对了，但时间不会退化到 O(n²) 哦！Merge Sort 不依赖主元值来划分，永远一分为二，最坏时间依然是 O(n log n)。">D. 时间 O(n²)，空间 O(n)</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>搞懂原理后的考场排序辨析要点</h3>
+        <ul>
+          <li>英文题干出现 <code>divides into two halves</code> + <code>merges in O(n)</code> + <code>guaranteed O(n log n) worst-case</code> → 锁定 <strong>Merge Sort</strong>。</li>
+          <li><strong>Merge Sort vs Quick Sort 黄金取舍：</strong>Merge 换来「最坏不退化 + 稳定」，代价是「<code>O(n)</code> 额外空间」；Quick 省下数组空间（原地 + <code>O(log n)</code> 栈），代价是「最坏 <code>O(n²)</code> + 不稳定」。</li>
+          <li><strong>分治 vs DP 一眼辨别：</strong>归并排序左右两半<strong>互不重叠</strong> → 分治（Divide &amp; Conquer）；0-1 背包子状态反复撞车 → 动态规划（DP）。</li>
+        </ul>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互演示：归并排序（Merge Sort）分治拆解（HKU 26fall 真题）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验观察指南：</strong><br>
+      1. 点击「下一步」先观察第 1~2 步：数组如何被严格二分到每个小盒子里只剩 1 个天然有序的数；<br>
+      2. 再走到第 3~4 步看双指针有序合并，验证每一层只把全部 6 个数扫描 1 遍（<code>O(n)</code>），乘上层数即得 <code>O(n log n)</code>。
+    </div>
     <p>归并排序是最标准的<strong>分治法（Divide and Conquer）</strong>：把数组从中间<strong>一劈两半</strong>，分别递归排好序，再用两个指针<strong>线性扫描合并（O(n)）</strong>。</p>
     <div class="controls-row">
       <button type="button" class="btn neutral" id="ms-prev">← 上一步</button>
@@ -529,7 +1209,7 @@ footer a:hover { text-decoration: underline; }
     <div class="step-box" id="ms-visual" style="background:#ffffff;"></div>
     <div class="step-box" id="ms-explain" style="margin-top:10px;"></div>
 
-    <h3>考场常考排序对比（3 秒秒选）</h3>
+    <h3>考场常考排序横向对比</h3>
     <table class="data-table">
       <thead>
         <tr><th>排序算法</th><th>所属范式</th><th>平均 / 最坏时间</th><th>额外空间</th><th>是否稳定</th></tr>
@@ -546,35 +1226,133 @@ footer a:hover { text-decoration: underline; }
 <!-- TAB MATH (Dual Track: Linear Algebra Part 2) -->
 <section id="p-math" class="tab-panel">
   <div class="card">
-    <h2>📐 数学双轨（线代下）：秩（Rank）、方程组解的判定与特征值</h2>
-    <p>把方程组 <code>Ax = b</code> 想成“几条直线的交点”，线代最容易考懵的三大概念瞬间透明：</p>
-    <div class="grid-4">
-      <div class="mini-card">
-        <strong>1. 秩 Rank(A)</strong>
-        高斯消元化简后<strong>剩下的非零行个数</strong> = 真正「互相独立、不废话」的方程个数！
+    <h2>4. 📐 数学双轨（线代下）：矩阵的秩（Rank）、方程组解判定与特征值（Eigenvalues）</h2>
+    <p>很多同学学线代只背「<code>r(A) = r([A|b])</code>」「<code>det(A − λI) = 0</code>」，却不知道这些符号背后到底在说什么。这一节同样用五步阶梯：先看直觉，再手把手展开 2×2 具体例子，最后顺理成章长出定理和考场心算技巧！</p>
+
+    <div class="step-ladder" data-ladder="linalg2">
+      <!-- Step 1 -->
+      <div class="step-item revealed" data-step="1" data-step-type="intuition" data-step-label="生活直觉">
+        <span class="step-badge">Step 1 · 生活直觉</span>
+        <h3>把「秩」想成有效线索条数，把「特征向量」想成死活不变方向的箭头！</h3>
+        <ul>
+          <li><strong>矩阵的秩 <code>rank(A)</code> = 方程组里真正「不废话、不重复」的独立信息条数：</strong>如果我告诉你「苹果 + 香蕉 = 5 元」，又补充一句「2 苹果 + 2 香蕉 = 10 元」，第二句只是第一句乘以 2 的废话，没给任何新线索！真正独立的方程只有 1 条，这就是 <code>rank = 1</code>。解 <code>n</code> 个未知数，需要凑够 <code>n</code> 条独立且不互相打架的线索。</li>
+          <li><strong>特征向量（Eigenvector）与特征值（Eigenvalue）：</strong>把矩阵 <code>A</code> 想象成一台空间变形机（旋转 + 拉伸）。把普通箭头 <code>v</code> 塞进去，出来后方向通常被扭歪了；但总有几根极其特殊的非零箭头，塞进去出来后<strong>方向死活不变（仍留在原来那条直线上）</strong>，仅仅长度被拉长或缩放了 <code>λ</code> 倍——写成 <code>Av = λv</code>！这根不变方向的箭头就是特征向量，缩放倍数 <code>λ</code> 就是特征值！</li>
+        </ul>
       </div>
-      <div class="mini-card">
-        <strong>2. 方程组 3 种命运</strong>
-        <code>r(A) &lt; r([A|b])</code> → <strong>无解（矛盾）</strong>；<br>
-        <code>r(A) = r([A|b]) = n</code> → <strong>唯一解</strong>；<br>
-        <code>r(A) = r([A|b]) &lt; n</code> → <strong>无穷多解</strong>！
+
+      <!-- Step 2 -->
+      <div class="step-item" data-step="2" data-step-type="walkthrough" data-step-label="极小例子手把手推演">
+        <span class="step-badge">Step 2 · 极小例子手把手推演（绝不跳步）</span>
+        <h3>两个 2×2 极小例子：一步不跳看清 <code>Ax = b</code> 三种解，以及特征值恒等式的由来！</h3>
+
+        <p><strong>推演 ①：用 2×2 方程组 <code>Ax = b</code>（未知数个数 <code>n = 2</code>）逐一消元看清三种命运</strong></p>
+        <div class="trace-box">
+          <span class="trace-line"><span class="trace-ok">命运 1（唯一解）：</span>  x + y = 5,  x − y = 1</span>
+          <span class="trace-line">  消元 R₂ − R₁ → −2y = −4 ⇒ y = 2, x = 3（剩下 2 条有效非零行）</span>
+          <span class="trace-line">  ⇒ rank(A) = 2，rank([A|b]) = 2，且等于未知数个数 n = 2 → 两线交于唯一点 (3, 2)！</span>
+          <span class="trace-line"><span class="trace-hi">命运 2（无穷多解）：</span>x + y = 5,  2x + 2y = 10</span>
+          <span class="trace-line">  消元 R₂ − 2R₁ → 第 2 行变成 0x + 0y = 0（没矛盾，但只剩 1 条有效线索！）</span>
+          <span class="trace-line">  ⇒ rank(A) = rank([A|b]) = 1 &lt; n = 2 → 多出 2 − 1 = 1 个自由变量（两线重合），无穷多解！</span>
+          <span class="trace-line"><span class="trace-bad">命运 3（无解）：</span>    x + y = 5,  2x + 2y = 12</span>
+          <span class="trace-line">  消元 R₂ − 2R₁ → 第 2 行爆出矛盾式 0x + 0y = 2！（左边全 0，右边却非 0！）</span>
+          <span class="trace-line">  ⇒ 系数矩阵 rank(A) = 1，但增广矩阵 rank([A|b]) = 2 → rank(A) &lt; rank([A|b])，平行无解！</span>
+        </div>
+
+        <p><strong>推演 ②：从 <code>det(A − λI) = 0</code> 一步步算出 <code>A = [[4, 1], [2, 3]]</code> 的特征值</strong></p>
+        <div class="trace-box">
+          <span class="trace-line">第 1 步：由 Av = λv 移项得 (A − λI)v = 0。要有非零特征向量 v ≠ 0，必须 det(A − λI) = 0。</span>
+          <span class="trace-line">第 2 步：只在主对角线减去 λ：  A − λI = [[4 − λ,  1], [2,  3 − λ]]</span>
+          <span class="trace-line">第 3 步：展开 2×2 行列式（主对角乘积 − 副对角乘积）：</span>
+          <span class="trace-line">  det(A − λI) = (4 − λ)(3 − λ) − (1 × 2)</span>
+          <span class="trace-line">              = (12 − 4λ − 3λ + λ²) − 2</span>
+          <span class="trace-line">              = <span class="trace-hi">λ² − 7λ + 10 = 0</span></span>
+          <span class="trace-line">第 4 步：十字相乘分解：(λ − 5)(λ − 2) = 0  ⇒  <span class="trace-ok">λ₁ = 5,  λ₂ = 2</span></span>
+          <span class="trace-line">第 5 步：回头惊人发现（对照原矩阵 A = [[4, 1], [2, 3]]）：</span>
+          <span class="trace-line">  • 两根之和：5 + 2 = <span class="trace-ok">7</span>  = 4 + 3 = <span class="trace-ok">tr(A)（主对角线之和，称作迹）</span></span>
+          <span class="trace-line">  • 两根之积：5 × 2 = <span class="trace-ok">10</span> = 4×3 − 1×2 = <span class="trace-ok">det(A)（原矩阵行列式）</span></span>
+        </div>
       </div>
-      <div class="mini-card">
-        <strong>3. 逆矩阵 2×2 秒算</strong>
-        <code>[[a,b],[c,d]]⁻¹ = (1/det) · [[d, −b], [−c, a]]</code><br>
-        口诀：<strong>主对角互换，副对角变号，除以 det</strong>！
+
+      <!-- Step 3 -->
+      <div class="step-item" data-step="3" data-step-type="trap" data-step-label="故意踩一次坑">
+        <span class="step-badge">Step 3 · 故意踩一次坑</span>
+        <h3>线代考场两大高频翻车点，提前把雷排干净！</h3>
+        <div class="danger-box">
+          <strong>🚨 踩坑 ①：一看见方阵 <code>det(A) = 0</code>，就断定 <code>Ax = b</code> 一定「无解」！</strong><br>
+          错！<code>det(A) = 0</code> 只说明 <code>rank(A) &lt; n</code>（不再有唯一解），但接下来有两种截然不同的结局：如果右边 <code>b</code> 刚好和前面方程兼容（消出 <code>0 = 0</code>），它有<strong>无穷多解</strong>；只有当 <code>b</code> 造出矛盾行（消出 <code>0 = 非零数</code>）时才<strong>无解</strong>！必须同时比对 <code>rank(A)</code> 和 <code>rank([A|b])</code>。
+        </div>
+        <div class="alert-box">
+          <strong>⚠️ 踩坑 ②：算 <code>det(A − λI)</code> 时漏减主对角线上的 <code>λ</code>，或展开负号出错！</strong><br>
+          记住单位矩阵 <code>I</code> 只有主对角线上是 <code>1</code>，所以 <code>λ</code> 只减在 <code>a</code> 和 <code>d</code> 上，副对角线 <code>b, c</code> 保持不变；算完两根后立刻用 <code>λ₁ + λ₂ = tr(A)</code> 和 <code>λ₁ · λ₂ = det(A)</code> 双重验算，正负号一查即准！
+        </div>
       </div>
-      <div class="mini-card" style="border-color:var(--primary);background:var(--primary-light);">
-        <strong>4. 特征值速杀 ★</strong>
-        满足 <code>Av = λv</code>（方向不变只拉长 λ 倍）。<br>
-        <strong>λ₁ + λ₂ = 迹 tr(A) = a+d</strong><br>
-        <strong>λ₁ · λ₂ = 行列式 det(A)</strong>！
+
+      <!-- Step 4 -->
+      <div class="step-item" data-step="4" data-step-type="formal" data-step-label="自然长出两大核心定理">
+        <span class="step-badge">Step 4 · 自然长出两大核心定理</span>
+        <h3>水到渠成：Rouché–Capelli 解判定定理、特征值双恒等式与 2×2 逆矩阵</h3>
+        <div class="grid-3">
+          <div class="mini-card" style="border-top:3px solid var(--primary);">
+            <strong>1. Rouché–Capelli 解判定（未知数 n 个）</strong>
+            <code>r(A) &lt; r([A|b])</code> → <strong>无解</strong>（矛盾）<br>
+            <code>r(A) = r([A|b]) = n</code> → <strong>唯一解</strong><br>
+            <code>r(A) = r([A|b]) &lt; n</code> → <strong>无穷多解</strong>（含 <code>n − r</code> 个自由变量）
+          </div>
+          <div class="mini-card" style="border-top:3px solid var(--accent);">
+            <strong>2. 特征值两大恒等式（任意 n×n 方阵）</strong>
+            <strong>∑λ<sub>i</sub> = tr(A)</strong>（主对角元素之和）<br>
+            <strong>∏λ<sub>i</sub> = det(A)</strong>（行列式）<br>
+            推论：<code>det(A) = 0</code> ⇔ 至少有一个特征值 <code>λ = 0</code>！
+          </div>
+          <div class="mini-card" style="border-top:3px solid var(--warning);">
+            <strong>3. 2×2 逆矩阵公式（det ≠ 0 时存在）</strong>
+            <code>[[a, b], [c, d]]⁻¹ = (1 / det) · [[d, −b], [−c, a]]</code><br>
+            规律：主对角互换、副对角变号、整体除以 <code>ad − bc</code>。
+          </div>
+        </div>
+
+        <div class="micro-check">
+          <div class="micro-check-title">🧪 零压力微检验 4（迹与行列式恒等式直觉小测）</div>
+          <div class="micro-check-q">已知 2×2 矩阵 <code>B = [[3, 6], [1, 2]]</code>（第 1 行正好是第 2 行的 3 倍）。不手展开特征多项式，直接用「迹与行列式恒等式」，<code>B</code> 的两个特征值是？</div>
+          <div class="mc-options">
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="两数之和 3 + 2 = 5 确实等于 tr(B)，但乘积 3 × 2 = 6；先算一下 det(B) = 3×2 − 6×1 = 0，两个特征值的乘积必须等于 0 哦！">A. λ₁ = 3, λ₂ = 2</button>
+            <button type="button" class="mc-opt" data-correct="true" data-feedback="太稳了！两行成比例意味着 det(B) = 3×2 − 6×1 = 0，由特征值之积 = det(B) 可知必有一个 λ = 0；再由特征值之和 = tr(B) = 3 + 2 = 5，立刻得出另一根是 5！">B. λ₁ = 5, λ₂ = 0</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="虽然 6 + (−1) = 5 = tr(B)，但乘积 6 × (−1) = −6 ≠ det(B) = 0，两个恒等式必须同时成立！">C. λ₁ = 6, λ₂ = −1</button>
+            <button type="button" class="mc-opt" data-correct="false" data-feedback="正好相反！不可逆矩阵（det = 0）非但有特征值，而且必定有一个特征值等于 0（存在非零向量被压成零向量 Av = 0·v）！">D. det(B) = 0 不可逆，所以没有特征值</button>
+          </div>
+          <div class="mc-fb"></div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-item" data-step="5" data-step-type="shortcut" data-step-label="学懂后的考场提速卡">
+        <span class="step-badge">Step 5 · 学懂后的考场提速卡</span>
+        <h3>真正搞懂推导后，考场高效验算清单</h3>
+        <ol>
+          <li><strong>2×2 特征值韦达心算：</strong>直接心算 <code>tr(A) = a + d</code>（两根之和）与 <code>det(A) = ad − bc</code>（两根之积），反推「哪两个数相加得 tr、相乘得 det」，又快又不易算错符号。</li>
+          <li><strong>上三角 / 下三角 / 对角矩阵：</strong>特征值直接就是<strong>主对角线上的数字本身</strong>，无需展开任何行列式。</li>
+          <li><strong>奇异矩阵（行/列成比例，<code>det = 0</code>）：</strong>必定包含特征值 <code>λ = 0</code>；对 2×2 矩阵，另一个特征值直接就是 <code>tr(A)</code>。</li>
+          <li><strong>方程组解数量两步裁决：</strong>先看 <code>rank(A)</code> 与 <code>rank([A|b])</code> 是否相等（不等直接无解）；若相等，再和未知数个数 <code>n</code> 比较（相等唯一解，小于则无穷多解）。</li>
+        </ol>
+      </div>
+
+      <div class="ladder-controls">
+        <span class="ladder-progress"></span>
+        <div class="ladder-btn-group">
+          <button type="button" class="ladder-next"></button>
+          <button type="button" class="ladder-show-all"></button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <h2>交互实验 A：线性方程组 Ax = b 三种命运几何透视（高斯消元 + 直线交点）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验观察指南：</strong><br>
+      1. 依次点击「唯一解 / 无穷多解 / 无解」，左右对照看：两条直线的几何位置（相交、重合、平行）怎样一一对应高斯消元后的第 2 行方程；<br>
+      2. 重点盯住「无穷多解（<code>0 = 0</code>，<code>r(A) = r([A|b]) = 1 &lt; 2</code>）」和「无解（<code>0 = 2</code>，<code>r(A) = 1 &lt; r([A|b]) = 2</code>）」的一字之差。
+    </div>
     <div class="controls-row">
       <button type="button" class="btn secondary m9-sys active-mode" data-sys="unique">命运 1 · 唯一解（两线相交）</button>
       <button type="button" class="btn secondary m9-sys" data-sys="inf">命运 2 · 无穷多解（两线重合）</button>
@@ -593,17 +1371,22 @@ footer a:hover { text-decoration: underline; }
   </div>
 
   <div class="card">
-    <h2>交互实验 B：2×2 特征值 5 秒速算器（用 tr 和 det 心算！）</h2>
+    <h2>交互实验 B：2×2 矩阵特征值交互验证器（用 tr 与 det 验算）</h2>
+    <div class="lab-guide">
+      <strong>💡 实验观察指南：</strong><br>
+      1. 点按钮前先对着矩阵在脑中口算 <code>tr(A)</code>（两根之和）和 <code>det(A)</code>（两根之积），再点击验证自己的结果；<br>
+      2. 依次切换到矩阵 2（下三角）与矩阵 3（秩为 1），亲眼核对「主对角直读」和「<code>det = 0</code> 必含 <code>λ = 0</code>」两条考场规律。
+    </div>
     <div class="controls-row">
       <button type="button" class="btn secondary m9-eig active-mode" data-eig="e1">矩阵 1：[[4, 1], [2, 3]]</button>
-      <button type="button" class="btn secondary m9-eig" data-eig="e2">矩阵 2：[[5, 0], [3, −2]]（下三角秒杀！）</button>
-      <button type="button" class="btn secondary m9-eig" data-eig="e3">矩阵 3：[[2, 2], [2, 2]]（秩=1 必含 λ=0！）</button>
+      <button type="button" class="btn secondary m9-eig" data-eig="e2">矩阵 2：[[5, 0], [3, −2]]（下三角矩阵）</button>
+      <button type="button" class="btn secondary m9-eig" data-eig="e3">矩阵 3：[[2, 2], [2, 2]]（秩=1 必含 λ=0）</button>
       <button type="button" class="btn neutral" id="m9-eig-reset">重置 (Reset)</button>
     </div>
     <div class="stat-bar">
       <div class="stat-pill"><span class="lbl">迹 tr(A) = λ₁ + λ₂</span><span class="val" id="m9-tr">—</span></div>
       <div class="stat-pill"><span class="lbl">行列式 det(A) = λ₁ · λ₂</span><span class="val" id="m9-det">—</span></div>
-      <div class="stat-pill"><span class="lbl">秒出特征值 λ₁, λ₂</span><span class="val" id="m9-lam" style="color:var(--success);">—</span></div>
+      <div class="stat-pill"><span class="lbl">特征值 λ₁, λ₂</span><span class="val" id="m9-lam" style="color:var(--success);">—</span></div>
     </div>
     <div class="step-box" id="m9-eig-why"></div>
   </div>
@@ -655,6 +1438,11 @@ footer a:hover { text-decoration: underline; }
   <a href="http://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Jeff Erickson — Algorithms (Ch. 1, 3, 4)</a> ·
   <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener">MIT 6.006 Introduction to Algorithms</a><br>
   <strong>Module 3（数据结构与算法核心）全部 3 课已集齐！</strong>刷完把得分发给我，下一站进入 Module 4：<strong>Lesson 0010（哈希表线性探测、墓碑惰性删除与扩容 Rehash）</strong>！
+  <div class="footer-nav">
+    <a href="./0008-trees-and-complexity.html">← 上一课：Lesson 0008 二叉树 + 线代上</a>
+    <a href="../reference/calculus-linalg-cheatsheet.html">微积分 &amp; 线代速查表</a>
+    <a href="./0010-hashing-and-probing.html">下一课：Lesson 0010 哈希表 + 数论级数 →</a>
+  </div>
 </footer>
 
 <script>
@@ -1170,15 +1958,15 @@ footer a:hover { text-decoration: underline; }
   const eigCases = {
     e1: {
       tr: '4 + 3 = 7', det: '4×3 − 1×2 = 10', lam: 'λ₁ = 5, λ₂ = 2',
-      why: '解方程 <code>λ² − 7λ + 10 = (λ−5)(λ−2) = 0</code>，5 秒心算：谁相加为 7、相乘为 10？就是 <strong>5 和 2</strong>！'
+      why: '解方程 <code>λ² − 7λ + 10 = (λ−5)(λ−2) = 0</code>，用韦达定理心算：谁相加为 7、相乘为 10？就是 <strong>5 和 2</strong>！'
     },
     e2: {
       tr: '5 + (−2) = 3', det: '5 × (−2) = −10', lam: 'λ₁ = 5, λ₂ = −2',
-      why: '<strong>三角/对角矩阵 1 秒秒杀技：</strong>上三角或下三角矩阵的特征值，直接就是<strong>主对角线上的数字本身（5 和 −2）</strong>，连算都不用算！'
+      why: '<strong>三角/对角矩阵性质：</strong>上三角或下三角矩阵的特征值，直接就是<strong>主对角线上的数字本身（5 和 −2）</strong>，展开 <code>det(A − λI) = (5 − λ)(−2 − λ) = 0</code> 立刻可见！'
     },
     e3: {
       tr: '2 + 2 = 4', det: '2×2 − 2×2 = 0', lam: 'λ₁ = 4, λ₂ = 0',
-      why: '两行一模一样说明 <strong>det(A) = 0（不可逆）</strong>，而 <code>det = 特征值乘积</code>，所以<strong>不可逆矩阵必定有一个特征值等于 0</strong>！另一个直接用 <code>tr = 4</code> 秒出 <code>λ₁ = 4</code>！'
+      why: '两行一模一样说明 <strong>det(A) = 0（不可逆）</strong>，而 <code>det = 特征值乘积</code>，所以<strong>不可逆矩阵必定有一个特征值等于 0</strong>！另一个直接用 <code>tr = 4</code> 立刻得出 <code>λ₁ = 4</code>！'
     }
   };
   let curEig = 'e1';
@@ -1191,6 +1979,109 @@ footer a:hover { text-decoration: underline; }
   document.getElementById('m9-eig-reset').addEventListener('click', function () { curEig = 'e1'; renderEig(); });
   renderEig();
 })();
+
+/* 6. Step Ladders, Reading-Mode Toggle & Zero-Pressure Micro-Checks */
+(() => {
+  const toggleBtn = document.getElementById('toggleAllStepsBtn');
+  const ladders = Array.from(document.querySelectorAll('.step-ladder'));
+
+  function syncLadderUI(ladder) {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+    const progEl = ladder.querySelector('.ladder-progress');
+    const globalAll = document.body.classList.contains('expand-all-steps');
+    const revealedCount = items.filter((el) => el.classList.contains('revealed')).length;
+    const allOpen = globalAll || ladder.classList.contains('all-revealed') || revealedCount >= items.length;
+
+    if (progEl) {
+      progEl.textContent = globalAll
+        ? '📚 全部展开复盘模式：本节 ' + items.length + ' 步推导已全部展开'
+        : '当前进度：已解锁 ' + (allOpen ? items.length : revealedCount) + ' / ' + items.length + ' 步';
+    }
+    if (nextBtn) {
+      if (allOpen) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '✓ 本节全部 ' + items.length + ' 步已解锁';
+      } else {
+        nextBtn.disabled = false;
+        const nextItem = items[revealedCount];
+        const nextLabel = nextItem && nextItem.dataset.stepLabel ? ('：' + nextItem.dataset.stepLabel) : '';
+        nextBtn.textContent = '继续下一步（Step ' + (revealedCount + 1) + ' / ' + items.length + nextLabel + '）→';
+      }
+    }
+    if (showAllBtn) {
+      showAllBtn.textContent = allOpen ? '收回到 Step 1 重新精读' : '一键展开本节全部 ' + items.length + ' 步';
+    }
+  }
+
+  function syncAllLadders() {
+    ladders.forEach(syncLadderUI);
+  }
+
+  ladders.forEach((ladder) => {
+    const items = Array.from(ladder.querySelectorAll('.step-item'));
+    const nextBtn = ladder.querySelector('.ladder-next');
+    const showAllBtn = ladder.querySelector('.ladder-show-all');
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const hidden = items.find((el) => !el.classList.contains('revealed'));
+        if (hidden) {
+          hidden.classList.add('revealed');
+          if (items.every((el) => el.classList.contains('revealed'))) {
+            ladder.classList.add('all-revealed');
+          }
+          syncLadderUI(ladder);
+          hidden.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', () => {
+        const allOpen = ladder.classList.contains('all-revealed') || items.every((el) => el.classList.contains('revealed'));
+        if (allOpen) {
+          ladder.classList.remove('all-revealed');
+          items.forEach((el, idx) => el.classList.toggle('revealed', idx === 0));
+        } else {
+          ladder.classList.add('all-revealed');
+          items.forEach((el) => el.classList.add('revealed'));
+        }
+        syncLadderUI(ladder);
+      });
+    }
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = document.body.classList.toggle('expand-all-steps');
+      toggleBtn.textContent = expanded
+        ? '📚 当前：全部展开复盘模式（点击切回逐步引导）'
+        : '📖 当前：循序渐进模式（点击一键展开全部推导）';
+      syncAllLadders();
+    });
+  }
+
+  document.querySelectorAll('.micro-check').forEach((card) => {
+    const opts = Array.from(card.querySelectorAll('.mc-opt'));
+    const fb = card.querySelector('.mc-fb');
+    opts.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isCorrect = btn.dataset.correct === 'true';
+        opts.forEach((o) => o.classList.remove('mc-right', 'mc-hint'));
+        btn.classList.add(isCorrect ? 'mc-right' : 'mc-hint');
+        if (fb) {
+          fb.className = 'mc-fb show ' + (isCorrect ? 'mc-fb-ok' : 'mc-fb-try');
+          fb.innerHTML = (isCorrect ? '<strong>✓ 答对了，直觉很稳！</strong> ' : '<strong>💡 差一点点，没关系我们一起看：</strong> ') + (btn.dataset.feedback || '');
+        }
+      });
+    });
+  });
+
+  syncAllLadders();
+})();
 </script>
 </body>
 </html>
+
